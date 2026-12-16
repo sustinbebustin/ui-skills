@@ -33,7 +33,7 @@ Create `.design/live/config.json` (or the `path` boot reported):
 
 Pick an anchor present in every matched file (`</body>` or `insertAfter`). Prefer globs for multi-page sites. For generated pages, re-run `uie live` after rebuilds (accept persists to true source via fallback).
 
-**Framework adapters (auto-detected).** Every inject journals into `.design/live/inject-journal.json` so subsequent inject or remove calls heal stale artifacts. For SSR shells (SvelteKit, Nuxt, TanStack Start), `uie live-inject` routes automatically to a dev-only adapter (`+layout.svelte` root component, `.client.ts` plugin, or `ImpeccableLiveRoot` in `__root`); `files` stays as a detection and CSP hint. Plain TanStack Router SPAs use the standard Vite path.
+**Framework adapters (auto-detected).** Every inject journals into `.design/live/inject-journal.json` so subsequent inject or remove calls heal stale artifacts. For SSR shells (SvelteKit, Nuxt, TanStack Start), `uie live-inject` routes automatically to a dev-only adapter (`+layout.svelte` root component, `.client.ts` plugin, or `UieLiveRoot` in `__root`); `files` stays as a detection and CSP hint. Plain TanStack Router SPAs use the standard Vite path.
 
 ## Config drift
 

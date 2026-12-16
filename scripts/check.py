@@ -433,6 +433,10 @@ def check_license(root):
                     problems.append(f"license: plugin/{rel} is named {fields['name']}")
                 for env in sorted(set(re.findall(r"\bIMPECCABLE_\w+", body))):
                     problems.append(f"license: plugin/{rel} uses env var {env} (rename to UIE_*)")
+                # Prose and code may name the upstream only in the derivation header.
+                for n, line in enumerate(body.splitlines(), 1):
+                    if re.search(r"impeccable(?!_)", line, re.I) and HEADER not in line:
+                        problems.append(f"license: plugin/{rel}:{n} names Impeccable; only the derivation header may")
     return problems
 
 

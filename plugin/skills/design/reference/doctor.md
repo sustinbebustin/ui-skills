@@ -1,7 +1,7 @@
 <!-- Derived from pbakaus/impeccable@c28cabf, modified -->
 # /ui:design doctor
 
-Report and repair drift between this project's Impeccable artifacts (PRODUCT.md, DESIGN.md, `.design/design.json`, `.design/config.json`, surface briefs, and the design hook) and what the installed version reads. This is maintenance, not design: redesign nothing, open only files the report names, and run no other command as a side effect.
+Report and repair drift between this project's design artifacts (PRODUCT.md, DESIGN.md, `.design/design.json`, `.design/config.json`, surface briefs, and the design hook) and what the installed version reads. This is maintenance, not design: redesign nothing, open only files the report names, and run no other command as a side effect.
 
 Keep three kinds of drift separate: **tool version** (fixed by updating the plugin and rebuilding the engine, not doctor), **schema drift** (old fields, missing expected fields, retired paths; mostly auto-repaired here), and **truth drift** (code outgrew the docs; hand a specific gap to `document` for DESIGN.md or `init` for PRODUCT.md).
 

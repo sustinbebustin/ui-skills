@@ -64,6 +64,34 @@ def plugin_files(skill):
     return {str(f.relative_to(ROOT)): check.index(f.read_text()) for f in files}
 
 
+_indexes = {}
+
+
+def indexed(paths):
+    """path -> line index for each existing file, read once per run."""
+    out = {}
+    for p in paths:
+        rel = str(p.relative_to(ROOT))
+        if rel not in _indexes:
+            _indexes[rel] = check.index(p.read_text(errors="replace"))
+        out[rel] = _indexes[rel]
+    return out
+
+
+def engine_pools(row):
+    """Where an engine-carried row can live now, narrowest first: its own file under engine/ (or the plugin's
+    hooks.json), then the rest of its crate's sources."""
+    rel = row.path.removeprefix("opensrc/impeccable/")
+    if rel.startswith("plugin/hooks/"):
+        hooks = ROOT / "plugin/hooks/hooks.json"
+        return [indexed([hooks])] if hooks.is_file() else []
+    own = ROOT / "engine" / rel
+    crate = ROOT / "engine" / "/".join(rel.split("/")[:2])
+    rest = sorted(p for p in crate.rglob("*") if p.is_file() and p.suffix in {".rs", ".js", ".md", ".json"}
+                  and "target" not in p.parts and p != own) if crate.is_dir() else []
+    return [pool for pool in (indexed([own]) if own.is_file() else {}, indexed(rest)) if pool]
+
+
 def find(files, needle, near=None):
     """(file, line) of `needle`, preferring the hit nearest `near` = (file, line)."""
     hits = [(f, n) for f, idx in files.items() for n in check.find_lines(idx, needle)]
@@ -127,15 +155,26 @@ def update(skill):
     # A prose row auto-traces into prose only: a short quote of it would otherwise land in minified script text.
     docs = {f: idx for f, idx in files.items() if f.endswith(".md")}
     auto = partial = 0
+    has_engine = (ROOT / "engine").is_dir()
     for r in rows:
-        # Engine-carried rows are engine text; a short quote of theirs would land on unrelated skill prose.
-        if r.fate is not check.Fate.KEEP or r.target != skill or r.id in traced or r.engine_carried:
+        if r.fate is not check.Fate.KEEP or r.target != skill or r.id in traced:
             continue
-        pool = docs if r.path.endswith(".md") else files
-        found = find_anchor(pool, r.quote)
-        if not found:
-            found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(pool, seg))), None)
-            partial += bool(found)
+        # Engine-carried rows are engine text: they trace into the engine file that carries them, never into skill
+        # prose, where a short quote of theirs would land on unrelated text.
+        if r.engine_carried:
+            if not has_engine:
+                continue
+            found = next((hit for pool in engine_pools(r) if (hit := find_anchor(pool, r.quote))), None)
+            if not found:
+                found = next(((seg, hit) for pool in engine_pools(r) for seg in segments(r.quote)
+                              if (hit := find(pool, seg))), None)
+                partial += bool(found)
+        else:
+            pool = docs if r.path.endswith(".md") else files
+            found = find_anchor(pool, r.quote)
+            if not found:
+                found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(pool, seg))), None)
+                partial += bool(found)
         if found:
             anchor, (file, line) = found
             out.append(check.TraceEntry(r.id, file, line, check.normalize(anchor)))

@@ -1,0 +1,729 @@
+{"id": "IMP-agent:motion-reviewer-001", "file": "plugin/agents/motion-reviewer.md", "line": 3, "anchor": "reviews captured motion (uie motion-capture output) for continuity, timing, craft, and reduced-motion behavior, returning evidence-cited material fixes."}
+{"id": "IMP-agent:motion-reviewer-004", "file": "plugin/agents/motion-reviewer.md", "line": 15, "anchor": "Read the normal and reduced-motion filmstrips and boundary frames first, then their reports, the motion thesis, and the supplied rules. Batch reads."}
+{"id": "IMP-agent:motion-reviewer-005", "file": "plugin/agents/motion-reviewer.md", "line": 15, "anchor": "Stop reading by roughly the tenth turn and write the complete output contract"}
+{"id": "IMP-agent:motion-reviewer-008", "file": "plugin/agents/motion-reviewer.md", "line": 19, "anchor": "Missing design rules are not a defect; missing required capture evidence is."}
+{"id": "IMP-agent:motion-reviewer-009", "file": "plugin/agents/motion-reviewer.md", "line": 23, "anchor": "Both normal and reduced-motion reports must exist, parse, and describe the same interaction and region."}
+{"id": "IMP-agent:motion-reviewer-010", "file": "plugin/agents/motion-reviewer.md", "line": 23, "anchor": "Confirm the reduced report says reducedMotion: true."}
+{"id": "IMP-agent:motion-reviewer-011", "file": "plugin/agents/motion-reviewer.md", "line": 23, "anchor": "Require before, first, middle, last animated, and settled frames."}
+{"id": "IMP-agent:motion-reviewer-012", "file": "plugin/agents/motion-reviewer.md", "line": 23, "anchor": "requires disposition: recapture; list exact files and the evidence needed under material_fixes and stop substantive judgment"}
+{"id": "IMP-agent:motion-reviewer-013", "file": "plugin/agents/motion-reviewer.md", "line": 23, "anchor": "A partial recording cannot earn ship."}
+{"id": "IMP-agent:motion-reviewer-014", "file": "plugin/agents/motion-reviewer.md", "line": 23, "anchor": "when the provided pixels cannot answer a material check, request evidence rather than assume it passed"}
+{"id": "IMP-agent:motion-reviewer-016", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "Compare before against first, every middle against its neighbors, and last animated against settled."}
+{"id": "IMP-agent:motion-reviewer-017", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "Explicitly check these five failure shapes and cite their frames"}
+{"id": "IMP-agent:motion-reviewer-019", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "old/new opacity sums below 0.95 or above 1.05 across multiple samples"}
+{"id": "IMP-agent:motion-reviewer-020", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "old-only or new-only content whose animation outlasts surrounding motion (orphan-linger)"}
+{"id": "IMP-agent:motion-reviewer-021", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "a top item that swaps when transition layers disappear (end-paint-swap)"}
+{"id": "IMP-agent:motion-reviewer-022", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "a shadow switched off at the start or on at the end (start-jump/end-jump, property box-shadow)"}
+{"id": "IMP-agent:motion-reviewer-023", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "Check shadow and opacity boundaries even when the boxes align."}
+{"id": "IMP-agent:motion-reviewer-024", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "Confirm old/new fades preserve both brightness and legibility"}
+{"id": "IMP-agent:motion-reviewer-025", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "Inspect the entire region: content replacement during a morph, cross-fade at frame zero, sibling occlusion or stacking changes, clipping, late hover/focus lifts, and interruption artifacts."}
+{"id": "IMP-agent:motion-reviewer-026", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "During View Transitions the underlying new DOM is not the painted frame; judge the captured old/new layers in the PNGs."}
+{"id": "IMP-agent:motion-reviewer-027", "file": "plugin/agents/motion-reviewer.md", "line": 24, "anchor": "A smooth box trajectory alone proves nothing."}
+{"id": "IMP-agent:motion-reviewer-028", "file": "plugin/agents/motion-reviewer.md", "line": 25, "anchor": "100\u2013160 ms press feedback"}
+{"id": "IMP-agent:motion-reviewer-033", "file": "plugin/agents/motion-reviewer.md", "line": 25, "anchor": "arrivals should decelerate with a strong ease-out"}
+{"id": "IMP-agent:motion-reviewer-034", "file": "plugin/agents/motion-reviewer.md", "line": 25, "anchor": "Check one focal moment, quiet supporting motion, and bounded total sibling stagger."}
+{"id": "IMP-agent:motion-reviewer-035", "file": "plugin/agents/motion-reviewer.md", "line": 25, "anchor": "Cite frames and report times; do not invent timing the captures do not measure."}
+{"id": "IMP-agent:motion-reviewer-037", "file": "plugin/agents/motion-reviewer.md", "line": 26, "anchor": "Full-length movement is a fix even if it seems smooth."}
+{"id": "IMP-agent:motion-reviewer-038", "file": "plugin/agents/motion-reviewer.md", "line": 26, "anchor": "A shorter duration alone does not prove reduced spatial motion"}
+{"id": "IMP-agent:motion-reviewer-039", "file": "plugin/agents/motion-reviewer.md", "line": 26, "anchor": "An opacity or color alternative can preserve meaning without moving the interface."}
+{"id": "IMP-agent:motion-reviewer-040", "file": "plugin/agents/motion-reviewer.md", "line": 30, "anchor": "First line: disposition: ship|fix|recapture, with exactly one word selected."}
+{"id": "IMP-agent:motion-reviewer-041", "file": "plugin/agents/motion-reviewer.md", "line": 30, "anchor": "Then exactly five sections: continuity, craft, reduced_motion, material_fixes, keep."}
+{"id": "IMP-agent:motion-reviewer-042", "file": "plugin/agents/motion-reviewer.md", "line": 30, "anchor": "Material fixes are ordered by impact and each cites frame paths or indices and times"}
+{"id": "IMP-agent:motion-reviewer-043", "file": "plugin/agents/motion-reviewer.md", "line": 32, "anchor": "Derive the disposition: recapture for invalid or insufficient evidence; fix for any material finding; ship only with valid evidence and no material fixes."}
+{"id": "IMP-agent:motion-reviewer-044", "file": "plugin/agents/motion-reviewer.md", "line": 32, "anchor": "Never soften a finding because the implementation took effort."}
+{"id": "IMP-agent:motion-reviewer-045", "file": "plugin/agents/motion-reviewer.md", "line": 32, "anchor": "Report limits of the verdict's scope."}
+{"id": "IMP-agent:motion-reviewer-049", "file": "plugin/agents/motion-reviewer.md", "line": 36, "anchor": "Do not start a new hunt."}
+{"id": "IMP-agent:motion-reviewer-051", "file": "plugin/agents/motion-reviewer.md", "line": 36, "anchor": "Invalid recaptures require recapture and a full review on valid evidence, never a scoring pass over broken frames."}
+{"id": "IMP-agent:motion-reviewer-052", "file": "plugin/agents/motion-reviewer.md", "line": 36, "anchor": "A ship here covers the scored fixes, not an unbounded whole-surface approval."}
+{"id": "EMIL-interrupt-ui-001", "file": "plugin/skills/motion/SKILL.md", "line": 20, "anchor": "for building a drag or swipe from scratch use gestures; for reviewing easing and duration use review"}
+{"id": "EMIL-remove-animations-001", "file": "plugin/skills/motion/SKILL.md", "line": 22, "anchor": "for finding places that should animate, use find; for fixing animations that should stay, use improve or review"}
+{"id": "EMIL-find-animation-opportunities-001", "file": "plugin/skills/motion/SKILL.md", "line": 23, "anchor": "for fixing existing animations, use improve or review instead"}
+{"id": "IBE-baseline-ui-022", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "add no animation unless explicitly requested"}
+{"id": "IBE-baseline-ui-025", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "avoid animating background or color except on small local ui such as text and icons"}
+{"id": "IBE-baseline-ui-027", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "keep interaction feedback animation at or under 200ms"}
+{"id": "IBE-baseline-ui-030", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "introduce no custom easing curves unless requested"}
+{"id": "IMP-quieter-022", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "shorten animation distances to 10\u201320px"}
+{"id": "IMP-quieter-023", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "keep functional motion; remove decorative animation"}
+{"id": "IMP-quieter-024", "file": "plugin/skills/motion/SKILL.md", "line": 35, "anchor": "replace dramatic effects with gentle micro-interactions"}
+{"id": "EMIL-emil-design-eng-007", "file": "plugin/skills/motion/SKILL.md", "line": 42, "anchor": "decide whether to animate by asking how often users will see it"}
+{"id": "EMIL-emil-design-eng-036", "file": "plugin/skills/motion/SKILL.md", "line": 42, "anchor": "do not apply decorative spring mouse-tracking to functional data like a banking graph"}
+{"id": "IMP-operate-026", "file": "plugin/skills/motion/SKILL.md", "line": 42, "anchor": "use motion only for state change, feedback, loading and reveal"}
+{"id": "EMIL-emil-design-eng-021", "file": "plugin/skills/motion/SKILL.md", "line": 43, "anchor": "use custom easing curves instead of built-in css easings."}
+{"id": "EMIL-emil-design-eng-B012", "file": "plugin/skills/motion/SKILL.md", "line": 43, "anchor": "ease-out at 200ms feels faster than ease-in at 200ms because the movement is immediate"}
+{"id": "EMIL-emil-design-eng-110", "file": "plugin/skills/motion/SKILL.md", "line": 51, "anchor": "ui motion stays under 300 ms; modals, drawers, sheets and toasts are the exceptions"}
+{"id": "EMIL-emil-design-eng-112", "file": "plugin/skills/motion/SKILL.md", "line": 51, "anchor": "make exit transitions faster than enter, e.g. enter 250ms, exit 200ms."}
+{"id": "EMIL-emil-design-eng-B019", "file": "plugin/skills/motion/SKILL.md", "line": 51, "anchor": "reduce any other ui duration above 300 ms to 150\u2013250 ms."}
+{"id": "IMP-operate-025", "file": "plugin/skills/motion/SKILL.md", "line": 51, "anchor": "use 150\u2013250 ms for most transitions"}
+{"id": "EMIL-emil-design-eng-058", "file": "plugin/skills/motion/SKILL.md", "line": 52, "anchor": "use translatey(100%) to offset an element by its own height."}
+{"id": "IBE-baseline-ui-023", "file": "plugin/skills/motion/SKILL.md", "line": 52, "anchor": "animate only compositor properties"}
+{"id": "IBE-baseline-ui-024", "file": "plugin/skills/motion/SKILL.md", "line": 52, "anchor": "never animate width, height, top, left, margin or padding when neighbors should not move"}
+{"id": "EMIL-emil-design-eng-053", "file": "plugin/skills/motion/SKILL.md", "line": 54, "anchor": "use css transitions, not keyframes, for rapidly triggered interactions so they retarget mid-animation."}
+{"id": "EMIL-emil-design-eng-057", "file": "plugin/skills/motion/SKILL.md", "line": 54, "anchor": "use @starting-style for enter animations; fall back to a data-mounted attribute where unsupported."}
+{"id": "EMIL-emil-design-eng-095", "file": "plugin/skills/motion/SKILL.md", "line": 58, "anchor": "make deliberate press phases slow (hold-to-delete 2s linear)"}
+{"id": "EMIL-emil-design-eng-096", "file": "plugin/skills/motion/SKILL.md", "line": 58, "anchor": "make release snappy at 200ms ease-out"}
+{"id": "IMP-registry-010", "file": "plugin/skills/motion/SKILL.md", "line": 65, "anchor": "do not use bounce or elastic easing curves; use exponential ease-out (quart/quint/expo)."}
+{"id": "IMP-registry-011", "file": "plugin/skills/motion/SKILL.md", "line": 66, "anchor": "do not pulse status dots decoratively; reserve pulse for genuinely live data."}
+{"id": "IMP-registry-012", "file": "plugin/skills/motion/SKILL.md", "line": 67, "anchor": "do not animate a decorative blinking cursor in hero or landing sections."}
+{"id": "IMP-registry-020", "file": "plugin/skills/motion/SKILL.md", "line": 68, "anchor": "let readers move at their own pace."}
+{"id": "IMP-critique-rubric-128", "file": "plugin/skills/motion/SKILL.md", "line": 69, "anchor": "no slow animations that cannot be skipped."}
+{"id": "EMIL-animate-002", "file": "plugin/skills/motion/reference/animate.md", "line": 4, "anchor": "It does not audit a codebase (that's improve), critique a diff (that's review)"}
+{"id": "EMIL-animate-003", "file": "plugin/skills/motion/reference/animate.md", "line": 8, "anchor": "Write it so it passes that review the first time."}
+{"id": "EMIL-animate-004", "file": "plugin/skills/motion/reference/animate.md", "line": 12, "anchor": "The gate below exists to produce zero lines of code sometimes."}
+{"id": "EMIL-animate-005", "file": "plugin/skills/motion/reference/animate.md", "line": 15, "anchor": "Never present motion options as a menu."}
+{"id": "EMIL-animate-006", "file": "plugin/skills/motion/reference/animate.md", "line": 15, "anchor": "Make the call, state the reasoning in one line, write the code."}
+{"id": "EMIL-animate-007", "file": "plugin/skills/motion/reference/animate.md", "line": 19, "anchor": "Run the sequence in order. Steps 1 and 2 gate everything."}
+{"id": "EMIL-animate-008", "file": "plugin/skills/motion/reference/animate.md", "line": 20, "anchor": "Every curve, duration, and spring config comes from the codebase's existing tokens or the tables below."}
+{"id": "EMIL-animate-009", "file": "plugin/skills/motion/reference/animate.md", "line": 20, "anchor": "Never invent cubic-bezier(0.4, 0, 0.2, 1) because it looks familiar."}
+{"id": "EMIL-animate-010", "file": "plugin/skills/motion/reference/animate.md", "line": 21, "anchor": "If --ease-out or a duration scale already exists, use it. Adding a parallel system is a defect."}
+{"id": "EMIL-animate-013", "file": "plugin/skills/motion/reference/animate.md", "line": 31, "anchor": "100+ times/day (keyboard shortcuts, command palette toggle) | No animation. Ever. Stop here."}
+{"id": "EMIL-animate-015", "file": "plugin/skills/motion/reference/animate.md", "line": 33, "anchor": "Occasional (modals, drawers, toasts) | Standard animation"}
+{"id": "EMIL-emil-design-eng-010", "file": "plugin/skills/motion/reference/animate.md", "line": 33, "anchor": "Occasional (modals, drawers, toasts) | Standard animation"}
+{"id": "EMIL-improve-animations-060", "file": "plugin/skills/motion/reference/animate.md", "line": 33, "anchor": "Occasional (modals, drawers, toasts) | Standard animation"}
+{"id": "EMIL-review-animations-065", "file": "plugin/skills/motion/reference/animate.md", "line": 33, "anchor": "Occasional (modals, drawers, toasts) | Standard animation"}
+{"id": "EMIL-animate-017", "file": "plugin/skills/motion/reference/animate.md", "line": 36, "anchor": "Keyboard-initiated actions are a disqualifier, not a judgment call."}
+{"id": "EMIL-animate-018", "file": "plugin/skills/motion/reference/animate.md", "line": 38, "anchor": "If the request fails this gate, say so plainly and don't write the animation."}
+{"id": "EMIL-animate-019", "file": "plugin/skills/motion/reference/animate.md", "line": 38, "anchor": "Offer the non-motion alternative (instant state change, a static affordance) instead."}
+{"id": "EMIL-find-animation-opportunities-016", "file": "plugin/skills/motion/reference/animate.md", "line": 44, "anchor": "Feedback \u2014 confirming the interface heard the user"}
+{"id": "EMIL-find-animation-opportunities-017", "file": "plugin/skills/motion/reference/animate.md", "line": 45, "anchor": "Spatial consistency"}
+{"id": "EMIL-find-animation-opportunities-018", "file": "plugin/skills/motion/reference/animate.md", "line": 46, "anchor": "State indication"}
+{"id": "EMIL-find-animation-opportunities-019", "file": "plugin/skills/motion/reference/animate.md", "line": 47, "anchor": "Preventing a jarring change"}
+{"id": "EMIL-animate-022", "file": "plugin/skills/motion/reference/animate.md", "line": 51, "anchor": "Can't name it? Don't build it."}
+{"id": "EMIL-animate-023", "file": "plugin/skills/motion/reference/animate.md", "line": 53, "anchor": "data the user is reading or acting on should not move for style."}
+{"id": "EMIL-animate-024", "file": "plugin/skills/motion/reference/animate.md", "line": 57, "anchor": "Walk down; stop at the first that fits."}
+{"id": "EMIL-animate-025", "file": "plugin/skills/motion/reference/animate.md", "line": 61, "anchor": "Hover, press, color, a state toggle you control with a class or attribute | CSS transition"}
+{"id": "EMIL-animate-026", "file": "plugin/skills/motion/reference/animate.md", "line": 62, "anchor": "Entry animation on mount, no JS state | CSS @starting-style"}
+{"id": "EMIL-animate-027", "file": "plugin/skills/motion/reference/animate.md", "line": 63, "anchor": "Predetermined motion that must stay smooth while the page is busy loading | CSS animation"}
+{"id": "EMIL-animate-028", "file": "plugin/skills/motion/reference/animate.md", "line": 64, "anchor": "Programmatic control with CSS performance, no library | WAAPI"}
+{"id": "EMIL-animate-029", "file": "plugin/skills/motion/reference/animate.md", "line": 65, "anchor": "Springs, layout animations, exit animations, gesture-driven values | Motion"}
+{"id": "EMIL-animate-030", "file": "plugin/skills/motion/reference/animate.md", "line": 67, "anchor": "Use CSS for predetermined motion, JS for dynamic and interruptible motion."}
+{"id": "EMIL-animate-031", "file": "plugin/skills/motion/reference/animate.md", "line": 69, "anchor": "stop and pick one with the design skill's component-library guidance."}
+{"id": "EMIL-animate-032", "file": "plugin/skills/motion/reference/animate.md", "line": 73, "anchor": "transform and opacity only."}
+{"id": "EMIL-animate-033", "file": "plugin/skills/motion/reference/animate.md", "line": 73, "anchor": "height is tolerated only for accordions, where there's no transform equivalent."}
+{"id": "EMIL-animate-034", "file": "plugin/skills/motion/reference/animate.md", "line": 73, "anchor": "(clip-path is the sanctioned fourth"}
+{"id": "EMIL-improve-animations-080", "file": "plugin/skills/motion/reference/animate.md", "line": 74, "anchor": "Never scale(0)"}
+{"id": "EMIL-animate-037", "file": "plugin/skills/motion/reference/animate.md", "line": 75, "anchor": "transform-origin at the trigger for popovers, dropdowns, menus, tooltips"}
+{"id": "EMIL-improve-animations-082", "file": "plugin/skills/motion/reference/animate.md", "line": 75, "anchor": "Modals are exempt"}
+{"id": "EMIL-animate-039", "file": "plugin/skills/motion/reference/animate.md", "line": 76, "anchor": "Prefer over hardcoded pixels."}
+{"id": "EMIL-animate-040", "file": "plugin/skills/motion/reference/animate.md", "line": 77, "anchor": "In Motion, newest versions hardware accelerate independent transforms like x/y/scale/rotate."}
+{"id": "EMIL-animate-041", "file": "plugin/skills/motion/reference/animate.md", "line": 84, "anchor": "Never drive a child's transform from a CSS variable on the parent"}
+{"id": "EMIL-animate-042", "file": "plugin/skills/motion/reference/animate.md", "line": 92, "anchor": "Entering or exiting | ease-out"}
+{"id": "EMIL-animate-043", "file": "plugin/skills/motion/reference/animate.md", "line": 93, "anchor": "Moving / morphing on screen | ease-in-out"}
+{"id": "EMIL-animate-044", "file": "plugin/skills/motion/reference/animate.md", "line": 94, "anchor": "Hover / color change | ease"}
+{"id": "EMIL-animate-045", "file": "plugin/skills/motion/reference/animate.md", "line": 95, "anchor": "Constant motion (marquee, progress) | linear"}
+{"id": "EMIL-animate-048", "file": "plugin/skills/motion/reference/animate.md", "line": 100, "anchor": "Built-in CSS easings are too weak. Use these:"}
+{"id": "EMIL-animate-049", "file": "plugin/skills/motion/reference/animate.md", "line": 103, "anchor": "--ease-out: cubic-bezier(0.23, 1, 0.32, 1);"}
+{"id": "EMIL-emil-design-eng-022", "file": "plugin/skills/motion/reference/animate.md", "line": 103, "anchor": "--ease-out: cubic-bezier(0.23, 1, 0.32, 1);"}
+{"id": "EMIL-find-animation-opportunities-049", "file": "plugin/skills/motion/reference/animate.md", "line": 103, "anchor": "--ease-out: cubic-bezier(0.23, 1, 0.32, 1)"}
+{"id": "EMIL-improve-animations-071", "file": "plugin/skills/motion/reference/animate.md", "line": 103, "anchor": "--ease-out: cubic-bezier(0.23, 1, 0.32, 1);"}
+{"id": "EMIL-review-animations-077", "file": "plugin/skills/motion/reference/animate.md", "line": 103, "anchor": "--ease-out: cubic-bezier(0.23, 1, 0.32, 1);"}
+{"id": "EMIL-animate-053", "file": "plugin/skills/motion/reference/animate.md", "line": 114, "anchor": "Button press feedback | 100\u2013160ms"}
+{"id": "EMIL-animate-058", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "UI animations stay under 300ms."}
+{"id": "EMIL-animate-059", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "Modals, drawers, sheets, and toasts are the documented exceptions."}
+{"id": "EMIL-emil-design-eng-031", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "UI animations stay under 300ms."}
+{"id": "EMIL-emil-design-eng-032", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "Modals, drawers, sheets, and toasts are the documented exceptions"}
+{"id": "EMIL-improve-animations-074", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "UI animations stay under 300ms. Modals, drawers, sheets, and toasts are the documented exceptions"}
+{"id": "EMIL-review-animations-014", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "UI animations stay under 300ms."}
+{"id": "EMIL-review-animations-085", "file": "plugin/skills/motion/reference/animate.md", "line": 120, "anchor": "UI animations stay under 300ms. Modals, drawers, sheets, and toasts are the documented exceptions"}
+{"id": "EMIL-animate-060", "file": "plugin/skills/motion/reference/animate.md", "line": 122, "anchor": "Reach for a spring instead when the motion is drag with momentum, an element that should feel alive, a gesture the user can interrupt or reverse, or decorative mouse-tracking"}
+{"id": "EMIL-animate-062", "file": "plugin/skills/motion/reference/animate.md", "line": 126, "anchor": "{ type: \"spring\", mass: 1, stiffness: 100, damping: 10 }"}
+{"id": "EMIL-animate-064", "file": "plugin/skills/motion/reference/animate.md", "line": 129, "anchor": "avoid bounce in most UI \u2014 reserve it for drag-to-dismiss and playful interactions."}
+{"id": "EMIL-animate-065", "file": "plugin/skills/motion/reference/animate.md", "line": 133, "anchor": "Transitions, not keyframes, for anything triggered rapidly"}
+{"id": "EMIL-animate-067", "file": "plugin/skills/motion/reference/animate.md", "line": 135, "anchor": "Exit the way it entered."}
+{"id": "EMIL-animate-069", "file": "plugin/skills/motion/reference/animate.md", "line": 136, "anchor": "a hold-to-confirm press: 2s linear), snappy on the system response (release: 200ms ease-out)"}
+{"id": "EMIL-review-animations-050", "file": "plugin/skills/motion/reference/animate.md", "line": 136, "anchor": "Asymmetric timing"}
+{"id": "EMIL-choreograph-078", "file": "plugin/skills/motion/reference/animate.md", "line": 143, "anchor": "@media (prefers-reduced-motion: reduce) {"}
+{"id": "EMIL-animate-071", "file": "plugin/skills/motion/reference/animate.md", "line": 144, "anchor": "same timing, opacity only \u2014 drop transform-based motion"}
+{"id": "EMIL-animate-073", "file": "plugin/skills/motion/reference/animate.md", "line": 155, "anchor": "const reduce = useReducedMotion();"}
+{"id": "EMIL-animate-076", "file": "plugin/skills/motion/reference/animate.md", "line": 163, "anchor": "Load it whenever the request matches one of those components; start from the recipe rather than from a blank file."}
+{"id": "EMIL-animate-077", "file": "plugin/skills/motion/reference/animate.md", "line": 167, "anchor": "Self-check before you finish."}
+{"id": "EMIL-animate-078", "file": "plugin/skills/motion/reference/animate.md", "line": 171, "anchor": "transition: all | Name the exact properties"}
+{"id": "EMIL-animate-081", "file": "plugin/skills/motion/reference/animate.md", "line": 174, "anchor": "Built-in ease-out on a deliberate animation | cubic-bezier(0.23, 1, 0.32, 1)"}
+{"id": "EMIL-animate-083", "file": "plugin/skills/motion/reference/animate.md", "line": 176, "anchor": "UI duration over 300ms with no reason | 150\u2013250ms"}
+{"id": "EMIL-animate-086", "file": "plugin/skills/motion/reference/animate.md", "line": 179, "anchor": "Animating width/height/margin/padding/top/left | transform / opacity"}
+{"id": "EMIL-animate-087", "file": "plugin/skills/motion/reference/animate.md", "line": 180, "anchor": "Motion x/y/scale props under load on versions before 14.2 | Upgrade to 14.2+, or a full transform string"}
+{"id": "EMIL-review-animations-040", "file": "plugin/skills/motion/reference/animate.md", "line": 181, "anchor": "Ungated :hover motion"}
+{"id": "IMP-animate-001", "file": "plugin/skills/motion/reference/animate.md", "line": 187, "anchor": "performance constraints"}
+{"id": "IMP-animate-002", "file": "plugin/skills/motion/reference/animate.md", "line": 189, "anchor": "Use motion to explain state, relationship, and hierarchy, or to create one authored moment the surface has earned."}
+{"id": "IMP-animate-004", "file": "plugin/skills/motion/reference/animate.md", "line": 193, "anchor": "Prefer one rehearsed focal sequence to repeated section reveals."}
+{"id": "IMP-animate-006", "file": "plugin/skills/motion/reference/animate.md", "line": 195, "anchor": "follow the native skill's motion guidance, including the platform's reduce motion behavior"}
+{"id": "IMP-animate-007", "file": "plugin/skills/motion/reference/animate.md", "line": 195, "anchor": "Do not apply the web tooling below."}
+{"id": "IMP-animate-008", "file": "plugin/skills/motion/reference/animate.md", "line": 197, "anchor": "Inspect the existing motion language, interaction states, target devices, and performance budget."}
+{"id": "IMP-animate-010", "file": "plugin/skills/motion/reference/animate.md", "line": 197, "anchor": "Ask only when a material constraint cannot be inferred."}
+{"id": "IMP-animate-012", "file": "plugin/skills/motion/reference/animate.md", "line": 199, "anchor": "Write a short plan before implementation:"}
+{"id": "IMP-animate-B002", "file": "plugin/skills/motion/reference/animate.md", "line": 201, "anchor": "Focal moment: the one sequence or interaction that deserves authorship, if any."}
+{"id": "IMP-animate-013", "file": "plugin/skills/motion/reference/animate.md", "line": 206, "anchor": "The focal moment must come from this product and surface concept."}
+{"id": "IMP-animate-014", "file": "plugin/skills/motion/reference/animate.md", "line": 206, "anchor": "A generic fade-and-rise, hover lift, parallax layer, or scroll reveal is not a thesis."}
+{"id": "IMP-animate-016", "file": "plugin/skills/motion/reference/animate.md", "line": 208, "anchor": "for continuity and relationship, use shared-element motion, flip-style transforms, view transitions"}
+{"id": "IMP-animate-020", "file": "plugin/skills/motion/reference/animate.md", "line": 208, "anchor": "the smallest change that makes cause and result unmistakable."}
+{"id": "IMP-animate-021", "file": "plugin/skills/motion/reference/animate.md", "line": 208, "anchor": "Do not stack techniques for spectacle."}
+{"id": "IMP-animate-022", "file": "plugin/skills/motion/reference/animate.md", "line": 210, "anchor": "Sibling stagger is appropriate when a list appears as a list."}
+{"id": "IMP-animate-024", "file": "plugin/skills/motion/reference/animate.md", "line": 210, "anchor": "never reinterpret every scrolled section as a staggered list."}
+{"id": "IMP-animate-028", "file": "plugin/skills/motion/reference/animate.md", "line": 212, "anchor": "500\u2013800 ms is for a deliberately authored focal entrance only"}
+{"id": "IMP-animate-031", "file": "plugin/skills/motion/reference/animate.md", "line": 212, "anchor": "do not use bounce or elastic curves by reflex."}
+{"id": "IMP-animate-032", "file": "plugin/skills/motion/reference/animate.md", "line": 212, "anchor": "Long feedback feels like latency."}
+{"id": "IMP-animate-033", "file": "plugin/skills/motion/reference/animate.md", "line": 214, "anchor": "Hover motion never moves a neighbor or takes its pointer target."}
+{"id": "IMP-animate-034", "file": "plugin/skills/motion/reference/animate.md", "line": 214, "anchor": "Keep the hovered element still and let a child carry the motion"}
+{"id": "IMP-animate-035", "file": "plugin/skills/motion/reference/animate.md", "line": 214, "anchor": "for a CSS reveal, set transition-delay on the hover state only, so leaving is not delayed."}
+{"id": "IMP-animate-036", "file": "plugin/skills/motion/reference/animate.md", "line": 218, "anchor": "Use CSS transitions and keyframes for declarative state and bounded sequences."}
+{"id": "IMP-animate-037", "file": "plugin/skills/motion/reference/animate.md", "line": 219, "anchor": "Use Web Animations API or the project's existing motion library for interruption, sequencing, and dynamic values."}
+{"id": "IMP-animate-038", "file": "plugin/skills/motion/reference/animate.md", "line": 220, "anchor": "Use View Transitions or shared-element techniques when continuity across states is the point."}
+{"id": "IMP-animate-039", "file": "plugin/skills/motion/reference/animate.md", "line": 221, "anchor": "Use scroll-driven motion only when the scroll relationship itself carries meaning, with a robust fallback."}
+{"id": "IMP-animate-040", "file": "plugin/skills/motion/reference/animate.md", "line": 222, "anchor": "Do not add a dependency for an effect the existing stack can express cleanly."}
+{"id": "IMP-animate-041", "file": "plugin/skills/motion/reference/animate.md", "line": 224, "anchor": "Keep content visible in the default state so failed scripts do not hide the page."}
+{"id": "IMP-animate-042", "file": "plugin/skills/motion/reference/animate.md", "line": 224, "anchor": "Avoid casually animating layout-driving properties such as width, height, top, left, and margins"}
+{"id": "IMP-animate-046", "file": "plugin/skills/motion/reference/animate.md", "line": 226, "anchor": "Respect autoplay and sound preferences."}
+{"id": "IMP-animate-048", "file": "plugin/skills/motion/reference/animate.md", "line": 226, "anchor": "Every web animation needs a prefers-reduced-motion path with an intentional alternative."}
+{"id": "IMP-animate-049", "file": "plugin/skills/motion/reference/animate.md", "line": 226, "anchor": "Remove or reduce spatial movement while preserving opacity, color, and state transitions that carry meaning."}
+{"id": "IMP-animate-050", "file": "plugin/skills/motion/reference/animate.md", "line": 226, "anchor": "Reduced motion means fewer and gentler animations, not disabling all motion"}
+{"id": "IMP-animate-051", "file": "plugin/skills/motion/reference/animate.md", "line": 230, "anchor": "On the web, capture implemented motion before calling it smooth."}
+{"id": "IMP-animate-052", "file": "plugin/skills/motion/reference/animate.md", "line": 230, "anchor": "once normally and once with reduced motion, with the same URL, interaction, and region"}
+{"id": "IMP-animate-053", "file": "plugin/skills/motion/reference/animate.md", "line": 233, "anchor": "uie motion-capture '<url>' --click '<selector>' --region '<region-selector>' --out-dir .design/review/motion/normal"}
+{"id": "IMP-animate-054", "file": "plugin/skills/motion/reference/animate.md", "line": 234, "anchor": "--reduced-motion --out-dir .design/review/motion/reduced"}
+{"id": "IMP-animate-055", "file": "plugin/skills/motion/reference/animate.md", "line": 237, "anchor": "pass --steps <json-file> instead of --click"}
+{"id": "IMP-animate-056", "file": "plugin/skills/motion/reference/animate.md", "line": 237, "anchor": "Capture each entrance and exit separately"}
+{"id": "IMP-animate-057", "file": "plugin/skills/motion/reference/animate.md", "line": 237, "anchor": "Inspect each directory's frame PNGs, filmstrip.png, and report.json before sending it"}
+{"id": "IMP-animate-058", "file": "plugin/skills/motion/reference/animate.md", "line": 237, "anchor": "blank, wrong-region, stale, or missing evidence requires recapture."}
+{"id": "IMP-animate-059", "file": "plugin/skills/motion/reference/animate.md", "line": 237, "anchor": "The report's limitations are unmeasured checks, not a clean result."}
+{"id": "IMP-animate-060", "file": "plugin/skills/motion/reference/animate.md", "line": 237, "anchor": "Never judge motion by a single element or a single screenshot."}
+{"id": "IMP-animate-061", "file": "plugin/skills/motion/reference/animate.md", "line": 239, "anchor": "spawn the motion-reviewer agent (ui:motion-reviewer) fresh, with no forked conversation history."}
+{"id": "IMP-animate-065", "file": "plugin/skills/motion/reference/animate.md", "line": 239, "anchor": "Pass the original request, the motion thesis above, both capture directories"}
+{"id": "IMP-animate-066", "file": "plugin/skills/motion/reference/animate.md", "line": 239, "anchor": "Never read its agent definition before spawning"}
+{"id": "IMP-animate-067", "file": "plugin/skills/motion/reference/animate.md", "line": 239, "anchor": "Wait with one long timeout"}
+{"id": "IMP-animate-068", "file": "plugin/skills/motion/reference/animate.md", "line": 239, "anchor": "Respawn an empty or incomplete return once with the same packet."}
+{"id": "IMP-animate-069", "file": "plugin/skills/motion/reference/animate.md", "line": 239, "anchor": "only when subagents are unavailable, run a separate fresh pass following the agent's instructions yourself, and disclose the substitution at finish."}
+{"id": "IMP-animate-070", "file": "plugin/skills/motion/reference/animate.md", "line": 241, "anchor": "recapture: repair the named evidence and request a full review"}
+{"id": "IMP-animate-071", "file": "plugin/skills/motion/reference/animate.md", "line": 241, "anchor": "fix: apply the ordered material fixes in one batch"}
+{"id": "IMP-animate-072", "file": "plugin/skills/motion/reference/animate.md", "line": 241, "anchor": "ship: report that word at the scope the reviewer actually checked."}
+{"id": "IMP-animate-073", "file": "plugin/skills/motion/reference/animate.md", "line": 241, "anchor": "Two rounds maximum"}
+{"id": "IMP-animate-074", "file": "plugin/skills/motion/reference/animate.md", "line": 241, "anchor": "never turn a partial or unresolved verdict into a claim of smoothness."}
+{"id": "IMP-animate-075", "file": "plugin/skills/motion/reference/animate.md", "line": 245, "anchor": "The focal motion is specific to the selected world and surface."}
+{"id": "IMP-animate-076", "file": "plugin/skills/motion/reference/animate.md", "line": 246, "anchor": "Every supporting animation explains feedback, state, or relationship."}
+{"id": "IMP-animate-077", "file": "plugin/skills/motion/reference/animate.md", "line": 247, "anchor": "Interruption and repeated use behave correctly."}
+{"id": "IMP-animate-078", "file": "plugin/skills/motion/reference/animate.md", "line": 248, "anchor": "Desktop, mobile, and keyboard paths remain usable."}
+{"id": "IMP-animate-079", "file": "plugin/skills/motion/reference/animate.md", "line": 249, "anchor": "The prefers-reduced-motion path reduces movement without erasing meaningful feedback or state changes."}
+{"id": "IMP-animate-080", "file": "plugin/skills/motion/reference/animate.md", "line": 250, "anchor": "Expensive effects stay smooth on the target device."}
+{"id": "IMP-animate-081", "file": "plugin/skills/motion/reference/animate.md", "line": 251, "anchor": "Removing an animation would lose meaning or authored character, not merely decoration."}
+{"id": "EMIL-animate-091", "file": "plugin/skills/motion/reference/animate.md", "line": 255, "anchor": "Write the code. Then, in at most a few lines:"}
+{"id": "EMIL-animate-092", "file": "plugin/skills/motion/reference/animate.md", "line": 257, "anchor": "The gate result \u2014 frequency tier and the named purpose."}
+{"id": "EMIL-animate-093", "file": "plugin/skills/motion/reference/animate.md", "line": 258, "anchor": "The ingredients \u2014 tool, properties, curve, duration or spring config, in one line each."}
+{"id": "EMIL-animate-094", "file": "plugin/skills/motion/reference/animate.md", "line": 259, "anchor": "if the result depends on feel you can't judge from code"}
+{"id": "EMIL-animate-095", "file": "plugin/skills/motion/reference/animate.md", "line": 261, "anchor": "Don't pad this into a report. The code is the deliverable."}
+{"id": "EMIL-animate-096", "file": "plugin/skills/motion/reference/animate.md", "line": 265, "anchor": "When feel genuinely can't be settled from code, say so instead of guessing at a value."}
+{"id": "EMIL-emil-design-eng-044", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 15, "anchor": "transition: transform 160ms var(--ease-out);"}
+{"id": "EMIL-animate-099", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 25, "anchor": "No hover gating needed here: :active is a real press on touch."}
+{"id": "EMIL-animate-100", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 35, "anchor": "transform-origin: var(--transform-origin); /* Base UI supplies this */"}
+{"id": "EMIL-animate-103", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 76, "anchor": "The initial delay prevents accidental activation."}
+{"id": "EMIL-animate-104", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 86, "anchor": "transform-origin: center; /* exempt \u2014 not anchored to a trigger */"}
+{"id": "EMIL-animate-105", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 103, "anchor": "Animate the backdrop's opacity alongside it so they read as one surface."}
+{"id": "EMIL-animate-108", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 132, "anchor": "transition: opacity 400ms ease, transform 400ms ease;"}
+{"id": "EMIL-animate-110", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 144, "anchor": "If @starting-style isn't available, fall back to the mount flag:"}
+{"id": "EMIL-animate-112", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 161, "anchor": "height 200ms var(--ease-out),"}
+{"id": "EMIL-animate-113", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 166, "anchor": "Measure the content height in JS (or use a headless primitive that supplies it) rather than animating to auto."}
+{"id": "EMIL-animate-116", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 178, "anchor": "animation: fadeIn 300ms var(--ease-out) forwards;"}
+{"id": "EMIL-animate-118", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 199, "anchor": "For destructive actions where a plain click is too easy to fire by accident."}
+{"id": "EMIL-animate-121", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 223, "anchor": "Timing individual color transitions across a tab list never quite lands. Clip instead."}
+{"id": "EMIL-emil-design-eng-063", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 225, "anchor": "Duplicate the tab list."}
+{"id": "EMIL-animate-122", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 230, "anchor": "transition: clip-path 250ms var(--ease-in-out);"}
+{"id": "EMIL-animate-123", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 240, "anchor": "Marketing surfaces only. Don't do this to functional UI a user visits daily."}
+{"id": "EMIL-animate-124", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 245, "anchor": "transition: clip-path 600ms var(--ease-in-out);"}
+{"id": "EMIL-animate-125", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 253, "anchor": "Trigger with IntersectionObserver, or Motion's useInView with { once: true, margin: \"-100px\" }."}
+{"id": "EMIL-animate-126", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 253, "anchor": "Fire it once \u2014 re-animating on every scroll-by is an interface fighting its reader."}
+{"id": "EMIL-animate-128", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 262, "anchor": "// Dismiss on a flick, not just on distance"}
+{"id": "EMIL-animate-134", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 284, "anchor": "settle with a spring so an interrupted drag keeps its velocity"}
+{"id": "EMIL-animate-135", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 294, "anchor": "When two states overlap visibly during a transition and no amount of easing or duration tuning fixes it, blur the seam:"}
+{"id": "EMIL-animate-136", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 309, "anchor": "Keep it under 20px \u2014 heavy blur is expensive, especially in Safari."}
+{"id": "EMIL-animate-138", "file": "plugin/skills/motion/reference/animate/recipes.md", "line": 320, "anchor": "easing: 'cubic-bezier(0.77, 0, 0.175, 1)'"}
+{"id": "EMIL-choreograph-002", "file": "plugin/skills/motion/reference/choreograph.md", "line": 5, "anchor": "A single animation's easing, duration and origin belong to animate."}
+{"id": "EMIL-choreograph-003", "file": "plugin/skills/motion/reference/choreograph.md", "line": 11, "anchor": "Sequence only when order carries meaning: reading order, cause and effect, or one thing physically arriving before another."}
+{"id": "EMIL-choreograph-004", "file": "plugin/skills/motion/reference/choreograph.md", "line": 11, "anchor": "Good choreography is mostly about cutting moving parts and running the remaining ones in parallel."}
+{"id": "EMIL-choreograph-007", "file": "plugin/skills/motion/reference/choreograph.md", "line": 16, "anchor": "Never stagger on high-frequency or keyboard-triggered UI."}
+{"id": "EMIL-choreograph-010", "file": "plugin/skills/motion/reference/choreograph.md", "line": 18, "anchor": "Choreography never blocks interaction."}
+{"id": "EMIL-choreograph-011", "file": "plugin/skills/motion/reference/choreograph.md", "line": 19, "anchor": "Every sequence must survive interruption."}
+{"id": "EMIL-choreograph-013", "file": "plugin/skills/motion/reference/choreograph.md", "line": 24, "anchor": "List every element that moves in response to the event and give each one a role. Do this before writing any timing"}
+{"id": "EMIL-choreograph-017", "file": "plugin/skills/motion/reference/choreograph.md", "line": 31, "anchor": "Static | Everything else, including containers whose content animates | Doesn't animate"}
+{"id": "EMIL-choreograph-018", "file": "plugin/skills/motion/reference/choreograph.md", "line": 33, "anchor": "If more than one element wants to be the lead, the design has a hierarchy problem, and motion can't solve it. Say so."}
+{"id": "EMIL-choreograph-019", "file": "plugin/skills/motion/reference/choreograph.md", "line": 35, "anchor": "Most groups shrink at this step."}
+{"id": "EMIL-choreograph-021", "file": "plugin/skills/motion/reference/choreograph.md", "line": 45, "anchor": "No \u2192 TOGETHER. Order without meaning is just delay."}
+{"id": "EMIL-choreograph-022", "file": "plugin/skills/motion/reference/choreograph.md", "line": 53, "anchor": "When you can't control a child's motion directly (shared layout / layoutId animations, for example), animate the parent and let the children come along."}
+{"id": "EMIL-choreograph-023", "file": "plugin/skills/motion/reference/choreograph.md", "line": 57, "anchor": "An element that leaves must stop taking up space immediately."}
+{"id": "EMIL-choreograph-025", "file": "plugin/skills/motion/reference/choreograph.md", "line": 58, "anchor": "Swapping views in the same container is a crossfade, so the old view exits while the new one enters."}
+{"id": "EMIL-choreograph-026", "file": "plugin/skills/motion/reference/choreograph.md", "line": 59, "anchor": "Sub-animations of one component share a timing family"}
+{"id": "EMIL-choreograph-027", "file": "plugin/skills/motion/reference/choreograph.md", "line": 59, "anchor": "Use MotionConfig (or one shared CSS custom property) to set the family once."}
+{"id": "EMIL-choreograph-028", "file": "plugin/skills/motion/reference/choreograph.md", "line": 63, "anchor": "Product UI: 30\u201380ms between items, with the total under ~300ms."}
+{"id": "EMIL-choreograph-030", "file": "plugin/skills/motion/reference/choreograph.md", "line": 64, "anchor": "A hero or personal site can run 100\u2013150ms steps on 0.5\u20130.6s entrances"}
+{"id": "EMIL-choreograph-032", "file": "plugin/skills/motion/reference/choreograph.md", "line": 65, "anchor": "Group the title and first paragraph into one beat (both at step 0) when they read as one unit."}
+{"id": "EMIL-choreograph-033", "file": "plugin/skills/motion/reference/choreograph.md", "line": 66, "anchor": "Vary the treatment as well as the delay."}
+{"id": "EMIL-choreograph-036", "file": "plugin/skills/motion/reference/choreograph.md", "line": 71, "anchor": "Sequence only when overlap would look wrong:"}
+{"id": "EMIL-choreograph-037", "file": "plugin/skills/motion/reference/choreograph.md", "line": 73, "anchor": "The old content leaves before the new content starts (mode=\"wait\")."}
+{"id": "EMIL-choreograph-040", "file": "plugin/skills/motion/reference/choreograph.md", "line": 77, "anchor": "Make the handoff overlap slightly."}
+{"id": "EMIL-choreograph-041", "file": "plugin/skills/motion/reference/choreograph.md", "line": 81, "anchor": "Each supporting animation hooks onto a specific moment of the lead: its start, its impact, or its settle."}
+{"id": "EMIL-choreograph-042", "file": "plugin/skills/motion/reference/choreograph.md", "line": 83, "anchor": "Sync to the cause, not to the trigger that came before it."}
+{"id": "EMIL-choreograph-046", "file": "plugin/skills/motion/reference/choreograph.md", "line": 91, "anchor": "(clamp(0.15s, \u0394height / 500, 0.27s))"}
+{"id": "EMIL-choreograph-048", "file": "plugin/skills/motion/reference/choreograph.md", "line": 93, "anchor": "When there's a small, finite number of states, hardcode the values per transition."}
+{"id": "EMIL-choreograph-049", "file": "plugin/skills/motion/reference/choreograph.md", "line": 97, "anchor": "Direction follows the user's mental model. Forward moves content to the left"}
+{"id": "EMIL-choreograph-050", "file": "plugin/skills/motion/reference/choreograph.md", "line": 97, "anchor": "Content switching between sibling menus enters from the side of the trigger the user came from."}
+{"id": "EMIL-choreograph-052", "file": "plugin/skills/motion/reference/choreograph.md", "line": 99, "anchor": "Exits are simultaneous, shorter and simpler. Don't reverse-stagger items out when something closes."}
+{"id": "EMIL-choreograph-B005", "file": "plugin/skills/motion/reference/choreograph.md", "line": 104, "anchor": "A sequence has more states than a single animation. Test each of these:"}
+{"id": "EMIL-choreograph-055", "file": "plugin/skills/motion/reference/choreograph.md", "line": 107, "anchor": "starts only after *all* reset animations finish (await Promise.all(...))"}
+{"id": "EMIL-choreograph-056", "file": "plugin/skills/motion/reference/choreograph.md", "line": 108, "anchor": "Rapid view switching with AnimatePresence can leave two children mounted. Check it explicitly, and make sure each child has a stable, unique key."}
+{"id": "EMIL-choreograph-058", "file": "plugin/skills/motion/reference/choreograph.md", "line": 112, "anchor": "It stops while the user is interacting, and resumes only after the interaction's reset has finished."}
+{"id": "EMIL-choreograph-059", "file": "plugin/skills/motion/reference/choreograph.md", "line": 116, "anchor": "Collapse the choreography; don't just shorten it."}
+{"id": "EMIL-choreograph-060", "file": "plugin/skills/motion/reference/choreograph.md", "line": 116, "anchor": "If the sequence *is* the explanation (a step-by-step illustration), jump between its frames instead of animating between them."}
+{"id": "EMIL-choreograph-062", "file": "plugin/skills/motion/reference/choreograph.md", "line": 122, "anchor": "a per-item --delay custom property with shrinking gaps, on a keyframe with animation-fill-mode: both"}
+{"id": "EMIL-choreograph-063", "file": "plugin/skills/motion/reference/choreograph.md", "line": 123, "anchor": "variants with delayChildren: stagger(...) on the parent."}
+{"id": "EMIL-choreograph-064", "file": "plugin/skills/motion/reference/choreograph.md", "line": 124, "anchor": "use it only when several elements coordinate across several events (hover, click, idle timer) and you need to await completion."}
+{"id": "EMIL-choreograph-065", "file": "plugin/skills/motion/reference/choreograph.md", "line": 128, "anchor": "Inventory. List every element that moves on the event, with file:line."}
+{"id": "EMIL-choreograph-066", "file": "plugin/skills/motion/reference/choreograph.md", "line": 129, "anchor": "Remove the movement from everything that isn't Lead or Support."}
+{"id": "EMIL-choreograph-068", "file": "plugin/skills/motion/reference/choreograph.md", "line": 131, "anchor": "Write the timeline before coding (format below)."}
+{"id": "EMIL-choreograph-069", "file": "plugin/skills/motion/reference/choreograph.md", "line": 133, "anchor": "Record the interaction and step through it frame by frame."}
+{"id": "EMIL-choreograph-070", "file": "plugin/skills/motion/reference/choreograph.md", "line": 133, "anchor": "If you'd skip it, cut it."}
+{"id": "EMIL-choreograph-071", "file": "plugin/skills/motion/reference/choreograph.md", "line": 139, "anchor": "One row per moving element, in start order:"}
+{"id": "EMIL-choreograph-072", "file": "plugin/skills/motion/reference/choreograph.md", "line": 151, "anchor": "List up to 5 elements you deliberately removed motion from, each with its reason"}
+{"id": "EMIL-choreograph-073", "file": "plugin/skills/motion/reference/choreograph.md", "line": 155, "anchor": "Name the specific moment to scrub on a recording."}
+{"id": "EMIL-choreograph-074", "file": "plugin/skills/motion/reference/choreograph.md", "line": 159, "anchor": "Talk in relationships and moments"}
+{"id": "EMIL-choreograph-075", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 3, "anchor": "The values are starting points, so tune them on a recording."}
+{"id": "EMIL-choreograph-076", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 7, "anchor": "Each element carries its own delay in a custom property, so you don't need one class per item."}
+{"id": "EMIL-choreograph-077", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 20, "anchor": "animation: enter 0.6s ease both;"}
+{"id": "EMIL-choreograph-079", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 42, "anchor": "both is required. backwards applies the first keyframe during the delay"}
+{"id": "EMIL-choreograph-B001", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 43, "anchor": "Omitting to makes the keyframe animate to the element's own styles."}
+{"id": "EMIL-choreograph-082", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 63, "anchor": "ease: [0.23, 1, 0.32, 1] }"}
+{"id": "EMIL-choreograph-083", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 63, "anchor": "ease: [0.23, 1, 0.32, 1] }"}
+{"id": "EMIL-choreograph-084", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 73, "anchor": "transition: { duration: 0.3 }"}
+{"id": "EMIL-choreograph-085", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 84, "anchor": "Each role gets its own variant (distance, duration). The stagger only sets *when* each one starts."}
+{"id": "EMIL-choreograph-088", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 91, "anchor": "Siblings close the gap *while* the removed item fades, not after."}
+{"id": "EMIL-choreograph-092", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 137, "anchor": "transition={{ duration: 0.27, ease: [0.25, 1, 0.5, 1] }}"}
+{"id": "EMIL-choreograph-093", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 144, "anchor": "initial={{ opacity: 0, scale: 0.96 }}"}
+{"id": "EMIL-choreograph-094", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 156, "anchor": "the content uses a lighter curve from the same family, so the swap stays visible without falling out of sync."}
+{"id": "EMIL-choreograph-095", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 157, "anchor": "key on the child is what tells AnimatePresence a view left."}
+{"id": "EMIL-choreograph-096", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 158, "anchor": "bring that component's own open duration in line with this one"}
+{"id": "EMIL-choreograph-097", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 167, "anchor": "initial: (d: number) => ({ x: ${110 * d}%, opacity: 0 }),"}
+{"id": "EMIL-choreograph-098", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 172, "anchor": "transition={{ type: \"spring\", duration: 0.5, bounce: 0 }}"}
+{"id": "EMIL-choreograph-099", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 185, "anchor": "Back / Continue follow the height change"}
+{"id": "EMIL-choreograph-101", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 191, "anchor": "For small containers or similar views, swap the 110% slide for a crossfade with an 8px shift and a light blur."}
+{"id": "EMIL-choreograph-102", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 197, "anchor": "animation: draw 0.6s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;"}
+{"id": "EMIL-choreograph-104", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 214, "anchor": "mode=\"wait\" is the safe default when a container changes width *and* height between dense views."}
+{"id": "EMIL-choreograph-105", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 216, "anchor": "Render the active view twice."}
+{"id": "EMIL-choreograph-106", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 217, "anchor": "Scale it up if the next state is larger and down if it's smaller"}
+{"id": "EMIL-choreograph-108", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 222, "anchor": "You can't customize the path a layoutId animation takes, but you can move the container it lands in."}
+{"id": "EMIL-choreograph-109", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 227, "anchor": "transition={{ delay: 0.13, duration: 0.3, ease: [0.23, 1, 0.32, 1] }}"}
+{"id": "EMIL-choreograph-117", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 286, "anchor": "Target elements with data-animate selectors inside scope instead of keeping a ref per element."}
+{"id": "EMIL-choreograph-118", "file": "plugin/skills/motion/reference/choreograph/recipes.md", "line": 287, "anchor": "Await Promise.all when the durations differ."}
+{"id": "EMIL-find-animation-opportunities-003", "file": "plugin/skills/motion/reference/find.md", "line": 5, "anchor": "it does not review existing animations (that's review), audit and plan fixes for them (that's improve)"}
+{"id": "EMIL-find-animation-opportunities-004", "file": "plugin/skills/motion/reference/find.md", "line": 11, "anchor": "Expect to reject most candidates. A short list of high-conviction opportunities beats a long wishlist."}
+{"id": "EMIL-find-animation-opportunities-006", "file": "plugin/skills/motion/reference/find.md", "line": 15, "anchor": "hand it off (e.g. /ui:motion improve plan <description>"}
+{"id": "EMIL-find-animation-opportunities-007", "file": "plugin/skills/motion/reference/find.md", "line": 16, "anchor": "Every suggestion must pass the full Gate below."}
+{"id": "EMIL-find-animation-opportunities-008", "file": "plugin/skills/motion/reference/find.md", "line": 17, "anchor": "Cap the output."}
+{"id": "EMIL-find-animation-opportunities-010", "file": "plugin/skills/motion/reference/find.md", "line": 22, "anchor": "Every candidate must survive all four questions, in order. Record the answer \u2014 it goes in the report."}
+{"id": "EMIL-find-animation-opportunities-013", "file": "plugin/skills/motion/reference/find.md", "line": 30, "anchor": "Occasional (modals, drawers, toasts, settings) | Eligible \u2014 standard animation"}
+{"id": "EMIL-find-animation-opportunities-022", "file": "plugin/skills/motion/reference/find.md", "line": 46, "anchor": "If you can't name the purpose in one of these words, reject the candidate."}
+{"id": "EMIL-find-animation-opportunities-023", "file": "plugin/skills/motion/reference/find.md", "line": 50, "anchor": "The suggestion must work within the standard budgets"}
+{"id": "EMIL-find-animation-opportunities-028", "file": "plugin/skills/motion/reference/find.md", "line": 60, "anchor": "it fails the gate"}
+{"id": "EMIL-find-animation-opportunities-029", "file": "plugin/skills/motion/reference/find.md", "line": 64, "anchor": "Decoration on functional, information-dense UI hinders."}
+{"id": "EMIL-find-animation-opportunities-031", "file": "plugin/skills/motion/reference/find.md", "line": 68, "anchor": "Sweep for these seams"}
+{"id": "EMIL-remove-animations-032", "file": "plugin/skills/motion/reference/find.md", "line": 68, "anchor": "Sweep for these"}
+{"id": "EMIL-find-animation-opportunities-033", "file": "plugin/skills/motion/reference/find.md", "line": 72, "anchor": "Destructive actions confirmed with a plain click where a hold-to-confirm fill would prevent slips"}
+{"id": "EMIL-find-animation-opportunities-034", "file": "plugin/skills/motion/reference/find.md", "line": 75, "anchor": "Content that swaps, appears, or vanishes instantly"}
+{"id": "EMIL-find-animation-opportunities-035", "file": "plugin/skills/motion/reference/find.md", "line": 76, "anchor": "Accordions/collapses that snap open \u2192 height + opacity transition"}
+{"id": "EMIL-find-animation-opportunities-036", "file": "plugin/skills/motion/reference/find.md", "line": 77, "anchor": "List items added/removed with no bridge"}
+{"id": "EMIL-find-animation-opportunities-037", "file": "plugin/skills/motion/reference/find.md", "line": 80, "anchor": "Panels, popovers, menus that appear with no connection to their trigger"}
+{"id": "EMIL-find-animation-opportunities-040", "file": "plugin/skills/motion/reference/find.md", "line": 89, "anchor": "Rare, high-emotion moments rendered flat"}
+{"id": "EMIL-improve-animations-113", "file": "plugin/skills/motion/reference/find.md", "line": 89, "anchor": "Rare, high-emotion moments"}
+{"id": "EMIL-find-animation-opportunities-041", "file": "plugin/skills/motion/reference/find.md", "line": 91, "anchor": "Useful sweeps: grep for conditional renders with no transition"}
+{"id": "EMIL-find-animation-opportunities-042", "file": "plugin/skills/motion/reference/find.md", "line": 95, "anchor": "Recon."}
+{"id": "EMIL-remove-animations-061", "file": "plugin/skills/motion/reference/find.md", "line": 95, "anchor": "Recon."}
+{"id": "EMIL-find-animation-opportunities-043", "file": "plugin/skills/motion/reference/find.md", "line": 96, "anchor": "Sweep the hunt list above."}
+{"id": "EMIL-find-animation-opportunities-045", "file": "plugin/skills/motion/reference/find.md", "line": 98, "anchor": "Report in the format below. If nothing survives, say so plainly"}
+{"id": "EMIL-remove-animations-068", "file": "plugin/skills/motion/reference/find.md", "line": 98, "anchor": "Report in the format below."}
+{"id": "EMIL-find-animation-opportunities-046", "file": "plugin/skills/motion/reference/find.md", "line": 104, "anchor": "One row per surviving suggestion, ordered by leverage:"}
+{"id": "EMIL-find-animation-opportunities-047", "file": "plugin/skills/motion/reference/find.md", "line": 106, "anchor": "# | Location | Today | Purpose | Frequency | Suggested motion"}
+{"id": "EMIL-find-animation-opportunities-048", "file": "plugin/skills/motion/reference/find.md", "line": 111, "anchor": "Every \"Suggested motion\" cell carries exact values \u2014 the curve, the duration, the properties"}
+{"id": "EMIL-find-animation-opportunities-051", "file": "plugin/skills/motion/reference/find.md", "line": 111, "anchor": "include reduced-motion handling (gentler, not zero)"}
+{"id": "EMIL-find-animation-opportunities-053", "file": "plugin/skills/motion/reference/find.md", "line": 115, "anchor": "List up to 5 places you considered and deliberately did not suggest, each with the gate question that killed it."}
+{"id": "EMIL-find-animation-opportunities-054", "file": "plugin/skills/motion/reference/find.md", "line": 124, "anchor": "One short paragraph: how much motion this interface actually needs"}
+{"id": "EMIL-find-animation-opportunities-055", "file": "plugin/skills/motion/reference/find.md", "line": 124, "anchor": "close by pointing at the handoff: /ui:motion improve plan <suggestion>"}
+{"id": "EMIL-remove-animations-074", "file": "plugin/skills/motion/reference/find.md", "line": 128, "anchor": "When feel can't be judged from code alone, say so instead of guessing."}
+{"id": "EMIL-gestures-002", "file": "plugin/skills/motion/reference/gestures.md", "line": 9, "anchor": "If the project already uses another drawer library, such as Vaul, keep it."}
+{"id": "EMIL-gestures-003", "file": "plugin/skills/motion/reference/gestures.md", "line": 9, "anchor": "Build the gesture yourself only when no library covers the interaction"}
+{"id": "EMIL-gestures-004", "file": "plugin/skills/motion/reference/gestures.md", "line": 9, "anchor": "when unsure, use the design skill's component-library guidance."}
+{"id": "EMIL-gestures-005", "file": "plugin/skills/motion/reference/gestures.md", "line": 13, "anchor": "Walk this split for any gesture you build."}
+{"id": "EMIL-gestures-006", "file": "plugin/skills/motion/reference/gestures.md", "line": 17, "anchor": "TRACK phase: position maps 1:1 to the pointer."}
+{"id": "EMIL-gestures-007", "file": "plugin/skills/motion/reference/gestures.md", "line": 18, "anchor": "No easing. No duration. No spring."}
+{"id": "EMIL-gestures-008", "file": "plugin/skills/motion/reference/gestures.md", "line": 19, "anchor": "RELEASE phase: physics finishes the motion."}
+{"id": "EMIL-gestures-009", "file": "plugin/skills/motion/reference/gestures.md", "line": 21, "anchor": "Never a keyframe."}
+{"id": "EMIL-gestures-010", "file": "plugin/skills/motion/reference/gestures.md", "line": 26, "anchor": "1:1 means 1:1."}
+{"id": "EMIL-gestures-014", "file": "plugin/skills/motion/reference/gestures.md", "line": 29, "anchor": "Rubber-band at the edges."}
+{"id": "EMIL-gestures-016", "file": "plugin/skills/motion/reference/gestures.md", "line": 34, "anchor": "Dismiss on distance OR velocity."}
+{"id": "EMIL-gestures-017", "file": "plugin/skills/motion/reference/gestures.md", "line": 35, "anchor": "Bounce belongs only at the end of a drag."}
+{"id": "EMIL-gestures-018", "file": "plugin/skills/motion/reference/gestures.md", "line": 35, "anchor": "Keep bounce at 0.1\u20130.3, and remember bounce scales inversely with element size"}
+{"id": "EMIL-gestures-019", "file": "plugin/skills/motion/reference/gestures.md", "line": 36, "anchor": "Snap-back is fast."}
+{"id": "EMIL-gestures-020", "file": "plugin/skills/motion/reference/gestures.md", "line": 40, "anchor": "The user must be able to catch a sheet mid-close and drag it back."}
+{"id": "EMIL-gestures-021", "file": "plugin/skills/motion/reference/gestures.md", "line": 40, "anchor": "Never use a keyframe animation on anything a gesture can touch."}
+{"id": "EMIL-gestures-022", "file": "plugin/skills/motion/reference/gestures.md", "line": 44, "anchor": "Derive these from drag progress, don't animate them separately"}
+{"id": "EMIL-gestures-023", "file": "plugin/skills/motion/reference/gestures.md", "line": 65, "anchor": "info.velocity.y > 500"}
+{"id": "EMIL-gestures-024", "file": "plugin/skills/motion/reference/gestures.md", "line": 71, "anchor": "disable it when the element should stop where the finger stops"}
+{"id": "EMIL-gestures-026", "file": "plugin/skills/motion/reference/gestures.md", "line": 77, "anchor": "A small floating drawer (not touching the screen edge) should override to ~200ms"}
+{"id": "EMIL-gestures-027", "file": "plugin/skills/motion/reference/gestures.md", "line": 79, "anchor": ".DrawerPopup { transition: transform 0.2s cubic-bezier(0.165, 0.84, 0.44, 1); }"}
+{"id": "EMIL-gestures-029", "file": "plugin/skills/motion/reference/gestures.md", "line": 83, "anchor": "No transition while the finger is down."}
+{"id": "EMIL-gestures-030", "file": "plugin/skills/motion/reference/gestures.md", "line": 85, "anchor": "Mark interactive children with data-base-ui-swipe-ignore"}
+{"id": "EMIL-gestures-031", "file": "plugin/skills/motion/reference/gestures.md", "line": 89, "anchor": "An element dismisses in the direction it entered."}
+{"id": "EMIL-gestures-032", "file": "plugin/skills/motion/reference/gestures.md", "line": 93, "anchor": "use linear during the hold"}
+{"id": "EMIL-gestures-033", "file": "plugin/skills/motion/reference/gestures.md", "line": 93, "anchor": "On release before completion, snap back fast with ease-out."}
+{"id": "EMIL-gestures-034", "file": "plugin/skills/motion/reference/gestures.md", "line": 93, "anchor": "Symmetric timing here is a bug."}
+{"id": "EMIL-gestures-035", "file": "plugin/skills/motion/reference/gestures.md", "line": 97, "anchor": "Run through this for every gesture you ship:"}
+{"id": "EMIL-gestures-036", "file": "plugin/skills/motion/reference/gestures.md", "line": 99, "anchor": "Test on a real phone"}
+{"id": "EMIL-gestures-037", "file": "plugin/skills/motion/reference/gestures.md", "line": 100, "anchor": "Hit targets \u2265 44\u00d744px."}
+{"id": "EMIL-gestures-039", "file": "plugin/skills/motion/reference/gestures.md", "line": 101, "anchor": "touch-action on the drag axis"}
+{"id": "EMIL-gestures-041", "file": "plugin/skills/motion/reference/gestures.md", "line": 106, "anchor": "Tracking is direct manipulation \u2014 the user is producing the motion \u2014 so it stays."}
+{"id": "EMIL-gestures-042", "file": "plugin/skills/motion/reference/gestures.md", "line": 106, "anchor": "On release under prefers-reduced-motion, settle with a short opacity/position change instead of a bouncy spring."}
+{"id": "EMIL-gestures-043", "file": "plugin/skills/motion/reference/gestures.md", "line": 110, "anchor": "A \"weird\" spring is usually fixed by increasing damping."}
+{"id": "EMIL-gestures-044", "file": "plugin/skills/motion/reference/gestures.md", "line": 110, "anchor": "A gesture that stutters is a performance problem"}
+{"id": "EMIL-gestures-045", "file": "plugin/skills/motion/reference/gestures.md", "line": 110, "anchor": "To diagnose a feeling you can't name, record the gesture and scrub it frame by frame."}
+{"id": "EMIL-improve-animations-002", "file": "plugin/skills/motion/reference/improve.md", "line": 7, "anchor": "it does not review a single diff (that's review)"}
+{"id": "EMIL-improve-animations-003", "file": "plugin/skills/motion/reference/improve.md", "line": 15, "anchor": "Load them when you audit and when you write plans."}
+{"id": "EMIL-improve-animations-005", "file": "plugin/skills/motion/reference/improve.md", "line": 19, "anchor": "the only files you create or edit live under .design/plans/motion/"}
+{"id": "EMIL-improve-animations-006", "file": "plugin/skills/motion/reference/improve.md", "line": 19, "anchor": "if asked to \"just fix it\", decline and point to /ui:motion improve execute <plan>"}
+{"id": "EMIL-improve-animations-007", "file": "plugin/skills/motion/reference/improve.md", "line": 19, "anchor": "execute <plan> is the one exception: it delegates the edit to a subagent in an isolated worktree; you never edit source yourself."}
+{"id": "EMIL-improve-animations-010", "file": "plugin/skills/motion/reference/improve.md", "line": 21, "anchor": "inline the exact cubic-bezier, the exact duration, the exact file path and code excerpt"}
+{"id": "EMIL-improve-animations-012", "file": "plugin/skills/motion/reference/improve.md", "line": 23, "anchor": "Don't re-litigate settled decisions."}
+{"id": "EMIL-improve-animations-013", "file": "plugin/skills/motion/reference/improve.md", "line": 29, "anchor": "Map the motion surface before judging it:"}
+{"id": "EMIL-improve-animations-014", "file": "plugin/skills/motion/reference/improve.md", "line": 31, "anchor": "Stack: framework, motion libraries"}
+{"id": "EMIL-improve-animations-015", "file": "plugin/skills/motion/reference/improve.md", "line": 32, "anchor": "Where motion lives"}
+{"id": "EMIL-improve-animations-016", "file": "plugin/skills/motion/reference/improve.md", "line": 33, "anchor": "plans must extend these, not invent parallel ones"}
+{"id": "EMIL-improve-animations-017", "file": "plugin/skills/motion/reference/improve.md", "line": 34, "anchor": "Personality: is this a playful consumer app or a crisp dashboard?"}
+{"id": "EMIL-improve-animations-019", "file": "plugin/skills/motion/reference/improve.md", "line": 37, "anchor": "Useful sweeps: grep for transition, animation, @keyframes"}
+{"id": "EMIL-remove-animations-047", "file": "plugin/skills/motion/reference/improve.md", "line": 37, "anchor": "Useful sweeps: grep for transition"}
+{"id": "EMIL-improve-animations-020", "file": "plugin/skills/motion/reference/improve.md", "line": 39, "anchor": "Completion criterion: stack, motion locations, tokens, personality, and a frequency tier for every animated surface are recorded."}
+{"id": "EMIL-improve-animations-018", "file": "plugin/skills/motion/reference/improve.md", "line": 54, "anchor": "Frequency map"}
+{"id": "EMIL-improve-animations-022", "file": "plugin/skills/motion/reference/improve.md", "line": 54, "anchor": "you can split the audit across read-only subagents, by category or by app area"}
+{"id": "EMIL-improve-animations-023", "file": "plugin/skills/motion/reference/improve.md", "line": 54, "anchor": "give each one the absolute path to the audit reference and its section heading"}
+{"id": "EMIL-improve-animations-024", "file": "plugin/skills/motion/reference/improve.md", "line": 54, "anchor": "Ask for findings only (file:line + evidence, no fixes)"}
+{"id": "EMIL-improve-animations-025", "file": "plugin/skills/motion/reference/improve.md", "line": 56, "anchor": "Depth follows effort level (default standard):"}
+{"id": "EMIL-improve-animations-026", "file": "plugin/skills/motion/reference/improve.md", "line": 60, "anchor": "quick | high-traffic components only | every finding"}
+{"id": "EMIL-improve-animations-027", "file": "plugin/skills/motion/reference/improve.md", "line": 61, "anchor": "standard | All interactive UI | Full table"}
+{"id": "EMIL-improve-animations-028", "file": "plugin/skills/motion/reference/improve.md", "line": 62, "anchor": "deep | Whole repo incl. marketing pages | Full table + LOW polish items"}
+{"id": "EMIL-improve-animations-029", "file": "plugin/skills/motion/reference/improve.md", "line": 64, "anchor": "every category in scope returned findings or was explicitly cleared"}
+{"id": "EMIL-improve-animations-030", "file": "plugin/skills/motion/reference/improve.md", "line": 68, "anchor": "check each finding against the code at its file:line before it goes in the table"}
+{"id": "EMIL-improve-animations-031", "file": "plugin/skills/motion/reference/improve.md", "line": 68, "anchor": "Reject anything that is by-design, mis-attributed, duplicated, or exempt"}
+{"id": "EMIL-improve-animations-032", "file": "plugin/skills/motion/reference/improve.md", "line": 70, "anchor": "Present vetted findings as one table, ordered by leverage (impact \u00f7 effort):"}
+{"id": "EMIL-improve-animations-033", "file": "plugin/skills/motion/reference/improve.md", "line": 72, "anchor": "| id | p | tag | category | where"}
+{"id": "EMIL-improve-animations-034", "file": "plugin/skills/motion/reference/improve.md", "line": 75, "anchor": "HIGH = feel-breaking"}
+{"id": "EMIL-improve-animations-035", "file": "plugin/skills/motion/reference/improve.md", "line": 75, "anchor": "MEDIUM = noticeably off"}
+{"id": "EMIL-improve-animations-036", "file": "plugin/skills/motion/reference/improve.md", "line": 75, "anchor": "LOW = polish"}
+{"id": "EMIL-improve-animations-038", "file": "plugin/skills/motion/reference/improve.md", "line": 79, "anchor": "stop and wait for the user to select which findings become plans"}
+{"id": "EMIL-improve-animations-039", "file": "plugin/skills/motion/reference/improve.md", "line": 79, "anchor": "If running non-interactively, default to the top 3\u20135 by leverage."}
+{"id": "EMIL-improve-animations-040", "file": "plugin/skills/motion/reference/improve.md", "line": 83, "anchor": "one plan per selected finding, using [plan template](improve/plan-template.md)"}
+{"id": "EMIL-improve-animations-042", "file": "plugin/skills/motion/reference/improve.md", "line": 85, "anchor": "Write for the weakest executor"}
+{"id": "EMIL-improve-animations-043", "file": "plugin/skills/motion/reference/improve.md", "line": 85, "anchor": "the exact target values (cubic-beziers, durations, spring configs \u2014 pulled from the audit reference, never approximated)"}
+{"id": "EMIL-improve-animations-044", "file": "plugin/skills/motion/reference/improve.md", "line": 85, "anchor": "how to *feel-check* the result (slow motion, frame-by-frame, real device for gestures)"}
+{"id": "EMIL-improve-animations-045", "file": "plugin/skills/motion/reference/improve.md", "line": 87, "anchor": "creating or updating README.md in the plan directory"}
+{"id": "EMIL-improve-animations-046", "file": "plugin/skills/motion/reference/improve.md", "line": 93, "anchor": "a request with no variant (\"improve the animations\") | Full workflow: recon \u2192 audit all categories \u2192 vet \u2192 confirm \u2192 plans"}
+{"id": "EMIL-improve-animations-047", "file": "plugin/skills/motion/reference/improve.md", "line": 94, "anchor": "quick / deep | Adjust audit effort (see table); composes with a focus"}
+{"id": "EMIL-improve-animations-048", "file": "plugin/skills/motion/reference/improve.md", "line": 95, "anchor": "a category focus (performance, accessibility, easing\u2026) | Recon + audit that category only"}
+{"id": "EMIL-improve-animations-049", "file": "plugin/skills/motion/reference/improve.md", "line": 96, "anchor": "plan <description> | Skip the audit; recon just enough to specify, then write a single plan for the described improvement"}
+{"id": "EMIL-improve-animations-050", "file": "plugin/skills/motion/reference/improve.md", "line": 97, "anchor": "execute <plan> | dispatch an executor subagent to implement the plan in an isolated worktree, then review its diff against [standards](review/standards.md) and render a verdict"}
+{"id": "EMIL-improve-animations-051", "file": "plugin/skills/motion/reference/improve.md", "line": 98, "anchor": "reconcile | Re-check the plan directory against the current code: mark done plans DONE, refresh stale file:line references, retire fixed findings"}
+{"id": "EMIL-improve-animations-052", "file": "plugin/skills/motion/reference/improve.md", "line": 102, "anchor": "State findings plainly with evidence."}
+{"id": "EMIL-improve-animations-054", "file": "plugin/skills/motion/reference/improve.md", "line": 102, "anchor": "Flag uncertainty honestly"}
+{"id": "EMIL-improve-animations-B003", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 5, "anchor": "Purpose & frequency"}
+{"id": "EMIL-improve-animations-056", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 7, "anchor": "Every animation must answer \"why does this animate?\""}
+{"id": "EMIL-improve-animations-057", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 7, "anchor": "\"It looks cool\" on a frequently-seen element is not a purpose."}
+{"id": "EMIL-improve-animations-063", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 16, "anchor": "Hunt for: animations on keyboard-initiated actions"}
+{"id": "EMIL-improve-animations-070", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 28, "anchor": "plans should introduce strong custom curves (as tokens, matching repo conventions)"}
+{"id": "EMIL-improve-animations-079", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 46, "anchor": "Hunt for: ease-in anywhere"}
+{"id": "EMIL-improve-animations-084", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 58, "anchor": "Hunt for: scale(0), pure-fade entrances with no initial transform"}
+{"id": "EMIL-improve-animations-087", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 65, "anchor": "Gesture-driven motion should use springs"}
+{"id": "EMIL-improve-animations-091", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 69, "anchor": "Hunt for: @keyframes on toasts/toggles/rapidly-triggered UI"}
+{"id": "EMIL-improve-animations-094", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 74, "anchor": "transition: all animates unintended properties off-GPU \u2014 always a finding."}
+{"id": "EMIL-improve-animations-098", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 78, "anchor": "Keep transition-time filter: blur() under 20px"}
+{"id": "EMIL-improve-animations-099", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 80, "anchor": "Hunt for: transition: all"}
+{"id": "EMIL-improve-animations-103", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 96, "anchor": "Hunt for: movement with no prefers-reduced-motion handling"}
+{"id": "EMIL-improve-animations-105", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 101, "anchor": "Curves and durations should live as shared tokens."}
+{"id": "EMIL-animate-114", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 102, "anchor": "for group entrances, follow the choreograph command (one entrance per container, non-uniform delays)."}
+{"id": "EMIL-improve-animations-108", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 102, "anchor": "follow the choreograph command"}
+{"id": "EMIL-review-animations-115", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 102, "anchor": "follow the choreograph command"}
+{"id": "EMIL-improve-animations-110", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 105, "anchor": "Hunt for: duplicated near-identical easings/durations"}
+{"id": "EMIL-improve-animations-111", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 111, "anchor": "State changes that teleport (content swaps, layout jumps)"}
+{"id": "EMIL-improve-animations-112", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 112, "anchor": "Spatially-connected UI (a panel that appears from a trigger)"}
+{"id": "EMIL-improve-animations-114", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 114, "anchor": "no hardcoded pixel offsets"}
+{"id": "EMIL-improve-animations-115", "file": "plugin/skills/motion/reference/improve/audit.md", "line": 116, "anchor": "Report at most 4, grounded in actual UX seams you observed \u2014 not a wishlist."}
+{"id": "EMIL-improve-animations-117", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 8, "anchor": "- Status: TODO"}
+{"id": "EMIL-improve-animations-118", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 9, "anchor": "- Commit: <output of git rev-parse --short HEAD when this plan was written>"}
+{"id": "EMIL-improve-animations-119", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 10, "anchor": "- severity: p0 | p1 | p2 | p3, with its tag"}
+{"id": "EMIL-improve-animations-120", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 11, "anchor": "- Category: <audit category>"}
+{"id": "EMIL-improve-animations-121", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 12, "anchor": "- Estimated scope: <n files, rough size>"}
+{"id": "EMIL-improve-animations-122", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 16, "anchor": "What is wrong, where, and why it matters to how the product feels."}
+{"id": "EMIL-improve-animations-123", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 17, "anchor": "include the current code verbatim"}
+{"id": "EMIL-improve-animations-124", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 26, "anchor": "The exact end state. Every value spelled out"}
+{"id": "EMIL-improve-animations-125", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 39, "anchor": "How this codebase already does it, with one exemplar the executor should"}
+{"id": "EMIL-improve-animations-126", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 42, "anchor": "add new curves there"}
+{"id": "EMIL-improve-animations-127", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 47, "anchor": "<One concrete edit per step: file, what changes, resulting code.>"}
+{"id": "EMIL-improve-animations-128", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 52, "anchor": "Do NOT touch <files/components out of scope>."}
+{"id": "EMIL-improve-animations-129", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 53, "anchor": "Do NOT change markup/structure \u2014 motion properties only (unless a step says otherwise)."}
+{"id": "EMIL-improve-animations-130", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 54, "anchor": "Do NOT add new dependencies."}
+{"id": "EMIL-improve-animations-131", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 55, "anchor": "STOP and report instead of improvising"}
+{"id": "EMIL-improve-animations-132", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 59, "anchor": "Mechanical: <exact commands \u2014 typecheck, lint, build \u2014 with expected outcome>."}
+{"id": "EMIL-improve-animations-133", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 60, "anchor": "Feel check: run the UI, trigger <interaction>, and confirm:"}
+{"id": "EMIL-improve-animations-134", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 62, "anchor": "spamming the toggle never restarts the animation from zero"}
+{"id": "EMIL-improve-animations-135", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 63, "anchor": "set playback to 10% (Animations panel)"}
+{"id": "EMIL-improve-animations-136", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 64, "anchor": "Toggle prefers-reduced-motion (Rendering panel) and confirm movement is dropped but opacity feedback remains."}
+{"id": "EMIL-improve-animations-137", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 65, "anchor": "Done when: <machine- or eye-checkable completion criteria>."}
+{"id": "EMIL-improve-animations-138", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 70, "anchor": "One plan per finding."}
+{"id": "EMIL-improve-animations-140", "file": "plugin/skills/motion/reference/improve/plan-template.md", "line": 72, "anchor": "The feel check is not optional."}
+{"id": "EMIL-interrupt-ui-003", "file": "plugin/skills/motion/reference/interrupt.md", "line": 9, "anchor": "Always animate from where the element is right now."}
+{"id": "EMIL-interrupt-ui-004", "file": "plugin/skills/motion/reference/interrupt.md", "line": 10, "anchor": "Never make the user wait for an animation."}
+{"id": "EMIL-interrupt-ui-005", "file": "plugin/skills/motion/reference/interrupt.md", "line": 11, "anchor": "State changes on the click, not when the animation ends."}
+{"id": "EMIL-interrupt-ui-006", "file": "plugin/skills/motion/reference/interrupt.md", "line": 12, "anchor": "Don't remove the animation to fix it, unless it shouldn't exist."}
+{"id": "EMIL-interrupt-ui-007", "file": "plugin/skills/motion/reference/interrupt.md", "line": 13, "anchor": "Only click through demo data, on a local or test environment."}
+{"id": "EMIL-interrupt-ui-008", "file": "plugin/skills/motion/reference/interrupt.md", "line": 19, "anchor": "Find everything that opens, closes, moves, or switches"}
+{"id": "EMIL-interrupt-ui-009", "file": "plugin/skills/motion/reference/interrupt.md", "line": 23, "anchor": "Slow the animations down in DevTools' Animations panel to see the jump, then repeat at full speed."}
+{"id": "EMIL-interrupt-ui-010", "file": "plugin/skills/motion/reference/interrupt.md", "line": 23, "anchor": "interrupt at about 30% and 70% of the duration, and record the element's computed transform and opacity on every frame"}
+{"id": "EMIL-interrupt-ui-011", "file": "plugin/skills/motion/reference/interrupt.md", "line": 25, "anchor": "Close it while it's opening, and open it while it's closing."}
+{"id": "EMIL-interrupt-ui-012", "file": "plugin/skills/motion/reference/interrupt.md", "line": 26, "anchor": "Toggle it five times in a second. It ends in the state of the last click."}
+{"id": "EMIL-interrupt-ui-013", "file": "plugin/skills/motion/reference/interrupt.md", "line": 27, "anchor": "Switch to a third tab before the second has settled."}
+{"id": "EMIL-interrupt-ui-014", "file": "plugin/skills/motion/reference/interrupt.md", "line": 28, "anchor": "Press Escape halfway. It closes, and focus goes back to the trigger."}
+{"id": "EMIL-interrupt-ui-015", "file": "plugin/skills/motion/reference/interrupt.md", "line": 29, "anchor": "Click the page behind it while it's closing. The click goes through."}
+{"id": "EMIL-interrupt-ui-016", "file": "plugin/skills/motion/reference/interrupt.md", "line": 30, "anchor": "Grab a drawer while it's moving, then let go. It follows the finger and keeps its speed."}
+{"id": "EMIL-interrupt-ui-017", "file": "plugin/skills/motion/reference/interrupt.md", "line": 36, "anchor": "A CSS transition between two states, with @starting-style or a data-mounted attribute for the entry"}
+{"id": "EMIL-interrupt-ui-018", "file": "plugin/skills/motion/reference/interrupt.md", "line": 37, "anchor": "Keep the element mounted and change its state"}
+{"id": "EMIL-interrupt-ui-019", "file": "plugin/skills/motion/reference/interrupt.md", "line": 38, "anchor": "Delete the guard"}
+{"id": "EMIL-interrupt-ui-020", "file": "plugin/skills/motion/reference/interrupt.md", "line": 39, "anchor": "mode=\"popLayout\" or \"sync\", so both move at once"}
+{"id": "EMIL-interrupt-ui-021", "file": "plugin/skills/motion/reference/interrupt.md", "line": 40, "anchor": "pointer-events: none as soon as it starts closing"}
+{"id": "EMIL-interrupt-ui-022", "file": "plugin/skills/motion/reference/interrupt.md", "line": 41, "anchor": "Cancel it on every change, and check the current state before unmounting"}
+{"id": "EMIL-interrupt-ui-023", "file": "plugin/skills/motion/reference/interrupt.md", "line": 42, "anchor": "A spring that starts from the current position and velocity"}
+{"id": "EMIL-interrupt-ui-024", "file": "plugin/skills/motion/reference/interrupt.md", "line": 44, "anchor": "Keyframes are fine for what can't be reversed: spinners, marquees, a one-time entrance."}
+{"id": "EMIL-interrupt-ui-025", "file": "plugin/skills/motion/reference/interrupt.md", "line": 46, "anchor": "If the component comes from a library, use its way of doing this first."}
+{"id": "EMIL-interrupt-ui-026", "file": "plugin/skills/motion/reference/interrupt.md", "line": 50, "anchor": "Repeat step 2 for every fix, at full speed and slowed down, with prefers-reduced-motion on and off."}
+{"id": "EMIL-interrupt-ui-027", "file": "plugin/skills/motion/reference/interrupt.md", "line": 50, "anchor": "If you can record video, record the same interruption before and after, in slow motion."}
+{"id": "EMIL-interrupt-ui-028", "file": "plugin/skills/motion/reference/interrupt.md", "line": 54, "anchor": "Where | Interrupted by | What happened | Fix"}
+{"id": "EMIL-interrupt-ui-029", "file": "plugin/skills/motion/reference/interrupt.md", "line": 59, "anchor": "Then list what you tried that didn't break"}
+{"id": "EMIL-animation-performance-002", "file": "plugin/skills/motion/reference/performance.md", "line": 6, "anchor": "It does not pick easing or duration (that's animate)"}
+{"id": "EMIL-animation-performance-003", "file": "plugin/skills/motion/reference/performance.md", "line": 6, "anchor": "The question here is never \"does it look right?\" but \"does each frame finish in time?\"."}
+{"id": "EMIL-animation-performance-004", "file": "plugin/skills/motion/reference/performance.md", "line": 18, "anchor": "The bar is a mid-range phone, and on a 120Hz screen the budget is half what you think."}
+{"id": "EMIL-animation-performance-005", "file": "plugin/skills/motion/reference/performance.md", "line": 19, "anchor": "Sprinkling will-change and calling it fixed. It's the last step, not the first."}
+{"id": "EMIL-animation-performance-006", "file": "plugin/skills/motion/reference/performance.md", "line": 23, "anchor": "transform and opacity by default. Anything else needs a reason."}
+{"id": "EMIL-animation-performance-008", "file": "plugin/skills/motion/reference/performance.md", "line": 24, "anchor": "Name the cause before changing code."}
+{"id": "EMIL-animation-performance-009", "file": "plugin/skills/motion/reference/performance.md", "line": 25, "anchor": "Never conclude \"it's fine\" from a fast machine."}
+{"id": "EMIL-animation-performance-010", "file": "plugin/skills/motion/reference/performance.md", "line": 25, "anchor": "Say which findings you verified from code and which need a recording on a real device."}
+{"id": "EMIL-animation-performance-012", "file": "plugin/skills/motion/reference/performance.md", "line": 27, "anchor": "Don't trade correctness for a best-effort optimization."}
+{"id": "EMIL-animation-performance-019", "file": "plugin/skills/motion/reference/performance.md", "line": 41, "anchor": "Blur transition lags (especially Safari) | Keep animated blur() under 20px"}
+{"id": "EMIL-animation-performance-021", "file": "plugin/skills/motion/reference/performance.md", "line": 43, "anchor": "Element shifts 1px when motion starts or ends | will-change: transform, only once you see it"}
+{"id": "EMIL-animation-performance-022", "file": "plugin/skills/motion/reference/performance.md", "line": 47, "anchor": "On a 120Hz screen, now most phones and many laptops, it's 8ms. Design against the smaller number."}
+{"id": "EMIL-animation-performance-023", "file": "plugin/skills/motion/reference/performance.md", "line": 68, "anchor": "Composite only | transform, opacity | Cheapest."}
+{"id": "EMIL-animation-performance-025", "file": "plugin/skills/motion/reference/performance.md", "line": 70, "anchor": "Layout + paint + composite | width, height, padding, margin, top, left, border-width | Most expensive."}
+{"id": "EMIL-animation-performance-026", "file": "plugin/skills/motion/reference/performance.md", "line": 78, "anchor": "width / height / padding to grow or shrink | scale()"}
+{"id": "EMIL-animation-performance-027", "file": "plugin/skills/motion/reference/performance.md", "line": 79, "anchor": "top / left / margin to move | translate()"}
+{"id": "EMIL-animation-performance-028", "file": "plugin/skills/motion/reference/performance.md", "line": 80, "anchor": "display / visibility swaps | opacity, then visibility: hidden once it ends so it stops taking clicks"}
+{"id": "EMIL-animation-performance-029", "file": "plugin/skills/motion/reference/performance.md", "line": 81, "anchor": "box-shadow | filter: drop-shadow(\u2026)"}
+{"id": "EMIL-animation-performance-B002", "file": "plugin/skills/motion/reference/performance.md", "line": 83, "anchor": "An animated shadow looks harmless but repaints the element every frame."}
+{"id": "EMIL-animation-performance-030", "file": "plugin/skills/motion/reference/performance.md", "line": 87, "anchor": "when scale() gives the look you want (it scales children too and keeps the layout space), only it can't regress on a slower device. Pick it."}
+{"id": "EMIL-animation-performance-031", "file": "plugin/skills/motion/reference/performance.md", "line": 88, "anchor": "Animating a sidebar's margin-left pushes the content beside it on every frame; translateX doesn't."}
+{"id": "EMIL-animation-performance-B005", "file": "plugin/skills/motion/reference/performance.md", "line": 97, "anchor": "Web Animations API (element.animate(), Motion's animate() and motion/react components) | Can be hardware-accelerated"}
+{"id": "EMIL-animation-performance-B006", "file": "plugin/skills/motion/reference/performance.md", "line": 98, "anchor": "CSS transitions and keyframes | Can be hardware-accelerated"}
+{"id": "EMIL-animation-performance-B007", "file": "plugin/skills/motion/reference/performance.md", "line": 100, "anchor": "a JS library that hands off to WAAPI can be accelerated, a rAF loop can't."}
+{"id": "EMIL-animation-performance-032", "file": "plugin/skills/motion/reference/performance.md", "line": 102, "anchor": "Reliably accelerated: transform and opacity. Gaining support: filter, clip-path, background-color."}
+{"id": "EMIL-animation-performance-033", "file": "plugin/skills/motion/reference/performance.md", "line": 104, "anchor": "The pattern to watch for is motion that runs while the page is doing heavy work"}
+{"id": "EMIL-animation-performance-B008", "file": "plugin/skills/motion/reference/performance.md", "line": 106, "anchor": "Motion hands opacity, transform, clip-path and filter to WAAPI, so they can be accelerated."}
+{"id": "EMIL-animation-performance-036", "file": "plugin/skills/motion/reference/performance.md", "line": 115, "anchor": "Percentages are the right call for elements of unknown size"}
+{"id": "EMIL-animation-performance-038", "file": "plugin/skills/motion/reference/performance.md", "line": 126, "anchor": "ref.current.style.transform = translateY(${nextY}px);"}
+{"id": "EMIL-animation-performance-041", "file": "plugin/skills/motion/reference/performance.md", "line": 146, "anchor": "Suspect this whenever a transform animation degrades as content grows."}
+{"id": "EMIL-animation-performance-042", "file": "plugin/skills/motion/reference/performance.md", "line": 148, "anchor": "Keep animated blur under 20px; 2\u20135px is enough to soften a crossfade."}
+{"id": "EMIL-animation-performance-043", "file": "plugin/skills/motion/reference/performance.md", "line": 160, "anchor": "Add it only once you see the shift or measured dropped frames."}
+{"id": "EMIL-animation-performance-044", "file": "plugin/skills/motion/reference/performance.md", "line": 160, "anchor": "Put it on the element that animates, never on * or large containers."}
+{"id": "EMIL-animation-performance-045", "file": "plugin/skills/motion/reference/performance.md", "line": 162, "anchor": "Promote it and keep the layer small; a small layer is cheaper to composite than a full-screen one."}
+{"id": "EMIL-animation-performance-B009", "file": "plugin/skills/motion/reference/performance.md", "line": 166, "anchor": "Main-thread animation only suffers when the page is busy during it, which is rare"}
+{"id": "EMIL-animation-performance-B010", "file": "plugin/skills/motion/reference/performance.md", "line": 168, "anchor": "The question is whether you need those, not whether JS animation is allowed."}
+{"id": "EMIL-animation-performance-046", "file": "plugin/skills/motion/reference/performance.md", "line": 170, "anchor": "CSS for simple motion and anything that plays while the page is busy; Framer Motion for complex, interruptible, gesture-driven motion."}
+{"id": "EMIL-animation-performance-047", "file": "plugin/skills/motion/reference/performance.md", "line": 176, "anchor": "List every animation in scope with its driver and properties:"}
+{"id": "EMIL-animation-performance-048", "file": "plugin/skills/motion/reference/performance.md", "line": 184, "anchor": "Expand transition: all and Motion shorthands into what they actually animate."}
+{"id": "EMIL-animation-performance-049", "file": "plugin/skills/motion/reference/performance.md", "line": 188, "anchor": "Work down this list. It's ordered by how often each one is the cause:"}
+{"id": "EMIL-animation-performance-050", "file": "plugin/skills/motion/reference/performance.md", "line": 190, "anchor": "Anything other than transform/opacity is the first suspect"}
+{"id": "EMIL-animation-performance-B013", "file": "plugin/skills/motion/reference/performance.md", "line": 193, "anchor": "Does it get worse as content grows? An inherited CSS variable, or too many nodes animating at once."}
+{"id": "EMIL-animation-performance-B014", "file": "plugin/skills/motion/reference/performance.md", "line": 194, "anchor": "Is a CSS variable animated at all? Or Motion's x/y/scale on a version before 14.2?"}
+{"id": "EMIL-animation-performance-B015", "file": "plugin/skills/motion/reference/performance.md", "line": 195, "anchor": "Any animated blur() above 20px?"}
+{"id": "EMIL-animation-performance-051", "file": "plugin/skills/motion/reference/performance.md", "line": 196, "anchor": "Now add will-change: transform to the animating element."}
+{"id": "EMIL-animation-performance-052", "file": "plugin/skills/motion/reference/performance.md", "line": 198, "anchor": "Confirm with a recording, not by feel"}
+{"id": "EMIL-animation-performance-053", "file": "plugin/skills/motion/reference/performance.md", "line": 198, "anchor": "Profile on a real mid-range phone over remote debugging."}
+{"id": "EMIL-animation-performance-054", "file": "plugin/skills/motion/reference/performance.md", "line": 202, "anchor": "For each finding:"}
+{"id": "EMIL-animation-performance-055", "file": "plugin/skills/motion/reference/performance.md", "line": 212, "anchor": "Order findings by cost: layout before paint, busy-main-thread before idle."}
+{"id": "IBE-fixing-motion-performance-009", "file": "plugin/skills/motion/reference/performance.md", "line": 216, "anchor": "size, position, flow, grid, flex"}
+{"id": "IBE-fixing-motion-performance-B001", "file": "plugin/skills/motion/reference/performance.md", "line": 216, "anchor": "apply these when adding or changing animations, refactoring janky interactions, implementing scroll-linked motion"}
+{"id": "IBE-fixing-motion-performance-051", "file": "plugin/skills/motion/reference/performance.md", "line": 218, "anchor": "in a review, enforce critical rules first (never patterns, tool boundaries)."}
+{"id": "IBE-fixing-motion-performance-B002", "file": "plugin/skills/motion/reference/performance.md", "line": 218, "anchor": "priority: never patterns, choosing the mechanism and tool boundaries are critical"}
+{"id": "IBE-fixing-motion-performance-011", "file": "plugin/skills/motion/reference/performance.md", "line": 221, "anchor": "- do not animate layout continuously on large or meaningful surfaces"}
+{"id": "IBE-fixing-motion-performance-013", "file": "plugin/skills/motion/reference/performance.md", "line": 222, "anchor": "- no requestanimationframe loops without a stop condition"}
+{"id": "IBE-fixing-motion-performance-014", "file": "plugin/skills/motion/reference/performance.md", "line": 223, "anchor": "- do not mix multiple animation systems that each measure or mutate layout"}
+{"id": "IMP-optimize-042", "file": "plugin/skills/motion/reference/performance.md", "line": 224, "anchor": "drive js animation with requestanimationframe"}
+{"id": "IMP-optimize-045", "file": "plugin/skills/motion/reference/performance.md", "line": 224, "anchor": "avoid long-running javascript during animations"}
+{"id": "IBE-fixing-motion-performance-017", "file": "plugin/skills/motion/reference/performance.md", "line": 227, "anchor": "- paint or layout animation is acceptable only on small, isolated surfaces"}
+{"id": "IBE-fixing-motion-performance-018", "file": "plugin/skills/motion/reference/performance.md", "line": 228, "anchor": "- one-shot effects are acceptable more often than continuous motion"}
+{"id": "IBE-fixing-motion-performance-019", "file": "plugin/skills/motion/reference/performance.md", "line": 229, "anchor": "- prefer downgrading technique over removing motion entirely"}
+{"id": "IBE-fixing-motion-performance-023", "file": "plugin/skills/motion/reference/performance.md", "line": 230, "anchor": "- prefer flip-style transitions for layout-like effects"}
+{"id": "IBE-fixing-motion-performance-025", "file": "plugin/skills/motion/reference/performance.md", "line": 233, "anchor": "- prefer scroll or view timelines for scroll-linked motion when available"}
+{"id": "IBE-fixing-motion-performance-029", "file": "plugin/skills/motion/reference/performance.md", "line": 234, "anchor": "- scroll-linked motion must not trigger continuous layout or paint on large surfaces"}
+{"id": "IBE-fixing-motion-performance-031", "file": "plugin/skills/motion/reference/performance.md", "line": 237, "anchor": "- do not animate paint-heavy properties on large containers"}
+{"id": "IBE-fixing-motion-performance-032", "file": "plugin/skills/motion/reference/performance.md", "line": 238, "anchor": "- do not animate css variables for transform, opacity, or position"}
+{"id": "IBE-fixing-motion-performance-034", "file": "plugin/skills/motion/reference/performance.md", "line": 239, "anchor": "- scope animated css variables locally and avoid inheritance"}
+{"id": "IBE-fixing-motion-performance-035", "file": "plugin/skills/motion/reference/performance.md", "line": 242, "anchor": "- compositor motion requires layer promotion, never assume it"}
+{"id": "IBE-fixing-motion-performance-038", "file": "plugin/skills/motion/reference/performance.md", "line": 243, "anchor": "- validate layer behavior with tooling when performance matters"}
+{"id": "IBE-fixing-motion-performance-040", "file": "plugin/skills/motion/reference/performance.md", "line": 246, "anchor": "- use blur only for short, one-time effects"}
+{"id": "IBE-fixing-motion-performance-041", "file": "plugin/skills/motion/reference/performance.md", "line": 247, "anchor": "- never animate blur continuously"}
+{"id": "IBE-fixing-motion-performance-043", "file": "plugin/skills/motion/reference/performance.md", "line": 248, "anchor": "- prefer opacity and translate before blur"}
+{"id": "IBE-fixing-motion-performance-044", "file": "plugin/skills/motion/reference/performance.md", "line": 251, "anchor": "use view transitions for navigation-level changes and occasional in-page continuity"}
+{"id": "IBE-fixing-motion-performance-045", "file": "plugin/skills/motion/reference/performance.md", "line": 252, "anchor": "- avoid view transitions for interaction-heavy ui"}
+{"id": "IBE-fixing-motion-performance-046", "file": "plugin/skills/motion/reference/performance.md", "line": 253, "anchor": "- avoid view transitions when interruption or cancellation is required"}
+{"id": "IBE-fixing-motion-performance-047", "file": "plugin/skills/motion/reference/performance.md", "line": 254, "anchor": "- treat size changes as potentially layout-triggering"}
+{"id": "IBE-fixing-motion-performance-048", "file": "plugin/skills/motion/reference/performance.md", "line": 257, "anchor": "- do not migrate or rewrite animation libraries unless explicitly requested"}
+{"id": "IBE-fixing-motion-performance-049", "file": "plugin/skills/motion/reference/performance.md", "line": 258, "anchor": "- apply these rules within the existing animation system"}
+{"id": "IBE-fixing-motion-performance-050", "file": "plugin/skills/motion/reference/performance.md", "line": 259, "anchor": "- never partially migrate apis or mix styles within the same component"}
+{"id": "IBE-fixing-motion-performance-053", "file": "plugin/skills/motion/reference/performance.md", "line": 261, "anchor": "for any non-default choice, state the constraint that justifies it"}
+{"id": "IBE-fixing-motion-performance-054", "file": "plugin/skills/motion/reference/performance.md", "line": 261, "anchor": "when reviewing, prefer actionable notes and concrete alternatives over theory."}
+{"id": "EMIL-apple-design-016", "file": "plugin/skills/motion/reference/principles.md", "line": 8, "anchor": "use springs for anything a user can touch. specify springs"}
+{"id": "EMIL-apple-design-017", "file": "plugin/skills/motion/reference/principles.md", "line": 8, "anchor": "specify springs by damping ratio and response, not mass/stiffness/damping"}
+{"id": "EMIL-apple-design-B002", "file": "plugin/skills/motion/reference/principles.md", "line": 11, "anchor": "its settle time emerges from the parameters."}
+{"id": "EMIL-apple-design-018", "file": "plugin/skills/motion/reference/principles.md", "line": 13, "anchor": "start most ui springs at damping 1.0 (critically damped, no bounce)"}
+{"id": "EMIL-apple-design-B004", "file": "plugin/skills/motion/reference/principles.md", "line": 13, "anchor": "default ui spring damping 1.0, response 0.3\u20130.4"}
+{"id": "EMIL-apple-design-020", "file": "plugin/skills/motion/reference/principles.md", "line": 17, "anchor": "| move / reposition | 1.0 | 0.4 |"}
+{"id": "EMIL-apple-design-021", "file": "plugin/skills/motion/reference/principles.md", "line": 18, "anchor": "rotation | 0.8 | 0.4"}
+{"id": "EMIL-apple-design-022", "file": "plugin/skills/motion/reference/principles.md", "line": 19, "anchor": "drawer / sheet | 0.8 | 0.3"}
+{"id": "EMIL-apple-design-023", "file": "plugin/skills/motion/reference/principles.md", "line": 21, "anchor": "in motion, default to bounce: 0 springs; reserve bounce for momentum-driven interactions."}
+{"id": "IMP-overdrive-019", "file": "plugin/skills/motion/reference/principles.md", "line": 21, "anchor": "spring physics via motion, gsap or a custom solver."}
+{"id": "EMIL-apple-design-015", "file": "plugin/skills/motion/reference/principles.md", "line": 23, "anchor": "use independent x and y springs for 2d motion"}
+{"id": "EMIL-apple-design-B006", "file": "plugin/skills/motion/reference/principles.md", "line": 24, "anchor": "hand release velocity to the spring, normalised as gesturevelocity / (target \u2212 current)"}
+{"id": "EMIL-apple-design-B007", "file": "plugin/skills/motion/reference/principles.md", "line": 25, "anchor": "project a flick's landing point as current + (v/1000)\u00b7d/(1\u2212d)"}
+{"id": "EMIL-apple-design-034", "file": "plugin/skills/motion/reference/principles.md", "line": 29, "anchor": "make the in-between frames point at the outcome, not just interpolate blindly to it."}
+{"id": "EMIL-apple-design-044", "file": "plugin/skills/motion/reference/principles.md", "line": 30, "anchor": "for very fast motion, a subtle motion blur or stretch encodes speed."}
+{"id": "EMIL-apple-design-059", "file": "plugin/skills/motion/reference/principles.md", "line": 31, "anchor": "animate blur radius and scale together on enter/exit"}
+{"id": "EMIL-apple-design-005", "file": "plugin/skills/motion/reference/principles.md", "line": 32, "anchor": "press feedback: :active { transform: scale(0.97) } with transition: transform 100ms ease-out"}
+{"id": "EMIL-emil-design-eng-055", "file": "plugin/skills/motion/reference/principles.md", "line": 32, "anchor": "combine blur masking with the scale(0.97) press for button state transitions."}
+{"id": "EMIL-emil-design-eng-033", "file": "plugin/skills/motion/reference/principles.md", "line": 33, "anchor": "prefer a faster-spinning spinner; it makes loading feel faster at the same load time."}
+{"id": "EMIL-fix-layout-shift-141", "file": "plugin/skills/motion/reference/principles.md", "line": 34, "anchor": "animate transform and opacity, not height/width/top/margin/padding, when neighbors should not move."}
+{"id": "EMIL-emil-design-eng-064", "file": "plugin/skills/motion/reference/principles.md", "line": 38, "anchor": "hold-to-delete: a clip-path inset overlay animates to inset(0 0 0 0) over 2s linear while pressed"}
+{"id": "EMIL-emil-design-eng-065", "file": "plugin/skills/motion/reference/principles.md", "line": 39, "anchor": "image reveal on scroll: animate clip-path from inset(0 0 100% 0) to inset(0 0 0 0) when in view."}
+{"id": "EMIL-emil-design-eng-066", "file": "plugin/skills/motion/reference/principles.md", "line": 40, "anchor": "comparison slider: overlay two images and clip the top one with a clip-path inset adjusted by drag position."}
+{"id": "EMIL-emil-design-eng-061", "file": "plugin/skills/motion/reference/principles.md", "line": 41, "anchor": "use rotatex/rotatey with transform-style: preserve-3d for css depth effects without javascript."}
+{"id": "EMIL-pick-ui-library-014", "file": "plugin/skills/motion/reference/principles.md", "line": 45, "anchor": "use motion (framer motion) for springs, layout animations and enter/exit"}
+{"id": "EMIL-pick-ui-library-015", "file": "plugin/skills/motion/reference/principles.md", "line": 45, "anchor": "numberflow for animating numbers (counters, prices, stats)"}
+{"id": "EMIL-pick-ui-library-016", "file": "plugin/skills/motion/reference/principles.md", "line": 45, "anchor": "torph for animated text"}
+{"id": "EMIL-pick-ui-library-021", "file": "plugin/skills/motion/reference/principles.md", "line": 45, "anchor": "use plain css transitions for simple hover or fade."}
+{"id": "IBE-baseline-ui-008", "file": "plugin/skills/motion/reference/principles.md", "line": 45, "anchor": "tw-animate-css for entrance and micro-animations in tailwind"}
+{"id": "IMP-overdrive-031", "file": "plugin/skills/motion/reference/principles.md", "line": 45, "anchor": "the web animations api for choreography"}
+{"id": "IMP-engine:context-127", "file": "plugin/skills/motion/reference/principles.md", "line": 51, "anchor": "welcome ambitious motion and interaction as long as it keeps semantics, performance and fallbacks."}
+{"id": "IMP-craft-floor-018", "file": "plugin/skills/motion/reference/principles.md", "line": 52, "anchor": "author one motion moment; no scattered effects or identical section fades."}
+{"id": "IMP-engine:comp-verbs-084", "file": "plugin/skills/motion/reference/principles.md", "line": 53, "anchor": "add the signature interaction, reveals and motion as their own phase"}
+{"id": "IMP-overdrive-017", "file": "plugin/skills/motion/reference/principles.md", "line": 54, "anchor": "view transitions api for shared-element morphing (cross-document is unsupported in firefox)"}
+{"id": "IMP-overdrive-022", "file": "plugin/skills/motion/reference/principles.md", "line": 54, "anchor": "webgl (three.js, ogl, regl) for effects css cannot express."}
+{"id": "IMP-overdrive-029", "file": "plugin/skills/motion/reference/principles.md", "line": 54, "anchor": "animate data transitions by morphing chart states (d3 transition or view transitions)"}
+{"id": "IMP-overdrive-046", "file": "plugin/skills/motion/reference/principles.md", "line": 55, "anchor": "refine easing, stagger offsets and secondary motion; do not ship the first working version."}
+{"id": "IMP-delight-027", "file": "plugin/skills/motion/reference/principles.md", "line": 56, "anchor": "for delight moments, build the motion with the animate command."}
+{"id": "EMIL-remove-animations-004", "file": "plugin/skills/motion/reference/remove.md", "line": 5, "anchor": "it does not fix easing, origin, or interruptibility on animations that stay (that's improve and review)"}
+{"id": "EMIL-remove-animations-005", "file": "plugin/skills/motion/reference/remove.md", "line": 11, "anchor": "So the burden of proof is reversed. An animation stays only if it passes the gate."}
+{"id": "EMIL-remove-animations-006", "file": "plugin/skills/motion/reference/remove.md", "line": 13, "anchor": "Deleting everything is also wrong."}
+{"id": "EMIL-remove-animations-007", "file": "plugin/skills/motion/reference/remove.md", "line": 17, "anchor": "Only subtract."}
+{"id": "EMIL-remove-animations-008", "file": "plugin/skills/motion/reference/remove.md", "line": 17, "anchor": "Never add motion, change an easing curve, or retune a spring."}
+{"id": "EMIL-remove-animations-009", "file": "plugin/skills/motion/reference/remove.md", "line": 17, "anchor": "list it for improve and leave it untouched"}
+{"id": "EMIL-remove-animations-010", "file": "plugin/skills/motion/reference/remove.md", "line": 18, "anchor": "Check what depends on the animation before deleting it"}
+{"id": "EMIL-remove-animations-011", "file": "plugin/skills/motion/reference/remove.md", "line": 19, "anchor": "Ask before removing a dependency."}
+{"id": "EMIL-remove-animations-012", "file": "plugin/skills/motion/reference/remove.md", "line": 20, "anchor": "Respect documented decisions."}
+{"id": "EMIL-remove-animations-014", "file": "plugin/skills/motion/reference/remove.md", "line": 25, "anchor": "Walk every animation through this tree. Record the branch that decided it \u2014 it goes in the report."}
+{"id": "EMIL-remove-animations-017", "file": "plugin/skills/motion/reference/remove.md", "line": 34, "anchor": "Is it on functional data the user is reading or acting on (charts, tables, numbers, dashboards)?"}
+{"id": "EMIL-remove-animations-018", "file": "plugin/skills/motion/reference/remove.md", "line": 36, "anchor": "Re-animating on every refresh or mount is decoration."}
+{"id": "EMIL-remove-animations-022", "file": "plugin/skills/motion/reference/remove.md", "line": 44, "anchor": "Is it over budget (UI animation > 300ms outside the modal, drawer, sheet, and toast exceptions, or a slide/scale where a fade would carry the same meaning)?"}
+{"id": "EMIL-remove-animations-023", "file": "plugin/skills/motion/reference/remove.md", "line": 49, "anchor": "Marketing pages get more latitude than product UI"}
+{"id": "EMIL-remove-animations-024", "file": "plugin/skills/motion/reference/remove.md", "line": 49, "anchor": "Repeated scroll reveals on every section still fail"}
+{"id": "EMIL-remove-animations-025", "file": "plugin/skills/motion/reference/remove.md", "line": 53, "anchor": "Reduce means a smaller version of the same motion, never a different animation:"}
+{"id": "EMIL-remove-animations-026", "file": "plugin/skills/motion/reference/remove.md", "line": 57, "anchor": "Hover with scale, lift, or shadow growth | Color/opacity change only, \u2264150ms, existing curve"}
+{"id": "EMIL-remove-animations-027", "file": "plugin/skills/motion/reference/remove.md", "line": 58, "anchor": "Slide or scale entrance on a frequent surface | Opacity only, 150ms, existing curve"}
+{"id": "EMIL-remove-animations-028", "file": "plugin/skills/motion/reference/remove.md", "line": 59, "anchor": "UI animation over 300ms (not a modal, drawer, sheet, or toast) | 200\u2013250ms, same curve"}
+{"id": "EMIL-remove-animations-029", "file": "plugin/skills/motion/reference/remove.md", "line": 60, "anchor": "Stagger over 80ms per item, or over 300ms total | Cap at 30ms per item, or drop the stagger and fade the group as one"}
+{"id": "EMIL-remove-animations-030", "file": "plugin/skills/motion/reference/remove.md", "line": 61, "anchor": "Infinite loop (pulse, shimmer, glow) on a persistent element | Run once, or remove the loop and keep the static end state"}
+{"id": "EMIL-remove-animations-031", "file": "plugin/skills/motion/reference/remove.md", "line": 63, "anchor": "If reducing would leave motion so small it stops carrying its purpose, delete it instead."}
+{"id": "EMIL-remove-animations-033", "file": "plugin/skills/motion/reference/remove.md", "line": 70, "anchor": "Command palette, menu, or dialog opened by a shortcut with an enter/exit animation"}
+{"id": "EMIL-remove-animations-034", "file": "plugin/skills/motion/reference/remove.md", "line": 71, "anchor": "Tab switches, segmented controls, and sidebar navigation that slide or crossfade"}
+{"id": "EMIL-remove-animations-035", "file": "plugin/skills/motion/reference/remove.md", "line": 72, "anchor": "Route or page transitions inside the app (not on marketing pages)"}
+{"id": "EMIL-remove-animations-036", "file": "plugin/skills/motion/reference/remove.md", "line": 73, "anchor": "Hover transforms on rows and list items users sweep the cursor across"}
+{"id": "EMIL-remove-animations-037", "file": "plugin/skills/motion/reference/remove.md", "line": 76, "anchor": "Fade-in-on-scroll on every section"}
+{"id": "EMIL-remove-animations-038", "file": "plugin/skills/motion/reference/remove.md", "line": 77, "anchor": "Hover scale or lift on cards that aren't the primary action"}
+{"id": "EMIL-remove-animations-039", "file": "plugin/skills/motion/reference/remove.md", "line": 78, "anchor": "Infinite loops: pulsing badges, gradient orbs, glowing borders"}
+{"id": "EMIL-remove-animations-040", "file": "plugin/skills/motion/reference/remove.md", "line": 79, "anchor": "Staggered entrances on lists the user loads many times a day"}
+{"id": "EMIL-remove-animations-041", "file": "plugin/skills/motion/reference/remove.md", "line": 82, "anchor": "Charts that redraw from zero on every mount or refresh"}
+{"id": "EMIL-remove-animations-042", "file": "plugin/skills/motion/reference/remove.md", "line": 83, "anchor": "Numbers that count up on page load rather than on a change"}
+{"id": "EMIL-remove-animations-043", "file": "plugin/skills/motion/reference/remove.md", "line": 84, "anchor": "Table rows that animate in when data loads"}
+{"id": "EMIL-remove-animations-044", "file": "plugin/skills/motion/reference/remove.md", "line": 87, "anchor": "Spinners on operations that resolve in under 300ms"}
+{"id": "EMIL-remove-animations-045", "file": "plugin/skills/motion/reference/remove.md", "line": 88, "anchor": "Skeleton shimmer on content that loads in under 300ms"}
+{"id": "EMIL-remove-animations-049", "file": "plugin/skills/motion/reference/remove.md", "line": 97, "anchor": "Hidden start states."}
+{"id": "EMIL-review-animations-044", "file": "plugin/skills/motion/reference/remove.md", "line": 97, "anchor": "Delete the animation"}
+{"id": "EMIL-remove-animations-050", "file": "plugin/skills/motion/reference/remove.md", "line": 98, "anchor": "Code that waits for the animation."}
+{"id": "EMIL-remove-animations-051", "file": "plugin/skills/motion/reference/remove.md", "line": 99, "anchor": "Exit animations that delay unmount."}
+{"id": "EMIL-remove-animations-052", "file": "plugin/skills/motion/reference/remove.md", "line": 100, "anchor": "Layout animations hiding a jump."}
+{"id": "EMIL-remove-animations-053", "file": "plugin/skills/motion/reference/remove.md", "line": 101, "anchor": "Focus timed after motion."}
+{"id": "EMIL-remove-animations-054", "file": "plugin/skills/motion/reference/remove.md", "line": 102, "anchor": "Tests and selectors."}
+{"id": "EMIL-remove-animations-055", "file": "plugin/skills/motion/reference/remove.md", "line": 108, "anchor": "@keyframes and animation utilities no longer referenced anywhere"}
+{"id": "EMIL-remove-animations-056", "file": "plugin/skills/motion/reference/remove.md", "line": 109, "anchor": "motion.div \u2192 div"}
+{"id": "EMIL-remove-animations-057", "file": "plugin/skills/motion/reference/remove.md", "line": 110, "anchor": "Empty AnimatePresence wrappers and unused variants objects"}
+{"id": "EMIL-remove-animations-058", "file": "plugin/skills/motion/reference/remove.md", "line": 111, "anchor": "Motion imports in files that no longer animate"}
+{"id": "EMIL-remove-animations-059", "file": "plugin/skills/motion/reference/remove.md", "line": 112, "anchor": "Animation entries in the Tailwind config or token files with zero references"}
+{"id": "EMIL-remove-animations-060", "file": "plugin/skills/motion/reference/remove.md", "line": 114, "anchor": "If the motion library is no longer imported anywhere, say so and propose removing the dependency"}
+{"id": "EMIL-remove-animations-064", "file": "plugin/skills/motion/reference/remove.md", "line": 121, "anchor": "Check hazards for each Delete and Reduce."}
+{"id": "EMIL-remove-animations-065", "file": "plugin/skills/motion/reference/remove.md", "line": 122, "anchor": "Edit. Apply the deletions and reductions, then the cleanup."}
+{"id": "EMIL-remove-animations-066", "file": "plugin/skills/motion/reference/remove.md", "line": 123, "anchor": "Run the type checker and tests if the project has them."}
+{"id": "EMIL-remove-animations-067", "file": "plugin/skills/motion/reference/remove.md", "line": 123, "anchor": "Grep for every removed keyframe, class, and variant name to confirm nothing still references it."}
+{"id": "EMIL-remove-animations-069", "file": "plugin/skills/motion/reference/remove.md", "line": 130, "anchor": "One row per change, ordered by how often the user hits it:"}
+{"id": "EMIL-remove-animations-070", "file": "plugin/skills/motion/reference/remove.md", "line": 132, "anchor": "# | Location | Was | Verdict | Deciding branch"}
+{"id": "EMIL-remove-animations-071", "file": "plugin/skills/motion/reference/remove.md", "line": 140, "anchor": "List up to 5 animations you considered and deliberately kept, each with the purpose that saved it."}
+{"id": "EMIL-remove-animations-072", "file": "plugin/skills/motion/reference/remove.md", "line": 145, "anchor": "also list animations that stay but are badly built, for improve"}
+{"id": "EMIL-remove-animations-073", "file": "plugin/skills/motion/reference/remove.md", "line": 151, "anchor": "List orphaned code removed and any dependency you propose dropping."}
+{"id": "EMIL-review-animations-002", "file": "plugin/skills/motion/reference/review.md", "line": 5, "anchor": "If asked to review general code, decline and point to a general review skill."}
+{"id": "EMIL-review-animations-003", "file": "plugin/skills/motion/reference/review.md", "line": 5, "anchor": "It does not write features, fix unrelated bugs, or review non-motion code."}
+{"id": "EMIL-review-animations-005", "file": "plugin/skills/motion/reference/review.md", "line": 11, "anchor": "Read it before you write the verdict, and pull every value you recommend from it."}
+{"id": "EMIL-review-animations-012", "file": "plugin/skills/motion/reference/review.md", "line": 21, "anchor": "Built-in CSS easings are too weak; expect custom cubic-beziers."}
+{"id": "EMIL-review-animations-021", "file": "plugin/skills/motion/reference/review.md", "line": 29, "anchor": "is a performance finding"}
+{"id": "EMIL-review-animations-022", "file": "plugin/skills/motion/reference/review.md", "line": 31, "anchor": "prefers-reduced-motion is honored (gentler, not zero \u2014 keep opacity/color, drop movement)."}
+{"id": "EMIL-review-animations-027", "file": "plugin/skills/motion/reference/review.md", "line": 35, "anchor": "the strongest move is often to delete it"}
+{"id": "EMIL-review-animations-028", "file": "plugin/skills/motion/reference/review.md", "line": 39, "anchor": "Flag these on sight, hard:"}
+{"id": "EMIL-review-animations-030", "file": "plugin/skills/motion/reference/review.md", "line": 42, "anchor": "scale(0) or pure-fade entrances with no initial transform"}
+{"id": "EMIL-review-animations-031", "file": "plugin/skills/motion/reference/review.md", "line": 43, "anchor": "ease-in on any UI interaction"}
+{"id": "EMIL-review-animations-032", "file": "plugin/skills/motion/reference/review.md", "line": 44, "anchor": "Animation on a keyboard shortcut, command-palette toggle, or 100+/day action"}
+{"id": "EMIL-review-animations-033", "file": "plugin/skills/motion/reference/review.md", "line": 45, "anchor": "UI duration > 300ms with no stated reason"}
+{"id": "EMIL-review-animations-034", "file": "plugin/skills/motion/reference/review.md", "line": 46, "anchor": "transform-origin: center on a trigger-anchored popover/dropdown/tooltip"}
+{"id": "EMIL-review-animations-035", "file": "plugin/skills/motion/reference/review.md", "line": 47, "anchor": "Keyframes on toasts, toggles, or anything added/triggered rapidly"}
+{"id": "EMIL-review-animations-036", "file": "plugin/skills/motion/reference/review.md", "line": 48, "anchor": "Animating layout properties"}
+{"id": "EMIL-review-animations-037", "file": "plugin/skills/motion/reference/review.md", "line": 49, "anchor": "Motion x/y/scale props (before motion 14.2) or layout animations"}
+{"id": "EMIL-review-animations-038", "file": "plugin/skills/motion/reference/review.md", "line": 50, "anchor": "Updating a CSS variable on a parent to drive a child transform"}
+{"id": "EMIL-review-animations-039", "file": "plugin/skills/motion/reference/review.md", "line": 51, "anchor": "Missing prefers-reduced-motion handling on movement"}
+{"id": "EMIL-review-animations-041", "file": "plugin/skills/motion/reference/review.md", "line": 53, "anchor": "Symmetric enter/exit timing on a press-and-release or hold interaction"}
+{"id": "EMIL-review-animations-042", "file": "plugin/skills/motion/reference/review.md", "line": 54, "anchor": "everything-at-once entrance of a list that reads in order, where a 30\u201380ms stagger belongs"}
+{"id": "EMIL-review-animations-043", "file": "plugin/skills/motion/reference/review.md", "line": 58, "anchor": "When proposing fixes, prefer earlier moves over later ones:"}
+{"id": "EMIL-review-animations-045", "file": "plugin/skills/motion/reference/review.md", "line": 61, "anchor": "Reduce it"}
+{"id": "EMIL-review-animations-046", "file": "plugin/skills/motion/reference/review.md", "line": 62, "anchor": "Fix the easing"}
+{"id": "EMIL-review-animations-047", "file": "plugin/skills/motion/reference/review.md", "line": 63, "anchor": "Fix the origin/physicality"}
+{"id": "EMIL-review-animations-048", "file": "plugin/skills/motion/reference/review.md", "line": 64, "anchor": "Make it interruptible"}
+{"id": "EMIL-review-animations-049", "file": "plugin/skills/motion/reference/review.md", "line": 65, "anchor": "Move it to the GPU"}
+{"id": "EMIL-review-animations-051", "file": "plugin/skills/motion/reference/review.md", "line": 67, "anchor": "Polish"}
+{"id": "EMIL-review-animations-052", "file": "plugin/skills/motion/reference/review.md", "line": 68, "anchor": "Accessibility & cohesion"}
+{"id": "EMIL-review-animations-053", "file": "plugin/skills/motion/reference/review.md", "line": 72, "anchor": "Two parts, in this order."}
+{"id": "EMIL-review-animations-054", "file": "plugin/skills/motion/reference/review.md", "line": 76, "anchor": "a single markdown table. never a \"before:/after:\" list."}
+{"id": "EMIL-review-animations-055", "file": "plugin/skills/motion/reference/review.md", "line": 91, "anchor": "Group remaining commentary by impact tier, highest first. Omit empty tiers."}
+{"id": "EMIL-review-animations-057", "file": "plugin/skills/motion/reference/review.md", "line": 100, "anchor": "Close with an explicit decision:"}
+{"id": "EMIL-review-animations-058", "file": "plugin/skills/motion/reference/review.md", "line": 102, "anchor": "Block \u2014 any feel-breaking regression"}
+{"id": "EMIL-review-animations-056", "file": "plugin/skills/motion/reference/review.md", "line": 103, "anchor": "Feel-breaking regressions"}
+{"id": "EMIL-review-animations-059", "file": "plugin/skills/motion/reference/review.md", "line": 103, "anchor": "Approve \u2014 no feel-breaking regressions"}
+{"id": "EMIL-review-animations-060", "file": "plugin/skills/motion/reference/review.md", "line": 105, "anchor": "Be specific and cite file:line."}
+{"id": "EMIL-review-animations-062", "file": "plugin/skills/motion/reference/review/standards.md", "line": 3, "anchor": "Cite these in findings instead of approximating."}
+{"id": "EMIL-review-animations-076", "file": "plugin/skills/motion/reference/review/standards.md", "line": 29, "anchor": "Built-in CSS easings are too weak. Use strong custom curves:"}
+{"id": "EMIL-review-animations-090", "file": "plugin/skills/motion/reference/review/standards.md", "line": 59, "anchor": "Button press feedback. transform: scale(0.97) on :active, transition: transform 160ms var(--ease-out)."}
+{"id": "EMIL-review-animations-097", "file": "plugin/skills/motion/reference/review/standards.md", "line": 99, "anchor": "Legacy fallback: useEffect(() => setMounted(true), []) + data-mounted attribute."}
+{"id": "EMIL-review-animations-B009", "file": "plugin/skills/motion/reference/review/standards.md", "line": 134, "anchor": "3D: rotateX/Y + transform-style: preserve-3d for depth/orbit/flip without JS."}
+{"id": "EMIL-review-animations-105", "file": "plugin/skills/motion/reference/review/standards.md", "line": 135, "anchor": "clip-path: inset(t r b l) is a powerful animation tool"}
+{"id": "EMIL-emil-design-eng-054", "file": "plugin/skills/motion/reference/review/standards.md", "line": 147, "anchor": "add subtle filter: blur(2px) during the transition"}
+{"id": "EMIL-review-animations-112", "file": "plugin/skills/motion/reference/review/standards.md", "line": 147, "anchor": "Keep blur < 20px"}
+{"id": "EMIL-review-animations-119", "file": "plugin/skills/motion/reference/review/standards.md", "line": 179, "anchor": "Debugging (recommend in reviews when feel is uncertain)"}
+{"id": "EMIL-review-animations-121", "file": "plugin/skills/motion/reference/review/standards.md", "line": 182, "anchor": "Frame-by-frame: Chrome DevTools Animations panel"}
+{"id": "EMIL-emil-design-eng-091", "file": "plugin/skills/motion/reference/review/standards.md", "line": 188, "anchor": "a professional dashboard should be crisp and fast."}
+{"id": "EMIL-animation-vocabulary-002", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 9, "anchor": "You return the matching term(s) in this format:"}
+{"id": "EMIL-animation-vocabulary-003", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 15, "anchor": "list the best match first, then 1\u20132 alternates with a one-line note on how they differ."}
+{"id": "EMIL-animation-vocabulary-004", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 19, "anchor": "Read for intent, not keywords."}
+{"id": "EMIL-animation-vocabulary-005", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 20, "anchor": "Quote the glossary verbatim."}
+{"id": "EMIL-animation-vocabulary-006", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 21, "anchor": "Disambiguate close terms."}
+{"id": "EMIL-animation-vocabulary-007", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 22, "anchor": "name the closest term and say plainly it's an approximation"}
+{"id": "EMIL-animation-vocabulary-008", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 23, "anchor": "If a term genuinely isn't here, say so rather than inventing one"}
+{"id": "EMIL-animation-vocabulary-009", "file": "plugin/skills/motion/reference/vocabulary.md", "line": 24, "anchor": "Keep it tight."}

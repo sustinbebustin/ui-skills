@@ -3,8 +3,7 @@
 //!
 //! Only the dispatch surface is ported for now: the contract's exact
 //! unknown-command text, and a clear not-implemented message for the verbs
-//! that need the network or a bundle (help fetches the command list from
-//! impeccable.style; install/update/link/check read or download bundles).
+//! (install/update/link/check read bundles).
 
 use impeccable_common::Io;
 

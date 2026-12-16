@@ -47,8 +47,7 @@ fn stage_bundle_zip(path: &str, os: &str, arch: &str) {
     zip.write_all(b"@echo off\r\n").unwrap();
     zip.start_file(".claude/skills/impeccable/scripts/VERSION", plain).unwrap();
     zip.write_all(b"9.9.9-exec-test\n").unwrap();
-    // A staged engine binary: its presence keeps install_engine_binaries off
-    // the network, and its exec bit must survive extraction + copy.
+    // A staged engine binary: its exec bit must survive extraction + copy.
     zip.start_file(
         format!(".claude/skills/impeccable/scripts/bin/{os}-{arch}/impeccable"),
         exec,

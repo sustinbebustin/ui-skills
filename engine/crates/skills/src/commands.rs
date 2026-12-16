@@ -4,14 +4,13 @@
 //! (`chooseInstallPlan` and friends) and `decideHookInstall`.
 
 use impeccable_common::Io;
-use serde_json::Value;
 
-use crate::bundle::{self, download};
-use crate::engine_binary::install_engine_binaries;
+use crate::bundle;
+use crate::engine_binary::ensure_executable_scripts;
 use crate::hook_manifest::{self, copy_provider_hooks, hook_installed_for_provider, hook_installed_for_provider_at_scope, HOOK_EXPLAINER};
 use crate::prompt::{CheckboxOption, Prompt, RadioOption};
 use crate::providers::*;
-use crate::util::{self, pad_end, utf16_len, utf16_prefix};
+use crate::util::{self, pad_end, utf16_len};
 use crate::{Flow, R};
 
 /// JS: skills.mjs#run(args)
@@ -20,7 +19,7 @@ use crate::{Flow, R};
 const SUBCOMMAND_HELP: &[(&str, &str)] = &[
     (
         "install",
-        "Usage: impeccable install [options]\n\nInstall compiled Impeccable skills into project or user-level harness folders.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to install\n  --scope=<scope>        Install scope: project or global\n  --project              Install into the current project\n  --user, --global       Install at the user level\n  --no-hooks             Install skills without provider hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace an existing installation\n  --channel=<name>       Release channel to follow and save: stable or beta\n  -h, --help             Show this help message",
+        "Usage: impeccable install [options]\n\nInstall compiled Impeccable skills into project or user-level harness folders, from the local skill bundle (a directory or .zip) that IMPECCABLE_BUNDLE_PATH names.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to install\n  --scope=<scope>        Install scope: project or global\n  --project              Install into the current project\n  --user, --global       Install at the user level\n  --no-hooks             Install skills without provider hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace an existing installation\n  -h, --help             Show this help message",
     ),
     (
         "link",
@@ -28,13 +27,16 @@ const SUBCOMMAND_HELP: &[(&str, &str)] = &[
     ),
     (
         "update",
-        "Usage: impeccable update [options]\n\nUpdate an existing Impeccable skill installation.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to update\n  --scope=<scope>        Update scope: project or global\n  --project              Update the current project installation\n  --user, --global       Update the user-level installation\n  --no-hooks             Update skills without changing hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace installed skill files\n  --channel=<name>       Release channel to follow and save: stable or beta\n  -h, --help             Show this help message",
+        "Usage: impeccable update [options]\n\nUpdate an existing Impeccable skill installation from the local skill bundle (a directory or .zip) that IMPECCABLE_BUNDLE_PATH names.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to update\n  --scope=<scope>        Update scope: project or global\n  --project              Update the current project installation\n  --user, --global       Update the user-level installation\n  --no-hooks             Update skills without changing hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace installed skill files\n  -h, --help             Show this help message",
     ),
     (
         "check",
-        "Usage: impeccable check [options]\n\nCheck whether installed Impeccable skills are up to date.\n\nOptions:\n  -h, --help             Show this help message",
+        "Usage: impeccable check [options]\n\nCheck whether installed Impeccable skills match the local skill bundle (a directory or .zip) that IMPECCABLE_BUNDLE_PATH names.\n\nOptions:\n  -h, --help             Show this help message",
     ),
 ];
+
+/// What `impeccable help` and `impeccable skills` print: compiled in, never fetched.
+const SKILLS_USAGE: &str = "Usage: impeccable <command> [options]\n\nInstall and maintain Impeccable skills in your harness folders.\n\nCommands:\n  install    Install skills from the local bundle IMPECCABLE_BUNDLE_PATH names\n  link       Link skills from a local checkout or submodule\n  update     Update installed skills from the local bundle IMPECCABLE_BUNDLE_PATH names\n  check      Check whether installed skills match that local bundle\n\nRun `impeccable <command> --help` for a command's options.";
 
 fn subcommand_help(sub: &str) -> Option<&'static str> {
     SUBCOMMAND_HELP.iter().find(|(k, _)| *k == sub).map(|(_, v)| *v)
@@ -69,34 +71,6 @@ fn ctx(io: &Io) -> (Sys, Prompt) {
     (sys, prompt)
 }
 
-/// `--channel stable|beta` on install and update: refuses anything else before a
-/// write or a fetch, saves a valid choice in the user config (beside `telemetry`,
-/// under its lock), and makes this run follow it whatever `IMPECCABLE_CHANNEL`
-/// says. No flag changes nothing and prints nothing.
-fn apply_channel_flag(sys: &mut Sys, flags: &[String], io: &mut Io) -> R<()> {
-    use impeccable_context::channel::{save, Channel};
-    let named = flags.iter().any(|f| f == "--channel" || f.starts_with("--channel="));
-    if !named {
-        return Ok(());
-    }
-    let value = get_flag_value(flags, "--channel").unwrap_or("");
-    let Some(channel) = Channel::parse(value) else {
-        let shown = if value.is_empty() { "(none)" } else { value };
-        err(io, &format!("Unknown channel: {shown}. Use --channel stable or --channel beta."));
-        return Err(Flow::Exit(1));
-    };
-    if let Err(e) = save(&sys.env, channel) {
-        err(io, &format!("Could not save the release channel: {e}"));
-        return Err(Flow::Exit(1));
-    }
-    sys.env.insert("IMPECCABLE_CHANNEL".into(), channel.as_str().into());
-    out(io, match channel {
-        Channel::Beta => "Following the beta channel: every release, before it reaches stable. Switch back with --channel stable.",
-        Channel::Stable => "Following the stable channel.",
-    });
-    Ok(())
-}
-
 fn has_flag(flags: &[String], name: &str) -> bool {
     flags.iter().any(|f| f == name)
 }
@@ -116,58 +90,13 @@ fn hook_paths_line(sys: &Sys, dests: &[String]) -> String {
 
 // ─── help ────────────────────────────────────────────────────────────────────
 
-/// JS: showHelp()
-/// The one next step install leaves a person with; login's install says the same (REN-2886).
+/// The one next step install leaves a person with (REN-2886).
 pub const NEXT: &str = "Next: in your agent's chat (not this terminal), type /impeccable init, then ask it to /impeccable critique a page.";
 
+/// JS: showHelp() fetched the skill command list; this prints [`SKILLS_USAGE`] instead.
 fn show_help(io: &mut Io) -> R<()> {
-    let commands: Vec<Value> = match download(&format!("{API_BASE}/api/commands"))
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-    {
-        Some(Value::Array(a)) => a,
-        _ => {
-            err(io, "Could not fetch command list from impeccable.style. Check your network connection.");
-            return Err(Flow::Exit(1));
-        }
-    };
-    let pad = |s: &str, n: usize| -> String {
-        let len = utf16_len(s);
-        format!("{s}{}", " ".repeat(n.saturating_sub(len)))
-    };
-    out(io, "\n  Impeccable Skills & Commands\n");
-    out(io, "  Install:  npx impeccable install");
-    out(io, "  Link:     npx impeccable link --source=.impeccable");
-    out(io, "  Update:   npx impeccable update");
-    out(io, "  Docs:     https://impeccable.style/cheatsheet\n");
-    out(io, &format!("  {} Description", pad("Command", 22)));
-    out(io, &format!("  {} {}", "-".repeat(22), "-".repeat(52)));
-
-    let mut sorted: Vec<(String, String)> = commands
-        .iter()
-        .map(|c| {
-            let id = c.get("id").and_then(Value::as_str).unwrap_or("").to_string();
-            let desc = c.get("description").and_then(Value::as_str).unwrap_or("").to_string();
-            (id, desc)
-        })
-        .collect();
-    sorted.sort_by(|a, b| locale_compare(&a.0, &b.0));
-    for (id, description) in &sorted {
-        let desc = if utf16_len(description) > 72 {
-            format!("{}...", utf16_prefix(description, 69))
-        } else {
-            description.clone()
-        };
-        out(io, &format!("  {} {desc}", pad(&format!("/{id}"), 22)));
-    }
-    out(io, &format!("\n  {} commands available. Run /<command> in your AI harness.\n", commands.len()));
+    out(io, SKILLS_USAGE);
     Ok(())
-}
-
-/// `a.localeCompare(b)` for the ASCII command ids: case-insensitive first,
-/// then code point order as the tiebreak.
-fn locale_compare(a: &str, b: &str) -> std::cmp::Ordering {
-    a.to_lowercase().cmp(&b.to_lowercase()).then_with(|| a.cmp(b))
 }
 
 // ─── check ───────────────────────────────────────────────────────────────────
@@ -197,7 +126,7 @@ fn check(io: &mut Io) -> R<()> {
     let providers = sys.find_impeccable_providers(&root, scope);
     out(io, "Checking for updates...\n");
     let result = (|| -> Result<bool, String> {
-        let bundle_dir = bundle::download_and_extract_bundle(&sys)?;
+        let bundle_dir = bundle::stage_local_bundle(&sys)?;
         let up_to_date = bundle::is_up_to_date(&sys, &root, &providers, &bundle_dir, scope, scope)?;
         util::rm_rf(&bundle_dir);
         Ok(up_to_date)
@@ -737,8 +666,7 @@ pub fn installed(io: &Io) -> bool {
 }
 
 fn install(flags: &[String], io: &mut Io) -> R<()> {
-    let (mut sys, mut prompt) = ctx(io);
-    apply_channel_flag(&mut sys, flags, io)?;
+    let (sys, mut prompt) = ctx(io);
     let force = has_flag(flags, "--force");
     let yes = has_flag(flags, "-y") || has_flag(flags, "--yes");
     let install_hooks = !has_flag(flags, "--no-hooks");
@@ -800,11 +728,10 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
             };
             let mut update_check_skipped = false;
             if !copy_targets.is_empty() || !missing_hook_targets.is_empty() || !missing_selected_targets.is_empty() {
-                match bundle::download_and_extract_bundle(&sys) {
+                match bundle::stage_local_bundle(&sys) {
                     Ok(dir) => bundle_dir = Some(dir),
                     Err(e) => {
-                        if e.is_fatal_over_existing_install()
-                            || !missing_hook_targets.is_empty() || !missing_selected_targets.is_empty() {
+                        if !missing_hook_targets.is_empty() || !missing_selected_targets.is_empty() {
                             return Err(e.into());
                         }
                         update_check_skipped = true;
@@ -823,7 +750,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
                 bundle::copy_provider_commands(&sys, &bdir, &install_root, &copy_targets, scope_opt);
                 let v = sys.get_skills_version(&install_root, scope_opt);
                 out(io, &format!("Updated {updated} skill(s){}.", to_version_suffix(&v)));
-                install_engine_binaries(&sys, io, &refreshed);
+                refreshed.iter().for_each(|dir| ensure_executable_scripts(dir));
             }
 
             let mut fresh_written = 0usize;
@@ -847,7 +774,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
                 if !copied.preserved_links.is_empty() {
                     out(io, "A linked install is already in place and was left unchanged.");
                 }
-                install_engine_binaries(&sys, io, &copied.written);
+                copied.written.iter().for_each(|dir| ensure_executable_scripts(dir));
                 let agents = bundle::copy_provider_agents(&sys, &bdir, &install_root, &missing_selected_targets, scope_opt)?;
                 bundle::report_provider_agents(&sys, io, &agents);
                 bundle::copy_provider_commands(&sys, &bdir, &install_root, &missing_selected_targets, scope_opt);
@@ -918,20 +845,20 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
 
     let want_hooks = install_hooks && decide_hook_install(&sys, &mut prompt, io, &hook_root, &targets, yes, scope == Scope::User)?;
 
-    // A person at a terminal watches it download in place (impeccable_common::steps); anything else the plain line.
+    // A person at a terminal watches it install in place (impeccable_common::steps); anything else the plain line.
     let steps = impeccable_common::steps::Steps::new(io);
-    let downloading = match &steps {
-        Some(steps) => Some(steps.progress(io, "Downloading impeccable skills")),
+    let installing = match &steps {
+        Some(steps) => Some(steps.progress(io, "Installing impeccable skills")),
         None => {
-            out(io, "\nDownloading impeccable skills...");
+            out(io, "\nInstalling impeccable skills...");
             None
         }
     };
-    let bundle_dir = match bundle::download_and_extract_bundle(&sys) {
+    let bundle_dir = match bundle::stage_local_bundle(&sys) {
         Ok(d) => d,
         Err(e) => {
-            drop(downloading);
-            err(io, &format!("Download failed: {e}"));
+            drop(installing);
+            err(io, &format!("Install failed: {e}"));
             return Err(Flow::Exit(1));
         }
     };
@@ -953,7 +880,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
         Ok(v) => v,
         Err(e) => {
             util::rm_rf(&bundle_dir);
-            drop(downloading);
+            drop(installing);
             err(io, &format!("Install failed: {}", util::with_write_denied_advice(&e)));
             return Err(Flow::Exit(1));
         }
@@ -961,23 +888,23 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
     util::rm_rf(&bundle_dir);
 
     if copied.written.is_empty() && copied.preserved_links.is_empty() {
-        drop(downloading);
+        drop(installing);
         err(io, &format!("Nothing was installed: the bundle had no variants for {}.", targets.join(", ")));
         return Err(Flow::Exit(1));
     }
     if copied.written.is_empty() {
-        drop(downloading);
+        drop(installing);
     } else {
         let installed = format!("{} ({})", targets.join(", "), if scope == Scope::User { "global" } else { "project" });
-        match (&steps, downloading) {
-            (Some(steps), Some(downloading)) => downloading.done(steps, io, &format!("Installed impeccable into {installed}"), &[]),
+        match (&steps, installing) {
+            (Some(steps), Some(installing)) => installing.done(steps, io, &format!("Installed impeccable into {installed}"), &[]),
             _ => out(io, &format!("Installed impeccable into: {installed}")),
         }
     }
     if !copied.preserved_links.is_empty() {
         out(io, "A linked install is already in place and was left unchanged.");
     }
-    install_engine_binaries(&sys, io, &copied.written);
+    copied.written.iter().for_each(|dir| ensure_executable_scripts(dir));
     bundle::report_provider_agents(&sys, io, &agent_results);
     report_hook_targets(&sys, io, &hook_targets, if want_hooks { &targets } else { &[] });
     name_global_copy(&sys, io, &install_root, scope, &targets);
@@ -1018,8 +945,7 @@ fn global_copy_line(project: bool, provider: &str, global: Option<String>, here:
 
 /// JS: update(flags)
 fn update(flags: &[String], io: &mut Io) -> R<()> {
-    let (mut sys, mut prompt) = ctx(io);
-    apply_channel_flag(&mut sys, flags, io)?;
+    let (sys, mut prompt) = ctx(io);
     let yes = has_flag(flags, "-y") || has_flag(flags, "--yes");
     let force = has_flag(flags, "--force");
     let install_hooks = !has_flag(flags, "--no-hooks");
@@ -1153,10 +1079,10 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
 
     out(io, "Checking for updates...");
 
-    let tmp_dir = match bundle::download_and_extract_bundle(&sys) {
+    let tmp_dir = match bundle::stage_local_bundle(&sys) {
         Ok(d) => d,
         Err(e) => {
-            err(io, &format!("Download failed: {e}"));
+            err(io, &format!("Update failed: {e}"));
             return Err(Flow::Exit(1));
         }
     };
@@ -1235,9 +1161,6 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
             if let Some(p) = get_flag_value(flags, "--providers") {
                 retry.push_str(&format!(" --providers={p}"));
             }
-            if let Some(c) = get_flag_value(flags, "--channel") {
-                retry.push_str(&format!(" --channel={c}"));
-            }
             if !install_hooks {
                 retry.push_str(" --no-hooks");
             }
@@ -1289,7 +1212,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
         // The updated providers' version, not the first copy in any folder (`--providers`).
         let v = providers.iter().find_map(|p| sys.provider_skills_version(&root, p, scope));
         out(io, &format!("Updated {} skill(s){}.", refreshed.len(), to_version_suffix(&v)));
-        install_engine_binaries(&sys, io, &refreshed);
+        refreshed.iter().for_each(|dir| ensure_executable_scripts(dir));
         report_hook_targets(&sys, io, &hook_targets, if want_hooks { &providers } else { &[] });
         if codex_in_scope {
             note_unmanaged_codex_skill(&sys, io, &root, user_root, has_agents, &managed);
@@ -1319,14 +1242,12 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
 
 #[cfg(test)]
 mod offline_install_tests {
-    //! `install` over an existing installation when the bundle cannot be
-    //! fetched (#1138): only an authentication failure is fatal.
+    //! `install` and `update` with and without a local bundle: a missing
+    //! bundle over an existing installation leaves it as it is (#1138).
 
     use std::collections::HashMap;
     use std::path::PathBuf;
 
-    use crate::bundle::{test_seam, BundleError};
-    use crate::engine_binary::platform_tag;
     use impeccable_common::Io;
 
     struct Fixture {
@@ -1376,56 +1297,36 @@ mod offline_install_tests {
     }
 
     /// Installs from a local bundle dir, so the next run finds existing skills.
-    fn install_existing(fx: &Fixture) -> Option<String> {
-        let (os, arch) = platform_tag()?;
+    fn install_existing(fx: &Fixture) -> String {
         let bundle = format!("{}/bundle", fx.root);
         let skill = format!("{bundle}/.claude/skills/impeccable");
-        std::fs::create_dir_all(format!("{skill}/scripts/bin/{os}-{arch}")).unwrap();
+        std::fs::create_dir_all(&skill).unwrap();
         std::fs::write(format!("{skill}/SKILL.md"), "---\nname: impeccable\nversion: 9.9.9\n---\n# impeccable\n").unwrap();
-        // A staged engine binary keeps install_engine_binaries off the network.
-        std::fs::write(format!("{skill}/scripts/bin/{os}-{arch}/impeccable"), "#!/bin/sh\nexit 0\n").unwrap();
         let (code, stdout, stderr) = run(fx, &[("IMPECCABLE_BUNDLE_PATH", &bundle)]);
         assert_eq!(code, 0, "seed install failed.\nstdout:\n{stdout}\nstderr:\n{stderr}");
-        Some(format!("{}/.claude/skills/impeccable/SKILL.md", fx.project))
+        format!("{}/.claude/skills/impeccable/SKILL.md", fx.project)
     }
 
     #[test]
-    fn offline_over_existing_skills_leaves_them_and_exits_zero() {
-        let fx = fixture("offline-existing");
-        let Some(skill_md) = install_existing(&fx) else { return };
+    fn no_local_bundle_over_existing_skills_leaves_them_and_exits_zero() {
+        let fx = fixture("no-bundle-existing");
+        let skill_md = install_existing(&fx);
         let before = std::fs::read(&skill_md).unwrap();
 
-        test_seam::force(Err(BundleError::Download("Network Error: Dns Failed: resolve dns name 'impeccable.style:443'".into())));
         let (code, stdout, stderr) = run(&fx, &[]);
         assert_eq!(code, 0, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert!(stdout.contains("Could not check for skill updates: Could not download skill bundle: Network Error"), "{stdout}");
+        assert!(stdout.contains("Could not check for skill updates: No skill bundle to install from: IMPECCABLE_BUNDLE_PATH is not set"), "{stdout}");
         assert!(stdout.contains("Existing skills were left unchanged."), "{stdout}");
-        assert!(!stdout.contains("verify") && !stdout.contains("report it"), "{stdout}");
         assert_eq!(std::fs::read(&skill_md).unwrap(), before, "existing skill was modified");
     }
 
     #[test]
-    fn failed_verification_over_existing_skills_is_fatal() {
-        let fx = fixture("verify-existing");
-        let Some(skill_md) = install_existing(&fx) else { return };
-        let before = std::fs::read(&skill_md).unwrap();
-
-        test_seam::force(Err(BundleError::Verify("ZIP digest does not match the signed release".into())));
+    fn fresh_install_without_a_local_bundle_fails_and_names_the_variable() {
+        let fx = fixture("no-bundle-fresh");
         let (code, stdout, stderr) = run(&fx, &[]);
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert!(stderr.contains("Install check failed: Could not verify skill bundle: ZIP digest"), "{stderr}");
-        assert!(!stdout.contains("Could not check for skill updates"), "{stdout}");
-        assert_eq!(std::fs::read(&skill_md).unwrap(), before, "existing skill was modified");
-    }
-
-    #[test]
-    fn offline_fresh_install_fails_as_a_download() {
-        let fx = fixture("offline-fresh");
-        test_seam::force(Err(BundleError::Download("Network Error: Dns Failed".into())));
-        let (code, stdout, stderr) = run(&fx, &[]);
-        assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert!(stderr.contains("Download failed: Could not download skill bundle: Network Error"), "{stderr}");
-        assert!(!stderr.contains("verify"), "{stderr}");
+        assert!(stderr.contains("Install failed: No skill bundle to install from"), "{stderr}");
+        assert!(stderr.contains("Set IMPECCABLE_BUNDLE_PATH to a local skill bundle directory or .zip"), "{stderr}");
         assert!(!std::path::Path::new(&format!("{}/.claude/skills/impeccable", fx.project)).exists());
     }
 
@@ -1471,9 +1372,7 @@ mod offline_install_tests {
     #[test]
     fn a_refused_write_on_update_says_the_sandbox_blocked_it() {
         let fx = fixture("denied-update");
-        if install_existing(&fx).is_none() {
-            return;
-        }
+        install_existing(&fx);
         // A file the installed copy lacks, so the update has to create one in the skill dir.
         let bundle = format!("{}/bundle", fx.root);
         std::fs::write(format!("{bundle}/.claude/skills/impeccable/NEW.md"), "new\n").unwrap();
@@ -1500,14 +1399,14 @@ mod offline_install_tests {
             return; // root ignores the mode
         }
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert!(stderr.starts_with(&format!("Download failed: EACCES: permission denied, open '{zip}'")), "{stderr}");
+        assert!(stderr.starts_with(&format!("Install failed: EACCES: permission denied, open '{zip}'")), "{stderr}");
         assert!(!stderr.contains("blocked writing") && !stderr.contains("sandbox"), "{stderr}");
     }
 
     #[test]
     fn non_tty_update_without_yes_fails_fast_and_names_yes() {
         let fx = fixture("non-tty-update");
-        let Some(skill_md) = install_existing(&fx) else { return };
+        let skill_md = install_existing(&fx);
         let before = std::fs::read(&skill_md).unwrap();
         let bundle = format!("{}/bundle", fx.root);
         std::fs::write(format!("{bundle}/.claude/skills/impeccable/NEW.md"), "new\n").unwrap();

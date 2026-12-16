@@ -86,10 +86,7 @@ fn sarif_writes_a_log_to_stdout() {
         log["runs"][0]["tool"]["driver"]["version"],
         env!("CARGO_PKG_VERSION")
     );
-    assert_eq!(
-        log["runs"][0]["tool"]["driver"]["informationUri"],
-        "https://impeccable.style"
-    );
+    assert!(log["runs"][0]["tool"]["driver"].get("informationUri").is_none());
     let rules = log["runs"][0]["tool"]["driver"]["rules"]
         .as_array()
         .unwrap();

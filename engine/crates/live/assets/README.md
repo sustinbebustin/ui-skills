@@ -14,7 +14,7 @@ carry it.
 as `[{ id, name, category, description }]`, the same slice
 `cargo xtask bundle` vendors into the extension's `extension/detector/`. It
 is tracked because `extension/detector/` is not: a consumer working from a
-source checkout or a repo tarball (impeccable.style counts and renders the
+source checkout or a repo tarball (a docs site can count and render the
 rules from it) has no other way to read the registry without a Rust
 toolchain.
 

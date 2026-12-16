@@ -33,16 +33,6 @@ pub fn map(design: &str, root: &Path, path: &str) -> String {
     map_with_footer(design, root, format!("Full: {path} (read a section when you need its detail)"))
 }
 
-/// The map of an account-served `design` that has no local file path to open; mentioned files are
-/// checked under `root`.
-pub fn map_without_file(design: &str, root: &Path) -> String {
-    map_with_footer(
-        design,
-        root,
-        "Source: DESIGN.md from your Impeccable account (use Lookup below when you need a section's detail)".to_string(),
-    )
-}
-
 fn map_with_footer(design: &str, root: &Path, footer: String) -> String {
     let fm = parse_design_md(design).frontmatter.unwrap_or_default();
     let mut head = Vec::new();
@@ -651,18 +641,5 @@ mod tests {
         assert!(out.contains("Components (3): Button, Dialog, EmptyState"), "{out}");
         assert!(out.contains("- Reuse listed components before authoring new controls."), "{out}");
         assert!(out.contains("- Do not hardcode raw hex values."), "{out}");
-    }
-
-    #[test]
-    fn account_map_footer_points_to_lookup_instead_of_a_nonexistent_file() {
-        let root = std::env::temp_dir().join(format!("impeccable-design-map-acct-{}", std::process::id()));
-        std::fs::create_dir_all(root.join("src")).unwrap();
-        std::fs::write(root.join("src/tokens.css"), "").unwrap();
-        let design = "# D\n\nTokens live in `src/tokens.css`.\n";
-        let out = map_without_file(design, &root);
-        let _ = std::fs::remove_dir_all(&root);
-        assert!(out.contains("Map: src/tokens.css"), "{out}");
-        assert!(out.contains("Source: DESIGN.md from your Impeccable account (use Lookup below"), "{out}");
-        assert!(!out.contains("Full: "), "{out}");
     }
 }

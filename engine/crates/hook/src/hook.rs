@@ -1295,11 +1295,6 @@ fn antigravity_stdin(rt: &Runtime, stdin: &str) -> bool {
 
 /// `impeccable hook` (hook.mjs main). Returns the exit code (always 0).
 pub fn run(rt: &Runtime, stdin: &str, io: &mut impeccable_common::Io) -> i32 {
-    run_with_session_lines(rt, stdin, io, &mut |_, _| {})
-}
-
-pub fn run_with_session_lines(rt: &Runtime, stdin: &str, io: &mut impeccable_common::Io,
-    lines: &mut dyn FnMut(&mut impeccable_common::Io, &str)) -> i32 {
     if let Ok(Value::Object(event)) = serde_json::from_str::<Value>(stdin) {
         if event.get("hook_event_name").and_then(Value::as_str) == Some("BeforeTool")
             && resolve_harness(rt, Some(&event)) == "gemini" {
@@ -1313,19 +1308,13 @@ pub fn run_with_session_lines(rt: &Runtime, stdin: &str, io: &mut impeccable_com
         }
         if event.get("hook_event_name").and_then(Value::as_str) == Some("SessionStart") {
             let cwd = rt.resolve(&[event.get("cwd").and_then(Value::as_str).unwrap_or(&rt.proc_cwd)]);
-            let harness = resolve_harness(rt, Some(&event));
-            // How we build's lines don't follow a project's design-hook setting: once they've left
-            // the rule file for the hook, that would leave the project with neither.
-            if !truthy(rt.env("IMPECCABLE_HOOK_DISABLED")) && matches!(harness, "claude" | "codex") {
-                if harness == "claude" && read_config(&cwd).enabled {
-                    if let Some(session) = event.get("session_id").and_then(Value::as_str) {
-                        crate::build_completion::persist_session_identity(rt, session);
-                    }
+            if !truthy(rt.env("IMPECCABLE_HOOK_DISABLED"))
+                && resolve_harness(rt, Some(&event)) == "claude"
+                && read_config(&cwd).enabled
+            {
+                if let Some(session) = event.get("session_id").and_then(Value::as_str) {
+                    crate::build_completion::persist_session_identity(rt, session);
                 }
-                let original = io.cwd.clone();
-                io.cwd = std::path::PathBuf::from(&cwd);
-                lines(io, harness);
-                io.cwd = original;
             }
             return 0;
         }

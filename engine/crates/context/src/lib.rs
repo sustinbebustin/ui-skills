@@ -51,10 +51,7 @@ pub use font_fetch::run as run_font_fetch;
 pub mod catalog;
 pub mod roll_selection;
 pub mod seed_text;
-pub mod telemetry;
-pub mod usage_question;
-pub use telemetry::run as run_telemetry;
-pub mod channel;
+pub mod seed_ledger;
 pub mod concept_seed;
 pub use concept_seed::run as run_concept_seed;
 pub mod generate_image;
@@ -64,5 +61,3 @@ pub mod serve_question;
 pub use serve_question::run as run_serve_question;
 
 pub mod component_review;
-
-pub mod taste;

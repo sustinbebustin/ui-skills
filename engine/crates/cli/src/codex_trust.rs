@@ -1,25 +1,25 @@
 //! Codex runs a hook from a person's `hooks.json` only once it is trusted: its
 //! `hooks.state."<key>".trusted_hash` in CODEX_HOME/config.toml must equal the hook's
-//! current hash (REN-2057). Connect trusts the hooks it wrote, and only those, the way
-//! Codex's own hook review does: Codex's app server names each hook's key and hash
-//! (`hooks/list`) and writes the trust (`config/batchWrite`). Disconnect takes it back.
+//! current hash (REN-2057). Impeccable trusts the user-scope skill hooks it wrote, and only
+//! those, the way Codex's own hook review does: Codex's app server names each hook's key and
+//! hash (`hooks/list`) and writes the trust (`config/batchWrite`).
 use impeccable_common::Io;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
 const WAIT: Duration = Duration::from_secs(15);
 
-/// A hook connect wrote, as the engine wrote it: its command and timeout.
+/// A hook the engine wrote, as it wrote it: its command and timeout.
 pub(crate) type Written = (String, Option<u64>);
 
 /// The timeouts written on Codex's two Impeccable design-hook entries (`PostToolUse`, `Stop`).
 const SKILL_HOOK_TIMEOUTS: &[u64] = &[5, 30];
 
-/// Trusts each hook in `home/hooks.json` that connect or user-scope skill install/update wrote
+/// Trusts each hook in `home/hooks.json` that user-scope skill install/update wrote
 /// (`written`), then checks that Codex reads every one of them as trusted.
 pub(crate) fn trust(exe: &Path, home: &Path, written: &[Written]) -> Result<(), String> {
     let mut server = Server::start(exe, home)?;
@@ -112,8 +112,7 @@ fn expected_user_skill_hooks(homes: &[String]) -> Vec<Written> {
 }
 
 /// True when the caller opted out of touching Codex's hook trust store via
-/// `IMPECCABLE_NO_CODEX_TRUST` (any non-empty value other than `0` or `false`,
-/// matching `IMPECCABLE_NO_TELEMETRY`, `IMPECCABLE_NO_TASTE`, and `IMPECCABLE_OFFLINE`).
+/// `IMPECCABLE_NO_CODEX_TRUST` (any non-empty value other than `0` or `false`).
 pub(crate) fn opted_out(io: &Io) -> bool {
     io.env("IMPECCABLE_NO_CODEX_TRUST")
         .map(str::trim)
@@ -121,11 +120,54 @@ pub(crate) fn opted_out(io: &Io) -> bool {
 }
 
 /// Locate `$CODEX_HOME` (or `~/.codex`) without spawning any subprocess.
-pub(crate) fn codex_home_dir(io: &Io) -> Option<std::path::PathBuf> {
+pub(crate) fn codex_home_dir(io: &Io) -> Option<PathBuf> {
     match io.env("CODEX_HOME").filter(|v| !v.is_empty()) {
         Some(dir) => Some(io.cwd.join(dir)),
         None => io.home().map(|h| h.join(".codex")),
     }
+}
+
+/// Codex's CLI and its config folder ([`codex_home_dir`]). The CLI is `IMPECCABLE_CODEX_BIN`
+/// when set, else the first executable `codex` in an absolute `PATH` entry; `None` when none
+/// is found. Under an `IMPECCABLE_HOME` of its own, only a `CODEX_HOME` away from `~/.codex`
+/// is seen, so an isolated run never touches the person's own Codex configuration.
+pub(crate) fn codex(io: &Io) -> Option<(PathBuf, PathBuf)> {
+    let root = codex_home_dir(io)?;
+    if io.own_impeccable_home() {
+        let custom = io.env("CODEX_HOME").is_some_and(|v| !v.is_empty());
+        let default = io.home().map(|h| h.join(".codex"));
+        let canonical = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        if !custom || default.is_some_and(|d| d == root || canonical(&d) == canonical(&root)) {
+            return None;
+        }
+    }
+    let exe = match io.env("IMPECCABLE_CODEX_BIN").filter(|v| !v.is_empty()) {
+        Some(path) => Some(PathBuf::from(path)).filter(|p| runnable(p))?,
+        None => {
+            // Windows finds a CLI by its extension (npm installs `codex.cmd`).
+            let names: &[&str] = if cfg!(windows) { &["codex.exe", "codex.cmd", "codex.bat"] } else { &["codex"] };
+            std::env::split_paths(io.env("PATH")?)
+                .filter(|d| d.is_absolute())
+                .flat_map(|d| names.iter().map(move |name| d.join(name)))
+                .find(|p| runnable(p))?
+        }
+    };
+    Some((exe, root))
+}
+
+fn runnable(p: &Path) -> bool {
+    p.is_absolute()
+        && std::fs::metadata(p).is_ok_and(|m| {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                m.is_file() && m.permissions().mode() & 0o111 != 0
+            }
+            #[cfg(not(unix))]
+            {
+                m.is_file()
+            }
+        })
 }
 
 /// Trust Impeccable's user-scope Codex skill hooks (`$CODEX_HOME/hooks.json`)
@@ -148,25 +190,8 @@ pub(crate) fn trust_user_skill_hooks(args: &[String], io: &Io) {
     if user.is_empty() {
         return;
     }
-    let Some((exe, codex_home)) = crate::loop_connect::codex(io) else { return };
+    let Some((exe, codex_home)) = codex(io) else { return };
     let _ = trust(&exe, &codex_home, &user);
-}
-
-/// Takes back the trust `trust` wrote, while the hooks are still in `hooks.json`.
-pub(crate) fn untrust(exe: &Path, home: &Path, written: &[Written]) -> Result<(), String> {
-    let mut server = Server::start(exe, home)?;
-    let edits: Vec<Value> = server
-        .ours(home, written)?
-        .iter()
-        .filter(|h| h["trustStatus"] != "untrusted")
-        .filter_map(|h| {
-            Some(json!({ "keyPath": key_path(h["key"].as_str()?)?, "value": null, "mergeStrategy": "replace" }))
-        })
-        .collect();
-    if !edits.is_empty() {
-        server.call("config/batchWrite", json!({ "edits": edits }))?;
-    }
-    Ok(())
 }
 
 /// `hooks.state."<key>"`; None for a key TOML's basic string would need escapes for.
@@ -214,7 +239,7 @@ fn snake(event: &str) -> String {
     out
 }
 
-/// One `codex app-server` over stdio, bounded so it can never hang connect.
+/// One `codex app-server` over stdio, bounded so it can never hang the caller.
 struct Server {
     child: Child,
     stdin: ChildStdin,
@@ -407,7 +432,7 @@ mod tests {
     }
 
     #[test]
-    fn opted_out_matches_other_impeccable_no_switches() {
+    fn opted_out_reads_truthy_values() {
         let dir = std::env::temp_dir();
         for on in ["1", "true", "TRUE", "yes", " 1 "] {
             let env = [("IMPECCABLE_NO_CODEX_TRUST".to_string(), on.to_string())].into();

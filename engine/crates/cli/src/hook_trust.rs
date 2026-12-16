@@ -1,5 +1,5 @@
-//! Ask-once hook approval across harnesses after `install`, `update`,
-//! `skills install|update`, and `login`, plus the explicit `impeccable hooks trust`
+//! Ask-once hook approval across harnesses after `install`, `update` and
+//! `skills install|update`, plus the explicit `impeccable hooks trust`
 //! subcommand.
 //!
 //! Never silently overrides a harness's user-consent trust step:
@@ -112,7 +112,7 @@ fn detect_pending(io: &Io) -> Pending {
         if let Some(codex_root) = codex_trust::codex_home_dir(io) {
             let user = codex_trust::user_skill_hooks(io, &codex_root);
             if !user.is_empty() {
-                let cli = crate::loop_connect::codex(io);
+                let cli = codex_trust::codex(io);
                 let still_untrusted = match &cli {
                     Some((exe, home)) => codex_trust::has_untrusted(exe, home, &user).unwrap_or(true),
                     None => true,
@@ -293,7 +293,7 @@ fn format_declined_notice(pending: &Pending) -> String {
 
 /// Post-install / post-update hook approval step. Never trusts silently unless
 /// `--trust-hooks` was passed explicitly or the person confirms interactively.
-pub(crate) fn after_install(args: &[String], io: &mut Io, to_stderr: bool) {
+pub(crate) fn after_install(args: &[String], io: &mut Io) {
     if skipped_for_args(args) || io.env_truthy("CI") {
         return;
     }
@@ -302,7 +302,7 @@ pub(crate) fn after_install(args: &[String], io: &mut Io, to_stderr: bool) {
         return;
     }
     if has_flag(args, "--trust-hooks") {
-        apply_pending(&pending, io, to_stderr);
+        apply_pending(&pending, io, false);
         return;
     }
 
@@ -310,7 +310,7 @@ pub(crate) fn after_install(args: &[String], io: &mut Io, to_stderr: bool) {
     let terminal = io.stdin_is_tty && std::io::IsTerminal::is_terminal(&std::io::stderr());
     if terminal && !yes {
         if !pending.can_auto_enable() {
-            emit(io, to_stderr, &format_declined_notice(&pending));
+            io.out(&format_declined_notice(&pending));
             return;
         }
         io.err(&format!(
@@ -339,7 +339,7 @@ pub(crate) fn after_install(args: &[String], io: &mut Io, to_stderr: bool) {
     }
 
     // Non-interactive or agent-driven install: never auto-trust silently.
-    emit(io, to_stderr, &format_agent_notice(&pending));
+    io.out(&format_agent_notice(&pending));
 }
 
 /// Explicit opt-in command: `impeccable hooks trust`.

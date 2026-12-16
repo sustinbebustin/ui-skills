@@ -132,8 +132,7 @@ fn spent_runtime_output(io: &Io, state: &Value) -> Vec<String> {
     spent
 }
 
-/// The build state records the direction's seed key, the key the roll API
-/// saw, and timestamps, so it is runtime state: its directory keeps a
+/// The build state records the direction's seed reference and timestamps, so it is runtime state: its directory keeps a
 /// `.gitignore` naming `state.json` (and only that, the rest of
 /// `.impeccable/build/` being left to the project). The build's comps and
 /// captures are runtime output too: see `ignore_runtime_output`.
@@ -151,7 +150,7 @@ fn save_state(io: &Io, state: &Value) {
 /// (`seed:` + 16 lowercase hex) or `none` as given, a raw seed key as the
 /// reference the shared locator gives it (`impeccable_common::seed::
 /// reference_for_key`, the same answer concept-seed printed for that key),
-/// so the build state never holds the key the roll API saw. With no
+/// so the build state never holds the raw roll key. With no
 /// reference to give (no salt on this machine) a raw key becomes `none`,
 /// never an unsalted hash. The direction is only ever shown, never
 /// resolved, so nothing is lost.
@@ -3590,9 +3589,6 @@ pub fn run_with_renderer(argv: &[String],io: &mut Io,organic_scan: OrganicScan,r
                 io.err(&format!("build-phase: decision comp {d} does not exist\n"));
                 return 1;
             }
-        }
-        if direction.is_some() && arg(argv, "kind").is_some() {
-            io.out("choice ping skipped\n");
         }
         let _ = std::fs::remove_file(abs(io, &format!("{BUILD_DIR}/pending.json")));
         let build_path = read_build_path(io);

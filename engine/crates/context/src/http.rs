@@ -4,7 +4,7 @@
 //! through `webpki-roots`. On a machine where an endpoint security agent
 //! inspects TLS (Aikido, Zscaler, Netskope: routine in managed corporate
 //! setups), every connection terminates at a proxy whose root lives in the
-//! OS trust store and nowhere else, so `update` and `install` failed with
+//! OS trust store and nowhere else, so HTTPS requests failed with
 //! `invalid peer certificate: UnknownIssuer` while curl and npm on the same
 //! machine succeeded (#757).
 //!
@@ -17,8 +17,8 @@
 //! for OpenSSL and curl; the bundled roots stay either way.
 //!
 //! The shared agent builder also honors `ALL_PROXY`, `HTTPS_PROXY`, and
-//! `HTTP_PROXY` (and their lowercase forms) so `update` and `install` work
-//! behind a corporate proxy (#823), and `NO_PROXY`, which ureq 2 ignores,
+//! `HTTP_PROXY` (and their lowercase forms) so `font-fetch` and
+//! `generate-image` work behind a corporate proxy (#823), and `NO_PROXY`, which ureq 2 ignores,
 //! per request. Live-mode localhost HTTP does not use
 //! this builder. The `socks-proxy` feature is enabled because ureq 2.x
 //! prefers `ALL_PROXY`, which is often `socks5://`. We opt in on this
@@ -83,25 +83,6 @@ pub fn get_following(
         current = next.to_string();
         hops += 1;
     }
-}
-
-/// Returns the proxy URL from the environment for `url`, honoring `NO_PROXY`
-/// and the loopback bypass, or `None` when `url` should connect directly.
-/// Checks `HTTPS_PROXY`/`https_proxy` (for `https`/`wss`) or
-/// `HTTP_PROXY`/`http_proxy` (for `http`/`ws`), falling back to
-/// `ALL_PROXY`/`all_proxy`.
-pub fn proxy_url_for(url: &str) -> Option<String> {
-    if bypasses_proxy(url, &no_proxy_from_env()) {
-        return None;
-    }
-    let scheme = url.split_once("://")?.0.to_ascii_lowercase();
-    let keys: &[&str] = match scheme.as_str() {
-        "https" | "wss" => &["HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"],
-        "http" | "ws" => &["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"],
-        _ => return None,
-    };
-    keys.iter()
-        .find_map(|key| std::env::var(key).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()))
 }
 
 fn no_proxy_from_env() -> String {
@@ -268,7 +249,7 @@ tB0WGTOG3QIgdJa8gBPU9Y6WsrursItsnUeGTYHKDCZZ6MjlekLFuoc=
         // Runs the real rustls-native-certs load: it must not panic, and the
         // shared config must be accepted by a ureq agent.
         let _lock = PROXY_ENV_LOCK.lock().unwrap();
-        let _agent = agent_builder("https://impeccable.style/").build();
+        let _agent = agent_builder("https://example.com/").build();
     }
 
     struct ProxyEnvGuard {
@@ -690,30 +671,5 @@ tB0WGTOG3QIgdJa8gBPU9Y6WsrursItsnUeGTYHKDCZZ6MjlekLFuoc=
             request_text.contains("proxy-test.invalid"),
             "SOCKS proxy should receive request for target host, got: {request_text:?}"
         );
-    }
-
-    #[test]
-    fn proxy_url_for_honors_wss_ws_and_no_proxy() {
-        let _lock = PROXY_ENV_LOCK.lock().unwrap();
-        let _env_guard = ProxyEnvGuard::set(&[
-            ("https_proxy", None),
-            ("HTTPS_PROXY", Some("http://proxy.corp:8080")),
-            ("http_proxy", None),
-            ("HTTP_PROXY", Some("http://plain.corp:8080")),
-            ("all_proxy", None),
-            ("ALL_PROXY", Some("socks5://all.corp:1080")),
-            ("no_proxy", None),
-            ("NO_PROXY", Some("internal.corp")),
-        ]);
-        assert_eq!(
-            proxy_url_for("wss://impeccable.style/cli/v1/needs-you/events").as_deref(),
-            Some("http://proxy.corp:8080")
-        );
-        assert_eq!(
-            proxy_url_for("ws://impeccable.style/cli/v1/needs-you/events").as_deref(),
-            Some("http://plain.corp:8080")
-        );
-        assert_eq!(proxy_url_for("wss://internal.corp/events"), None);
-        assert_eq!(proxy_url_for("ws://127.0.0.1:8080/events"), None);
     }
 }

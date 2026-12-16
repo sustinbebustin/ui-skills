@@ -10,7 +10,7 @@
 //
 //   node crates/wasm/tools/ab-diff.mjs [--public <other checkout>]
 //        [--only fixture.html,...] [--rules side-tab,low-contrast]
-//        [--url https://impeccable.style] [--visual] [--verbose]
+//        [--url https://example.com] [--visual] [--verbose]
 //
 // Exit 0 when every page is identical, 1 otherwise. Prints per-page timing.
 import fs from 'node:fs';

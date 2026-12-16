@@ -1,8 +1,7 @@
 //! Ports of the upstream Aug 17-31 `tests/skills-cli.test.js` scenarios that
 //! rode along with the drift fixes:
 //!
-//! * 5d932f9f (#479): safe mkdtemp staging + downloadFile error handling
-//! * af2e8b3a: bundle downloads stream to disk (no in-memory buffering)
+//! * 5d932f9f (#479): safe mkdtemp staging
 //! * 7b945856: Claude agent installation (.claude/agents)
 //! * 16a218e6: home-scoped agent freshness in `check`
 //! * d2a9efb9: inferred home-rooted updates keep agentScope 'user'
@@ -17,7 +16,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use impeccable_common::{jsp, Io};
-use impeccable_skills::bundle::{self, download_file_with, FetchResponse};
+use impeccable_skills::bundle;
 use impeccable_skills::hook_manifest::merge_hook_manifests;
 use impeccable_skills::providers::{Scope, Sys};
 use serde_json::{json, Value};
@@ -157,145 +156,7 @@ fn sys_for(cwd: &str, env: &HashMap<String, String>) -> Sys {
     Sys::new(env.clone(), cwd.to_string())
 }
 
-// ─── downloadFile (#479) ─────────────────────────────────────────────────────
-
-fn response(status: u16, location: Option<&str>, body: &str) -> FetchResponse {
-    FetchResponse {
-        status,
-        location: location.map(str::to_string),
-        body: Box::new(std::io::Cursor::new(body.as_bytes().to_vec())),
-    }
-}
-
-#[test]
-fn download_file_200_writes_body_to_dest_with_wx_flag() {
-    let root = temp_root("dl-wx");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |_url: &str| Ok(response(200, None, "hello"));
-    download_file_with("https://example.com/file", &dest, &mut fetch).unwrap();
-    assert_eq!(read(&dest), "hello");
-    // A second download onto the same dest fails (wx) and leaves the file.
-    let err = download_file_with("https://example.com/file", &dest, &mut fetch).unwrap_err();
-    assert!(err.contains("EEXIST"), "{err}");
-    assert_eq!(read(&dest), "hello");
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_404_throws_and_dest_does_not_exist() {
-    let root = temp_root("dl-404");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |_url: &str| Ok(response(404, None, "not found"));
-    let err = download_file_with("https://example.com/missing", &dest, &mut fetch).unwrap_err();
-    assert_eq!(err, "HTTP 404");
-    assert!(!std::path::Path::new(&dest).exists());
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_redirect_302_to_200_follows_location() {
-    let root = temp_root("dl-302");
-    let dest = format!("{root}/out.bin");
-    let mut calls = 0;
-    let mut fetch = |url: &str| {
-        calls += 1;
-        if url == "https://example.com/start" {
-            Ok(response(302, Some("https://example.com/final"), ""))
-        } else {
-            assert_eq!(url, "https://example.com/final");
-            Ok(response(200, None, "final body"))
-        }
-    };
-    download_file_with("https://example.com/start", &dest, &mut fetch).unwrap();
-    assert_eq!(calls, 2);
-    assert_eq!(read(&dest), "final body");
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_redirect_to_404_throws_and_dest_does_not_exist() {
-    let root = temp_root("dl-302-404");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |url: &str| {
-        if url.contains("/start") {
-            Ok(response(302, Some("https://example.com/bad"), ""))
-        } else {
-            Ok(response(404, None, "error"))
-        }
-    };
-    let err = download_file_with("https://example.com/start", &dest, &mut fetch).unwrap_err();
-    assert_eq!(err, "HTTP 404");
-    assert!(!std::path::Path::new(&dest).exists());
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_redirect_to_http_throws_non_https() {
-    let root = temp_root("dl-http-redirect");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |_url: &str| Ok(response(302, Some("http://example.com/insecure"), ""));
-    let err = download_file_with("https://example.com/start", &dest, &mut fetch).unwrap_err();
-    assert_eq!(err, "Refusing non-HTTPS URL");
-    assert!(!std::path::Path::new(&dest).exists());
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_relative_redirect_resolved_against_current_url() {
-    let root = temp_root("dl-relative");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |url: &str| {
-        if url == "https://example.com/api/start" {
-            Ok(response(302, Some("/final"), ""))
-        } else {
-            assert_eq!(url, "https://example.com/final");
-            Ok(response(200, None, "ok"))
-        }
-    };
-    download_file_with("https://example.com/api/start", &dest, &mut fetch).unwrap();
-    assert_eq!(read(&dest), "ok");
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_too_many_redirects() {
-    let root = temp_root("dl-loop");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |_url: &str| Ok(response(302, Some("https://example.com/loop"), ""));
-    let err = download_file_with("https://example.com/loop", &dest, &mut fetch).unwrap_err();
-    assert_eq!(err, "Too many redirects");
-    assert!(!std::path::Path::new(&dest).exists());
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_transport_error_leaves_dest_absent() {
-    let root = temp_root("dl-err");
-    let dest = format!("{root}/out.bin");
-    let mut fetch = |_url: &str| Err("network down".to_string());
-    let err = download_file_with("https://example.com/file", &dest, &mut fetch).unwrap_err();
-    assert_eq!(err, "network down");
-    assert!(!std::path::Path::new(&dest).exists());
-    std::fs::remove_dir_all(&root).ok();
-}
-
-#[test]
-fn download_file_http_initial_url_throws_without_calling_fetch() {
-    let root = temp_root("dl-http");
-    let dest = format!("{root}/out.bin");
-    let mut called = false;
-    let mut fetch = |_url: &str| {
-        called = true;
-        Ok(response(200, None, "x"))
-    };
-    let err = download_file_with("http://example.com/file", &dest, &mut fetch).unwrap_err();
-    assert_eq!(err, "Refusing non-HTTPS URL");
-    assert!(!called);
-    assert!(!std::path::Path::new(&dest).exists());
-    std::fs::remove_dir_all(&root).ok();
-}
-
-// ─── downloadAndExtractBundle: safe staging dir (#479) ───────────────────────
+// ─── local bundle: safe staging dir (#479) ───────────────────────────────────
 
 #[test]
 fn local_bundle_uses_mkdtemp_staging_under_tmpdir() {
@@ -308,7 +169,7 @@ fn local_bundle_uses_mkdtemp_staging_under_tmpdir() {
     let env = base_env(&root, &tmp, &bundle_root);
     let sys = sys_for(&root, &env);
 
-    let staging = bundle::download_and_extract_bundle(&sys).unwrap();
+    let staging = bundle::stage_local_bundle(&sys).unwrap();
     assert!(staging.starts_with(&tmp), "{staging} not under {tmp}");
     let basename = staging.rsplit(['/', '\\']).next().unwrap();
     assert!(basename.starts_with("impeccable-local-bundle-"), "{basename}");
@@ -338,7 +199,7 @@ fn local_bundle_failure_removes_the_staging_dir() {
     let env = base_env(&root, &tmp, &bad_zip);
     let sys = sys_for(&root, &env);
 
-    assert!(bundle::download_and_extract_bundle(&sys).is_err());
+    assert!(bundle::stage_local_bundle(&sys).is_err());
     let leftovers: Vec<String> = std::fs::read_dir(&tmp)
         .unwrap()
         .filter_map(|e| e.ok())

@@ -2,18 +2,17 @@
 //!
 //! Strictly additive / in-place under `<IMPECCABLE_HOME>` only:
 //! - Never deletes any older `<IMPECCABLE_HOME>/bin/<ver>/` directory or legacy
-//!   binary (so no user or project MCP config can ever break).
-//! - Never rewrites any harness MCP config or project/user skill directory.
+//!   binary (so nothing that still points at one can ever break).
+//! - Never rewrites any harness config or project/user skill directory.
 //!
 //! Under a cross-version OS lock (`<IMPECCABLE_HOME>/bin/.consolidate.lock`):
 //! 1. Verifies `<IMPECCABLE_HOME>/bin/<VERSION>/impeccable` + `.verified` is
 //!    present, seeding it from the running binary only when its SHA-256
 //!    matches a committed `engine-checksums.txt` manifest (or keeping an
-//!    already-verified cache entry written by `cli/bin/cli.js` / `update`).
-//! 2. Monotonically refreshes existing `<IMPECCABLE_HOME>/bin/mcp-engine` +
-//!    `bin/mcp` and `<IMPECCABLE_HOME>/codex-hooks/bin/impeccable`, preserving
-//!    existing copies when a version probe fails, times out, or reports
-//!    `>= VERSION`.
+//!    already-verified cache entry written by `cli/bin/cli.js`).
+//! 2. Monotonically refreshes an existing
+//!    `<IMPECCABLE_HOME>/codex-hooks/bin/impeccable`, preserving the existing
+//!    copy when a version probe fails, times out, or reports `>= VERSION`.
 //! 3. Writes `.consolidated-<VERSION>` only when every step succeeded.
 
 use impeccable_common::Io;
@@ -29,19 +28,15 @@ use std::time::{Duration, Instant};
 
 /// Only release builds run consolidation automatically so local `cargo`
 /// development builds and test binaries never touch a developer's installed
-/// engines. Matches `crates/account/src/store.rs`.
+/// engines.
 const RELEASE_BUILD: bool = option_env!("IMPECCABLE_RELEASE_BUILD").is_some();
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Whether `verb` + `rest` should trigger first-run consolidation. Excludes
-/// help requests (`--help` / `-h`), hooks, probes, version, long-lived stdio
-/// MCP servers, detached workers, and `agents running` (polled every 30s by Loop).
+/// help requests (`--help` / `-h`), hooks, probes, version and long-lived servers.
 pub(crate) fn should_trigger(verb: &str, rest: &[String]) -> bool {
     if has_help_flag(rest) {
-        return false;
-    }
-    if verb == "agents" && rest.first().map(String::as_str) == Some("running") {
         return false;
     }
     matches!(
@@ -49,11 +44,6 @@ pub(crate) fn should_trigger(verb: &str, rest: &[String]) -> bool {
         "context"
             | "detect"
             | "doctor"
-            | "whoami"
-            | "login"
-            | "logout"
-            | "taste"
-            | "loop"
             | "agents"
             | "skills"
             | "install"
@@ -74,7 +64,7 @@ pub(crate) fn consolidate_once(io: &Io, verb: &str, rest: &[String]) {
     if !enabled(io) || !should_trigger(verb, rest) {
         return;
     }
-    let Some(home) = impeccable_account::config::impeccable_home(&io.env) else {
+    let Some(home) = io.impeccable_home() else {
         return;
     };
     let stamp = stamp_path(&home, crate::VERSION);
@@ -95,7 +85,7 @@ pub(crate) fn consolidate_force(io: &Io, rest: &[String]) {
     if !enabled(io) || has_help_flag(rest) {
         return;
     }
-    let Some(home) = impeccable_account::config::impeccable_home(&io.env) else {
+    let Some(home) = io.impeccable_home() else {
         return;
     };
     let Ok(exe) = std::env::current_exe() else {
@@ -462,14 +452,14 @@ pub(crate) fn find_stale_path_binaries(io: &Io) -> Vec<StalePathBinary> {
         )
     };
     if scan.complete {
-        if let Some(home) = impeccable_account::config::impeccable_home(&io.env) {
+        if let Some(home) = io.impeccable_home() {
             write_stale_path_cache(&home, &fp, &scan.stale);
         }
     }
     scan.stale
 }
 
-/// Cached variant for frequent read-only checks (`doctor`, `loop status`):
+/// Cached variant for frequent read-only checks (`doctor`):
 /// returns immediately (<1 ms) when the `PATH` candidate fingerprint is
 /// unchanged within 10 minutes, and bounds any cache-miss probe to 1.5 s total.
 pub(crate) fn find_stale_path_binaries_cached(io: &Io) -> Vec<StalePathBinary> {
@@ -484,7 +474,7 @@ pub(crate) fn find_stale_path_binaries_cached(io: &Io) -> Vec<StalePathBinary> {
         return Vec::new();
     };
     let current_exe = std::env::current_exe().ok();
-    let home = impeccable_account::config::impeccable_home(&io.env);
+    let home = io.impeccable_home();
     find_stale_path_binaries_cached_in(
         path_env,
         current_exe.as_deref(),
@@ -522,6 +512,7 @@ pub(crate) fn find_stale_path_binaries_cached_in(
     scan.stale
 }
 
+#[cfg(test)]
 pub(crate) fn find_stale_path_binaries_in(
     path_env: &str,
     current_exe: Option<&Path>,
@@ -630,7 +621,7 @@ pub(crate) fn warn_stale_path_binaries(rest: &[String], io: &mut Io) {
 
 /// Bounded read-only `engine-probe` for a `PATH` candidate (follows validated
 /// symlinks such as Homebrew/npm shims, strips `IMPECCABLE_BIN`, and blocks
-/// downloads/consolidation/telemetry/recursion).
+/// consolidation/recursion, and keeps an upstream build offline).
 fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
     struct Remove(PathBuf);
     impl Drop for Remove {
@@ -664,6 +655,8 @@ fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
         .env("IMPECCABLE_LAUNCHER_PROBE", "1")
         .env("IMPECCABLE_NO_PATH_PROBE", "1")
         .env("IMPECCABLE_NO_ENGINE_CONSOLIDATION", "1")
+        // The probed binary may be an upstream build that still phones
+        // home; these keep it offline. This engine reads none of them.
         .env("IMPECCABLE_NO_TELEMETRY", "1")
         .env("IMPECCABLE_NO_UPDATE_CHECK", "1")
         .env("IMPECCABLE_OFFLINE", "1")
@@ -803,7 +796,7 @@ pub(crate) fn probe_engine_version(path: &Path) -> Option<semver::Version> {
 }
 
 /// Core consolidation pass: seed verified current cache + monotonically
-/// refresh existing shared binaries under `<impeccable_home>/`.
+/// refresh the existing shared Codex hooks binary under `<impeccable_home>/`.
 /// Returns `true` ONLY when every step succeeded cleanly (gating `.consolidated-<VERSION>`).
 pub(crate) fn consolidate_with_exe(
     io: &Io,
@@ -837,7 +830,7 @@ pub(crate) fn consolidate_with_exe(
 
     // 1. Ensure `<impeccable_home>/bin/<current_version>/impeccable` + `.verified`
     //    is in place using ONLY an independently trusted manifest digest (or an
-    //    already-verified cache entry written by `cli.js` / `impeccable update`).
+    //    already-verified cache entry written by `cli.js` or a launcher).
     let trusted_digest =
         platform.and_then(|(os, arch)| find_trusted_digest(io, current_version, os, arch));
     if !ensure_verified_current_cache(
@@ -852,28 +845,15 @@ pub(crate) fn consolidate_with_exe(
         return false;
     }
 
-    // 2. Monotonically refresh `bin/mcp-engine` + `bin/mcp` (when present) and
-    //    `codex-hooks/bin/impeccable` (when present). Propagate errors so the
-    //    stamp is only written when every refresh succeeded cleanly.
-    let mut all_ok = true;
-    if bin_root.join("mcp-engine").exists() || bin_root.join("mcp").exists() {
-        if crate::loop_connect::write_launcher_with_bytes(io, &exe_bytes, current_version, true).is_err() {
-            all_ok = false;
-        }
-    }
+    // 2. Monotonically refresh `codex-hooks/bin/impeccable` (when present), so the
+    //    stamp is only written when that refresh succeeded cleanly.
     let codex_hooks_bin = impeccable_home
         .join("codex-hooks")
         .join("bin")
         .join(exe_name);
-    if fs::symlink_metadata(&codex_hooks_bin).is_ok() {
-        if has_symlink_ancestor(impeccable_home, &codex_hooks_bin)
-            || refresh_existing_copy_monotonic(&codex_hooks_bin, &exe_bytes, &current_ver).is_err()
-        {
-            all_ok = false;
-        }
-    }
-
-    all_ok
+    fs::symlink_metadata(&codex_hooks_bin).is_err()
+        || (!has_symlink_ancestor(impeccable_home, &codex_hooks_bin)
+            && refresh_existing_copy_monotonic(&codex_hooks_bin, &exe_bytes, &current_ver).is_ok())
 }
 
 fn acquire_lock(path: &Path, wait: Duration) -> Option<fs::File> {
@@ -909,7 +889,7 @@ fn find_trusted_digest(io: &Io, version: &str, os: &str, arch: &str) -> Option<S
     if let Some(m) = io.env.get("IMPECCABLE_ENGINE_MANIFEST").filter(|s| !s.is_empty()) {
         manifests.push(PathBuf::from(m));
     }
-    if !crate::install_sign_in::own_home(&io.env) {
+    if !io.own_impeccable_home() {
         let sys = Sys::new(io.env.clone(), io.cwd.to_string_lossy().into_owned());
         if !sys.home.is_empty() {
             for provider in PROVIDER_DIRS {
@@ -957,8 +937,8 @@ fn ensure_verified_current_cache(
     {
         return false;
     }
-    // Keep an already-verified binary on disk (seeded by `cli/bin/cli.js` or
-    // downloaded by `impeccable update`) that matches the trusted/running hash.
+    // Keep an already-verified binary on disk (seeded by `cli/bin/cli.js` or a
+    // launcher) that matches the trusted/running hash.
     let expected = trusted_digest.unwrap_or(exe_digest);
     if verified_current(&cached, &stamp, expected, exe_bytes.len()) {
         return true;
@@ -1105,21 +1085,16 @@ mod tests {
     }
 
     #[test]
-    fn trigger_excludes_agents_running_and_hooks_and_workers() {
-        assert!(!should_trigger("agents", &["running".into(), "--json".into()]));
+    fn trigger_excludes_help_hooks_and_probes() {
         assert!(!should_trigger("install", &["--help".into()]));
         assert!(!should_trigger("update", &["-h".into()]));
         assert!(!should_trigger("skills", &["update".into(), "--help".into()]));
         assert!(should_trigger("agents", &["list".into()]));
         assert!(should_trigger("update", &[]));
-        assert!(should_trigger("whoami", &[]));
-        assert!(should_trigger("login", &[]));
-        assert!(should_trigger("loop", &["status".into()]));
-        assert!(!should_trigger("mcp", &[]));
+        assert!(should_trigger("context", &[]));
         assert!(!should_trigger("engine-probe", &[]));
         assert!(!should_trigger("hook", &[]));
-        assert!(!should_trigger("taste-refresh", &[]));
-        assert!(!should_trigger("setup-report", &[]));
+        assert!(!should_trigger("serve-question", &[]));
     }
 
     #[cfg(unix)]
@@ -1135,8 +1110,6 @@ mod tests {
         fs::write(bin.join("0.1.36/impeccable"), b"old-36").unwrap();
         fs::write(bin.join("0.1.41/impeccable"), b"old-41").unwrap();
         write_probe_script(&bin.join("impeccable"), "0.1.36");
-        write_probe_script(&bin.join("mcp-engine"), "0.1.42");
-        fs::write(bin.join("mcp"), "#!/bin/sh\nconnected_version='0.1.42'\n").unwrap();
         let codex_hooks_bin = imp_home.join("codex-hooks/bin/impeccable");
         write_probe_script(&codex_hooks_bin, "0.1.42");
 
@@ -1165,10 +1138,8 @@ mod tests {
             fs::read_to_string(bin.join("0.1.45/impeccable.verified")).unwrap(),
             format!("{expected_digest} {}\n", new_bytes.len())
         );
-        // Shared binaries monotonically refreshed.
-        assert_eq!(fs::read(bin.join("mcp-engine")).unwrap(), new_bytes);
+        // Shared binary monotonically refreshed.
         assert_eq!(fs::read(&codex_hooks_bin).unwrap(), new_bytes);
-        assert!(fs::read_to_string(bin.join("mcp")).unwrap().contains("connected_version='0.1.45'"));
         // Zero deletion: older version dirs and legacy bin remain untouched on disk.
         assert!(bin.join("0.1.36/impeccable").is_file());
         assert!(bin.join("0.1.41/impeccable").is_file());
@@ -1187,10 +1158,11 @@ mod tests {
         let bin = imp_home.join("bin");
         fs::create_dir_all(&bin).unwrap();
 
-        let mcp_engine = bin.join("mcp-engine");
+        let codex_hooks = imp_home.join("codex-hooks/bin/impeccable");
+        fs::create_dir_all(codex_hooks.parent().unwrap()).unwrap();
         let broken_bytes = b"#!/bin/sh\nexit 1\n";
-        fs::write(&mcp_engine, broken_bytes).unwrap();
-        fs::set_permissions(&mcp_engine, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::write(&codex_hooks, broken_bytes).unwrap();
+        fs::set_permissions(&codex_hooks, fs::Permissions::from_mode(0o755)).unwrap();
 
         let fake_exe = base.join("exe-0.1.45");
         let new_bytes = write_probe_script(&fake_exe, "0.1.45");
@@ -1208,7 +1180,7 @@ mod tests {
         let (io, _) = Io::captured("", base.clone(), env);
 
         assert!(!consolidate_with_exe(&io, &imp_home, &fake_exe, "0.1.45", Some(("darwin", "arm64"))));
-        assert_eq!(fs::read(&mcp_engine).unwrap(), broken_bytes, "failed probe must preserve existing copy");
+        assert_eq!(fs::read(&codex_hooks).unwrap(), broken_bytes, "failed probe must preserve existing copy");
         assert!(bin.join("0.1.45/impeccable").is_file(), "current version cache still seeded");
 
         let _ = fs::remove_dir_all(&base);
@@ -1220,13 +1192,8 @@ mod tests {
         let base = temp_root("monotonic");
         let home = base.join("home");
         let imp_home = home.join(".impeccable");
-        let bin = imp_home.join("bin");
-        let mcp_engine = bin.join("mcp-engine");
         let codex_hooks = imp_home.join("codex-hooks/bin/impeccable");
-        let newer_bytes = write_probe_script(&mcp_engine, "0.1.50");
-        write_probe_script(&codex_hooks, "0.1.50");
-        let newer_launcher = "#!/bin/sh\nconnected_version='0.1.50'\n";
-        fs::write(bin.join("mcp"), newer_launcher).unwrap();
+        let newer_bytes = write_probe_script(&codex_hooks, "0.1.50");
 
         let older_exe = base.join("exe-0.1.45");
         let older_bytes = write_probe_script(&older_exe, "0.1.45");
@@ -1244,9 +1211,7 @@ mod tests {
         let (io, _) = Io::captured("", base.clone(), env);
 
         assert!(consolidate_with_exe(&io, &imp_home, &older_exe, "0.1.45", Some(("darwin", "arm64"))));
-        assert_eq!(fs::read(&mcp_engine).unwrap(), newer_bytes, "mcp-engine must not be downgraded");
         assert_eq!(fs::read(&codex_hooks).unwrap(), newer_bytes, "codex-hooks bin must not be downgraded");
-        assert_eq!(fs::read_to_string(bin.join("mcp")).unwrap(), newer_launcher, "mcp launcher must not be downgraded");
 
         let _ = fs::remove_dir_all(&base);
     }
@@ -1262,7 +1227,9 @@ mod tests {
         let victim = base.join("victim");
         fs::create_dir_all(&bin).unwrap();
         fs::write(&victim, b"precious").unwrap();
-        symlink(&victim, bin.join("mcp-engine")).unwrap();
+        let codex_hooks = imp_home.join("codex-hooks/bin/impeccable");
+        fs::create_dir_all(codex_hooks.parent().unwrap()).unwrap();
+        symlink(&victim, &codex_hooks).unwrap();
 
         let fake_exe = base.join("exe");
         let bytes = write_probe_script(&fake_exe, "0.1.45");

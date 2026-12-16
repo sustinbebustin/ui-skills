@@ -1,12 +1,13 @@
 //! String-level guards over the two launchers (`skill/scripts/impeccable`,
 //! `skill/scripts/impeccable.cmd`). The .cmd cannot be executed here (no Windows),
 //! so this pins the shapes a dry parse depends on: asset/URL construction in
-//! both launchers agrees with `engine_binary::asset_url`, the .cmd contains
-//! no multi-line parenthesized blocks (the parse-time `%var%` expansion bug
-//! that made its download path dead code), both launchers carry the
-//! engine-probe handshake, and the .cmd verifies downloads via certutil.
+//! both launchers, the .cmd containing no multi-line parenthesized blocks (the
+//! parse-time `%var%` expansion bug that made its download path dead code),
+//! both launchers carrying the engine-probe handshake, and the .cmd verifying
+//! downloads via certutil. The engine itself downloads no binary.
 
-use impeccable_skills::engine_binary::{asset_url, DEFAULT_DOWNLOAD_BASE};
+/// The release base both launchers default to.
+const DEFAULT_DOWNLOAD_BASE: &str = "https://github.com/pbakaus/impeccable/releases/download";
 
 /// The launchers ship next to the skill they power.
 fn launcher_dir() -> String {
@@ -25,9 +26,7 @@ fn sh_launcher_asset_naming_matches_engine() {
     assert!(sh.contains(&format!("IMPECCABLE_DOWNLOAD_BASE:-{DEFAULT_DOWNLOAD_BASE}")));
     assert!(sh.contains(r#"asset="impeccable-$os-$arch""#));
     assert!(sh.contains(r#"url="$base/engine-v$version/$asset""#));
-    // Windows-on-ARM fallback, same naming the engine computes.
-    let win_x64 = asset_url(DEFAULT_DOWNLOAD_BASE, "V", "windows", "x64");
-    assert!(win_x64.ends_with("/engine-vV/impeccable-windows-x64.exe"));
+    // Windows-on-ARM fallback to the x64 asset.
     assert!(sh.contains(r#"url="$base/engine-v$version/impeccable-windows-x64.exe""#));
     // The PATH and unversioned home candidates are probed.
     assert!(sh.contains("engine-probe"));
@@ -130,11 +129,6 @@ fn launchers_reference_the_same_release_channel() {
     for text in [&sh, &cmd] {
         assert!(text.contains("https://github.com/pbakaus/impeccable/releases"));
     }
-    // Spot-check the engine's own URL builder against the launcher template.
-    assert_eq!(
-        asset_url(DEFAULT_DOWNLOAD_BASE, "1.2.3", "darwin", "arm64"),
-        format!("{DEFAULT_DOWNLOAD_BASE}/engine-v1.2.3/impeccable-darwin-arm64")
-    );
 }
 
 #[test]

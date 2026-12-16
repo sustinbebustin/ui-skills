@@ -79,7 +79,7 @@ fn bundle(check: bool, pure: bool) {
     // (include_str! in crates/live/src/browser_assets.rs) and serves it as
     // /detect.js, so the binary has to carry it; antipatterns.json is the
     // registry slice downstream consumers read out of a source checkout
-    // (impeccable.style counts and renders the rules from it).
+    // (a docs site can count and render the rules from it).
     let assets = root.join("crates/live/assets");
     let tracked: [(PathBuf, &[u8]); 2] = [
         (assets.join("detect-antipatterns-browser.js"), out.as_bytes()),

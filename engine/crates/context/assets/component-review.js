@@ -50,7 +50,7 @@
 `;var zn=`/* VENDORED from impeccable-site/site/styles/kinpaku-tokens.css (the source of truth).
    Do not edit here: change the site, then run node scripts/sync-kinpaku-kit.mjs. */
 /*
- * impeccable.style tokens (page-global, single source of truth)
+ * Kinpaku tokens (page-global, single source of truth)
  *
  * One theme. The page is neutral paper, the type is ink, and the brand gold
  * appears as a mark, a line, or an indicator on a dark control surface. It

@@ -394,9 +394,16 @@ fn missing_comps_message(round: CompRound, missing: &[String], rerun: &str, outc
     )
 }
 
+/// The kinds a decision-page option card declares. `grounded` is one of the
+/// agent's grounded directions that is neither the assigned card nor the
+/// pick (a safer round's lineup), any number of them. `dealt` is a surface
+/// round's dealt structure other than the lead. Canon is the `canonCard`,
+/// never an option.
+const CARD_KINDS: [&str; 5] = ["assigned", "pick", "challenger", "grounded", "dealt"];
+
 /// Every option on a decision page (a payload carrying `buildPath`: a
 /// direction or surface round) declares its identity: `kind`, one of
-/// `telemetry::CARD_KINDS`, at most one `assigned` and one `pick`, and on a
+/// `CARD_KINDS`, at most one `assigned` and one `pick`, and on a
 /// challenger the `catalogId` concept-seed printed as its SOURCE ID, which
 /// must be one the roll dealt when a fresh roll record names them. A
 /// `canonCard` that declares a kind declares `canon`. Returns the problems,
@@ -414,7 +421,7 @@ fn card_identity_problems(roll: Option<&str>, payload: &Value) -> (Vec<String>, 
         let name = o.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_string).unwrap_or_else(|| format!("options[{}]", i));
         match o.get("kind").and_then(Value::as_str) {
             None => problems.push(format!("{} declares no kind", name)),
-            Some(k) if !crate::telemetry::CARD_KINDS.contains(&k) => problems.push(format!("{} declares kind \"{}\"", name, k)),
+            Some(k) if !CARD_KINDS.contains(&k) => problems.push(format!("{} declares kind \"{}\"", name, k)),
             Some(k) => {
                 if (k == "assigned" || k == "pick") && seen.contains(&k) {
                     problems.push(format!("{} is a second {} card", name, k));
@@ -448,9 +455,8 @@ fn card_identity_message(problems: &[String], dealt: &[String], rerun: &str, out
 }
 
 /// Everything under `.impeccable/questions/` is local runtime state: roll
-/// records, hands, answers, server state, the seed ledger. A roll record
-/// holds the seed key and dealt hand the roll API saw, so a committed one
-/// ties telemetry to a repository. Every write here keeps a self-ignoring
+/// records, hands, answers, server state, the seed ledger, none of which
+/// belongs in a commit. Every write here keeps a self-ignoring
 /// `.impeccable/questions/.gitignore` (`*`) in place, which also covers
 /// projects that predate it.
 pub fn ignore_questions_dir(qdir: &str) {
@@ -528,47 +534,19 @@ pub fn tracked_runtime_notice(cwd: &str) -> Option<String> {
     ))
 }
 
-/// What a roll the API dealt adds to its record: the seed's mode and
-/// register, and the response's `poolRevision` when it was well formed.
-pub struct ApiRoll<'a> {
-    pub mode: Option<&'a str>,
-    pub register: Option<&'a str>,
-    pub pool_revision: Option<&'a str>,
-    pub hand_id: Option<&'a str>,
-}
-
 /// Records a concept-seed roll for the next decision page under its seed
 /// `reference`. Best effort: a roll never fails because its record could
-/// not be written. A roll the API dealt (`api`) also records `"source":
-/// "api"`, its `poolRevision`, `handId`, `mode` and `register`, which the
-/// page carries into its hand (`roll_seed`) so the picker can send the
-/// choice ping itself. The questions directory ignores itself before the
-/// record is written.
-pub fn record_roll(cwd: &str, scope: &str, reference: Option<&str>, reroll: usize, worlds: &[Value], api: Option<&ApiRoll>) {
+/// not be written. The questions directory ignores itself before the record
+/// is written.
+pub fn record_roll(cwd: &str, scope: &str, reference: Option<&str>, reroll: usize, worlds: &[Value]) {
     let qdir = jsp::join(&[cwd, ".impeccable", "questions"]);
-    // No reference (no salt on this machine): the record names no seed, and
-    // the page sends no ping, since it could not name the key.
+    // No reference (no salt on this machine): the record names no seed.
     let mut record = json!({ "scope": scope, "reroll": reroll });
     if let Some(r) = reference {
         record["seed"] = json!(r);
     }
     if !worlds.is_empty() {
         record["worlds"] = Value::Array(worlds.to_vec());
-    }
-    if let Some(a) = api {
-        record["source"] = json!("api");
-        if let Some(p) = a.pool_revision.filter(|p| crate::telemetry::valid_pool_revision(p)) {
-            record["poolRevision"] = json!(p);
-        }
-        if let Some(h) = a.hand_id.filter(|h| crate::telemetry::valid_hand_id(h)) {
-            record["handId"] = json!(h);
-        }
-        if let Some(m) = a.mode {
-            record["mode"] = json!(m);
-        }
-        if let Some(r) = a.register {
-            record["register"] = json!(r);
-        }
     }
     if std::fs::create_dir_all(&qdir).is_err() {
         return;
@@ -603,20 +581,6 @@ fn read_roll(qdir: &str) -> Option<String> {
     read_roll_at(&roll_local_file(qdir)).or_else(|| read_roll_at(&roll_file(qdir)))
 }
 
-/// The hand's `seed` (`roll_seed`) with the roll's key: the record names
-/// only its reference, and the ping needs the key, which the seed ledger
-/// resolves on this machine. A seed whose key cannot be resolved is dropped,
-/// since a ping without its key cannot be joined.
-fn seed_with_key(seed: Option<Value>, env: &Env, cwd: &str) -> Option<Value> {
-    let mut seed = seed?;
-    if seed.get("key").and_then(Value::as_str).is_none() {
-        let reference = seed.get("seed").and_then(Value::as_str)?.to_string();
-        let key = crate::telemetry::Ledger::new(env, cwd).resolve(&reference).ok()?;
-        seed["key"] = Value::String(key);
-    }
-    Some(seed)
-}
-
 /// Whether a roll record (as `read_roll` returned it) is a surface roll made
 /// within `ROLL_WINDOW_MS` that no decision page has taken yet.
 fn surface_roll_pending(roll: Option<&str>) -> bool {
@@ -628,7 +592,7 @@ fn surface_roll_pending(roll: Option<&str>) -> bool {
 }
 
 /// One dealt catalog world as the NEXT line names it. The record is a local
-/// file an API response fed, and the id becomes a file name, so an entry is
+/// file a catalog fed, and the id becomes a file name, so an entry is
 /// kept only when its id is a plain slug (`[A-Za-z0-9._-]`, no leading dot)
 /// and both URLs are http(s) single tokens of sane length: nothing else can
 /// ride an engine-printed line or name a path.
@@ -639,13 +603,9 @@ fn world_card(w: &Value) -> Option<Value> {
     Some(json!({ "id": id, "board": url("board")?, "hero": url("hero")? }))
 }
 
-/// Where a dealt world's card images are kept in the workspace, relative to
-/// the project: reference images a harness image tool can take as files.
+/// Where a dealt world's card images may be kept in the workspace, relative
+/// to the project: reference images a harness image tool can take as files.
 const WORLD_CARDS_DIR: &str = ".impeccable/mocks/worlds";
-
-/// One card download may take this long, so a slow or blocked network never
-/// holds `--start` for more than a few seconds (they run in parallel).
-const WORLD_CARD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(8);
 
 /// The extensions a kept card image may carry, in the order they are looked for.
 const WORLD_CARD_EXTS: [&str; 4] = ["webp", "png", "jpg", "jpeg"];
@@ -656,80 +616,13 @@ fn kept_world_card(cwd: &str, id: &str, kind: &str) -> Option<String> {
     WORLD_CARD_EXTS.iter().map(|ext| format!("{}/{}-{}.{}", WORLD_CARDS_DIR, id, kind, ext)).find(|rel| exists(&jsp::resolve(cwd, &[rel.as_str()])))
 }
 
-/// Whether the engine may request a card URL on its own. The URLs come from
-/// the roll record, a project file an API response fed, and `--start` fetches
-/// them unasked, so a crafted record must not turn it into a probe of
-/// loopback, link-local, or private services: a URL is fetched only when it
-/// sits under the configured card base (`IMPECCABLE_CARD_BASE`, else
-/// impeccable.style's), or is `https` to a named public-looking host (no IP
-/// address in any spelling, no userinfo, no single-label, `localhost`,
-/// `.local` or `.internal` name). Card fetches follow no redirect either. A URL that
-/// fails this is still listed, by URL, for the agent to judge.
-fn card_fetch_allowed(env: &Env, url: &str) -> bool {
-    let base = crate::concept_seed::card_base(env);
-    if url.starts_with(&format!("{}/", base.trim_end_matches('/'))) {
-        return true;
-    }
-    let Some(rest) = url.strip_prefix("https://") else { return false };
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
-    if authority.contains('@') || authority.starts_with('[') {
-        return false;
-    }
-    let host = authority.rsplit_once(':').map(|(h, _)| h).unwrap_or(authority).trim_end_matches('.').to_ascii_lowercase();
-    let private_name = host == "localhost" || [".localhost", ".local", ".internal", ".lan", ".home.arpa"].iter().any(|s| host.ends_with(s));
-    // A numeric host is an address however it is spelled (`127.1`,
-    // `0177.0.0.1`, `0x7f.1` all resolve to loopback), so the last label
-    // must be a name: letters only, or punycode.
-    let tld = host.rsplit('.').next().unwrap_or("");
-    let named = !tld.is_empty() && (tld.bytes().all(|b| b.is_ascii_alphabetic()) || (tld.starts_with("xn--") && tld.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')));
-    host.contains('.') && named && host.parse::<std::net::IpAddr>().is_err() && !private_name
-}
-
-/// Puts every dealt world's board and hero in the workspace and returns, per
-/// world, `(id, board, hero)` where each image is its workspace-relative path
-/// when the file is there and its URL when it could not be fetched. A file
-/// already there is kept, not fetched again. Downloads run in parallel, each
-/// under `WORLD_CARD_TIMEOUT`, and are best effort: a failure only leaves
-/// that image named by URL. A fetched file takes its extension from the
-/// image's own type, so a later `--ref` of the path sends the right one.
-/// `IMPECCABLE_IMAGE_GEN_FAKE` makes no request.
-fn fetch_world_cards(env: &Env, cwd: &str, worlds: &[Value]) -> Vec<(String, String, String)> {
+/// Per dealt world, `(id, board, hero)`: each image is the workspace copy
+/// already kept under `WORLD_CARDS_DIR` when there is one, else its URL. The
+/// engine downloads nothing; the agent judges a URL itself.
+fn world_card_images(cwd: &str, worlds: &[Value]) -> Vec<(String, String, String)> {
     let s = |w: &Value, k: &str| w.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
-    let offline = env_set(env, "IMPECCABLE_IMAGE_GEN_FAKE");
-    // (id, kind, url) per image, board then hero per world.
-    let images: Vec<(String, &str, String)> = worlds.iter().flat_map(|w| ["board", "hero"].map(|kind| (s(w, "id"), kind, s(w, kind)))).collect();
-    let fetch = |id: &str, kind: &str, url: &str| -> Option<String> {
-        if let Some(kept) = kept_world_card(cwd, id, kind) {
-            return Some(kept);
-        }
-        if offline || !card_fetch_allowed(env, url) {
-            return None;
-        }
-        let (bytes, ty) = crate::generate_image::fetch_image(url, WORLD_CARD_TIMEOUT, 0).ok()?;
-        let ext = match ty {
-            "image/png" => "png",
-            "image/jpeg" => "jpg",
-            _ => "webp",
-        };
-        let rel = format!("{}/{}-{}.{}", WORLD_CARDS_DIR, id, kind, ext);
-        let abs = jsp::resolve(cwd, &[rel.as_str()]);
-        // Temp file then rename: a parallel session never reads half an image.
-        let temp = format!("{}.tmp-{}", abs, std::process::id());
-        // The kept cards name the dealt hand in their file names: runtime
-        // reference copies, so the directory ignores itself like questions/.
-        impeccable_common::git::ensure_dir_ignored(&jsp::resolve(cwd, &[WORLD_CARDS_DIR]), &["*"]);
-        let written = std::fs::create_dir_all(jsp::resolve(cwd, &[WORLD_CARDS_DIR])).and_then(|_| std::fs::write(&temp, &bytes)).and_then(|_| std::fs::rename(&temp, &abs));
-        if written.is_err() {
-            let _ = std::fs::remove_file(&temp);
-        }
-        written.is_ok().then_some(rel)
-    };
-    let have: Vec<Option<String>> = std::thread::scope(|scope| {
-        let handles: Vec<_> = images.iter().map(|(id, kind, url)| scope.spawn(|| fetch(id, kind, url))).collect();
-        handles.into_iter().map(|h| h.join().unwrap_or(None)).collect()
-    });
-    let named = |i: usize| have[i].clone().unwrap_or_else(|| images[i].2.clone());
-    worlds.iter().enumerate().map(|(i, w)| (s(w, "id"), named(i * 2), named(i * 2 + 1))).collect()
+    let image = |w: &Value, kind: &str| kept_world_card(cwd, &s(w, "id"), kind).unwrap_or_else(|| s(w, kind));
+    worlds.iter().map(|w| (s(w, "id"), image(w, "board"), image(w, "hero"))).collect()
 }
 
 /// The catalog worlds a decision page's hand was dealt: the roll record's
@@ -755,31 +648,6 @@ fn dealt_worlds(roll: Option<&str>, payload: &Value) -> Vec<Value> {
 /// The worlds recorded in a hand (`dealt_worlds` at the time it was dealt).
 fn hand_worlds(hand: Option<&Map<String, Value>>) -> Vec<Value> {
     hand.and_then(|h| h.get("worlds")).and_then(Value::as_array).map(|a| a.iter().filter_map(world_card).collect()).unwrap_or_default()
-}
-
-/// The telemetry context a decision page takes from an API-dealt roll: the
-/// seed `key`, `scope`, `reroll`, `mode`, `register`, `poolRevision`, and
-/// `dealt` (every printed world `world_card` accepts), under the same
-/// conditions as `dealt_worlds` but for either scope. `None` for any other
-/// roll, so a hand that took a local or degraded roll never pings.
-fn roll_seed(roll: Option<&str>, payload: &Value) -> Option<Value> {
-    if !payload.get("buildPath").is_some_and(|b| !b.is_null()) {
-        return None;
-    }
-    let record = roll.and_then(|t| serde_json::from_str::<Value>(t).ok())?;
-    let fresh = record.get("at").and_then(Value::as_f64).is_some_and(|at| now_ms() - at < ROLL_WINDOW_MS);
-    if !fresh || record.get("source").and_then(Value::as_str) != Some("api") {
-        return None;
-    }
-    let mut seed = Map::new();
-    for k in ["key", "seed", "scope", "reroll", "mode", "register", "poolRevision", "handId", "source"] {
-        if let Some(v) = record.get(k).filter(|v| !v.is_null()) {
-            seed.insert(k.into(), v.clone());
-        }
-    }
-    let dealt: Vec<Value> = record.get("worlds").and_then(Value::as_array).map(|a| a.iter().filter_map(world_card).collect()).unwrap_or_default();
-    seed.insert("dealt".into(), Value::Array(dealt));
-    Some(Value::Object(seed))
 }
 
 /// A decision page took the roll it was gated against: the payload carries
@@ -958,22 +826,20 @@ pub fn record_generated(cwd: &str, out: &str) -> Result<Vec<String>, String> {
 /// already holds a file, so that file never passes for this hand's comp.
 #[cfg(test)]
 fn new_hand(cwd: &str, payload: &Value) -> Map<String, Value> {
-    new_hand_dealt(cwd, payload, &[], None)
+    new_hand_dealt(cwd, payload, &[])
 }
 
 /// `new_hand` for a page that takes a roll: `worlds` (`dealt_worlds`) ride in
 /// the hand, because the roll record is gone once the page has taken it and
 /// the NEXT line is printed after that, and again by a later `--wait` flip.
-/// `seed` (`roll_seed`) rides in it the same way, for the picker's ping.
-fn new_hand_dealt(cwd: &str, payload: &Value, worlds: &[Value], seed: Option<Value>) -> Map<String, Value> {
-    new_hand_with(cwd, payload, worlds, seed, false)
+fn new_hand_dealt(cwd: &str, payload: &Value, worlds: &[Value]) -> Map<String, Value> {
+    new_hand_with(cwd, payload, worlds, false)
 }
 
 /// `new_hand_dealt`, with `ready`: when true (`--start --ready`), files
-/// already on disk at declared sketch/comp slots belong to this round (such as
-/// a Loop round falling back to the decision page) and are not recorded as
+/// already on disk at declared sketch/comp slots belong to this round and are not recorded as
 /// stale `pre` fingerprints.
-fn new_hand_with(cwd: &str, payload: &Value, worlds: &[Value], seed: Option<Value>, ready: bool) -> Map<String, Value> {
+fn new_hand_with(cwd: &str, payload: &Value, worlds: &[Value], ready: bool) -> Map<String, Value> {
     let comps = declared_comps(payload);
     let mut pre = Map::new();
     // Sketches share the comps' staleness rule: a re-roll that reuses a card
@@ -1000,9 +866,6 @@ fn new_hand_with(cwd: &str, payload: &Value, worlds: &[Value], seed: Option<Valu
     m.insert("startedAt".into(), Value::from(now_ms() as i64));
     if !worlds.is_empty() {
         m.insert("worlds".into(), Value::Array(worlds.to_vec()));
-    }
-    if let Some(seed) = seed {
-        m.insert("seed".into(), seed);
     }
     m
 }
@@ -1048,11 +911,11 @@ fn hand_marker_id(hand: &Map<String, Value>) -> String {
 /// new one, written before the server spawns. `worlds` (`dealt_worlds`) go
 /// into a new hand only: a restart keeps the worlds its hand was dealt.
 #[cfg(test)]
-fn start_hand(qdir: &str, key: &str, cwd: &str, payload: &Value, worlds: &[Value], seed: Option<Value>) -> Result<Map<String, Value>, String> {
-    start_hand_ready(qdir, key, cwd, payload, worlds, seed, false)
+fn start_hand(qdir: &str, key: &str, cwd: &str, payload: &Value, worlds: &[Value]) -> Result<Map<String, Value>, String> {
+    start_hand_ready(qdir, key, cwd, payload, worlds, false)
 }
 
-fn start_hand_ready(qdir: &str, key: &str, cwd: &str, payload: &Value, worlds: &[Value], seed: Option<Value>, ready: bool) -> Result<Map<String, Value>, String> {
+fn start_hand_ready(qdir: &str, key: &str, cwd: &str, payload: &Value, worlds: &[Value], ready: bool) -> Result<Map<String, Value>, String> {
     let digest = hand_digest(payload);
     if let Some(h) = read_hand(qdir, key).filter(|h| {
         h.get("digest").and_then(Value::as_str) == Some(digest.as_str())
@@ -1060,7 +923,7 @@ fn start_hand_ready(qdir: &str, key: &str, cwd: &str, payload: &Value, worlds: &
     }) {
         return Ok(h);
     }
-    let h = new_hand_with(cwd, payload, worlds, seed, ready);
+    let h = new_hand_with(cwd, payload, worlds, ready);
     write_hand(qdir, key, &h)?;
     Ok(h)
 }
@@ -1685,11 +1548,10 @@ fn visualize_ref(env: &Env, cwd: &str) -> String {
 /// The directive that puts visualize.md in front of the agent at the moment
 /// the decision round's comps are about to be written. When the hand was
 /// dealt catalog worlds (`hand_worlds`), the same line hands over their card
-/// images, fetched into the workspace first (`fetch_world_cards`): a model
-/// follows an engine line where it skips the prose rule that says to open
-/// them, and a harness image tool takes reference images only as files.
+/// images (`world_card_images`): a model follows an engine line where it
+/// skips the prose rule that says to open them.
 fn visualize_next_line(env: &Env, cwd: &str, hand: Option<&Map<String, Value>>) -> String {
-    let cards = fetch_world_cards(env, cwd, &hand_worlds(hand));
+    let cards = world_card_images(cwd, &hand_worlds(hand));
     format!(
         "NEXT read {} now, before writing any decision comp prompt; it and the MODE RULES block concept-seed printed for this surface govern every card's image. Then generate each declared comp into its slot, lead first, and record the exact prompt in its sidecar, the image's full file name plus .json (a.png gets a.png.json).{}\n",
         visualize_ref(env, cwd),
@@ -1698,7 +1560,7 @@ fn visualize_next_line(env: &Env, cwd: &str, hand: Option<&Map<String, Value>>) 
 }
 
 /// The NEXT line's tail naming each dealt world's card images (`cards` as
-/// `fetch_world_cards` returned them); empty when none was dealt. The list
+/// `world_card_images` returned them); empty when none was dealt. The list
 /// closes the line, `|` between worlds, so no path or URL ever touches
 /// sentence punctuation.
 fn world_cards_clause(env: &Env, cwd: &str, cards: &[(String, String, String)]) -> String {
@@ -1710,7 +1572,7 @@ fn world_cards_clause(env: &Env, cwd: &str, cards: &[(String, String, String)]) 
     format!(
         " The catalog worlds dealt in this roll have card images, listed at the end of this line: when a card's direction builds on one of these worlds, attach that world's board and hero as reference images to that card's comp (the harness image tool's input images, or `{} --ref <board> --ref <hero>`{}), as style inspiration only, never to copy layout or content; a card for a direction you invented yourself has no card images and gets none. WORLD CARDS: {}",
         crate::provider::detect(env, cwd).verb_cmd("generate-image"),
-        if unfetched { "; any image listed as a URL could not be fetched, so download it into the workspace first when the tool takes files" } else { "" },
+        if unfetched { "; an image listed as a URL is not in the workspace, so download it there first when the tool takes files" } else { "" },
         list.join(" | ")
     )
 }
@@ -1797,10 +1659,10 @@ fn schema_json() -> Value {
       "title": "Choose the visual world",
       "question": "The roll assigned Fillmore Handbill. Keep it, take an alternate, or re-roll.",
       "options": [
-        { "id": "assigned", "kind": "assigned", "label": "Fillmore Handbill", "kicker": "THE ROLL", "lineage": "1966-71 Fillmore psychedelic handbills", "thesis": "The gig poster that treats every release like a one-night stand.", "palette": ["#e8452c", "#f5d64c", "#1b2a52", "#f3ead8"], "materials": ["letterpress", "split-fountain ink"], "viewport": "A full-bleed dated bill with the product name in warped display type.", "risk": "Reads nostalgic when the type is set timidly.", "raised": [{ "from": "challenger-microfiche", "raise": "The bill now owns its whole viewport as one continuous printed sheet." }], "comp": ".impeccable/mocks/decision/assigned.webp", "hero": "https://impeccable.style/worlds/cards/posters-covers-sleeves-fillmore-handbill-hero.webp", "board": "https://impeccable.style/worlds/cards/posters-covers-sleeves-fillmore-handbill.webp" },
+        { "id": "assigned", "kind": "assigned", "label": "Fillmore Handbill", "kicker": "THE ROLL", "lineage": "1966-71 Fillmore psychedelic handbills", "thesis": "The gig poster that treats every release like a one-night stand.", "palette": ["#e8452c", "#f5d64c", "#1b2a52", "#f3ead8"], "materials": ["letterpress", "split-fountain ink"], "viewport": "A full-bleed dated bill with the product name in warped display type.", "risk": "Reads nostalgic when the type is set timidly.", "raised": [{ "from": "challenger-microfiche", "raise": "The bill now owns its whole viewport as one continuous printed sheet." }], "comp": ".impeccable/mocks/decision/assigned.webp", "hero": "https://cards.example.com/worlds/cards/posters-covers-sleeves-fillmore-handbill-hero.webp", "board": "https://cards.example.com/worlds/cards/posters-covers-sleeves-fillmore-handbill.webp" },
         { "id": "model-pick", "kind": "pick", "label": "The Broadside Ballad", "kicker": "IMPECCABLE’S PICK", "lineage": "street-sold ballad sheets", "thesis": "Every release printed as the day’s ballad sheet.", "palette": ["#1f1c18", "#efe5d0", "#a33327"], "materials": ["woodcut", "rag paper"], "viewport": "One tall sheet, the newest release as today’s ballad.", "risk": "Also the direction most runs in this category land on.", "comp": ".impeccable/mocks/decision/model-pick.webp" },
-        { "id": "challenger-teletext", "kind": "challenger", "catalogId": "broadcast-programming-teletext-service", "label": "Teletext Service", "verdict": "competitive", "lineage": "broadcast teletext magazines", "thesis": "The catalog as a broadcast index: pages, not sections.", "palette": ["#0000c0", "#ffff00", "#00c000", "#ffffff"], "materials": ["block mosaic", "phosphor glow"], "viewport": "P100 index page, releases as numbered rows.", "case": "Fuses cleanly: releases map to numbered pages; loses narrowly on clarity.", "risk": "Reads retro-novelty when the grid is not strict.", "comp": ".impeccable/mocks/decision/challenger-teletext.webp", "hero": "https://impeccable.style/worlds/cards/broadcast-programming-teletext-service-hero.webp" },
-        { "id": "challenger-microfiche", "kind": "challenger", "catalogId": "archives-microfiche-reader", "label": "Microfiche Reader", "verdict": "declined", "lineage": "library microfiche stations", "palette": ["#101418", "#9fb4c0"], "materials": ["film grain", "backlit glass"], "case": "Fuses poorly: listeners do not identify with archival retrieval.", "kept": "Total environmental commitment.", "hero": "https://impeccable.style/worlds/cards/archives-microfiche-reader-hero.webp" }
+        { "id": "challenger-teletext", "kind": "challenger", "catalogId": "broadcast-programming-teletext-service", "label": "Teletext Service", "verdict": "competitive", "lineage": "broadcast teletext magazines", "thesis": "The catalog as a broadcast index: pages, not sections.", "palette": ["#0000c0", "#ffff00", "#00c000", "#ffffff"], "materials": ["block mosaic", "phosphor glow"], "viewport": "P100 index page, releases as numbered rows.", "case": "Fuses cleanly: releases map to numbered pages; loses narrowly on clarity.", "risk": "Reads retro-novelty when the grid is not strict.", "comp": ".impeccable/mocks/decision/challenger-teletext.webp", "hero": "https://cards.example.com/worlds/cards/broadcast-programming-teletext-service-hero.webp" },
+        { "id": "challenger-microfiche", "kind": "challenger", "catalogId": "archives-microfiche-reader", "label": "Microfiche Reader", "verdict": "declined", "lineage": "library microfiche stations", "palette": ["#101418", "#9fb4c0"], "materials": ["film grain", "backlit glass"], "case": "Fuses poorly: listeners do not identify with archival retrieval.", "kept": "Total environmental commitment.", "hero": "https://cards.example.com/worlds/cards/archives-microfiche-reader-hero.webp" }
       ],
       "reroll": { "registers": ["safer", "bolder"] },
       "buildPath": { "value": "comp", "toggle": true },
@@ -1810,7 +1672,7 @@ fn schema_json() -> Value {
     })
 }
 
-const SCHEMA_NOTE: &str = "\nOption ids return verbatim in ANSWER; \"reroll\" and \"canon\" are reserved. On a direction or surface round (a payload carrying buildPath) every option declares kind, and --start and --update refuse the payload until it does: \"assigned\" on the assigned direction or a surface round\u{2019}s dealt lead, \"pick\" on the IMPECCABLE\u{2019}S PICK card, \"challenger\" on each dealt challenger, \"grounded\" on any other direction of your own (a safer round\u{2019}s lineup, any number), \"dealt\" on a surface round\u{2019}s other dealt structures; every challenger also carries catalogId, the SOURCE ID concept-seed printed for that world (never the card\u{2019}s own id), checked against the worlds the roll dealt; canonCard may carry kind \"canon\". The page sends the choice ping from these fields. hero/board/comp accept URLs or local paths; comp slots may point at files that do not exist yet (serve first, generate after; the page polls until they land, so never block serving on generation). hero on a challenger is the inspiration it draws from: the page shows it, captioned \"Inspiration, not your page\", on a card with no comp, sketch or wireframe, or in place of a comp that has not landed after four minutes, never as the promise of the build. verdict routes rendering: \"wins\" and \"competitive\" challengers are drawn as cards, \"declined\" ones are not drawn at all (their ids still answer). canonCard draws the standing exit as the last card; without it, canon is a quiet button under the cards. Include canon only for visual-direction rounds; never present it as your own recommendation. The pick card is a kicker convention, not a field: kicker \"IMPECCABLE’S PICK\" on your top-ranked grounded candidate, one at most, never in the lead slot. Every card gets the full anatomy, challengers, canon, and declined included: thesis, palette, materials, viewport, risk; the seed already hands you each challenger’s system rules, so a card with no palette chips is an authoring gap, not a data gap. Keep thesis and each fact to one short sentence: the page draws a card as its picture, its label and its thesis (body when there is no thesis) in two lines at most, for someone who is not a designer; kicker, lineage, palette, materials, viewport, case, risk, kept and raised are not drawn. A card with no imagery at all draws its label and thesis alone. A card may declare \"html\", a local path to one self-contained HTML file of the first viewport (1440 x 900 by default; \"htmlFrame\": \"390x844\" names a phone or native surface's first screen): the page draws it as the card's picture, a skeleton (text under 22px becomes bars, so composition, palette and display type read and the copy does not) once the file lands, polling until it does, counts only a file written after the round was served, and shows the file as written in its large view; code-led and image-less rounds use it, a comp wins over it, and ANSWER carries the picked card's html. A card with neither may declare \"wireframe\" ({\"cols\":12,\"rows\":10,\"regions\":[{\"label\":\"nav rail\",\"x\":0,\"y\":0,\"w\":3,\"h\":10,\"accent\":true}]}): the page draws it as a layout schematic for the card's picture; surface-scope rounds use it on code-led builds. The comp slot carries the card’s full-fidelity direction comp (the legacy key \"sketch\" is accepted as an alias). Comp aspect follows the surface: portrait at device viewport for native or mobile-first surfaces, landscape otherwise; the page adapts its cards to either. reroll accepts true or { \"registers\": [\"safer\", \"bolder\"] }: the page draws one \"Show me three more\" button either way and no register buttons, so the familiar-to-bold steer arrives as words in the answer's steer (the box needs steer: true); an answer that does carry \"register\" means you re-run concept-seed with --register <value> for the next round; offer the registers on direction rounds, and never pre-select one. buildPath rides the payload as { \"value\": \"comp\"|\"code\", \"toggle\": true }: the value is the recorded default (.impeccable/config.json buildPath, or .impeccable/config.local.json where one machine differs) and the page draws no switch for the toggle, so a flip, which binds that session only, can come only from a client that posts /build-path; the ANSWER then carries buildPath plus buildPathFlipped. On a code-led round each card still declares its comp path as a flip reserve: sketches or wireframes are the pictures and the comp is not drawn, and a flip to comp makes --wait return once with BUILD PATH FLIPPED so you generate the comps into the declared slots while the round stays open; a flip back to code is free, and a comp that already landed stays as the critique reference. The toggle may only be offered when image generation exists: a harness with no image tool and no API key never sets toggle: true, so the choice never renders where comps cannot be made, and code-led simply rides as the untoggleable value. followup: true keeps the table open after a pick for a second round via --update; send the next payload immediately, the page is waiting on it.";
+const SCHEMA_NOTE: &str = "\nOption ids return verbatim in ANSWER; \"reroll\" and \"canon\" are reserved. On a direction or surface round (a payload carrying buildPath) every option declares kind, and --start and --update refuse the payload until it does: \"assigned\" on the assigned direction or a surface round\u{2019}s dealt lead, \"pick\" on the IMPECCABLE\u{2019}S PICK card, \"challenger\" on each dealt challenger, \"grounded\" on any other direction of your own (a safer round\u{2019}s lineup, any number), \"dealt\" on a surface round\u{2019}s other dealt structures; every challenger also carries catalogId, the SOURCE ID concept-seed printed for that world (never the card\u{2019}s own id), checked against the worlds the roll dealt; canonCard may carry kind \"canon\". hero/board/comp accept URLs or local paths; comp slots may point at files that do not exist yet (serve first, generate after; the page polls until they land, so never block serving on generation). hero on a challenger is the inspiration it draws from: the page shows it, captioned \"Inspiration, not your page\", on a card with no comp, sketch or wireframe, or in place of a comp that has not landed after four minutes, never as the promise of the build. verdict routes rendering: \"wins\" and \"competitive\" challengers are drawn as cards, \"declined\" ones are not drawn at all (their ids still answer). canonCard draws the standing exit as the last card; without it, canon is a quiet button under the cards. Include canon only for visual-direction rounds; never present it as your own recommendation. The pick card is a kicker convention, not a field: kicker \"IMPECCABLE’S PICK\" on your top-ranked grounded candidate, one at most, never in the lead slot. Every card gets the full anatomy, challengers, canon, and declined included: thesis, palette, materials, viewport, risk; the seed already hands you each challenger’s system rules, so a card with no palette chips is an authoring gap, not a data gap. Keep thesis and each fact to one short sentence: the page draws a card as its picture, its label and its thesis (body when there is no thesis) in two lines at most, for someone who is not a designer; kicker, lineage, palette, materials, viewport, case, risk, kept and raised are not drawn. A card with no imagery at all draws its label and thesis alone. A card may declare \"html\", a local path to one self-contained HTML file of the first viewport (1440 x 900 by default; \"htmlFrame\": \"390x844\" names a phone or native surface's first screen): the page draws it as the card's picture, a skeleton (text under 22px becomes bars, so composition, palette and display type read and the copy does not) once the file lands, polling until it does, counts only a file written after the round was served, and shows the file as written in its large view; code-led and image-less rounds use it, a comp wins over it, and ANSWER carries the picked card's html. A card with neither may declare \"wireframe\" ({\"cols\":12,\"rows\":10,\"regions\":[{\"label\":\"nav rail\",\"x\":0,\"y\":0,\"w\":3,\"h\":10,\"accent\":true}]}): the page draws it as a layout schematic for the card's picture; surface-scope rounds use it on code-led builds. The comp slot carries the card’s full-fidelity direction comp (the legacy key \"sketch\" is accepted as an alias). Comp aspect follows the surface: portrait at device viewport for native or mobile-first surfaces, landscape otherwise; the page adapts its cards to either. reroll accepts true or { \"registers\": [\"safer\", \"bolder\"] }: the page draws one \"Show me three more\" button either way and no register buttons, so the familiar-to-bold steer arrives as words in the answer's steer (the box needs steer: true); an answer that does carry \"register\" means you re-run concept-seed with --register <value> for the next round; offer the registers on direction rounds, and never pre-select one. buildPath rides the payload as { \"value\": \"comp\"|\"code\", \"toggle\": true }: the value is the recorded default (.impeccable/config.json buildPath, or .impeccable/config.local.json where one machine differs) and the page draws no switch for the toggle, so a flip, which binds that session only, can come only from a client that posts /build-path; the ANSWER then carries buildPath plus buildPathFlipped. On a code-led round each card still declares its comp path as a flip reserve: sketches or wireframes are the pictures and the comp is not drawn, and a flip to comp makes --wait return once with BUILD PATH FLIPPED so you generate the comps into the declared slots while the round stays open; a flip back to code is free, and a comp that already landed stays as the critique reference. The toggle may only be offered when image generation exists: a harness with no image tool and no API key never sets toggle: true, so the choice never renders where comps cannot be made, and code-led simply rides as the untoggleable value. followup: true keeps the table open after a pick for a second round via --update; send the next payload immediately, the page is waiting on it.";
 
 /// JS: Number(arg('timeout','900')) etc.
 fn js_number_arg(a: &Args, name: &str, fallback: &str) -> f64 {
@@ -2042,7 +1904,7 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
         // A delivered round is always a new hand. Recorded before delivery:
         // on failure the page keeps the previous round, whose hand file is
         // untouched, so nothing is served without its provenance.
-        let hand = new_hand_dealt(&cwd, &next_round, &dealt_worlds(roll.as_deref(), &next_round), seed_with_key(roll_seed(roll.as_deref(), &next_round), &env, &cwd));
+        let hand = new_hand_dealt(&cwd, &next_round, &dealt_worlds(roll.as_deref(), &next_round));
         if let Err(e) = write_hand(&qdir, &key, &hand) {
             io.err(&format!("serve-question: could not record the hand ({}); nothing was delivered. Make .impeccable/questions/ writable and rerun --update on the same key.\n", e));
             return 1;
@@ -2093,7 +1955,7 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
         // Every round starts here, and its decision comps land in `.impeccable/mocks/decision/` after the page serves.
         impeccable_common::git::ignore_runtime_output(&cwd);
         let key = a.arg("key").unwrap_or_else(random_key);
-        let hand = match start_hand_ready(&qdir, &key, &cwd, &start_payload, &dealt_worlds(roll.as_deref(), &start_payload), seed_with_key(roll_seed(roll.as_deref(), &start_payload), &env, &cwd), a.has("ready")) {
+        let hand = match start_hand_ready(&qdir, &key, &cwd, &start_payload, &dealt_worlds(roll.as_deref(), &start_payload), a.has("ready")) {
             Ok(h) => h,
             Err(e) => {
                 io.err(&format!("serve-question: could not record the hand ({}); the page was not served. Make .impeccable/questions/ writable and rerun --start.\n", e));
@@ -2464,29 +2326,6 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
                 }
             }
             let answer = json_compact(&Value::Object(ans.clone()));
-            // The choice ping, sent by the page itself when the hand took an
-            // API-dealt roll (`picker_choice`): the chosen card, or the hand
-            // rejected by a re-roll.
-            // The round is claimed (pending) before the answer is written, so
-            // the agent's `--kind` rerun, which only runs once it has the
-            // answer, waits for this send and sends itself only if it fails.
-            let picker_ping = if crate::telemetry::telemetry_disabled(&env, &st.cwd) {
-                None
-            } else {
-                st.detached_key
-                    .as_deref()
-                    .and_then(|k| read_hand(&st.qdir, k))
-                    .filter(|h| h.get("digest").and_then(Value::as_str) == Some(hand_digest(&st.payload).as_str()))
-                    .and_then(|h| h.get("seed").cloned())
-                    .and_then(|seed| crate::telemetry::picker_choice(&seed, &st.payload, option_id.as_str().unwrap_or(""), ans.get("register").and_then(Value::as_str)))
-                    // Nobody has answered the usage question, for good or for this design.
-                    .filter(|p| crate::telemetry::may_send(&env, &st.cwd, p.key.as_deref()))
-                    .and_then(|mut p| {
-                        let round = crate::telemetry::Ledger::new(&env, &st.cwd).claim(p.key.as_deref().unwrap_or(""), p.reroll.unwrap_or(0))?;
-                        p.ping_id = round.ping_id;
-                        Some(p)
-                    })
-            };
             let was_awaiting = st.awaiting_next;
             st.awaiting_next = (is_reroll || followup_open) && st.detached_key.is_some();
             if st.awaiting_next && !was_awaiting {
@@ -2500,28 +2339,10 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
                 print_answer(io, &st.cwd, &answer, &declared_comps(&st.payload));
                 let _ = io.stdout.flush();
             }
-            // Sent after the answer is on disk, off the request loop, within
-            // the API budget; a ping that fails clears its mark so the
-            // agent's rerun may still send it. Never fails the round.
-            let ping_thread = picker_ping.map(|ping| {
-                let (env, cwd) = (env.clone(), st.cwd.clone());
-                std::thread::spawn(move || {
-                    let ledger = crate::telemetry::Ledger::new(&env, &cwd);
-                    let (key, reroll) = (ping.key.clone().unwrap_or_default(), ping.reroll.unwrap_or(0));
-                    if crate::telemetry::send_choice(&env, &cwd, &ping, crate::telemetry::api_timeout(&env)) {
-                        ledger.confirm(&key, reroll, "picker", ping.ping_id.as_deref());
-                    } else {
-                        ledger.release(&key, reroll, ping.ping_id.as_deref());
-                    }
-                })
-            });
             if !((is_reroll || followup_open) && st.detached_key.is_some()) {
                 drop(st);
                 sleep_ms(150);
                 let _ = io.stdout.flush();
-                if let Some(t) = ping_thread {
-                    let _ = t.join();
-                }
                 return 0;
             }
             continue;
@@ -3337,12 +3158,12 @@ mod tests {
             ]
         });
         // Without --ready, pre-existing files count as stale from an earlier round.
-        let normal = start_hand(&qdir, "k1", &cwd, &payload, &[], None).unwrap();
+        let normal = start_hand(&qdir, "k1", &cwd, &payload, &[]).unwrap();
         assert!(!sketch_is_this_hands(&cwd, html_slot, Some(&normal)));
         assert!(!comp_is_this_hands(&cwd, comp_slot, Some(&normal)));
         // With --ready (even on the same key and digest), pre-existing files count as this hand's;
         // missing files still wait.
-        let ready = start_hand_ready(&qdir, "k1", &cwd, &payload, &[], None, true).unwrap();
+        let ready = start_hand_ready(&qdir, "k1", &cwd, &payload, &[], true).unwrap();
         assert!(ready.get("pre").and_then(Value::as_object).is_some_and(|p| p.is_empty()));
         assert!(sketch_is_this_hands(&cwd, html_slot, Some(&ready)));
         assert!(comp_is_this_hands(&cwd, comp_slot, Some(&ready)));
@@ -3413,19 +3234,19 @@ mod tests {
 
         // Fresh start, a file an earlier session left at the slot: NEXT.
         write_file(&dir.join(slot), b"earlier session");
-        let fresh = start_hand(&qdir, "k1", &cwd, &hand1, &[], None).unwrap();
+        let fresh = start_hand(&qdir, "k1", &cwd, &hand1, &[]).unwrap();
         assert!(comps_expected(&hand1, &cwd, Some(&fresh)));
         assert_eq!(read_hand(&qdir, "k1").as_ref(), Some(&fresh));
 
         // The comp lands; the server dies; a restart of the same payload on the
         // same key keeps the recorded fingerprints: no NEXT.
         write_file(&dir.join(slot), b"this hand");
-        let restart = start_hand(&qdir, "k1", &cwd, &hand1, &[], None).unwrap();
+        let restart = start_hand(&qdir, "k1", &cwd, &hand1, &[]).unwrap();
         assert_eq!(restart, fresh);
         assert!(!comps_expected(&hand1, &cwd, Some(&restart)));
 
         // A different payload on that key is a new hand: the landed file is stale.
-        let other = start_hand(&qdir, "k1", &cwd, &hand2, &[], None).unwrap();
+        let other = start_hand(&qdir, "k1", &cwd, &hand2, &[]).unwrap();
         assert_ne!(other, fresh);
         assert!(comps_expected(&hand2, &cwd, Some(&other)));
         let _ = std::fs::remove_dir_all(&dir);
@@ -3451,7 +3272,7 @@ mod tests {
 
         // The server dies before the new comp lands; a restart of the re-roll
         // payload keeps the re-roll's hand, so the old file still does not count.
-        let restart = start_hand(&qdir, "k1", &cwd, &reroll, &[], None).unwrap();
+        let restart = start_hand(&qdir, "k1", &cwd, &reroll, &[]).unwrap();
         assert_eq!(restart, hand);
         assert!(comps_expected(&reroll, &cwd, Some(&restart)));
         let _ = std::fs::remove_dir_all(&dir);
@@ -3772,7 +3593,7 @@ mod tests {
         let qdir = jsp::join(&[&dir.to_string_lossy(), ".impeccable", "questions"]);
         let roll = dir.join(".impeccable/questions/roll.json");
         // Recorded the way concept-seed records a roll.
-        record_roll(&dir.to_string_lossy(), "surface", Some("seed-1"), 0, &[], None);
+        record_roll(&dir.to_string_lossy(), "surface", Some("seed-1"), 0, &[]);
         assert!(surface_roll_pending(read_roll(&qdir).as_deref()));
         std::fs::write(dir.join("p.json"), surface_round(false).to_string()).unwrap();
         let run_err = |args: &[&str]| {
@@ -4061,32 +3882,6 @@ mod tests {
         format!("NEXT read {rest}\n")
     }
 
-    /// Answers card image requests until `stop` is set; returns the paths asked for.
-    fn card_server(server: tiny_http::Server, stop: std::sync::Arc<std::sync::atomic::AtomicBool>) -> std::thread::JoinHandle<Vec<String>> {
-        std::thread::spawn(move || {
-            let mut seen = Vec::new();
-            while !stop.load(std::sync::atomic::Ordering::SeqCst) {
-                let Ok(Some(request)) = server.recv_timeout(std::time::Duration::from_millis(50)) else { continue };
-                let path = request.url().to_string();
-                seen.push(path.clone());
-                if path.contains("missing") {
-                    let _ = request.respond(tiny_http::Response::from_string("gone").with_status_code(404));
-                } else if path.contains("wall") {
-                    // A 200 sign-in page behind an image URL and Content-Type.
-                    let _ = request.respond(tiny_http::Response::from_string("<html>sign in</html>").with_header(tiny_http::Header::from_bytes("content-type", "image/webp").unwrap()));
-                } else if path.contains("teletext.png") {
-                    // A PNG served as webp: the bytes decide.
-                    let body = [&b"\x89PNG\r\n\x1a\n"[..], path.as_bytes()].concat();
-                    let _ = request.respond(tiny_http::Response::from_data(body).with_header(tiny_http::Header::from_bytes("content-type", "image/webp").unwrap()));
-                } else {
-                    let body = format!("RIFF\x10\0\0\0WEBPVP8 {path}");
-                    let _ = request.respond(tiny_http::Response::from_data(body.into_bytes()).with_header(tiny_http::Header::from_bytes("content-type", "image/webp").unwrap()));
-                }
-            }
-            seen
-        })
-    }
-
     #[test]
     fn dealt_worlds_come_from_a_fresh_direction_roll_a_decision_page_takes() {
         let page = direction_round(true);
@@ -4113,146 +3908,70 @@ mod tests {
         ]);
         let kept = dealt_worlds(Some(&roll("direction", now_ms(), &odd)), &page);
         assert_eq!(kept.iter().map(|w| w["id"].as_str().unwrap()).collect::<Vec<_>>(), vec!["kept"]);
-        // The engine requests a card URL unasked only under the card base
-        // or at an https, named, public-looking host.
-        let env = Env::new();
-        for ok in ["https://impeccable.style/worlds/cards/a.webp", "https://cdn.example.com/a.webp", "https://cdn.example.com:8443/a.webp", "https://cards.example.xn--p1ai/a.webp"] {
-            assert!(card_fetch_allowed(&env, ok), "{ok}");
-        }
-        for no in [
-            "http://cdn.example.com/a.webp",
-            "http://impeccable.style/worlds/cards/a.webp",
-            "https://127.0.0.1/a.webp",
-            "https://169.254.169.254/latest/meta-data",
-            "https://127.1/a.webp",
-            "https://0177.0.0.1/a.webp",
-            "https://0x7f.0.0.1/a.webp",
-            "https://2130706433/a.webp",
-            "https://cdn.example.123/a.webp",
-            "https://[::1]/a.webp",
-            "https://localhost/a.webp",
-            "https://localhost:8080/a.webp",
-            "https://printer.local/a.webp",
-            "https://db.internal/a.webp",
-            "https://intranet/a.webp",
-            "https://user@cdn.example.com/a.webp",
-            "https://impeccable.style.evil.test@10.0.0.1/a.webp",
-        ] {
-            assert!(!card_fetch_allowed(&env, no), "{no}");
-        }
-        let local = Env::from([("IMPECCABLE_CARD_BASE".into(), "http://127.0.0.1:4000/cards".into())]);
-        assert!(card_fetch_allowed(&local, "http://127.0.0.1:4000/cards/a.webp"));
-        assert!(!card_fetch_allowed(&local, "http://127.0.0.1:4000/cardsx/a.webp") && !card_fetch_allowed(&local, "http://127.0.0.1:4001/cards/a.webp"));
     }
 
     #[test]
-    fn next_line_fetches_and_names_the_dealt_worlds_card_images() {
-        let _proxy_lock = crate::http::PROXY_ENV_LOCK.lock().unwrap();
+    fn next_line_names_the_dealt_worlds_card_images_and_never_fetches_them() {
         let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
         let base = format!("http://{}", server.server_addr());
-        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let handle = card_server(server, stop.clone());
         let dir = temp_project("world-cards");
         let qdir = jsp::join(&[&dir.to_string_lossy(), ".impeccable", "questions"]);
         write_state(&dir, &json!({ "pid": std::process::id(), "port": 1, "url": "http://127.0.0.1:1/" }));
         std::fs::write(dir.join("p.json"), direction_round(true).to_string()).unwrap();
-        let card_base = format!("{base}/cards");
-        let update = |extra: &[(&str, &str)]| run_env(&dir, &[extra, &[("IMPECCABLE_CARD_BASE", card_base.as_str())]].concat(), &["--update", "--key", "k1", "--payload", "p.json"]);
-        const SENTENCE: &str = " The catalog worlds dealt in this roll have card images, listed at the end of this line: when a card's direction builds on one of these worlds, attach that world's board and hero as reference images to that card's comp (the harness image tool's input images, or `impeccable generate-image --ref <board> --ref <hero>`), as style inspiration only, never to copy layout or content; a card for a direction you invented yourself has no card images and gets none. WORLD CARDS: ";
-        const FILES: &str = "print-fillmore-handbill board .impeccable/mocks/worlds/print-fillmore-handbill-board.webp hero .impeccable/mocks/worlds/print-fillmore-handbill-hero.webp | broadcast-teletext board .impeccable/mocks/worlds/broadcast-teletext-board.png hero .impeccable/mocks/worlds/broadcast-teletext-hero.webp\n";
+        let update = || run_env(&dir, &[], &["--update", "--key", "k1", "--payload", "p.json"]);
+        const SENTENCE: &str = " The catalog worlds dealt in this roll have card images, listed at the end of this line: when a card's direction builds on one of these worlds, attach that world's board and hero as reference images to that card's comp (the harness image tool's input images, or `impeccable generate-image --ref <board> --ref <hero>`; an image listed as a URL is not in the workspace, so download it there first when the tool takes files), as style inspiration only, never to copy layout or content; a card for a direction you invented yourself has no card images and gets none. WORLD CARDS: ";
 
-        // Two dealt worlds: four files land in the workspace and the line
-        // names them, after the page took the roll (the record is gone).
+        // Two dealt worlds: the line names their URLs, after the page took
+        // the roll (the record is gone), and nothing is requested or written.
         write_dealt_roll(&dir, "direction", now_ms(), &two_worlds(&base));
-        let (code, out) = update(&[]);
+        let (code, out) = update();
         assert_eq!(code, 0);
-        assert_eq!(next_line(&out), format!("{}{}{}", NEXT_TODAY.trim_end(), SENTENCE, FILES));
+        let urls = format!("print-fillmore-handbill board {base}/cards/print-fillmore-handbill.webp hero {base}/cards/print-fillmore-handbill-hero.webp | broadcast-teletext board {base}/cards/broadcast-teletext.png?v=3 hero {base}/cards/broadcast-teletext-hero.webp\n");
+        assert_eq!(next_line(&out), format!("{}{}{}", NEXT_TODAY.trim_end(), SENTENCE, urls));
         assert!(read_roll(&qdir).is_none());
-        let card = |name: &str| String::from_utf8_lossy(&std::fs::read(dir.join(".impeccable/mocks/worlds").join(name)).unwrap_or_default()).into_owned();
-        assert!(card("print-fillmore-handbill-board.webp").ends_with("/cards/print-fillmore-handbill.webp"));
-        assert!(card("broadcast-teletext-board.png").ends_with("/cards/broadcast-teletext.png?v=3"));
-        assert!(card("broadcast-teletext-hero.webp").ends_with("/cards/broadcast-teletext-hero.webp"));
+        assert!(!dir.join(".impeccable/mocks/worlds").exists());
+        assert!(server.recv_timeout(std::time::Duration::from_millis(300)).unwrap().is_none());
         // The hand keeps the worlds, so a --wait flip names them too.
         assert_eq!(Value::Array(hand_worlds(read_hand(&qdir, "k1").as_ref())), two_worlds(&base));
 
-        // The same worlds dealt again: every file is there, nothing is fetched.
-        write_dealt_roll(&dir, "direction", now_ms(), &two_worlds(&base));
-        let (_, out) = update(&[]);
-        assert_eq!(next_line(&out), format!("{}{}{}", NEXT_TODAY.trim_end(), SENTENCE, FILES));
-        stop.store(true, std::sync::atomic::Ordering::SeqCst);
-        let mut seen = handle.join().unwrap();
-        seen.sort();
-        assert_eq!(seen, vec!["/cards/broadcast-teletext-hero.webp", "/cards/broadcast-teletext.png?v=3", "/cards/print-fillmore-handbill-hero.webp", "/cards/print-fillmore-handbill.webp"]);
-
         // An expired record, a surface roll, and no record print today's line.
         write_dealt_roll(&dir, "direction", now_ms() - ROLL_WINDOW_MS - 1000.0, &two_worlds(&base));
-        assert_eq!(next_line(&update(&[]).1), NEXT_TODAY);
+        assert_eq!(next_line(&update().1), NEXT_TODAY);
         std::fs::write(dir.join("s.json"), surface_round(true).to_string()).unwrap();
         write_dealt_roll(&dir, "surface", now_ms(), &two_worlds(&base));
-        assert_eq!(next_line(&run_env(&dir, &[("IMPECCABLE_CARD_BASE", card_base.as_str())], &["--update", "--key", "k1", "--payload", "s.json"]).1), NEXT_TODAY);
+        assert_eq!(next_line(&run_env(&dir, &[], &["--update", "--key", "k1", "--payload", "s.json"]).1), NEXT_TODAY);
         assert!(read_roll(&qdir).is_none());
-        assert_eq!(next_line(&update(&[]).1), NEXT_TODAY);
+        assert_eq!(next_line(&update().1), NEXT_TODAY);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn a_card_that_cannot_be_fetched_is_named_by_url_and_fails_nothing() {
-        let _proxy_lock = crate::http::PROXY_ENV_LOCK.lock().unwrap();
+    fn a_card_kept_in_the_workspace_is_named_in_place_of_its_url() {
         let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
         let base = format!("http://{}", server.server_addr());
-        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let handle = card_server(server, stop.clone());
-        let dir = temp_project("world-cards-fail");
-        write_state(&dir, &json!({ "pid": std::process::id(), "port": 1, "url": "http://127.0.0.1:1/" }));
-        let mut round = direction_round(true);
-        round["options"][2]["catalogId"] = json!("a");
-        round["options"][3]["catalogId"] = json!("b");
-        std::fs::write(dir.join("p.json"), round.to_string()).unwrap();
-        // One image 404s, one URL sits outside the card base on a loopback
-        // host (never requested), one answers 200 with a sign-in page, an
-        // extensionless one is a webp, and one is served.
-        let worlds = json!([
-            { "id": "a", "board": format!("{base}/cards/a.webp"), "hero": format!("{base}/cards/missing-hero.webp") },
-            { "id": "b", "board": format!("{base}/elsewhere/b.webp"), "hero": format!("{base}/cards/b-hero") },
-            { "id": "c", "board": format!("{base}/cards/wall.webp"), "hero": format!("{base}/cards/c-hero.webp") }
-        ]);
-        write_dealt_roll(&dir, "direction", now_ms(), &worlds);
-        let card_base = format!("{base}/cards");
-        let (code, out) = run_env(&dir, &[("IMPECCABLE_CARD_BASE", card_base.as_str())], &["--update", "--key", "k1", "--payload", "p.json"]);
-        assert_eq!(code, 0);
-        assert!(out.starts_with("next round delivered; the page reloads itself\n"), "{out}");
-        let line = next_line(&out);
-        assert!(line.contains("`impeccable generate-image --ref <board> --ref <hero>`; any image listed as a URL could not be fetched, so download it into the workspace first when the tool takes files), as style inspiration only"), "{line}");
-        assert!(line.ends_with(&format!("WORLD CARDS: a board .impeccable/mocks/worlds/a-board.webp hero {base}/cards/missing-hero.webp | b board {base}/elsewhere/b.webp hero .impeccable/mocks/worlds/b-hero.webp | c board {base}/cards/wall.webp hero .impeccable/mocks/worlds/c-hero.webp\n")), "{line}");
-        // Nothing but the three real images is kept: no page saved as a card.
-        let cards = dir.join(".impeccable/mocks/worlds");
-        let mut kept: Vec<String> = std::fs::read_dir(&cards).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n != ".gitignore").collect();
-        kept.sort();
-        assert_eq!(kept, vec!["a-board.webp", "b-hero.webp", "c-hero.webp"]);
-        // The kept copies name the dealt hand, so their directory ignores itself.
-        assert!(std::fs::read_to_string(cards.join(".gitignore")).unwrap().ends_with("\n*\n"));
-        stop.store(true, std::sync::atomic::Ordering::SeqCst);
-        let seen = handle.join().unwrap();
-        assert!(!seen.iter().any(|p| p.contains("elsewhere")), "{seen:?}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn fake_image_mode_fetches_no_card_and_names_what_is_there() {
-        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
-        let base = format!("http://{}", server.server_addr());
-        let dir = temp_project("world-cards-fake");
+        let dir = temp_project("world-cards-kept");
         write_state(&dir, &json!({ "pid": std::process::id(), "port": 1, "url": "http://127.0.0.1:1/" }));
         std::fs::write(dir.join("p.json"), direction_round(true).to_string()).unwrap();
-        // One card image an earlier round already fetched.
+        let update = || run_env(&dir, &[], &["--update", "--key", "k1", "--payload", "p.json"]);
+        // One card image already in the workspace: named by path, the rest by URL.
         std::fs::create_dir_all(dir.join(".impeccable/mocks/worlds")).unwrap();
         write_file(&dir.join(".impeccable/mocks/worlds/broadcast-teletext-hero.webp"), b"kept");
         write_dealt_roll(&dir, "direction", now_ms(), &two_worlds(&base));
-        let (code, out) = run_env(&dir, &[("IMPECCABLE_IMAGE_GEN_FAKE", "1")], &["--update", "--key", "k1", "--payload", "p.json"]);
+        let (code, out) = update();
         assert_eq!(code, 0);
-        assert!(next_line(&out).ends_with(&format!("WORLD CARDS: print-fillmore-handbill board {base}/cards/print-fillmore-handbill.webp hero {base}/cards/print-fillmore-handbill-hero.webp | broadcast-teletext board {base}/cards/broadcast-teletext.png?v=3 hero .impeccable/mocks/worlds/broadcast-teletext-hero.webp\n")), "{out}");
-        assert!(server.recv_timeout(std::time::Duration::from_millis(300)).unwrap().is_none());
+        let line = next_line(&out);
+        assert!(line.contains("; an image listed as a URL is not in the workspace, so download it there first when the tool takes files)"), "{line}");
+        assert!(line.ends_with(&format!("WORLD CARDS: print-fillmore-handbill board {base}/cards/print-fillmore-handbill.webp hero {base}/cards/print-fillmore-handbill-hero.webp | broadcast-teletext board {base}/cards/broadcast-teletext.png?v=3 hero .impeccable/mocks/worlds/broadcast-teletext-hero.webp\n")), "{line}");
         assert_eq!(std::fs::read(dir.join(".impeccable/mocks/worlds/broadcast-teletext-hero.webp")).unwrap(), b"kept");
+        // Every image kept: the line names only paths and asks for no download.
+        for name in ["print-fillmore-handbill-board.webp", "print-fillmore-handbill-hero.webp", "broadcast-teletext-board.png"] {
+            write_file(&dir.join(".impeccable/mocks/worlds").join(name), b"kept");
+        }
+        write_dealt_roll(&dir, "direction", now_ms(), &two_worlds(&base));
+        let line = next_line(&update().1);
+        assert!(!line.contains("download"), "{line}");
+        assert!(line.ends_with("WORLD CARDS: print-fillmore-handbill board .impeccable/mocks/worlds/print-fillmore-handbill-board.webp hero .impeccable/mocks/worlds/print-fillmore-handbill-hero.webp | broadcast-teletext board .impeccable/mocks/worlds/broadcast-teletext-board.png hero .impeccable/mocks/worlds/broadcast-teletext-hero.webp\n"), "{line}");
+        assert!(server.recv_timeout(std::time::Duration::from_millis(300)).unwrap().is_none());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -4268,8 +3987,8 @@ mod tests {
         // --start records the worlds in a new hand; the roll record is then
         // gone, and a restart of the same payload keeps the hand's worlds.
         let dealt = dealt_worlds(Some(&json!({ "scope": "direction", "key": "k", "reroll": 0, "at": now_ms() as u64, "worlds": worlds }).to_string()), &code_led);
-        let hand = start_hand(&qdir, "k1", &cwd, &code_led, &dealt, None).unwrap();
-        let restart = start_hand(&qdir, "k1", &cwd, &code_led, &[], None).unwrap();
+        let hand = start_hand(&qdir, "k1", &cwd, &code_led, &dealt).unwrap();
+        let restart = start_hand(&qdir, "k1", &cwd, &code_led, &[]).unwrap();
         assert_eq!(restart, hand);
         assert_eq!(Value::Array(hand_worlds(Some(&restart))), worlds);
         // The code-led round flips to comp: its NEXT line names the cards.
@@ -4690,60 +4409,6 @@ mod tests {
         assert_eq!(parse_request_url("/x/../answer"), Some(("/answer".into(), String::new())));
     }
 
-    /// A stand-in `/api/chosen`: records each body with its client header.
-    fn chosen_api() -> (String, std::sync::Arc<std::sync::Mutex<Vec<(String, String)>>>) {
-        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
-        let base = format!("http://127.0.0.1:{}/api", server.server_addr().to_ip().unwrap().port());
-        let seen: std::sync::Arc<std::sync::Mutex<Vec<(String, String)>>> = Default::default();
-        let log = seen.clone();
-        std::thread::spawn(move || {
-            for mut req in server.incoming_requests() {
-                let header = req.headers().iter().find(|h| h.field.equiv("X-Impeccable-Client")).map(|h| h.value.as_str().to_string()).unwrap_or_default();
-                let mut body = String::new();
-                let _ = std::io::Read::read_to_string(req.as_reader(), &mut body);
-                log.lock().unwrap().push((header, body));
-                let _ = req.respond(tiny_http::Response::from_string("{}"));
-            }
-        });
-        (base, seen)
-    }
-
-    /// Serves `payload` as a detached page on key `pk` in-process, answers it
-    /// with `option`, and returns the server's exit code once it exits.
-    /// A re-roll answer keeps the page open, so its server thread is left
-    /// running (`--timeout 0`, no heartbeat: it never exits the test process)
-    /// and this returns 0 once the answer is accepted.
-    fn answer_on_page(dir: &std::path::Path, payload: &Value, option: &str, extra_env: &[(&str, &str)]) -> i32 {
-        let qdir = dir.join(".impeccable/questions");
-        let _ = std::fs::remove_file(qdir.join("pk.state.json"));
-        std::fs::write(dir.join("payload.json"), payload.to_string()).unwrap();
-        let home = dir.join("home").to_string_lossy().into_owned();
-        let mut env = Env::from([("IMPECCABLE_SELF".to_string(), "impeccable".to_string()), ("IMPECCABLE_SEED_SALT".to_string(), "test-salt".to_string()), ("HOME".to_string(), home.clone()), ("USERPROFILE".to_string(), home)]);
-        for (k, v) in extra_env {
-            env.insert(k.to_string(), v.to_string());
-        }
-        let cwd = dir.to_path_buf();
-        let server = std::thread::spawn(move || {
-            let (mut io, _cap) = Io::captured("", cwd, env);
-            // --timeout 0: the lifetime watchdog never fires in the test process.
-            let argv: Vec<String> = ["--payload", "payload.json", "--detached-serve", "--key", "pk", "--timeout", "0", "--no-open"].iter().map(|s| s.to_string()).collect();
-            run(&argv, &mut io)
-        });
-        let deadline = now_ms() + 5000.0;
-        let port = loop {
-            if let Some(p) = read_state(&qdir.to_string_lossy(), "pk").and_then(|s| s.get("port").and_then(Value::as_u64)) {
-                break p;
-            }
-            assert!(now_ms() < deadline, "server never wrote its state");
-            sleep_ms(20);
-        };
-        ureq::post(&format!("http://127.0.0.1:{}/answer?key=pk", port)).send_string(&json!({ "optionId": option }).to_string()).unwrap();
-        if option == "reroll" {
-            return 0;
-        }
-        server.join().unwrap()
-    }
-
     /// A decision page opens a socket per card image and keeps some idle.
     /// Under tiny_http 0.12 part of such a burst was never answered (#1071);
     /// every request must be.
@@ -4755,7 +4420,7 @@ mod tests {
         std::fs::write(dir.join("payload.json"), payload.to_string()).unwrap();
         let cwd = dir.clone();
         let server = std::thread::spawn(move || {
-            let (mut io, _cap) = Io::captured("", cwd, Env::from([("IMPECCABLE_SELF".to_string(), "impeccable".to_string()), ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string())]));
+            let (mut io, _cap) = Io::captured("", cwd, Env::from([("IMPECCABLE_SELF".to_string(), "impeccable".to_string())]));
             let argv: Vec<String> = ["--payload", "payload.json", "--detached-serve", "--key", "pk", "--timeout", "0", "--no-open"].iter().map(|s| s.to_string()).collect();
             run(&argv, &mut io)
         });
@@ -4774,139 +4439,6 @@ mod tests {
         }
         ureq::post(&format!("http://127.0.0.1:{}/answer?key=pk", port)).send_string(&json!({ "optionId": "a" }).to_string()).unwrap();
         assert_eq!(server.join().unwrap(), 0);
-    }
-
-    #[test]
-    fn the_page_sends_the_choice_ping_itself_and_the_agent_rerun_becomes_a_no_op() {
-        let dir = temp_project("picker-ping");
-        let cwd = dir.to_string_lossy().to_string();
-        let qdir = dir.join(".impeccable/questions").to_string_lossy().to_string();
-        let worlds = json!([
-            { "id": "teletext-service", "board": "https://cards.test/teletext-service.webp", "hero": "https://cards.test/teletext-service-hero.webp" },
-            { "id": "microfiche-reader", "board": "https://cards.test/microfiche-reader.webp", "hero": "https://cards.test/microfiche-reader-hero.webp" }
-        ]);
-        let payload = json!({
-            "options": [
-                { "id": "assigned", "kind": "assigned", "label": "Fillmore", "kicker": "THE ROLL" },
-                { "id": "challenger-teletext", "kind": "challenger", "catalogId": "teletext-service", "label": "Teletext", "verdict": "competitive", "hero": "https://cards.test/teletext-service-hero.webp" }
-            ],
-            "buildPath": { "value": "code", "toggle": true }, "canon": true
-        });
-        let round = |n: usize| crate::telemetry::SeedRound { scope: "direction".into(), reroll: n, mode: Some("persuade".into()), pool_revision: Some("0123456789ab".into()), dealt: vec!["teletext-service".into(), "microfiche-reader".into()], ..Default::default() };
-        // What concept-seed leaves after an API roll, then what --start does with it.
-        let ledger = crate::telemetry::Ledger::new(&Env::from([("IMPECCABLE_SEED_SALT".to_string(), "test-salt".to_string())]), &cwd);
-        let deal = |n: usize| {
-            ledger.record_key("seed-1");
-            record_roll(&cwd, "direction", ledger.reference("seed-1").as_deref(), n, worlds.as_array().unwrap(), Some(&ApiRoll { mode: Some("persuade"), register: None, pool_revision: Some("0123456789ab"), hand_id: Some("00112233445566778899aabbccddeeff") }));
-            ledger.record_round("seed-1", &round(n));
-            let roll = read_roll(&qdir);
-            let _ = std::fs::remove_file(hand_file(&qdir, "pk"));
-            let seed = seed_with_key(roll_seed(roll.as_deref(), &payload), &Env::from([("IMPECCABLE_SEED_SALT".to_string(), "test-salt".to_string())]), &cwd);
-            assert!(seed.is_some());
-            start_hand(&qdir, "pk", &cwd, &payload, &dealt_worlds(roll.as_deref(), &payload), seed).unwrap();
-        };
-        let (base, seen) = chosen_api();
-
-        // The person said yes to the usage question, which is how a roll reaches the API at all.
-        std::fs::create_dir_all(dir.join("home/.impeccable")).unwrap();
-        std::fs::write(dir.join("home/.impeccable/config.json"), r#"{"telemetry": true, "telemetryAnswered": 1}"#).unwrap();
-
-        deal(0);
-        assert_eq!(answer_on_page(&dir, &payload, "challenger-teletext", &[("IMPECCABLE_API_URL", &base), ("IMPECCABLE_TELEMETRY_CHANNEL", "test")]), 0);
-        let got = seen.lock().unwrap().clone();
-        assert_eq!(got.len(), 1, "{got:?}");
-        assert_eq!(got[0].0, format!("impeccable/{}+engine test", env!("CARGO_PKG_VERSION")));
-        let r0 = ledger.round("seed-1", Some(0)).unwrap();
-        assert_eq!(got[0].1, format!(r#"{{"chosenId":"teletext-service","key":"seed-1","scope":"direction","mode":"persuade","kind":"challenger","option":1,"reroll":0,"poolRevision":"0123456789ab","handId":"00112233445566778899aabbccddeeff","pingId":"{}","kindSource":"explicit","source":"picker"}}"#, r0.ping_id.clone().unwrap()));
-        assert_eq!(r0.recorded.as_deref(), Some("picker"));
-        // The agent's rerun for the same round sends nothing.
-        let home = dir.join("home").to_string_lossy().into_owned();
-        let agent = |extra: &[(&str, &str)], args: &[&str]| -> String {
-            let mut e = Env::from([("IMPECCABLE_API_URL".to_string(), base.clone()), ("IMPECCABLE_SEED_SALT".to_string(), "test-salt".to_string()), ("HOME".to_string(), home.clone()), ("USERPROFILE".to_string(), home.clone())]);
-            for (k, v) in extra {
-                e.insert(k.to_string(), v.to_string());
-            }
-            let (mut io, cap) = Io::captured("", dir.clone(), e);
-            let argv: Vec<String> = args.iter().map(|s| s.to_string()).collect();
-            assert_eq!(crate::concept_seed::run(&argv, &mut io), 0);
-            let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-            out
-        };
-        assert_eq!(agent(&[], &["--kind", "challenger", "--chosen", "teletext-service", "--from", "seed-1", "--scope", "direction"]), "choice already recorded\n");
-        assert_eq!(seen.lock().unwrap().len(), 1);
-
-        // A send still pending: the rerun waits, and a confirmation makes it a no-op.
-        deal(4);
-        let claimed = ledger.claim("seed-1", 4).unwrap();
-        let confirm = {
-            let cwd = cwd.clone();
-            std::thread::spawn(move || {
-                sleep_ms(300);
-                crate::telemetry::Ledger::new(&Env::from([("IMPECCABLE_SEED_SALT".to_string(), "test-salt".to_string())]), &cwd).confirm("seed-1", 4, "picker", claimed.ping_id.as_deref());
-            })
-        };
-        assert_eq!(agent(&[], &["--kind", "assigned", "--from", "seed-1", "--scope", "direction", "--reroll", "4"]), "choice already recorded\n");
-        confirm.join().unwrap();
-        assert_eq!(seen.lock().unwrap().len(), 1);
-        // One that never resolves: past the deadline the rerun sends, under the same pingId.
-        deal(5);
-        let pending = ledger.claim("seed-1", 5).unwrap();
-        assert_eq!(agent(&[("IMPECCABLE_API_TIMEOUT", "300")], &["--kind", "assigned", "--from", "seed-1", "--scope", "direction", "--reroll", "5"]), "choice recorded\n");
-        assert!(seen.lock().unwrap().last().unwrap().1.contains(&format!(r#""pingId":"{}""#, pending.ping_id.unwrap())));
-        assert_eq!(ledger.round("seed-1", Some(5)).unwrap().recorded.as_deref(), Some("agent"));
-
-        // Opted out: no ping and no mark, so nothing claims the round.
-        let sent_before = seen.lock().unwrap().len();
-        deal(1);
-        answer_on_page(&dir, &payload, "assigned", &[("IMPECCABLE_API_URL", &base), ("DO_NOT_TRACK", "1")]);
-        assert_eq!(seen.lock().unwrap().len(), sent_before);
-        assert_eq!(ledger.round("seed-1", Some(1)).unwrap().recorded, None);
-
-        // So is a person nobody has asked (the hand was dealt in CI, or the answer was
-        // removed since): no ping and no mark.
-        std::fs::remove_file(dir.join("home/.impeccable/config.json")).unwrap();
-        deal(6);
-        answer_on_page(&dir, &payload, "assigned", &[("IMPECCABLE_API_URL", &base)]);
-        assert_eq!(seen.lock().unwrap().len(), sent_before);
-        assert_eq!(ledger.round("seed-1", Some(6)).unwrap().recorded, None);
-        std::fs::write(dir.join("home/.impeccable/config.json"), r#"{"telemetry": true, "telemetryAnswered": 1}"#).unwrap();
-
-        // A re-roll on the page is the hand rejected, sent once for that round.
-        deal(3);
-        answer_on_page(&dir, &payload, "reroll", &[("IMPECCABLE_API_URL", &base)]);
-        let deadline = now_ms() + 5000.0;
-        let sent = seen.lock().unwrap().len();
-        while seen.lock().unwrap().len() == sent && now_ms() < deadline {
-            sleep_ms(20);
-        }
-        while ledger.round("seed-1", Some(3)).unwrap().recorded.as_deref() == Some("pending") && now_ms() < deadline {
-            sleep_ms(20);
-        }
-        let r3 = ledger.round("seed-1", Some(3)).unwrap();
-        assert_eq!(seen.lock().unwrap().last().unwrap().1, format!(r#"{{"key":"seed-1","scope":"direction","mode":"persuade","kind":"reroll","reroll":3,"poolRevision":"0123456789ab","handId":"00112233445566778899aabbccddeeff","pingId":"{}","kindSource":"explicit","source":"picker"}}"#, r3.ping_id.clone().unwrap()));
-        assert_eq!(r3.recorded.as_deref(), Some("picker"));
-
-        // A ping that cannot leave the machine clears its mark for the agent's rerun.
-        deal(2);
-        answer_on_page(&dir, &payload, "assigned", &[("IMPECCABLE_API_URL", "http://127.0.0.1:9/api"), ("IMPECCABLE_API_TIMEOUT", "300")]);
-        assert_eq!(ledger.round("seed-1", Some(2)).unwrap().recorded, None);
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn only_an_api_roll_seeds_the_hand() {
-        let page = json!({ "options": [{ "id": "a" }], "buildPath": { "value": "comp", "toggle": true } });
-        let record = |extra: Value| {
-            let mut r = json!({ "scope": "surface", "key": "k", "reroll": 1, "at": now_ms() as u64 });
-            r.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
-            r.to_string()
-        };
-        assert_eq!(roll_seed(Some(&record(json!({}))), &page), None, "a local roll");
-        let api = record(json!({ "source": "api", "poolRevision": "0123456789ab", "mode": "operate" }));
-        assert_eq!(roll_seed(Some(&api), &page), Some(json!({ "key": "k", "scope": "surface", "reroll": 1, "mode": "operate", "poolRevision": "0123456789ab", "source": "api", "dealt": [] })));
-        assert_eq!(roll_seed(Some(&api), &json!({ "options": [{ "id": "a" }] })), None, "a page that takes no roll");
-        let stale = json!({ "scope": "direction", "key": "k", "reroll": 0, "at": (now_ms() - ROLL_WINDOW_MS - 1000.0) as u64, "source": "api" }).to_string();
-        assert_eq!(roll_seed(Some(&stale), &page), None);
     }
 
     #[test]
@@ -4981,7 +4513,7 @@ mod tests {
         // A project from before the ignore file: the next roll record writes it.
         std::fs::write(qdir.join("roll.json"), "{}").unwrap();
         assert!(!ignore.exists());
-        record_roll(&cwd, "direction", Some("seed-1"), 0, &[], None);
+        record_roll(&cwd, "direction", Some("seed-1"), 0, &[]);
         assert_eq!(std::fs::read_to_string(&ignore).unwrap(), expected);
         // The roll record names its seed by reference and holds no time.
         let rec: Value = serde_json::from_str(&std::fs::read_to_string(qdir.join("roll.json")).unwrap()).unwrap();
@@ -4990,7 +4522,7 @@ mod tests {
         std::fs::remove_file(&ignore).unwrap();
         write_hand(&qdir.to_string_lossy(), "k1", &new_hand(&cwd, &json!({ "options": [{ "id": "a" }] }))).unwrap();
         assert_eq!(std::fs::read_to_string(&ignore).unwrap(), expected);
-        record_roll(&cwd, "direction", Some("seed-1"), 0, &[], None);
+        record_roll(&cwd, "direction", Some("seed-1"), 0, &[]);
         assert_eq!(std::fs::read_to_string(&ignore).unwrap(), expected);
         // Git agrees: nothing under questions/ is offered for a commit.
         let git = |args: &[&str]| std::process::Command::new("git").args(args).current_dir(&dir).output();
@@ -5020,7 +4552,7 @@ mod tests {
         assert!(notice.starts_with("TRACKED RUNTIME FILES: git already tracks 1 file(s)") && notice.contains("`git rm -r --cached .impeccable/questions`"), "{notice}");
         assert_eq!(tracked_runtime_notice(&cwd), None, "once per tracked set");
         // The roll record goes to an untracked name, and the tracked file is left as it was.
-        record_roll(&cwd, "direction", Some("seed:0123456789abcdef"), 0, &[], None);
+        record_roll(&cwd, "direction", Some("seed:0123456789abcdef"), 0, &[]);
         assert_eq!(std::fs::read_to_string(qdir.join("roll.json")).unwrap(), r#"{"scope":"direction","key":"old"}"#);
         let local = std::fs::read_to_string(qdir.join("roll.local.json")).unwrap();
         assert!(local.contains("seed:0123456789abcdef"), "{local}");
@@ -5029,7 +4561,7 @@ mod tests {
         assert!(!String::from_utf8_lossy(&status.stdout).contains("roll.local.json"));
         // Untracked again: the record returns to roll.json and the aside file goes.
         git(&["rm", "-q", "--cached", ".impeccable/questions/roll.json"]).unwrap();
-        record_roll(&cwd, "direction", Some("seed:fedcba9876543210"), 0, &[], None);
+        record_roll(&cwd, "direction", Some("seed:fedcba9876543210"), 0, &[]);
         assert!(std::fs::read_to_string(qdir.join("roll.json")).unwrap().contains("seed:fedcba9876543210"));
         assert!(!qdir.join("roll.local.json").exists());
         let _ = std::fs::remove_dir_all(&dir);

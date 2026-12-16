@@ -72,17 +72,12 @@ Usage: impeccable <command> [options]
 Commands:
   detect [file-or-dir-or-url...]   Scan for UI anti-patterns and design quality issues
   ignores                          Manage detector ignore rules, files, and values
-  help                             List all available skills and commands
-  install                          Install impeccable skills into your project or global harness
+  help                             Show the skills commands
+  install                          Install impeccable skills from IMPECCABLE_BUNDLE_PATH into your project or global harness
   link                             Symlink skills from a local checkout or submodule
-  update                           Update skills to the latest version
-  check                            Check if skill updates are available
-  telemetry off|on|status|ask      Turn the roll API's anonymous usage data off or on, show it, or print the question for an agent
-  logout                           Sign out on this machine
-  context                          Read project context and task-focused taste
-  whoami                           Show the signed-in account
-  status                           Show what Impeccable is connected to for you, and the one next step
-  pro                              What Impeccable Pro and Team add
+  update                           Update installed skills from IMPECCABLE_BUNDLE_PATH
+  check                            Check installed skills against IMPECCABLE_BUNDLE_PATH
+  context                          Read project context
 
 Options:
   --help       Show this help message
@@ -90,20 +85,6 @@ Options:
 
 Compatibility:
   impeccable skills <command>       Legacy namespace; still supported.
-";
-
-/// `impeccable pro`: the one place the CLI explains Pro and Team, when asked (REN-3177).
-pub const PRO_USAGE: &str = "Impeccable is free and open source: the skill, the CLI, the detector and live mode, complete, with no account.
-
-Impeccable Pro and Team add more on top, with their own commands:
-  login                            Sign in to Pro or Team (installs the skills if needed)
-  loop <command>                   Install Loop, the Mac app where your agents' questions reach you, and connect your agents (install, connect, status, update, disconnect)
-  taste                            Read your taste for the kind of work (--focus web|slides|motion)
-  world <id> [--print]             Seed this project's DESIGN.md from a world in the Impeccable catalog
-  journeys <saved-journey-or-goal> One of your app's personas takes a journey through it and reports what they hit
-  walkthrough <recording>          Turn a screen recording into a Loop walkthrough (MP4, poster, chapters)
-
-More: https://impeccable.style/pro
 ";
 
 /// The `impeccable init` mistake message (`cli.js`).

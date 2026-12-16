@@ -325,7 +325,7 @@ mod tests {
     }
 
     // Catches a key typed before a choice appears answering it (#1536 review: a stray Enter from install's pickers
-    // picked Sign in or Install Loop).
+    // answered the next question).
     #[cfg(unix)]
     #[test]
     fn a_key_typed_before_the_question_never_answers_it() {

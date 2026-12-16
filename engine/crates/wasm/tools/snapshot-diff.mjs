@@ -6,7 +6,7 @@
 // Chrome. Verification tooling only (needs this repo's puppeteer).
 //
 //   node crates/wasm/tools/snapshot-diff.mjs [--public <other checkout>]
-//        [--only fixture.html,...] [--url https://impeccable.style] [--verbose]
+//        [--only fixture.html,...] [--url https://example.com] [--verbose]
 //
 // Exit 0 when every page is identical, 1 otherwise. Prints per-page timing,
 // snapshot size, rounds, and any computed-style property the capture missed.

@@ -23,7 +23,7 @@ pub mod text;
 use std::collections::HashMap;
 use std::ffi::OsString;
 use std::io::{Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The process environment entries whose names and values are valid UTF-8.
 ///
@@ -113,6 +113,22 @@ impl Io {
         self.env(first)
             .or_else(|| self.env(second))
             .map(PathBuf::from)
+    }
+
+    /// Impeccable's per-user folder: `IMPECCABLE_HOME`, else `.impeccable` under [`Io::home`].
+    pub fn impeccable_home(&self) -> Option<PathBuf> {
+        match self.env("IMPECCABLE_HOME").filter(|h| !h.is_empty()) {
+            Some(h) => Some(PathBuf::from(h)),
+            None => self.home().filter(|h| !h.as_os_str().is_empty()).map(|h| h.join(".impeccable")),
+        }
+    }
+
+    /// Whether `IMPECCABLE_HOME` names a folder other than `~/.impeccable`: an isolated run
+    /// (a test, a sandbox) that must leave the person's own agent configuration alone.
+    pub fn own_impeccable_home(&self) -> bool {
+        let Some(home) = self.env("IMPECCABLE_HOME").filter(|v| !v.is_empty()) else { return false };
+        let default = self.env("HOME").or_else(|| self.env("USERPROFILE")).map(|h| Path::new(h).join(".impeccable"));
+        default.is_none_or(|d| Path::new(home.trim_end_matches(['/', '\\'])) != d)
     }
 
     pub fn out(&mut self, s: &str) {

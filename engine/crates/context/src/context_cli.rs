@@ -13,9 +13,6 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{Map, Value};
 
-const CHECK_INTERVAL_MS: f64 = 24.0 * 60.0 * 60.0 * 1000.0;
-const RENOTIFY_INTERVAL_MS: f64 = 7.0 * 24.0 * 60.0 * 60.0 * 1000.0;
-const FETCH_TIMEOUT_MS: u64 = 1200;
 // Claude Code truncates Bash output at 30,000 characters by default; the headroom keeps the trailing directives visible.
 const OUTPUT_BUDGET_CHARS: usize = 24_000;
 
@@ -925,8 +922,6 @@ fn append_resolved_context(parts: &mut Parts, ctx: &Ctx, cwd: &str, options: &Ta
     }
     if let Some(d) = &ctx.design_path {
         m.insert("designPath".into(), Value::String(d.clone()));
-    } else if ctx.design_from_account {
-        m.insert("designSource".into(), Value::String("account".into()));
     }
     if let Some(sb) = &ctx.surface_brief_path {
         m.insert("surfaceBriefPath".into(), Value::String(sb.clone()));
@@ -954,12 +949,6 @@ fn candidates_omitted(ctx: &Ctx, provider: &Provider) -> String {
     )
 }
 
-/// One literal shell argument as a rerun line prints it, using the same safe
-/// literal quoting as the launcher.
-pub(crate) fn shell_word(a: &str) -> String {
-    impeccable_common::launcher::literal_arg(a, cfg!(windows))
-        .unwrap_or_else(|| "<value>".into())
-}
 fn append_surface_brief_context(parts: &mut Parts, ctx: &Ctx, provider: &Provider) {
     if ctx.has_surface_brief {
         if let Some(text) = &ctx.surface_brief {
@@ -1063,7 +1052,7 @@ fn build_target_selection_directive(sel: &TargetSelection) -> String {
     )
 }
 
-// ─── Update check ──────────────────────────────────────────────────────────
+// ─── Skill version ─────────────────────────────────────────────────────────
 
 static FRONTMATTER_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"(?s)^---[ \t]*\r?\n(.*?)\r?\n---(?:[ \t]*\r?\n|[ \t]*$)").unwrap()
@@ -1150,259 +1139,6 @@ pub fn installed_skill_version(env: &Env, cwd: &str) -> Option<String> {
     read_local_skill_version(&crate::provider::detect(env, cwd))
 }
 
-fn update_cache_path(env: &Env) -> String {
-    match env.get("IMPECCABLE_UPDATE_CACHE").filter(|v| !v.is_empty()) {
-        Some(p) => p.clone(),
-        None => jsp::join(&[&homedir(env), ".impeccable", "update-check.json"]),
-    }
-}
-
-fn compare_semver(a: &str, b: &str) -> i64 {
-    let parse = |s: &str| -> Vec<i64> { s.split('.').map(|n| js_parse_int(n).unwrap_or(0)).collect() };
-    let pa = parse(a);
-    let pb = parse(b);
-    for i in 0..pa.len().max(pb.len()) {
-        let d = pa.get(i).copied().unwrap_or(0) - pb.get(i).copied().unwrap_or(0);
-        if d != 0 {
-            return d;
-        }
-    }
-    0
-}
-
-/// `parseInt(n, 10) || 0` semantics: leading digits (after optional sign/ws), NaN -> 0.
-pub fn js_parse_int(s: &str) -> Option<i64> {
-    let t = js_trim(s);
-    let (neg, rest) = if let Some(r) = t.strip_prefix('-') {
-        (true, r)
-    } else if let Some(r) = t.strip_prefix('+') {
-        (false, r)
-    } else {
-        (false, t)
-    };
-    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
-    if digits.is_empty() {
-        return None;
-    }
-    let v: i64 = digits.parse().unwrap_or(i64::MAX);
-    Some(if neg { -v } else { v })
-}
-
-/// What `/api/version` says for `channel`: the version (`channel::version_field`),
-/// whether it came from a real `beta` field rather than the fallback to `skills`,
-/// and `quiet`, the stable version promoted without a notice (REN-2843), if any.
-struct LatestSkill {
-    version: String,
-    via_beta: bool,
-    quiet: Option<String>,
-}
-
-fn fetch_latest_skill_version(env: &Env, channel: crate::channel::Channel) -> Option<LatestSkill> {
-    let host = env
-        .get("IMPECCABLE_UPDATE_HOST")
-        .filter(|v| !v.is_empty())
-        .cloned()
-        .unwrap_or_else(|| "https://impeccable.style".to_string());
-    let host = host.strip_suffix('/').unwrap_or(&host).to_string();
-    let url = format!("{}/api/version", host);
-    let agent = crate::http::agent_builder(&url)
-        .timeout(std::time::Duration::from_millis(FETCH_TIMEOUT_MS))
-        .build();
-    let res = agent.get(&url).call().ok()?;
-    if res.status() < 200 || res.status() >= 300 {
-        return None;
-    }
-    let text = res.into_string().ok()?;
-    let data: Value = serde_json::from_str(&text).ok()?;
-    let version = crate::channel::version_field(&data, channel)?;
-    let via_beta = channel == crate::channel::Channel::Beta && data.get("beta").and_then(|v| v.as_str()) == Some(version.as_str());
-    let quiet = data.get("quiet").and_then(|v| v.as_str()).filter(|v| !v.is_empty()).map(str::to_string);
-    Some(LatestSkill { version, via_beta, quiet })
-}
-
-/// The beta channel's own update cache, beside the stable one: `update-check.json`
-/// becomes `update-check-beta.json`. Engines that predate channels share the stable
-/// file, so no key a beta install writes (check time, version, notified marks) can
-/// reach them, and none of theirs can stall or erase the beta install's.
-fn beta_cache_path(stable: &str) -> String {
-    match stable.strip_suffix(".json") {
-        Some(stem) => format!("{stem}-beta.json"),
-        None => format!("{stable}-beta"),
-    }
-}
-
-fn same_path(a: &str, b: &str) -> bool {
-    a == b
-        || std::path::Path::new(a) == std::path::Path::new(b)
-        || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(ca), Ok(cb)) if ca == cb)
-}
-
-fn user_override_skill_dirs(cwd: &str, env: &Env, home: &str) -> Vec<String> {
-    let opencode_cfg = if let Some(v) = env.get("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
-        v.clone()
-    } else if let Some(v) = env.get("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
-        jsp::join(&[v, "opencode"])
-    } else {
-        jsp::join(&[home, ".config", "opencode"])
-    };
-    let devin_cfg = if cfg!(windows) {
-        if let Some(v) = env.get("APPDATA").filter(|v| !v.is_empty()) {
-            jsp::join(&[v, "devin"])
-        } else if let Some(v) = env.get("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
-            jsp::join(&[v, "devin"])
-        } else {
-            jsp::join(&[home, ".config", "devin"])
-        }
-    } else if let Some(v) = env.get("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
-        jsp::join(&[v, "devin"])
-    } else {
-        jsp::join(&[home, ".config", "devin"])
-    };
-    let dsh_home = env
-        .get("DSH_HOME")
-        .filter(|v| !v.is_empty())
-        .map(|v| jsp::resolve(cwd, &[v]))
-        .filter(|resolved| {
-            let resolved_home = jsp::resolve(cwd, &[home]);
-            let rel = jsp::relative(cwd, &resolved_home, resolved);
-            !jsp::is_absolute(&rel) && rel != ".." && !rel.starts_with(&format!("..{}", jsp::SEP))
-        })
-        .unwrap_or_else(|| jsp::join(&[home, ".dsh"]));
-    let hermes_home = crate::hermes::hermes_global_home(env, cwd, home);
-
-    vec![
-        jsp::join(&[home, ".gemini", "config", "skills", "impeccable"]),
-        jsp::join(&[&opencode_cfg, "skills", "impeccable"]),
-        jsp::join(&[&devin_cfg, "skills", "impeccable"]),
-        jsp::join(&[&dsh_home, "skills", "impeccable"]),
-        jsp::join(&[&hermes_home, "skills", "impeccable"]),
-        jsp::join(&[home, ".pi", "agent", "skills", "impeccable"]),
-        jsp::join(&[home, ".omp", "agent", "skills", "impeccable"]),
-        jsp::join(&[home, "workspace", "custom-skills", "impeccable"]),
-    ]
-}
-
-/// Detect whether the running skill comes from a user-level (`--user`) or
-/// project-level (`--project`) installation so `UPDATE_AVAILABLE` can print an
-/// explicit, non-interactive command for that scope. Returns `None` for source
-/// checkouts or layouts whose root is neither home nor an ancestor of `cwd`.
-fn skill_install_scope(cwd: &str, env: &Env, provider: &Provider) -> Option<&'static str> {
-    let skill_dir = provider.skill_dir.as_deref()?;
-    let home = homedir(env);
-    if user_override_skill_dirs(cwd, env, &home)
-        .iter()
-        .any(|candidate| same_path(skill_dir, candidate))
-    {
-        return Some("--user");
-    }
-    let install_root = crate::provider::install_root_from_skill_dir(skill_dir)?;
-    if crate::util::is_home_dir(&install_root, &home) {
-        return Some("--user");
-    }
-    let cwd_under_root = std::path::Path::new(cwd).starts_with(std::path::Path::new(&install_root))
-        || matches!(
-            (std::fs::canonicalize(cwd), std::fs::canonicalize(&install_root)),
-            (Ok(c), Ok(r)) if c.starts_with(&r)
-        );
-    if cwd_under_root {
-        return Some("--project");
-    }
-    None
-}
-
-/// `cmd` is `npx impeccable update [--user|--project] --yes`, or
-/// `npx impeccable@beta update [--user|--project] --yes` when the version came
-/// from the beta pointer: npm's `latest` shim may carry an engine that predates
-/// channels, which would ignore the saved channel and fetch the stable bundle.
-/// The release that moves the beta pointer publishes the npm `beta` tag, so
-/// `@beta` is named only once a beta pointer exists.
-fn build_update_directive(local: &str, latest: &str, cmd: &str) -> String {
-    format!(
-        "UPDATE_AVAILABLE: A newer Impeccable skill is available (installed v{}, latest v{}). Mention it once, in this form: \"A newer Impeccable (v{}) is available. Update now? It runs `{cmd}`, which updates installed skills, bundled agent files, the engine, and hook manifests for detected harnesses (add `--no-hooks` to skip installing new hooks; existing legacy hook entries may still be repaired).\" Do not run `{cmd}` in this turn, whatever the user answers: it rewrites the skill files this session is reading, and the update only takes effect in the next session, so there is nothing to gain now. Run it in a later turn with stdin closed (for example `{cmd} < /dev/null`), only after the user has asked for it in their own words. Continue the current task now without waiting, and do not raise this again.",
-        local, latest, latest
-    )
-}
-
-fn update_check_disabled_by_config(cwd: &str) -> bool {
-    let mut value: Option<bool> = None;
-    for name in ["config.json", "config.local.json"] {
-        if let Some(raw) = read_json(&jsp::join(&[cwd, ".impeccable", name])) {
-            if let Some(b) = raw.as_object().and_then(|o| o.get("updateCheck")).and_then(|v| v.as_bool()) {
-                value = Some(b);
-            }
-        }
-    }
-    value == Some(false)
-}
-
-/// JS: computeUpdateDirective()
-pub fn compute_update_directive(cwd: &str, env: &Env, provider: &Provider) -> Option<String> {
-    // A telemetry opt-out keeps the update check: opting out costs nothing.
-    if env.get("IMPECCABLE_NO_UPDATE_CHECK").map(|v| !v.is_empty()).unwrap_or(false) || crate::telemetry::offline(env) {
-        return None;
-    }
-    if update_check_disabled_by_config(cwd) {
-        return None;
-    }
-    let local = read_local_skill_version(provider)?;
-    if local.is_empty() {
-        return None;
-    }
-    let now = now_ms();
-    let channel = crate::channel::resolve(env);
-    let beta = channel == crate::channel::Channel::Beta;
-    let cache_path = if beta { beta_cache_path(&update_cache_path(env)) } else { update_cache_path(env) };
-    let mut cache: Map<String, Value> = read_json(&cache_path).and_then(|v| v.as_object().cloned()).unwrap_or_default();
-    let last_check = cache.get("lastCheck").and_then(|v| v.as_f64()).unwrap_or(0.0);
-    if last_check == 0.0 || now - last_check > CHECK_INTERVAL_MS {
-        let latest = fetch_latest_skill_version(env, channel);
-        cache.insert("lastCheck".into(), Value::from(now as i64));
-        if let Some(LatestSkill { version: l, via_beta, quiet }) = latest {
-            if !l.is_empty() {
-                cache.insert("latestVersion".into(), Value::String(l));
-                if beta {
-                    cache.insert("viaBeta".into(), Value::Bool(via_beta));
-                }
-                // Each answer replaces the last: a notifying promote has no `quiet`.
-                match quiet {
-                    Some(q) => cache.insert("quietVersion".into(), Value::String(q)),
-                    None => cache.remove("quietVersion"),
-                };
-            }
-        }
-        write_update_cache(&cache_path, &cache);
-    }
-    let latest = cache.get("latestVersion").and_then(|v| v.as_str()).map(|s| s.to_string())?;
-    if latest.is_empty() || compare_semver(&latest, &local) <= 0 {
-        return None;
-    }
-    // A quiet promotion: no notice for exactly that version, and no notified mark,
-    // so a later notifying promote of the same or a newer version still announces.
-    if cache.get("quietVersion").and_then(|v| v.as_str()) == Some(latest.as_str()) {
-        return None;
-    }
-    let notified = cache.get("notifiedVersion").and_then(|v| v.as_str()).map(|s| s.to_string());
-    let notified_at = cache.get("notifiedAt").and_then(|v| v.as_f64()).unwrap_or(0.0);
-    if notified.as_deref() == Some(latest.as_str()) && notified_at != 0.0 && now - notified_at < RENOTIFY_INTERVAL_MS {
-        return None;
-    }
-    cache.insert("notifiedVersion".into(), Value::String(latest.clone()));
-    cache.insert("notifiedAt".into(), Value::from(now as i64));
-    write_update_cache(&cache_path, &cache);
-    let via_beta = beta && cache.get("viaBeta").and_then(|v| v.as_bool()) == Some(true);
-    let base = if via_beta { "npx impeccable@beta update" } else { "npx impeccable update" };
-    let cmd = match skill_install_scope(cwd, env, provider) {
-        Some(scope) => format!("{base} {scope} --yes"),
-        None => format!("{base} --yes"),
-    };
-    Some(build_update_directive(&local, &latest, &cmd))
-}
-
-fn write_update_cache(path: &str, cache: &Map<String, Value>) {
-    let _ = std::fs::create_dir_all(jsp::dirname(path));
-    let _ = std::fs::write(path, json_compact(&Value::Object(cache.clone())));
-}
-
 // ─── native refs ───────────────────────────────────────────────────────────
 
 /// The session's platform when it isn't plain web: why a native project is
@@ -1457,13 +1193,9 @@ pub fn run_with_hook_repair(
     repair: &mut dyn FnMut(&str) -> Result<Option<String>, String>,
 ) -> i32 {
     if args.iter().enumerate().any(|(i, a)| matches!(a.as_str(), "--help" | "-h")
-        && (i == 0 || !matches!(args[i - 1].as_str(), "--target" | "-t" | "--command" | "--focus"))) {
-        io.out("Usage: impeccable context [--target <path>] [--command <verb>] [--focus web|slides|motion]\nRead project context and cached taste for the surface; --command animate selects motion taste.\n");
+        && (i == 0 || !matches!(args[i - 1].as_str(), "--target" | "-t" | "--command"))) {
+        io.out("Usage: impeccable context [--target <path>] [--command <verb>]\nRead project context for the surface.\n");
         return 0;
-    }
-    if let Err(message) = crate::taste::explicit_focus(args) {
-        io.err(&format!("{message}\n"));
-        return 1;
     }
     if args.iter().enumerate().any(|(i, a)| a == "--command" && args.get(i + 1).is_none_or(|v| v.is_empty() || v.starts_with('-')) || a == "--command=") {
         io.err("--command requires a verb.\n");
@@ -1517,7 +1249,6 @@ pub fn run_with_hook_repair(
             io.out(&format!("{}\n", notices.join(" ")));
         }
     }
-    let update_directive = compute_update_directive(&cwd, &env, &provider);
     let cmd = &provider.command;
     let command = explicit_command(args);
 
@@ -1549,10 +1280,6 @@ pub fn run_with_hook_repair(
         }
         append_platform(&mut parts, &ctx, &options, &provider);
         append_staleness_directive(&mut parts, &ctx, &options, &cwd, &env, &provider);
-        if let Some(u) = update_directive {
-            parts.push(u);
-        }
-        append_account(&mut parts, &env, crate::taste::focus(args, &ctx));
         io.out(&parts.render());
         return 0;
     }
@@ -1587,10 +1314,6 @@ pub fn run_with_hook_repair(
             }
         }
     }
-    if let Some(u) = update_directive {
-        parts.push(u);
-    }
-    append_account(&mut parts, &env, crate::taste::focus(args, &ctx));
     io.out(&parts.render());
     0
 }
@@ -1604,16 +1327,7 @@ fn append_design(parts: &mut Parts, ctx: &Ctx, provider: &Provider, target: Opti
     let workspace = target.map(|t| format!(" --target {}", impeccable_common::launcher::path_arg(t))).unwrap_or_default();
     let lookup = format!("Lookup: run `{}{workspace} <term>` (component name or token group) for exact import paths, props, and token values before authoring new UI controls.", provider.verb_cmd("design-lookup"));
     if js_trim(design).len() <= MAP_BUDGET {
-        if ctx.design_from_account {
-            let trimmed = js_trim(design);
-            let compact = format!(
-                "# DESIGN.md (from Impeccable account)\n\nDOCUMENT_NOT_INLINED: DESIGN.md from your Impeccable account ({} characters) is omitted here because inlining it would push this output's directives past agent tool-output limits. {lookup}",
-                trimmed.chars().count()
-            );
-            parts.sized(format!("# DESIGN.md (from Impeccable account)\n\n{trimmed}"), compact);
-        } else {
-            parts.doc("# DESIGN.md".to_string(), path, design);
-        }
+        parts.doc("# DESIGN.md".to_string(), path, design);
         return;
     }
     // Already its map (`design-compact`): the body as written, within the map's own cap; mapping it again would lose
@@ -1621,23 +1335,11 @@ fn append_design(parts: &mut Parts, ctx: &Ctx, provider: &Provider, target: Opti
     if let Some(at) = design.find(design_map::MAP_MARKER) {
         let body = design[at + design_map::MAP_MARKER.len()..].trim();
         let body: String = body.chars().take(design_map::MAP_SIZE).collect();
-        let heading = if ctx.design_from_account {
-            "# DESIGN.md (map; from Impeccable account)".to_string()
-        } else {
-            format!("# DESIGN.md (map; {path})")
-        };
-        parts.push(format!("{heading}\n\n{body}\n{lookup}"));
+        parts.push(format!("# DESIGN.md (map; {path})\n\n{body}\n{lookup}"));
         return;
     }
     let root = std::path::Path::new(ctx.design_context_dir.as_deref().unwrap_or("."));
-    if ctx.design_from_account {
-        parts.push(format!(
-            "# DESIGN.md (map; from Impeccable account)\n\n{}\n{lookup}",
-            design_map::map_without_file(design, root)
-        ));
-    } else {
-        parts.push(format!("# DESIGN.md (map; full file: {path})\n\n{}\n{lookup}", design_map::map(design, root, path)));
-    }
+    parts.push(format!("# DESIGN.md (map; full file: {path})\n\n{}\n{lookup}", design_map::map(design, root, path)));
 }
 
 /// PRODUCT.md as written, or past the map budget, whole sections up to it: the title and first section, then the
@@ -1706,82 +1408,6 @@ fn append_product(parts: &mut Parts, ctx: &Ctx) {
     parts.push(format!("# PRODUCT.md (sections; full file: {path})\n\n{text}\nFull: {path} (read a section when you need its detail)"));
 }
 
-/// Set by the CLI router alone, from the account's files, when the person is signed in on
-/// Pro or Team and sign-in is offered. Context loads no account state itself.
-pub const PLAN_ENV: &str = "IMPECCABLE_CONTEXT_PLAN";
-
-/// Set by the CLI router alone, alongside `PLAN_ENV`, when the working folder has no GitHub
-/// `origin` remote: the connect URL for the configured account (production or staging).
-pub const FOUNDATIONS_CONNECT_ENV: &str = "IMPECCABLE_CONTEXT_FOUNDATIONS_CONNECT";
-
-/// Set by the CLI router alone, from the cached How we build reply: the comma-joined ids of the
-/// choices that change how the skill works (`skiplayouts`, `skipdirections`) and are on for this
-/// repository. Context reads no account state for it itself.
-pub const HOW_WE_BUILD_ENV: &str = "IMPECCABLE_CONTEXT_HOW_WE_BUILD";
-
-/// Each How we build choice context names, and its fixed token. Ids outside this list print nothing.
-const HOW_WE_BUILD_TOKENS: [(&str, &str); 2] =
-    [("skiplayouts", "HOW_WE_BUILD: skip-layouts"), ("skipdirections", "HOW_WE_BUILD: skip-directions")];
-
-/// Printed with `PLAN:` alone. The skill's steps name only the decision page, and an agent that
-/// follows them never reads `loop.post`'s `round` field on its own (walked, REN-3035): this line
-/// sends it there. How to post lives in that field's description, which only a signed-in
-/// session with Loop is served.
-pub const LOOP_ROUND: &str = "LOOP_ROUND: with loop.post among your tools, a direction or layout round whose cards are all HTML sketches goes to Loop, not the decision page. Write the payload first, then follow the round field of loop.post in place of serve-question --start. Serve the decision page only when that field says to.";
-
-/// The token printed when the person's Taste has settled (a distilled principle is served).
-pub const TASTE_SETTLED: &str = "TASTE_SETTLED";
-
-/// What the account adds, after directives and before documents: the plan, How we build
-/// choices, then taste. Every line is fixed text, keyed on by skill text; the default prints none.
-fn append_account(parts: &mut Parts, env: &Env, focus: Option<&str>) {
-    // A hint for skill text only: nothing paid unlocks from it, and the service decides
-    // every Pro call. No price, no upsell, and no line at all on Free.
-    if let Some(plan) = env.get(PLAN_ENV).filter(|p| matches!(p.as_str(), "pro" | "team")) {
-        insert_before_documents(parts, format!("PLAN: {plan}"));
-        if let Some(url) = env
-            .get(FOUNDATIONS_CONNECT_ENV)
-            .filter(|u| u.starts_with("https://") && !u.chars().any(char::is_control))
-        {
-            insert_before_documents(parts, format!("FOUNDATIONS_CONNECT: {url}"));
-        }
-        insert_before_documents(parts, LOOP_ROUND.to_string());
-    }
-    let on: Vec<&str> = env.get(HOW_WE_BUILD_ENV).map(|v| v.split(',').collect()).unwrap_or_default();
-    for (id, token) in HOW_WE_BUILD_TOKENS {
-        if on.contains(&id) {
-            insert_before_documents(parts, token.to_string());
-        }
-    }
-    if let Some((block, settled)) = crate::taste::block_and_settled(env, focus) {
-        if settled {
-            insert_before_documents(parts, TASTE_SETTLED.to_string());
-            // Directions are skipped only when the person asked for it and their Taste has settled
-            // (Paul, REN-3182); otherwise nothing more, and the skill goes wide as it always has.
-            if on.contains(&"skipdirections") {
-                if let Some(apply) = crate::taste::apply_for(env, focus) {
-                    insert_before_documents(parts, format!("{TASTE_APPLY}: {apply}"));
-                }
-            }
-        }
-        insert_before_documents(parts, block);
-    }
-}
-
-/// The account's line on applying a settled Taste, printed only with `HOW_WE_BUILD: skip-directions`
-/// and `TASTE_SETTLED` both present.
-pub const TASTE_APPLY: &str = "TASTE_APPLY";
-
-fn insert_before_documents(parts: &mut Parts, block: String) {
-    let index = parts.0.iter().position(|p| {
-        let text = p.text();
-        text.starts_with("# PRODUCT.md") || text.starts_with("# DESIGN.md")
-            || text.starts_with("# SURFACE BRIEF ")
-            || text.starts_with("# NATIVE PLATFORM REFERENCE:")
-    }).unwrap_or(parts.0.len());
-    parts.0.insert(index, Part::Text(block));
-}
-
 /// One part of the context output.
 enum Part {
     Text(String),
@@ -1843,7 +1469,6 @@ impl Parts {
 #[cfg(test)]
 mod skill_version_tests {
     use super::parse_skill_frontmatter_version as v;
-    use super::{insert_before_documents, Part, Parts};
 
     #[test]
     fn a_mapped_design_md_ends_with_the_lookup_line_and_names_its_components() {
@@ -1855,9 +1480,7 @@ mod skill_version_tests {
         let env = std::collections::HashMap::from([
             ("IMPECCABLE_HOME".to_string(), home.join(".impeccable").to_string_lossy().into_owned()),
             ("HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("IMPECCABLE_NO_UPDATE_CHECK".to_string(), "1".to_string()),
             ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string()),
         ]);
         let colors: String = (0..60).map(|i| format!("  tone-{i}: \"oklch({i}% 0.01 95)\"\n")).collect();
         std::fs::write(home.join("PRODUCT.md"), "# Product\n\n## Platform\n\nweb\n").unwrap();
@@ -1870,170 +1493,6 @@ mod skill_version_tests {
         let lookup = out.lines().find(|l| l.starts_with("Lookup: run `")).unwrap_or_else(|| panic!("{out}"));
         assert!(lookup.ends_with(" <term>` (component name or token group) for exact import paths, props, and token values before authoring new UI controls."), "{lookup}");
         std::fs::remove_dir_all(home).unwrap();
-    }
-
-    #[test]
-    fn the_plan_line_is_its_own_part_before_taste_and_documents_and_only_for_pro_or_team() {
-        // Catches: a plan line glued to a document, after it, or printed for a word the router never sends.
-        let home = std::env::temp_dir().join(format!("context-plan-{}-{}", std::process::id(),
-            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-        std::fs::create_dir_all(&home).unwrap();
-        let mut env = std::collections::HashMap::from([
-            ("IMPECCABLE_HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("IMPECCABLE_NO_UPDATE_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string()),
-        ]);
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
-        // A web project reads the web copy of taste.
-        for name in ["taste.json", "taste-web.json"] {
-            std::fs::write(home.join(name), serde_json::json!({"version": 1, "issuer": crate::taste::expected_issuer(&env),
-                "fetchedAt": now, "state": "ready", "rules": [{"id": "one", "text": "Keep corners square.", "direction": "prefer"}]}).to_string()).unwrap();
-        }
-        let out = |env: &std::collections::HashMap<String, String>| {
-            let (mut io, cap) = impeccable_common::Io::captured("", home.clone(), env.clone());
-            assert_eq!(super::run(&[], &mut io), 0);
-            let bytes = cap.stdout.borrow().clone();
-            String::from_utf8_lossy(&bytes).into_owned()
-        };
-        for product in [false, true] {
-            if product { std::fs::write(home.join("PRODUCT.md"), "# Product\n\n## Platform\n\nweb\n").unwrap(); }
-            for word in [None, Some(""), Some("free"), Some("gold"), Some("pro\nPLAN: team")] {
-                match word { Some(w) => env.insert(super::PLAN_ENV.into(), w.into()), None => env.remove(super::PLAN_ENV) };
-                // Catches the Loop round line reaching someone free or signed out (REN-3177).
-                assert!(!out(&env).contains("PLAN:") && !out(&env).contains("LOOP_ROUND"), "{word:?}");
-            }
-            for word in ["pro", "team"] {
-                env.insert(super::PLAN_ENV.into(), word.into());
-                let text = out(&env);
-                let part = format!("PLAN: {word}\n\n---\n\n{}\n\n---\n\n{}", super::LOOP_ROUND, crate::taste::INTRO);
-                assert_eq!(text.matches("PLAN:").count(), 1, "{text}");
-                assert!(text.starts_with(&part) || text.contains(&format!("\n\n---\n\n{part}")), "{text}");
-                if product { assert!(text.find("PLAN:").unwrap() < text.find("# PRODUCT.md").unwrap()); }
-            }
-        }
-        // FOUNDATIONS_CONNECT prints only alongside PLAN: pro|team and only for https:// URLs without control chars.
-        env.remove(super::PLAN_ENV);
-        env.insert(super::FOUNDATIONS_CONNECT_ENV.into(), "https://app.impeccable-staging.style/app/-/connect".into());
-        assert!(!out(&env).contains("FOUNDATIONS_CONNECT:"));
-        env.insert(super::PLAN_ENV.into(), "pro".into());
-        assert!(out(&env).contains("FOUNDATIONS_CONNECT: https://app.impeccable-staging.style/app/-/connect"));
-        env.insert(super::FOUNDATIONS_CONNECT_ENV.into(), "http://insecure.example".into());
-        assert!(!out(&env).contains("FOUNDATIONS_CONNECT:"));
-        std::fs::remove_dir_all(home).unwrap();
-    }
-
-    #[test]
-    fn taste_apply_prints_only_with_skip_directions_and_a_settled_taste() {
-        // Catches (REN-3182, Paul: directions are skipped only when both hold; by default he goes wide):
-        // TASTE_APPLY with only one of skip-directions and a settled Taste, or the apply line left in the
-        // Taste block where the chooser would read it as settled.
-        let home = std::env::temp_dir().join(format!("context-taste-apply-{}-{}", std::process::id(),
-            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-        std::fs::create_dir_all(&home).unwrap();
-        let mut env = std::collections::HashMap::from([
-            ("IMPECCABLE_HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("IMPECCABLE_ACCOUNT_URL".to_string(), "https://api.impeccable.style".to_string()),
-            ("IMPECCABLE_NO_UPDATE_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string()),
-        ]);
-        let out = |env: &std::collections::HashMap<String, String>| {
-            let (mut io, cap) = impeccable_common::Io::captured("", home.clone(), env.clone());
-            assert_eq!(super::run(&[], &mut io), 0);
-            let bytes = cap.stdout.borrow().clone();
-            String::from_utf8_lossy(&bytes).into_owned()
-        };
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
-        for skip in [false, true] {
-            for settled in [false, true] {
-                std::fs::write(home.join("taste.json"), serde_json::json!({
-                    "version": 1, "fetchedAt": now, "etag": "\"t\"", "issuer": "https://api.impeccable.style",
-                    "state": "ready", "settled": settled, "repository": null, "apply": "Build in the settled\n look.",
-                    "rules": [{"id": "square", "direction": "prefer", "text": "Keep corners square."}],
-                }).to_string()).unwrap();
-                if skip { env.insert(super::HOW_WE_BUILD_ENV.into(), "skipdirections".into()); } else { env.remove(super::HOW_WE_BUILD_ENV); }
-                let text = out(&env);
-                let applies: Vec<&str> = text.lines().filter(|l| l.starts_with("TASTE_APPLY")).collect();
-                if skip && settled {
-                    assert_eq!(applies, ["TASTE_APPLY: Build in the settled look."], "{text}");
-                    assert!(text.find("TASTE_SETTLED").unwrap() < text.find("TASTE_APPLY").unwrap(), "{text}");
-                } else {
-                    assert!(applies.is_empty(), "skip {skip}, settled {settled}: {text}");
-                }
-                assert!(!text.contains("Build in the settled look.") || skip && settled, "{text}");
-                for word in ["Pro", "sign in", "Sign in", "login"] { assert!(!text.contains(word), "{word}: {text}"); }
-            }
-        }
-        std::fs::remove_dir_all(home).unwrap();
-    }
-
-    #[test]
-    fn how_we_build_tokens_are_fixed_lines_for_known_ids_only() {
-        // Catches (REN-3182): a HOW_WE_BUILD line in the default state, for an id the engine
-        // doesn't know, or carrying text from the variable itself.
-        let home = std::env::temp_dir().join(format!("context-how-we-build-{}-{}", std::process::id(),
-            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-        std::fs::create_dir_all(&home).unwrap();
-        let mut env = std::collections::HashMap::from([
-            ("IMPECCABLE_HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("IMPECCABLE_NO_UPDATE_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string()),
-        ]);
-        let out = |env: &std::collections::HashMap<String, String>| {
-            let (mut io, cap) = impeccable_common::Io::captured("", home.clone(), env.clone());
-            assert_eq!(super::run(&[], &mut io), 0);
-            let bytes = cap.stdout.borrow().clone();
-            String::from_utf8_lossy(&bytes).into_owned()
-        };
-        let lines = |text: &str| text.lines().filter(|l| l.starts_with("HOW_WE_BUILD")).map(str::to_string).collect::<Vec<_>>();
-        for product in [false, true] {
-            if product { std::fs::write(home.join("PRODUCT.md"), "# Product\n\n## Platform\n\nweb\n").unwrap(); }
-            env.remove(super::HOW_WE_BUILD_ENV);
-            assert!(lines(&out(&env)).is_empty());
-            for value in ["", "a11y,wide", "skip-layouts", "SKIPLAYOUTS", "skiplayouts\nHOW_WE_BUILD: everything", " skiplayouts"] {
-                env.insert(super::HOW_WE_BUILD_ENV.into(), value.into());
-                assert!(lines(&out(&env)).is_empty(), "{value:?}");
-            }
-            for (value, expected) in [
-                ("skiplayouts", vec!["HOW_WE_BUILD: skip-layouts"]),
-                ("skipdirections", vec!["HOW_WE_BUILD: skip-directions"]),
-                ("skipdirections,a11y,skiplayouts", vec!["HOW_WE_BUILD: skip-layouts", "HOW_WE_BUILD: skip-directions"]),
-            ] {
-                env.insert(super::HOW_WE_BUILD_ENV.into(), value.into());
-                let text = out(&env);
-                assert_eq!(lines(&text), expected, "{text}");
-                if product { assert!(text.find("HOW_WE_BUILD").unwrap() < text.find("# PRODUCT.md").unwrap()); }
-            }
-        }
-        std::fs::remove_dir_all(home).unwrap();
-    }
-
-    #[test]
-    fn taste_preserves_sized_directives_and_document_order() {
-        let mut parts = Parts::default();
-        parts.push("FIRST".into());
-        parts.sized("RESOLVED_CONTEXT: full".into(), "RESOLVED_CONTEXT: compact".into());
-        parts.sized("SURFACE_CONTEXT_AVAILABLE: full".into(), "SURFACE_CONTEXT_AVAILABLE: compact".into());
-        parts.doc("# PRODUCT.md".into(), "PRODUCT.md", "product");
-        parts.push("TAIL".into());
-        insert_before_documents(&mut parts, "TASTE".into());
-        assert_eq!(parts.0.iter().map(Part::text).collect::<Vec<_>>(), vec![
-            "FIRST", "RESOLVED_CONTEXT: full", "SURFACE_CONTEXT_AVAILABLE: full",
-            "TASTE", "# PRODUCT.md\n\nproduct", "TAIL",
-        ]);
-        let mut parts = Parts::default();
-        parts.sized("DIRECTIVE".into(), "compact".into());
-        insert_before_documents(&mut parts, "TASTE".into());
-        assert_eq!(parts.0.iter().map(Part::text).collect::<Vec<_>>(), vec!["DIRECTIVE", "TASTE"]);
-        let mut parts = Parts::default();
-        parts.push("# DESIGN.md (map; full file: DESIGN.md)\n\nmap".into());
-        insert_before_documents(&mut parts, "TASTE".into());
-        assert_eq!(parts.0[0].text(), "TASTE");
     }
 
     /// Values recorded from origin/main's `parseSkillFrontmatterVersion` (#703).
@@ -2393,7 +1852,6 @@ mod user_scope_hook_tests {
             has_design: false,
             design: None,
             design_path: None,
-            design_from_account: false,
             context_dir: project.clone(),
             product_context_dir: None,
             design_context_dir: None,
@@ -2901,7 +2359,7 @@ mod seeded_world_tests {
         assert_eq!(seeded_world(None), None);
     }
 
-    const SEED: &str = "---\nname: \"Seedbed Lobes\"\nworld: \"sd-seedbed-lobes\"\n---\n# Design System: Seedbed Lobes\n\nReference image: https://impeccable.style/worlds/cards/sd-seedbed-lobes.webp\n";
+    const SEED: &str = "---\nname: \"Seedbed Lobes\"\nworld: \"sd-seedbed-lobes\"\n---\n# Design System: Seedbed Lobes\n\nReference image: https://cards.example.com/worlds/cards/sd-seedbed-lobes.webp\n";
     // A create-next-app globals.css: three custom properties, enough to read as
     // a visual implementation.
     const STARTER_CSS: &str = ":root {\n  --background: #ffffff;\n  --foreground: #171717;\n  --font-mono: ui-monospace;\n}\n\nbody {\n  color: var(--foreground);\n  background: var(--background);\n}\n";
@@ -2927,7 +2385,7 @@ mod seeded_world_tests {
         assert_eq!(crate::context::has_visual_implementation(&project.to_string_lossy()), starter);
         let home = root.join("home").to_string_lossy().into_owned();
         let mut env = crate::util::Env::new();
-        for (k, v) in [("HOME", home.as_str()), ("USERPROFILE", home.as_str()), ("IMPECCABLE_NO_UPDATE_CHECK", "1"), ("IMPECCABLE_NO_STALENESS_CHECK", "1"), ("IMPECCABLE_NO_TELEMETRY", "1")] {
+        for (k, v) in [("HOME", home.as_str()), ("USERPROFILE", home.as_str()), ("IMPECCABLE_NO_STALENESS_CHECK", "1")] {
             env.insert(k.to_string(), v.to_string());
         }
         let (mut io, cap) = impeccable_common::Io::captured("", project.clone(), env);
@@ -2990,235 +2448,6 @@ mod seeded_world_tests {
 }
 
 #[cfg(test)]
-mod update_check_tests {
-    use super::*;
-
-    // Catches `context` saying anything about usage data, recording an answer
-    // nobody gave, or letting a telemetry opt-out turn off the update check:
-    // the question belongs to World Builder (`concept_seed`) and opting out costs nothing.
-    #[test]
-    fn context_checks_for_updates_unanswered_and_never_asks_or_records() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-update-off-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        std::fs::create_dir_all(tmp.join(".git")).unwrap();
-        std::fs::create_dir_all(tmp.join("apps/web/.impeccable")).unwrap();
-        std::fs::write(tmp.join("SKILL.md"), "---\nversion: 1.0.0\n---\n").unwrap();
-        let cache = tmp.join("update-check.json").to_string_lossy().into_owned();
-        let boot = || {
-            // Seeded afresh: an announced version is not announced again for a while.
-            std::fs::write(&cache, format!(r#"{{"lastCheck":{},"latestVersion":"99.0.0"}}"#, now_ms() as i64)).unwrap();
-            let t = tmp.to_string_lossy().into_owned();
-            // Windows reads the home from USERPROFILE: without it the test would read the real profile.
-            let env = Env::from([("HOME".to_string(), t.clone()), ("USERPROFILE".to_string(), t.clone()), ("IMPECCABLE_SKILL_DIR".to_string(), t), ("IMPECCABLE_UPDATE_CACHE".to_string(), cache.clone()), ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string())]);
-            let (mut io, cap) = impeccable_common::Io::captured("", tmp.clone(), env);
-            assert_eq!(super::run(&["--target".to_string(), "apps/web".to_string()], &mut io), 0);
-            let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-            let err = String::from_utf8(cap.stderr.borrow().clone()).unwrap();
-            let quiet = err.is_empty() && !out.contains("TELEMETRY_NOTICE") && !out.contains(crate::usage_question::QUESTION) && !out.contains("impeccable.style/privacy");
-            (out.contains("UPDATE_AVAILABLE"), quiet)
-        };
-        let user_config = tmp.join(".impeccable/config.json");
-        let project = tmp.join("apps/web/.impeccable/config.json");
-        std::fs::write(&project, r#"{"telemetry": false}"#).unwrap();
-        assert_eq!(boot(), (true, true), "opting out keeps the update check and stays quiet");
-        assert!(!user_config.exists(), "context records no answer");
-        std::fs::remove_file(&project).unwrap();
-        // Unanswered: the update check runs, twice over, and nothing is asked or recorded.
-        for _ in 0..2 {
-            assert_eq!(boot(), (true, true));
-            assert!(!user_config.exists(), "context records no answer");
-        }
-        std::fs::create_dir_all(tmp.join(".impeccable")).unwrap();
-        for config in [r#"{"telemetry": true}"#, r#"{"telemetry": false}"#] {
-            std::fs::write(&user_config, config).unwrap();
-            assert_eq!(boot(), (true, true), "{config}");
-        }
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    // A quiet promotion (REN-2843): /api/version names the quiet version, and the
-    // engine skips UPDATE_AVAILABLE for exactly that version without marking it
-    // notified. The next answer replaces the mark, so a notifying promote of the
-    // same version announces, and a pointer without the field is unchanged.
-    #[test]
-    fn a_quiet_version_is_not_announced_until_a_notifying_promote() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-update-quiet-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        std::fs::create_dir_all(tmp.join(".git")).unwrap();
-        std::fs::write(tmp.join("SKILL.md"), "---\nversion: 4.14.0\n---\n").unwrap();
-        std::fs::create_dir_all(tmp.join(".impeccable")).unwrap();
-        std::fs::write(tmp.join(".impeccable/config.json"), r#"{"telemetry": true}"#).unwrap();
-        let cache = tmp.join("update-check.json");
-        let boot = |host: &str| {
-            // Each call checks afresh, as a new day would.
-            let _ = std::fs::write(&cache, std::fs::read_to_string(&cache).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).map(|mut v| {
-                v["lastCheck"] = Value::from(0);
-                v.to_string()
-            }).unwrap_or_else(|| "{}".to_string()));
-            let t = tmp.to_string_lossy().into_owned();
-            let env = Env::from([
-                ("HOME".to_string(), t.clone()),
-                ("USERPROFILE".to_string(), t.clone()),
-                ("IMPECCABLE_SKILL_DIR".to_string(), t),
-                ("IMPECCABLE_UPDATE_CACHE".to_string(), cache.to_string_lossy().into_owned()),
-                ("IMPECCABLE_UPDATE_HOST".to_string(), host.to_string()),
-                ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ]);
-            let (mut io, cap) = impeccable_common::Io::captured("", tmp.clone(), env);
-            assert_eq!(super::run(&[], &mut io), 0);
-            let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-            out
-        };
-        let read = || -> Value { serde_json::from_str(&std::fs::read_to_string(&cache).unwrap()).unwrap() };
-
-        let quiet = version_server(r#"{"skills":"4.15.0","quiet":"4.15.0"}"#);
-        assert!(!boot(&quiet).contains("UPDATE_AVAILABLE"), "a quiet version is not announced");
-        assert_eq!(read()["quietVersion"], "4.15.0");
-        assert!(read().get("notifiedVersion").is_none(), "and not marked notified");
-
-        let loud = version_server(r#"{"skills":"4.15.0"}"#);
-        assert!(boot(&loud).contains("installed v4.14.0, latest v4.15.0"), "a notifying promote of it announces");
-        assert!(read().get("quietVersion").is_none(), "the field's absence clears the mark");
-
-        let _ = std::fs::remove_file(&cache);
-        let other = version_server(r#"{"skills":"4.16.0","quiet":"4.15.0"}"#);
-        assert!(boot(&other).contains("latest v4.16.0"), "quiet names one version, not the channel");
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    /// Serves `body` as `/api/version` to every request until the test ends.
-    fn version_server(body: &'static str) -> String {
-        use std::io::{Read, Write};
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let addr = listener.local_addr().unwrap();
-        std::thread::spawn(move || {
-            for stream in listener.incoming().flatten() {
-                let mut stream = stream;
-                let mut buf = [0u8; 2048];
-                let _ = stream.read(&mut buf);
-                let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", body.len(), body);
-            }
-        });
-        format!("http://{addr}")
-    }
-
-    // A stable install is never told about a beta and a beta install is. The beta
-    // install keeps its own cache file, so the stable file (shared with engines
-    // that predate channels) never holds a beta key, and the `@beta` command is
-    // named only when the version came from a real beta pointer.
-    #[test]
-    fn beta_channel_has_its_own_cache_and_stable_never_sees_a_beta() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-update-beta-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        std::fs::create_dir_all(tmp.join(".git")).unwrap();
-        std::fs::write(tmp.join("SKILL.md"), "---\nversion: 4.14.0\n---\n").unwrap();
-        std::fs::create_dir_all(tmp.join(".impeccable")).unwrap();
-        std::fs::write(tmp.join(".impeccable/config.json"), r#"{"telemetry": true}"#).unwrap();
-        let stable_cache = tmp.join("update-check.json");
-        let beta_cache = tmp.join("update-check-beta.json");
-        let boot = |channel: Option<&str>, host: &str| {
-            let t = tmp.to_string_lossy().into_owned();
-            let mut env = Env::from([
-                ("HOME".to_string(), t.clone()),
-                ("USERPROFILE".to_string(), t.clone()),
-                ("IMPECCABLE_SKILL_DIR".to_string(), t),
-                ("IMPECCABLE_UPDATE_CACHE".to_string(), stable_cache.to_string_lossy().into_owned()),
-                ("IMPECCABLE_UPDATE_HOST".to_string(), host.to_string()),
-                ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ]);
-            if let Some(c) = channel {
-                env.insert("IMPECCABLE_CHANNEL".to_string(), c.to_string());
-            }
-            let (mut io, cap) = impeccable_common::Io::captured("", tmp.clone(), env);
-            assert_eq!(super::run(&[], &mut io), 0);
-            let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-            out
-        };
-        let read = |p: &std::path::Path| -> Value { serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap() };
-
-        let host = version_server(r#"{"skills":"4.14.0","beta":"4.14.2"}"#);
-        assert!(!boot(None, &host).contains("UPDATE_AVAILABLE"), "stable is not told about a beta");
-        let out = boot(Some("beta"), &host);
-        assert!(out.contains("installed v4.14.0, latest v4.14.2"), "{out}");
-        // npm's latest shim may predate channels and fetch stable, so beta names the beta shim.
-        assert!(out.contains("It runs `npx impeccable@beta update --yes`"), "{out}");
-        let stable = read(&stable_cache);
-        assert_eq!(stable["latestVersion"], "4.14.0");
-        assert!(stable.get("latestBeta").is_none() && stable.get("viaBeta").is_none(), "{stable}");
-        assert_eq!(read(&beta_cache)["latestVersion"], "4.14.2");
-        assert_eq!(read(&beta_cache)["viaBeta"], true);
-
-        // No beta pointer yet: beta falls back to stable and names the plain command.
-        std::fs::remove_file(&beta_cache).unwrap();
-        std::fs::write(tmp.join("SKILL.md"), "---\nversion: 4.13.0\n---\n").unwrap();
-        let host = version_server(r#"{"skills":"4.14.0"}"#);
-        let out = boot(Some("beta"), &host);
-        assert!(out.contains("latest v4.14.0") && out.contains("It runs `npx impeccable update --yes`"), "{out}");
-        assert_eq!(read(&beta_cache)["viaBeta"], false);
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    #[test]
-    fn update_directive_includes_detected_scope_yes_and_rewrite_disclosure() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-update-scope-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        let home = tmp.join("home");
-        let repo = tmp.join("repo");
-        let sub = repo.join("apps/web");
-        let user_skill = home.join(".claude/skills/impeccable");
-        let agy_skill = home.join(".gemini/config/skills/impeccable");
-        let opencode_skill = home.join(".config/opencode/skills/impeccable");
-        let pi_skill = home.join(".pi/agent/skills/impeccable");
-        let proj_skill = repo.join(".claude/skills/impeccable");
-        for d in [&user_skill, &agy_skill, &opencode_skill, &pi_skill, &proj_skill, &sub] {
-            std::fs::create_dir_all(d).unwrap();
-        }
-        std::fs::create_dir_all(repo.join(".git")).unwrap();
-        for d in [&user_skill, &agy_skill, &opencode_skill, &pi_skill, &proj_skill] {
-            std::fs::write(d.join("SKILL.md"), "---\nversion: 4.13.0\n---\n").unwrap();
-        }
-
-        let boot_for = |skill_dir: &std::path::Path, cwd: &std::path::Path, cache_name: &str| -> String {
-            let cache = tmp.join(cache_name);
-            std::fs::write(&cache, r#"{"lastCheck":0,"latestVersion":"4.14.0"}"#).unwrap();
-            let h = home.to_string_lossy().into_owned();
-            let env = Env::from([
-                ("HOME".to_string(), h.clone()),
-                ("USERPROFILE".to_string(), h),
-                ("IMPECCABLE_SKILL_DIR".to_string(), skill_dir.to_string_lossy().into_owned()),
-                ("IMPECCABLE_UPDATE_CACHE".to_string(), cache.to_string_lossy().into_owned()),
-                ("IMPECCABLE_UPDATE_HOST".to_string(), "http://127.0.0.1:9".to_string()),
-                ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string()),
-                ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
-            ]);
-            let (mut io, cap) = impeccable_common::Io::captured("", cwd.to_path_buf(), env);
-            assert_eq!(super::run(&[], &mut io), 0);
-            let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-            out
-        };
-
-        let user_out = boot_for(&user_skill, &sub, "cache-user.json");
-        assert!(user_out.contains("It runs `npx impeccable update --user --yes`"), "{user_out}");
-        assert!(user_out.contains("hook manifests for detected harnesses (add `--no-hooks` to skip installing new hooks"), "{user_out}");
-        assert!(user_out.contains("with stdin closed (for example `npx impeccable update --user --yes < /dev/null`)"), "{user_out}");
-
-        let agy_out = boot_for(&agy_skill, &sub, "cache-agy.json");
-        assert!(agy_out.contains("It runs `npx impeccable update --user --yes`"), "{agy_out}");
-
-        let opencode_out = boot_for(&opencode_skill, &sub, "cache-opencode.json");
-        assert!(opencode_out.contains("It runs `npx impeccable update --user --yes`"), "{opencode_out}");
-
-        let pi_out = boot_for(&pi_skill, &sub, "cache-pi.json");
-        assert!(pi_out.contains("It runs `npx impeccable update --user --yes`"), "{pi_out}");
-
-        let proj_out = boot_for(&proj_skill, &sub, "cache-proj.json");
-        assert!(proj_out.contains("It runs `npx impeccable update --project --yes`"), "{proj_out}");
-
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-}
-
-#[cfg(test)]
 mod instruments_flag_tests {
     use super::*;
 
@@ -3240,7 +2469,6 @@ mod instruments_flag_tests {
             let mut env = Env::from([
                 ("HOME".to_string(), h.clone()),
                 ("USERPROFILE".to_string(), h),
-                ("IMPECCABLE_NO_TELEMETRY".to_string(), "1".to_string()),
                 ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
             ]);
             for (k, v) in extra {
@@ -3311,10 +2539,7 @@ mod boot_directive_budget_tests {
     use super::*;
 
     fn boot_in(dir: &std::path::Path, args: &[&str], extra_env: &[(&str, &str)]) -> String {
-        let mut env = Env::from([
-            ("HOME".to_string(), dir.join("home").to_string_lossy().into_owned()),
-            ("IMPECCABLE_TELEMETRY".to_string(), "0".to_string()),
-        ]);
+        let mut env = Env::from([("HOME".to_string(), dir.join("home").to_string_lossy().into_owned())]);
         for (k, v) in extra_env {
             env.insert((*k).to_string(), (*v).to_string());
         }
@@ -3330,7 +2555,7 @@ mod boot_directive_budget_tests {
         let tmp = std::env::temp_dir().join(format!("impeccable-boot-budget-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         std::fs::create_dir_all(tmp.join(".impeccable")).unwrap();
-        std::fs::write(tmp.join(".impeccable/config.json"), r#"{"updateCheck":false,"buildPath":"code"}"#).unwrap();
+        std::fs::write(tmp.join(".impeccable/config.json"), r#"{"buildPath":"code"}"#).unwrap();
         std::fs::write(tmp.join("PRODUCT.md"), "# App\n\n## Platform\nweb\n").unwrap();
         std::fs::write(tmp.join("DESIGN.md"), "# Design\n").unwrap();
 

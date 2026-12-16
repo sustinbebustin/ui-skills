@@ -7,7 +7,6 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use impeccable_common::Io;
-use impeccable_skills::engine_binary::platform_tag;
 
 const WARNING: &str = "installed for all projects";
 
@@ -30,10 +29,8 @@ fn write_skill(skills_dir: &str, version: &str) {
     std::fs::write(format!("{dir}/SKILL.md"), format!("---\nname: impeccable\nversion: {version}\n---\n# impeccable\n")).unwrap();
 }
 
-/// A project, a home and a local bundle at 9.9.9 for `providers`. `None` off
-/// the supported platforms, where the staged engine binary has no name.
-fn fixture(name: &str, providers: &[&str]) -> Option<Fixture> {
-    let (os, arch) = platform_tag()?;
+/// A project, a home and a local bundle at 9.9.9 for `providers`.
+fn fixture(name: &str, providers: &[&str]) -> Fixture {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     let root = std::env::temp_dir().join(format!("impeccable-{name}-{}-{nanos}", std::process::id())).to_string_lossy().into_owned();
     let (project, home, tmp, bundle) = (format!("{root}/project"), format!("{root}/home"), format!("{root}/tmp"), format!("{root}/bundle"));
@@ -42,18 +39,13 @@ fn fixture(name: &str, providers: &[&str]) -> Option<Fixture> {
     }
     std::fs::create_dir_all(format!("{project}/.git")).unwrap();
     for provider in providers {
-        let skills = format!("{bundle}/{provider}/skills");
-        write_skill(&skills, "9.9.9");
-        // A staged engine binary keeps install_engine_binaries off the network.
-        let bin = format!("{skills}/impeccable/scripts/bin/{os}-{arch}");
-        std::fs::create_dir_all(&bin).unwrap();
-        std::fs::write(format!("{bin}/impeccable"), "#!/bin/sh\nexit 0\n").unwrap();
+        write_skill(&format!("{bundle}/{provider}/skills"), "9.9.9");
     }
     let env = [("HOME", &home), ("USERPROFILE", &home), ("TMPDIR", &tmp), ("TEMP", &tmp), ("IMPECCABLE_BUNDLE_PATH", &bundle)]
         .into_iter()
         .map(|(k, v)| (k.to_string(), v.clone()))
         .collect();
-    Some(Fixture { root, project, home, env })
+    Fixture { root, project, home, env }
 }
 
 fn run(fx: &Fixture, args: &[&str]) -> (i32, String, String) {
@@ -78,7 +70,7 @@ fn install_claude_twice(fx: &Fixture) -> [String; 2] {
 
 #[test]
 fn another_harness_global_copy_does_not_warn_a_claude_install() {
-    let Some(fx) = fixture("global-copy-other", &[".claude"]) else { return };
+    let fx = fixture("global-copy-other", &[".claude"]);
     // The reporter's machine: an old Cursor copy and an older Codex one, nothing for Claude Code.
     write_skill(&format!("{}/.cursor/skills", fx.home), "4.7.1");
     write_skill(&format!("{}/.agents/skills", fx.home), "4.3.1");
@@ -89,7 +81,7 @@ fn another_harness_global_copy_does_not_warn_a_claude_install() {
 
 #[test]
 fn claude_global_copy_warns_and_names_claude_code() {
-    let Some(fx) = fixture("global-copy-claude", &[".claude"]) else { return };
+    let fx = fixture("global-copy-claude", &[".claude"]);
     write_skill(&format!("{}/.cursor/skills", fx.home), "4.3.1");
     write_skill(&format!("{}/.claude/skills", fx.home), "4.7.1");
     for stdout in install_claude_twice(&fx) {
@@ -102,7 +94,7 @@ fn claude_global_copy_warns_and_names_claude_code() {
 
 #[test]
 fn update_user_with_providers_leaves_other_harnesses_alone() {
-    let Some(fx) = fixture("update-user-providers", &[".claude", ".cursor"]) else { return };
+    let fx = fixture("update-user-providers", &[".claude", ".cursor"]);
     let (claude, cursor) = (format!("{}/.claude/skills", fx.home), format!("{}/.cursor/skills", fx.home));
     write_skill(&claude, "4.7.1");
     write_skill(&cursor, "4.7.1");
@@ -127,7 +119,7 @@ fn update_user_with_providers_leaves_other_harnesses_alone() {
 // unprefixed copy before renaming, so it must stay inside the selected providers.
 #[test]
 fn scoped_update_leaves_an_excluded_prefixed_install_alone() {
-    let Some(fx) = fixture("update-scoped-prefixed", &[".claude", ".cursor"]) else { return };
+    let fx = fixture("update-scoped-prefixed", &[".claude", ".cursor"]);
     let (claude, cursor) = (format!("{}/.claude/skills", fx.home), format!("{}/.cursor/skills", fx.home));
     write_skill(&claude, "4.7.1");
     write_skill(&cursor, "4.7.1");
@@ -146,7 +138,7 @@ fn scoped_update_leaves_an_excluded_prefixed_install_alone() {
 // first in that order, so an update of Cursor alone reported Claude's version.
 #[test]
 fn scoped_update_reports_the_updated_providers_version() {
-    let Some(fx) = fixture("update-scoped-version", &[".claude", ".cursor"]) else { return };
+    let fx = fixture("update-scoped-version", &[".claude", ".cursor"]);
     write_skill(&format!("{}/.claude/skills", fx.home), "4.7.1");
     write_skill(&format!("{}/.cursor/skills", fx.home), "4.6.0");
     let args = ["update", "--user", "--providers=cursor", "-y", "--no-hooks"];

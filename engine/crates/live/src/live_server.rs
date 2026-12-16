@@ -3159,7 +3159,7 @@ mod server_record_tests {
 
         std::fs::write(&server_json, &record).unwrap();
         let (mut io, _) = Io::captured("", root.clone(), env.clone());
-        crate::live_poll::run(&["--timeout=1".to_string()], &mut io, &mut |_, _| None);
+        crate::live_poll::run(&["--timeout=1".to_string()], &mut io);
         assert_eq!(hits.load(std::sync::atomic::Ordering::SeqCst), 0, "a verb dialed the host named in server.json");
 
         // Control: the same record with the listener's own port is dialed.

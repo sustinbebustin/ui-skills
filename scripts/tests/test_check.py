@@ -144,8 +144,26 @@ class LintTest(unittest.TestCase):
             {"id": "a", "expect": "animate", "accept": [], "prompt": "x"},
             {"id": "a", "expect": None, "accept": [], "prompt": "y"}]}))
         problems = check.check_lint(self.r.root)
-        self.assertTrue(any("unknown skill animate" in p for p in problems), problems)
+        self.assertTrue(any("names animate, which isn't a model-invoked skill" in p for p in problems), problems)
         self.assertTrue(any("duplicate id a" in p for p in problems), problems)
+
+    def test_trigger_case_expecting_a_user_only_skill_fails(self):
+        self.r.skill()
+        self.r.skill(name="design", extra="disable-model-invocation: true\n")
+        self.r.write("evals/triggers.json", json.dumps({"runs": 3, "cases": [
+            {"id": "a", "expect": "design", "accept": ["motion"], "prompt": "x"}]}))
+        problems = check.check_lint(self.r.root)
+        self.assertTrue(any("names design, which isn't a model-invoked skill" in p for p in problems), problems)
+
+    def test_router_command_without_a_reference_fails(self):
+        self.r.skill()
+        self.r.write("plugin/skills/motion/reference/animate.md", "ok")
+        self.r.skill(name="design", extra="disable-model-invocation: true\n",
+                     body="| Skill | Commands |\n|---|---|\n| `motion` | `animate` `wobble` |\n| `ghost` | `boo` |\n")
+        problems = check.check_lint(self.r.root)
+        self.assertTrue(any("wobble" in p and "motion" in p for p in problems), problems)
+        self.assertTrue(any("unknown skill ghost" in p for p in problems), problems)
+        self.assertFalse(any("animate" in p for p in problems), problems)
 
     def test_eval_case_with_only_judged_or_format_graders_fails(self):
         self.r.skill()

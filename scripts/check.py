@@ -72,6 +72,16 @@ def skills(root):
     return sorted(p for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
 
 
+def user_only(path):
+    """Whether a SKILL.md is invoked only by the user typing it, so the model never sees or loads it."""
+    fields, _ = frontmatter(path.read_text()) if path.is_file() else (None, "")
+    return (fields or {}).get("disable-model-invocation") == "true"
+
+
+def model_skills(root):
+    return [d for d in skills(root) if not user_only(d / "SKILL.md")]
+
+
 def agents(root):
     return sorted((root / "plugin/agents").glob("*.md"))
 
@@ -80,7 +90,7 @@ def description_tokens(path):
     """Always-on cost of a skill or agent file: its name and description, or 0 for a user-only skill."""
     fields, _ = frontmatter(path.read_text())
     fields = fields or {}
-    if fields.get("disable-model-invocation") == "true":
+    if user_only(path):
         return 0
     return tok(len(fields.get("name", path.stem)) + len(fields.get("description", "")))
 
@@ -296,6 +306,8 @@ def check_lint(root):
             problems.append(f"lint: {rel} has no description")
         for md in sorted(d.rglob("*.md")):
             problems += lint_links(root, d, md)
+        if user_only(f):
+            problems += lint_routes(root, f)
     for agent in agents(root):
         fields, _ = frontmatter(agent.read_text())
         if not fields or fields.get("name") != agent.stem or not fields.get("description"):
@@ -319,6 +331,26 @@ def lint_links(root, skill_dir, md):
         # Links resolve from the file, or from the skill root (how SKILL.md routes name references).
         if not (md.parent / t).is_file() and not (skill_dir / t).is_file():
             problems.append(f"lint: {md.relative_to(root)} links to {t}, which doesn't resolve")
+    return problems
+
+
+ROUTE_ROW = re.compile(r"^\|\s*`([\w-]+)`\s*\|([^|\n]*)\|", re.M)
+
+
+def lint_routes(root, router):
+    """A router's table rows (`| `skill` | `command` ... |`) must name real skills, and each command must have
+    the skill's reference/<command>.md, so a rename or removal in a skill can't leave the router pointing at nothing."""
+    problems = []
+    names = {d.name for d in skills(root)}
+    rel = router.relative_to(root)
+    for m in ROUTE_ROW.finditer(router.read_text()):
+        skill = m.group(1)
+        if skill not in names:
+            problems.append(f"lint: {rel} routes to unknown skill {skill}")
+            continue
+        for command in re.findall(r"`([\w-]+)`", m.group(2)):
+            if not (root / "plugin/skills" / skill / "reference" / f"{command}.md").is_file():
+                problems.append(f"lint: {rel} routes {command} to {skill}, which has no reference/{command}.md")
     return problems
 
 
@@ -347,7 +379,7 @@ def lint_eval_cases(root):
         return problems
     triggers = evals / "triggers.json"
     if triggers.is_file():
-        names = {d.name for d in skills(root)}
+        names = {d.name for d in model_skills(root)}
         seen = set()
         for c in json.loads(triggers.read_text())["cases"]:
             if c["id"] in seen:
@@ -355,7 +387,8 @@ def lint_eval_cases(root):
             seen.add(c["id"])
             for s in [c["expect"], *c.get("accept", [])]:
                 if s is not None and s not in names:
-                    problems.append(f"lint: evals/triggers.json {c['id']} names unknown skill {s}")
+                    problems.append(f"lint: evals/triggers.json {c['id']} names {s}, which isn't a model-invoked skill; "
+                                    "trigger cases test only skills the model can load")
     for prompt in sorted(evals.rglob("prompt.md")):
         rel = prompt.relative_to(evals)
         if "results" in rel.parts or "fixtures" in rel.parts:

@@ -35,7 +35,8 @@ MAJORITY = 2 / 3
 
 
 def ui_skills():
-    return [d.name for d in check.skills(ROOT)]
+    """The skills a trigger case can expect: a user-only skill (the /ui:design router) never fires on its own."""
+    return [d.name for d in check.model_skills(ROOT)]
 
 
 def skill_pattern(names):

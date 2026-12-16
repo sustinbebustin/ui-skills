@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 import { mountComponentReview } from './review';
 import type { Draft, ReviewPacket, ReviewHistory } from './model';
 import { isPlanPacket } from './plan-model';

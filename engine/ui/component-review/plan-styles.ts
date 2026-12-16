@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /** Plan and asset review: the stage. Only the vendored site kit and its tokens (kit.ts). One paper
  * plane, one hairline per boundary, images outlined by --ks-rule with no card, eyebrows for labels,
  * Alumni Sans for the one title per screen. Motion on --ks-ease; none when reduced motion is asked. */

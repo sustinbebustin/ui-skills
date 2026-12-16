@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/50-scan.js ---
 // The in-page scan/detect API, the WASM core bridge (group-map
 // marshalling), and the extension-mode message loop of the standalone

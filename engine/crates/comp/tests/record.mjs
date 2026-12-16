@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /**
  * Differential-parity recorder for the uie-comp Rust port.
  *

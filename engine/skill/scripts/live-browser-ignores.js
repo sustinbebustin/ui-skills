@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /**
  * Browser-side resolution of project detector waivers for uie live mode.
  *

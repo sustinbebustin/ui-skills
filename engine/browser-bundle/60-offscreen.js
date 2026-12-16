@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/60-offscreen.js ---
 // The extension's offscreen document: hosts the WASM core (its own CSP
 // allows 'wasm-unsafe-eval'; a page's never has to) and runs the same scan

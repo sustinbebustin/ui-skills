@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /**
  * Browser-side DOM helpers for uie live mode.
  *

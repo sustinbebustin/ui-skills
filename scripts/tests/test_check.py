@@ -215,6 +215,16 @@ class LicenseTest(unittest.TestCase):
         self.assertTrue(any("impeccable-motion-reviewer" in p for p in problems), problems)
         self.assertTrue(any("IMPECCABLE_HOOK_HARNESS" in p for p in problems), problems)
 
+    def test_every_engine_source_file_needs_the_header(self):
+        self.r.write("engine/Cargo.toml", "[workspace]\n")
+        self.r.write("engine/browser-bundle/10-rules.js", "export {};\n")
+        self.r.write("engine/tests/fixtures/page.html", "<p>fixture</p>\n")
+        self.r.write("engine/skill/scripts/modern-screenshot.umd.js", "/* third party */\n")
+        self.r.write("engine/target/debug/x.rs", "fn main() {}\n")
+        problems = check.check_license(self.r.root)
+        flagged = {p.split()[1] for p in problems}
+        self.assertEqual(flagged, {"engine/Cargo.toml", "engine/browser-bundle/10-rules.js"}, problems)
+
     def test_trademark_in_plugin_prose_fails_outside_the_header(self):
         self.r.skill(body=f"{HEADER}\nRepair this project's Impeccable artifacts.\n")
         problems = check.check_license(self.r.root)

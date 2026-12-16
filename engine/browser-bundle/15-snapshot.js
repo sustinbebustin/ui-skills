@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/15-snapshot.js ---
 // The page snapshot producer and the live-page IO the rules cannot do from
 // a snapshot. Pure measurement: what the probe in 10-probe.js reads on

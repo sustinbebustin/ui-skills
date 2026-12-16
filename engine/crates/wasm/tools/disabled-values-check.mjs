@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Derived from pbakaus/impeccable@c28cabf, modified
 // disabledValues regression check of the in-page WASM bundle, ported from the
 // retired tests/detect-antipatterns-browser.test.mjs case
 // "extension mode suppresses disabledValues entries from scan config"

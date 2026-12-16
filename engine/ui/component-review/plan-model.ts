@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /** Plan and asset review (packet schemaVersion 3). Pure logic; the view lives in plan-review.ts.
  * Contract: docs/PLAN-REVIEW.md. */
 import { validBox, type Box, type Missing } from './model';

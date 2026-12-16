@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /** The uie design-system kit, vendored verbatim from uie-site (see vendor/ and
  * scripts/sync-kinpaku-kit.mjs; the site is the source of truth). Shadow roots have no :root,
  * so the token blocks also apply to :host. Class names are the kit's own. */

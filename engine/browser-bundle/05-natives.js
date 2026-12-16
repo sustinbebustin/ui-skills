@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/05-natives.js ---
 // The JavaScript built-ins the page JS uses, held where page script cannot
 // replace them. This code runs in the page's own world (the URL engine and

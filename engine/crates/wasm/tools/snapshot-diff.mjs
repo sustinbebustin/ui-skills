@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Derived from pbakaus/impeccable@c28cabf, modified
 // A/B of the two probes inside one bundle: inject dist/detect-antipatterns-
 // browser.js and diff `uieDetect()` (rules over the live-DOM probe)
 // against `uieDetectFromSnapshot()` (the same rules over a page

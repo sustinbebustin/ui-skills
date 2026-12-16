@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Regenerates css-rules.json: the expected output of the JS
 // `collectStaticCssRules` / `unwrapCssAtLayer` (css-cascade.mjs + css-tree)
 // over the synthetic corpus below plus every <style> block and .css file

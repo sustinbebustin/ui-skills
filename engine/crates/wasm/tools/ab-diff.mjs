@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Derived from pbakaus/impeccable@c28cabf, modified
 // A/B differential of the in-page bundles: inject an older checkout's JS
 // bundle (cli/engine/detect-antipatterns-browser.js, --public) and this repo's WASM
 // bundle (dist/detect-antipatterns-browser.js) into the SAME page in the same

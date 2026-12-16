@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/16-instrument-facts.js ---
 // The instrument pass: the geometry only the instruments read
 // (Dom::glyph_edges, Dom::drawn_bounds, Dom::centred_x), measured over the

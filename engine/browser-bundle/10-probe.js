@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/10-probe.js ---
 // The DOM probe the WASM rule core calls back into. Pure measurement: one
 // function per DOM API the rules read (see crates/core/src/browser/dom.rs for

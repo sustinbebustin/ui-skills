@@ -37,3 +37,5 @@ Explicitly avoid the patterns that have become the new monoculture:
 ## Accessibility & Inclusion
 
 WCAG 2.2 AA minimum across body text, headings, and interactive controls. Honor `prefers-reduced-motion` for any animation. Color is never the sole carrier of meaning. Tap targets ≥44px on mobile. Tested with screen readers; reading order matches visual order.
+
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->

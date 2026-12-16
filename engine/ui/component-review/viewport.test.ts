@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 import { expect, test } from 'bun:test';
 import { comparisonSize, hoverPan } from './viewport';
 

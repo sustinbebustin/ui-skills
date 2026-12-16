@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Differential of two Chrome extensions: an older JS extension
 // (rules in JS, MAIN-world detector) and this repo's `extension/`
 // (rules in WASM in the offscreen document over a page snapshot). Loads

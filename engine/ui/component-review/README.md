@@ -1,3 +1,4 @@
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->
 # Shared component review — UI checkpoint
 
 This framework-independent browser surface is owned by uie. The eval dashboard imports it directly for the current visual checkpoint; the native `component-review` command serves the same bundle. The comp-led skill workflow presents it after the initial component kit and again after assembling the page. Existing build-phase integrity gates remain independent.

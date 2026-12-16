@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /** Viewport shell: fixed surfaces frame independently scrolling inspection and component panes. */
 export const appLayout = `
 :host{height:var(--component-review-height,100dvh);min-height:0;overflow:hidden}

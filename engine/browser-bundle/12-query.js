@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // `querySelectorAll` for a selector that may pass through open shadow roots
 // with ` >>> ` (`topo-card >>> span.lbl`, Playwright-style): the form a
 // finding's selector takes inside a shadow tree. Throws on an invalid

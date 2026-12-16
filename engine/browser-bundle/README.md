@@ -1,3 +1,4 @@
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->
 # browser-bundle: the page-side JavaScript of the detector
 
 Plain JavaScript that runs inside a page or the extension: the DOM probe the

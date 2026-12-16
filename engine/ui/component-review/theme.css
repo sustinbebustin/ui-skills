@@ -1,3 +1,4 @@
+/* Derived from pbakaus/impeccable@c28cabf, modified */
 /* Local review chrome. Keep the vendored site kit and inspected artwork independent. */
 :root, :host {
   --review-media-paper: oklch(97.8% 0 0);

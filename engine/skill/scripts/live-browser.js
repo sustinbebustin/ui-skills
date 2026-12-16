@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /**
  * uie Live Variant Mode - Browser Script
  *

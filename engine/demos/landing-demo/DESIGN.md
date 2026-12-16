@@ -205,3 +205,5 @@ Flat. No shadows on cards, buttons, surfaces, or any rendered element. Depth is 
 - **Don't** add glassmorphism, neon glow, dark mode by default, or side-stripe colored borders — all banned in PRODUCT.md anti-references.
 - **Don't** introduce a fourth color outside the cream / ink / orange family without an explicit reason recorded in PRODUCT.md.
 - **Don't** drift into the broader "Fraunces-cream-peach SaaS template" the page already exemplifies. The PRODUCT.md anti-references this aesthetic; departure-mode variants should diffuse away from it.
+
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->

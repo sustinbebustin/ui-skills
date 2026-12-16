@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/35-visual.js ---
 // Visual-contrast sampling. Only the async / IO acts live here (image
 // loading, canvas pixel reads, scrollIntoView, paint waits) plus the

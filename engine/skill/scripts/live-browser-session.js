@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /**
  * Browser-side durable session helpers for uie live mode.
  *

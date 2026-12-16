@@ -193,3 +193,5 @@ Small and exact on the detector surfaces: 3px on tags, chips, rows and tool caps
 - `extension/walks/panel/panel.css`: walks side panel, with its own copied tokens.
 - `ui/component-review/vendor/kinpaku-tokens.css`: vendored site tokens; never edit.
 - `ui/component-review/vendor/kinpaku-kit.css`: vendored site kit; never edit.
+
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->

@@ -402,6 +402,18 @@ def always_on(root, cost, traced_rows):
     return []
 
 
+ENGINE_COMMENTED = {".rs", ".toml", ".md", ".js", ".mjs", ".ts", ".html", ".css"}  # file types that can carry a header
+# Engine files that are not impeccable's work: notices, and a third-party library under its own license.
+ENGINE_NOT_DERIVED = {"NOTICE.md", "modern-screenshot.umd.js"}
+
+
+def engine_derived(rel):
+    """Whether `rel` (relative to engine/) is impeccable source that must carry the derivation header. Build output and
+    the vendored test data under engine/tests (fixtures, recorded oracle vectors) are upstream's inputs, not its code."""
+    return (rel.suffix in ENGINE_COMMENTED and rel.name not in ENGINE_NOT_DERIVED
+            and "target" not in rel.parts and rel.parts[0] != "tests")
+
+
 def check_license(root):
     problems = []
     plugin = root / "plugin"
@@ -411,9 +423,9 @@ def check_license(root):
     problems += [f"license: plugin/licenses/{n} is missing" for n in LICENSE_FILES if not (plugin / "licenses" / n).is_file()]
     # Impeccable-derived files: any file a trace cites for an impeccable row, plus the vendored engine.
     derived = {e.file for found in load_trace(root)[0].values() for e in found if e.id.startswith("IMP-")}
-    engine = root / "engine/crates"
+    engine = root / "engine"
     if engine.is_dir():
-        derived |= {str(p.relative_to(root)) for p in engine.rglob("*") if p.is_file() and p.suffix in (".rs", ".toml", ".md", ".js", ".html", ".css")}
+        derived |= {str(p.relative_to(root)) for p in engine.rglob("*") if p.is_file() and engine_derived(p.relative_to(engine))}
     for rel in sorted(derived):
         p = root / rel
         if p.is_file() and HEADER not in p.read_text(errors="replace"):

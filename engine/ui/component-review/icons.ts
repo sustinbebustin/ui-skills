@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /** Small, consistent utility icons; callers supply accessible action labels. */
 const paths = {
   chevronDown: '<path d="m6 9 6 6 6-6"/>',

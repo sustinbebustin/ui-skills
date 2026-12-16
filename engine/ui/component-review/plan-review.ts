@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 /** Plan and asset review (packet schemaVersion 3, stage components). Contract: docs/PLAN-REVIEW.md;
  * design brief: DESIGN-stage.md. An intro, then one item at a time on a full stage, then a summary
  * with the coverage question and the single submit. The first-viewport stage keeps review.ts. */

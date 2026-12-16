@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 import { reviewScope, type Component, reviewUnits, reviewPeers, decisionTargets, inReviewQueue, type InventoryFilter, componentPresentation, nextUnreviewed, approveRemaining, componentState, repairStatus, newDraft, submission, summarize, type Box, type Decision, type Draft, type ReviewPacket, type ReviewHistory } from './model';
 import { comparisonSize, hoverPan } from './viewport';
 import { styles } from './styles';

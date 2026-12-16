@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Embedded helper run by crates/live/src/svelte_bridge.rs under the user
 // project's own `node`. It resolves `svelte/compiler` from the app root the
 // same way skill/scripts/live/svelte-ast.mjs `loadSvelteCompiler` did

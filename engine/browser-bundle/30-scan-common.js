@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/30-scan-common.js ---
 // Scan-config plumbing shared by the in-page bundle (50-scan.js) and the
 // extension's offscreen document (60-offscreen.js): which visual-contrast

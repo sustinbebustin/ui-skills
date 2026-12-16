@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // --- browser-bundle/40-overlay.js ---
 // The overlay UI: outlines + labels per flagged element, the page-level
 // banner, the hover spotlight, visibility toggling. Pure presentation over a

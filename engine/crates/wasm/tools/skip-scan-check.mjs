@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Derived from pbakaus/impeccable@c28cabf, modified
 // skipScan regression check of the in-page WASM bundle, ported from the
 // retired tests/detect-antipatterns-browser.test.mjs case
 // "extension scan: skipScan suppresses the visual contrast stage too"

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 import { describe, expect, test } from 'bun:test';
 import { clearDecision, planView, decide, defaultAssetKind, extraRegions, flagMessage, isFlagged, isPlanPacket, itemState, medianColor, newPlanDraft, nextPending, pairLayout, planQueue, planSubmission, planSummary, ringSamples, setRegionReclassify, type PlanPacket } from './plan-model';
 

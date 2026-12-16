@@ -30,7 +30,14 @@ The upstream `NOTICE.md` is reproduced verbatim in `licenses/impeccable-NOTICE.m
 > **Original license:** MIT
 > **Author:** ehmo
 
-Its other entries (browser-extension fonts under OFL-1.1 and DuckDuckGo autoconsent under MPL-2.0) cover the browser extension, which this plugin does not include (ADR-0016).
+Its DuckDuckGo autoconsent entry (MPL-2.0) covers the browser extension, which this plugin does not include (ADR-0016). Its OFL-1.1 font entry does apply: see the engine section below.
+
+## Bundled in the uie engine (`engine/`)
+
+The engine binary embeds these files, which are not impeccable's own work:
+
+- Albert Sans, Alumni Sans and JetBrains Mono (`engine/ui/component-review/fonts/*.ttf`), used by component review and map inspection. License: SIL Open Font License 1.1; each font's license text sits beside it (`*-OFL.txt`).
+- modern-screenshot (`engine/skill/scripts/modern-screenshot.umd.js`, https://github.com/qq15725/modern-screenshot), used by live mode's in-page capture. License: MIT, Copyright (c) 2021-present wxm (`engine/skill/scripts/modern-screenshot.LICENSE.txt`, fetched from the repository's default branch).
 
 ## ehmo/platform-design-skills
 

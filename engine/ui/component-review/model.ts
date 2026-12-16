@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 export type Box = { x: number; y: number; w: number; h: number };
 export type Component = {
   id: string; revision: string; name: string; medium: string; note: string; box: Box;

@@ -41,3 +41,5 @@ Enter start or confirm; A approve / code is fine; N needs work / make it an imag
 ## Narrow widths
 
 Stage stacks the two images vertically (comp above, generated below), the locator moves into the top bar, and the decision bar is sticky at the bottom.
+
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->

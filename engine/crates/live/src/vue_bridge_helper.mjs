@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // The app's Vue compiler owns SFC parsing and validation. Offsets crossing
 // back into Rust are UTF-8 byte offsets, not JavaScript's UTF-16 indices.
 import { createRequire } from 'node:module';

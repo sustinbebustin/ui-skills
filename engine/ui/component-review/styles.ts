@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 import { appLayout } from './app-layout';
 import { ksKit } from './kit';
 export const styles = `

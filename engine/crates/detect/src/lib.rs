@@ -27,7 +27,6 @@ pub mod profiler;
 pub mod project_tokens;
 pub mod regex_matchers;
 pub mod sarif;
-pub mod skills;
 pub mod unused_ignores;
 pub mod util;
 pub mod wiring;
@@ -46,11 +45,6 @@ pub fn run_detect(args: &[String], io: &mut Io, engines: &Engines) -> i32 {
 /// `uie ignores [args]`.
 pub fn run_ignores(args: &[String], io: &mut Io) -> i32 {
     ignores::run(args, io)
-}
-
-/// `uie skills [args]` and the top-level `help|install|link|update|check`.
-pub fn run_skills(args: &[String], io: &mut Io) -> i32 {
-    skills::run(args, io)
 }
 
 /// JS: cli.js#looksLikeDetectTarget

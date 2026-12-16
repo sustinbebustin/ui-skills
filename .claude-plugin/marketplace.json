@@ -1,0 +1,14 @@
+{
+  "name": "ui-skills",
+  "description": "Private marketplace for the ui plugin.",
+  "owner": {
+    "name": "sustinbebustin"
+  },
+  "plugins": [
+    {
+      "name": "ui",
+      "source": "./plugin",
+      "description": "UI design and engineering: build, polish, critique and audit interfaces, motion, design systems, prototypes, native app UI, and Swift."
+    }
+  ]
+}

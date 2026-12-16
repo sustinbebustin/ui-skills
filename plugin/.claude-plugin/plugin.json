@@ -1,0 +1,7 @@
+{
+  "name": "ui",
+  "description": "UI design and engineering: build, polish, critique and audit interfaces, motion, design systems (DESIGN.md), prototypes and canvases, native app UI, and Swift.",
+  "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["design", "ui", "motion", "animation", "design-system", "accessibility"]
+}

@@ -30,6 +30,8 @@ install -D engine/target/release/uie ~/.uie/bin/uie
 
 `plugin/bin/uie` runs `$UIE_BIN`, else `~/.uie/bin/uie` (`$UIE_HOME`), else the checkout's `engine/target/release/uie`. Nothing is downloaded. The hooks (SessionStart, PostToolUse on Edit|Write, Stop) are on by default (ADR-0017). They stay silent until the engine is installed. To turn them off for one project, set `hook.enabled: false` in `.design/config.json`.
 
+Direction rolls (`uie concept-seed`) draw challenger worlds from a local catalog. Point `UIE_CATALOG_DIR` at a directory holding `concept-ingredients.json` and `concept-reviews.json`; `engine/tests/fixtures/concept-catalog` shows the format. The hosted catalog is gone (ADR-0006), so with no catalog the roll runs degraded: it has no challengers and no quality-bar boards. Rendered evidence (`uie shot`, `uie detect <url>`) needs a local Chrome or Chromium.
+
 ## Workflow
 
 ```sh

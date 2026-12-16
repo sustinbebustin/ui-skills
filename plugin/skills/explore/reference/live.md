@@ -254,4 +254,4 @@ Live stops when the user says so, closes the tab (`exit` after one minute), or c
 uie live-server stop
 ```
 
-`--keep-inject` keeps injection; `.design/live/config.json` persists. Remove leftover `uie-variants-start` or `uie-carbonize-start` blocks, stop any session-started dev server by PID, and if the design hooks are off (`uie hook status`), run `uie detect` once on accepted files.
+`--keep-inject` keeps injection; `.design/live/config.json` persists. Remove leftover `uie-variants-start` or `uie-carbonize-start` blocks, stop any session-started dev server by PID, and if the design hooks are off (`uie hooks status`), run `uie detect` once on accepted files.

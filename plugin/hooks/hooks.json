@@ -1,4 +1,5 @@
 {
+  "description": "Design hooks: uie checks UI edits and runs a deep pass at Stop (ADR-0017). Derived from pbakaus/impeccable@c28cabf, modified",
   "hooks": {
     "SessionStart": [
       {

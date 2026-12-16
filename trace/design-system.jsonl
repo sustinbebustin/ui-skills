@@ -1,3 +1,23 @@
+{"id": "IMP-engine:context-043", "file": "engine/crates/context/src/context_cli.rs", "line": 1083, "anchor": "product truth only; never design.md"}
+{"id": "IMP-engine:context-051", "file": "engine/crates/context/src/context_cli.rs", "line": 1223, "anchor": "read a section when you need its detail"}
+{"id": "IMP-engine:context-054", "file": "engine/crates/context/src/context_cli.rs", "line": 1256, "anchor": "read {} in full with your file-read tool before any design decision."}
+{"id": "IMP-engine:context-050", "file": "engine/crates/context/src/context_cli.rs", "line": 1309, "anchor": "for exact import paths, props, and token values before authoring new ui controls"}
+{"id": "IMP-engine:context-217", "file": "engine/crates/context/src/design_compact.rs", "line": 118, "anchor": "do not compact the map again"}
+{"id": "IMP-engine:context-119", "file": "engine/crates/context/src/seed_text.rs", "line": 13, "anchor": "product.md and explicit incumbent brand commitments constrain every direction."}
+{"id": "IMP-engine:context-131", "file": "engine/crates/context/src/seed_text.rs", "line": 26, "anchor": "when the user voices a standing preference for it, record a brand"}
+{"id": "IMP-engine:context-133", "file": "engine/crates/context/src/seed_text.rs", "line": 32, "anchor": "when the chosen world is"}
+{"id": "IMP-engine:context-068", "file": "engine/crates/context/src/staleness.rs", "line": 131, "anchor": "do not rewrite the file from inference."}
+{"id": "IMP-engine:context-069", "file": "engine/crates/context/src/staleness.rs", "line": 141, "anchor": "offer init to bring the record current, preserving confirmed answers."}
+{"id": "IMP-engine:context-072", "file": "engine/crates/context/src/staleness.rs", "line": 382, "anchor": "move it to {} the next time the sidecar is written. no user decision is needed."}
+{"id": "IMP-engine:context-073", "file": "engine/crates/context/src/staleness.rs", "line": 403, "anchor": "offer document to regenerate the sidecar. it reads the existing design.md, so no interview is needed."}
+{"id": "IMP-engine:context-074", "file": "engine/crates/context/src/staleness.rs", "line": 421, "anchor": "offer document to refresh the sidecar, preserving design.md."}
+{"id": "IMP-engine:context-088", "file": "engine/crates/context/src/staleness_deep.rs", "line": 97, "anchor": "point each line at where its file lives now, or drop it."}
+{"id": "IMP-engine:context-089", "file": "engine/crates/context/src/staleness_deep.rs", "line": 138, "anchor": "if the palette moved, document regenerates design.md from the code"}
+{"id": "IMP-registry-056", "file": "engine/crates/foundation/src/registry.rs", "line": 590, "anchor": "a font is used that is not declared in design.md typography. use the documented type system or update design.md if this is an intentional brand addition."}
+{"id": "IMP-registry-057", "file": "engine/crates/foundation/src/registry.rs", "line": 600, "anchor": "a literal color is outside the design.md palette and sidecar tonal ramps. this may be legitimate, but it should be an intentional design-system addition rather than drift."}
+{"id": "IMP-registry-058", "file": "engine/crates/foundation/src/registry.rs", "line": 610, "anchor": "a border-radius value is outside the design.md rounded scale. use a documented radius token or update the design system if the new shape is intentional."}
+{"id": "IMP-registry-059", "file": "engine/crates/foundation/src/registry.rs", "line": 620, "anchor": "a literal font-size is off the type ramp documented in design.md typography. use a documented size step or update the design system if the new step is intentional."}
+{"id": "IMP-engine:hook-008", "file": "engine/crates/hook/src/hook_lib.rs", "line": 2220, "anchor": "run {} document to refresh the design-system sidecar."}
 {"id": "IMP-agent:documenter-001", "file": "plugin/agents/documenter.md", "line": 3, "anchor": "records design.md and its sidecar from a finished build"}
 {"id": "IMP-agent:documenter-002", "file": "plugin/agents/documenter.md", "line": 13, "anchor": "every token and rule you write must be evidenced by the built code, never by what was planned"}
 {"id": "IMP-agent:documenter-003", "file": "plugin/agents/documenter.md", "line": 15, "anchor": "batch reads, take"}

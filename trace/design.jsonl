@@ -1,3 +1,315 @@
+{"id": "IMP-engine:browser-001", "file": "engine/crates/browser/src/hover_shift.rs", "line": 308, "anchor": "keep a border of the same width at rest (transparent) and change only its color."}
+{"id": "IMP-engine:browser-002", "file": "engine/crates/browser/src/hover_shift.rs", "line": 315, "anchor": "keep the padding the same in every state; use transform to move or scale it."}
+{"id": "IMP-engine:browser-003", "file": "engine/crates/browser/src/hover_shift.rs", "line": 321, "anchor": "keep the margin the same in every state; nudge it with transform: translate instead."}
+{"id": "IMP-engine:browser-004", "file": "engine/crates/browser/src/hover_shift.rs", "line": 327, "anchor": "mark the state with color or an underline, or reserve the heavier text's width at rest."}
+{"id": "IMP-engine:browser-005", "file": "engine/crates/browser/src/hover_shift.rs", "line": 339, "anchor": "keep the letter spacing fixed; mark the state with color or an underline."}
+{"id": "IMP-engine:browser-007", "file": "engine/crates/browser/src/lib.rs", "line": 1515, "anchor": "bring it on screen, focused or not, and scan again for those contrast verdicts."}
+{"id": "IMP-engine:browser-006", "file": "engine/crates/browser/src/motion.rs", "line": 758, "anchor": "sampled frames are evidence, not a proof of smoothness"}
+{"id": "IMP-engine:cli-026", "file": "engine/crates/cli/src/component_capture.rs", "line": 141, "anchor": "declare missing files in this component's dependencies"}
+{"id": "IMP-engine:cli-025", "file": "engine/crates/cli/src/component_capture.rs", "line": 169, "anchor": "check the reference region and component layout before asking the user to review it."}
+{"id": "IMP-engine:cli-023", "file": "engine/crates/cli/src/entry_capture.rs", "line": 258, "anchor": "declare this image as one (comp-spec --regions), or remove it and draw that area in code"}
+{"id": "IMP-engine:cli-024", "file": "engine/crates/cli/src/entry_capture.rs", "line": 372, "anchor": "the page loads the approved comp ({}). draw the first viewport in code."}
+{"id": "IMP-engine:cli-027", "file": "engine/crates/cli/src/first_viewport.rs", "line": 303, "anchor": "mark invented figures as samples, or pass --figures-supplied when the user gave them"}
+{"id": "IMP-engine:cli-028", "file": "engine/crates/cli/src/hook_trust.rs", "line": 279, "anchor": "ask the user once whether they want uie to auto-enable these hooks now"}
+{"id": "IMP-engine:comp-verbs-118", "file": "engine/crates/comp-verbs/src/approved_comp.rs", "line": 158, "anchor": "a comp the user newly approves is saved under a new file name and started with {s} build-phase start --reset --comp <new file>"}
+{"id": "IMP-engine:comp-verbs-001", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 358, "anchor": "it is option one of this comp round and is never regenerated or replaced"}
+{"id": "IMP-engine:comp-verbs-002", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 366, "anchor": "the comp round puts three compositional options of the chosen direction in front of the user"}
+{"id": "IMP-engine:comp-verbs-003", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 366, "anchor": "each with a .json sidecar holding its prompt"}
+{"id": "IMP-engine:comp-verbs-005", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 380, "anchor": "a delegated pick is recorded the same way and disclosed."}
+{"id": "IMP-engine:comp-verbs-006", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 421, "anchor": "automatic region draft is not a measured element map; refine it with comp-spec --regions"}
+{"id": "IMP-engine:comp-verbs-007", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 432, "anchor": "band {id} has no note naming what the comp shows there"}
+{"id": "IMP-engine:comp-verbs-008", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 440, "anchor": "name each element as a text, control, chrome, or raster region"}
+{"id": "IMP-engine:comp-verbs-009", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 465, "anchor": "widen the region's span so the box holds the whole shape with a margin"}
+{"id": "IMP-engine:comp-verbs-014", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 517, "anchor": "measure the other text regions too, each sets its own font-size and weight class"}
+{"id": "IMP-engine:comp-verbs-015", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 538, "anchor": "mirror-tile it, generate only when no clean patch exists"}
+{"id": "IMP-engine:comp-verbs-016", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 549, "anchor": "regenerate from the crop reference without adding texture"}
+{"id": "IMP-engine:comp-verbs-019", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1085, "anchor": "a control need not have button chrome"}
+{"id": "IMP-engine:comp-verbs-020", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1092, "anchor": "bind these to your own markup; positions are % of the comp frame so they scale with it."}
+{"id": "IMP-engine:comp-verbs-021", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1231, "anchor": "size the box to the artwork's aspect and use object-fit: contain, or place the <img> at the artwork's own size, never cover on a narrower box"}
+{"id": "IMP-engine:comp-verbs-022", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1785, "anchor": "screenshot the first viewport at the comp's own dimensions"}
+{"id": "IMP-engine:comp-verbs-024", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1820, "anchor": "re-run with --artifact <your page>"}
+{"id": "IMP-engine:comp-verbs-025", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1878, "anchor": "use the spec's sampled palette values, not a rendition of them."}
+{"id": "IMP-engine:comp-verbs-026", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 1966, "anchor": "size and position the <img> to the spec box (object-fit: cover), not to the surrounding layout"}
+{"id": "IMP-engine:comp-verbs-027", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2014, "anchor": "re-derive it from the spec box"}
+{"id": "IMP-engine:comp-verbs-028", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2032, "anchor": "compare its lettering and visible shape separately; use the measured readings and preserve the region's control classification"}
+{"id": "IMP-engine:comp-verbs-029", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2066, "anchor": "match the box, not only the position"}
+{"id": "IMP-engine:comp-verbs-030", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2099, "anchor": "that region ships as its plate, never as a polygon"}
+{"id": "IMP-engine:comp-verbs-031", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2106, "anchor": "drawings, diagrams, notation, and leader lines are plates or belong to the plate they annotate; only icon-sized svg (under 64px, a few paths) is code"}
+{"id": "IMP-engine:comp-verbs-032", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2190, "anchor": "fix in the polish pass before responsive"}
+{"id": "IMP-engine:comp-verbs-033", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2221, "anchor": "nothing exists on the page that the comp does not show"}
+{"id": "IMP-engine:comp-verbs-034", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2258, "anchor": "stop iterating and ask the user: place the plate at its box"}
+{"id": "IMP-engine:comp-verbs-036", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2260, "anchor": "force closes the whole gate, so it is never the answer while anything else blocks"}
+{"id": "IMP-engine:comp-verbs-040", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2439, "anchor": "ask them to choose between restoring those regions at {scored} width and keeping the {scored} first viewport as it renders"}
+{"id": "IMP-engine:comp-verbs-041", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2439, "anchor": "a finish recorded over it is an unfinished build, not a fix round"}
+{"id": "IMP-engine:comp-verbs-042", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2517, "anchor": "capture the page at a common desktop width (1440 wide, full page)"}
+{"id": "IMP-engine:comp-verbs-043", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2520, "anchor": "capture the page at 390 wide, full page"}
+{"id": "IMP-engine:comp-verbs-044", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2624, "anchor": "render the page cleanly at desktop width as well as mobile"}
+{"id": "IMP-engine:comp-verbs-045", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2661, "anchor": "fluid sizing in % / fr / clamp, not fixed px that overflow or push content below the fold"}
+{"id": "IMP-engine:comp-verbs-046", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2668, "anchor": "the layout must hold from ~1280 up"}
+{"id": "IMP-engine:comp-verbs-047", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2741, "anchor": "size what sits above it in proportion to the viewport (the comp's own ratios), not with fixed px or a px floor"}
+{"id": "IMP-engine:comp-verbs-048", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2840, "anchor": "stop and report it; do not set environment variables to work around it"}
+{"id": "IMP-engine:comp-verbs-049", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2844, "anchor": "wait for the user's decisions; page work waits until then"}
+{"id": "IMP-engine:comp-verbs-050", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2948, "anchor": "force takes the user's own words, attributed and quoted"}
+{"id": "IMP-engine:comp-verbs-051", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2948, "anchor": "a single-file deliverable, a missing tool, or difficulty is not a reason"}
+{"id": "IMP-engine:comp-verbs-053", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 2948, "anchor": "ask the user only when a reading contradicts something they said about this comp."}
+{"id": "IMP-engine:comp-verbs-054", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3032, "anchor": "recapture desktop and mobile and advance responsive first"}
+{"id": "IMP-engine:comp-verbs-055", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3044, "anchor": "run {s} build-phase finish --disposition ship again before you stop"}
+{"id": "IMP-engine:comp-verbs-056", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3048, "anchor": "repeat final review if the change goes beyond a fix it asked for"}
+{"id": "IMP-engine:comp-verbs-058", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3062, "anchor": "generate two more compositional comps of the requested surface at its viewport"}
+{"id": "IMP-engine:comp-verbs-060", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3067, "anchor": "every illustration, photo, texture as its own plate region; every text block its own text region"}
+{"id": "IMP-engine:comp-verbs-061", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3067, "anchor": "do not install one, and do not write a chosen face into the spec by hand"}
+{"id": "IMP-engine:comp-verbs-063", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "request native transparent png for cutouts"}
+{"id": "IMP-engine:comp-verbs-064", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "choose a supported size matching the region's aspect at least 1.5x its pixel size"}
+{"id": "IMP-engine:comp-verbs-066", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "preserve white paint, fine edges, and interior holes; verify alpha and inspect the cutout on light and dark grounds."}
+{"id": "IMP-engine:comp-verbs-067", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "do not chroma-key native transparent output."}
+{"id": "IMP-engine:comp-verbs-068", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "keep photos and textures opaque."}
+{"id": "IMP-engine:comp-verbs-069", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "place cutouts with a plain <img> over the page's own ground"}
+{"id": "IMP-engine:comp-verbs-070", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "crop a clean patch from {s} comp-spec --crop <id> --raw and mirror-tile it to the plate size"}
+{"id": "IMP-engine:comp-verbs-071", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "test each with {s} build-phase check-plate <id> --candidate <png> --json"}
+{"id": "IMP-engine:comp-verbs-072", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "a pass does not replace visual inspection of placement, scale, and alpha."}
+{"id": "IMP-engine:comp-verbs-073", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3070, "anchor": "wait for the user: advance also waits until they accept this plan and asset review"}
+{"id": "IMP-engine:comp-verbs-075", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3072, "anchor": "run {s} build-phase scaffold first"}
+{"id": "IMP-engine:comp-verbs-082", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3075, "anchor": "nothing the comp does not show"}
+{"id": "IMP-engine:comp-verbs-083", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3075, "anchor": "any change to words the comp showed is a stated decision in your report, never silent"}
+{"id": "IMP-engine:comp-verbs-085", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3097, "anchor": "adapt desktop cleanly to wider screens without forcing it into the phone layout"}
+{"id": "IMP-engine:comp-verbs-086", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3097, "anchor": "settle or disable entrance motion before capturing (an element mid-animation reads as missing)."}
+{"id": "IMP-engine:comp-verbs-087", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3106, "anchor": "the first viewport must hold at common desktop widths (1280 to 1600)"}
+{"id": "IMP-engine:comp-verbs-088", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3109, "anchor": "spawn the finish reviewer with the state file, the hero diff report, and the captures"}
+{"id": "IMP-engine:comp-verbs-089", "file": "engine/crates/comp-verbs/src/build_phase.rs", "line": 3109, "anchor": "make every fix before ship"}
+{"id": "IMP-engine:comp-verbs-129", "file": "engine/crates/comp-verbs/src/comp_diff.rs", "line": 687, "anchor": "open the side-by-side and the worst region pairs before deciding anything; the numbers rank, the crops decide."}
+{"id": "IMP-engine:comp-verbs-090", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 578, "anchor": "drawn in code, this becomes a flat copy."}
+{"id": "IMP-engine:comp-verbs-091", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 615, "anchor": "say in a few words what the comp shows there (the element, its material, its role)"}
+{"id": "IMP-engine:comp-verbs-093", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 684, "anchor": "a code region is one element (a headline, a table, a control, a rule, a bar)"}
+{"id": "IMP-engine:comp-verbs-094", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 711, "anchor": "widen the region so the box holds the whole shape with a margin"}
+{"id": "IMP-engine:comp-verbs-095", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 790, "anchor": "every element the comp shows must be in a region (text, control, chrome, or a plate)"}
+{"id": "IMP-engine:comp-verbs-096", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 972, "anchor": "output a tileable texture plate with no objects, no text, no vignette."}
+{"id": "IMP-engine:comp-verbs-097", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 973, "anchor": "output the same subject, same framing, same lighting."}
+{"id": "IMP-engine:comp-verbs-098", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 974, "anchor": "output the same drawing, same style, same line weight and shading."}
+{"id": "IMP-engine:comp-verbs-099", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 980, "anchor": "preserve silhouette, composition, perspective, palette ({world}), lighting, material, and texture exactly."}
+{"id": "IMP-engine:comp-verbs-100", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 981, "anchor": "remove every piece of ui text, label, caption, button, and interface chrome that is not part of the artwork itself."}
+{"id": "IMP-engine:comp-verbs-101", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 985, "anchor": "remove letterboxing, borders, card corners, drop shadows, and any layout background that the page will draw in code."}
+{"id": "IMP-engine:comp-verbs-102", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 988, "anchor": "do not enlarge the subject to fill the frame"}
+{"id": "IMP-engine:comp-verbs-103", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 988, "anchor": "no chroma background, baked-in checkerboard, or matte. output a transparent png cutout."}
+{"id": "IMP-engine:comp-verbs-104", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 990, "anchor": "the artwork fills the whole frame edge to edge at the same scale as the reference"}
+{"id": "IMP-engine:comp-verbs-105", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1066, "anchor": "if it shows an illustration, photograph or texture, make it a plate, image or texture region"}
+{"id": "IMP-engine:comp-verbs-106", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1067, "anchor": "split it: a frame plate with a transparent opening, the view as its own image region beneath it"}
+{"id": "IMP-engine:comp-verbs-107", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1081, "anchor": "rule anything not in this list does not exist on the page: no borders, rules, chrome, or containers the comp does not show."}
+{"id": "IMP-engine:comp-verbs-109", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1154, "anchor": "stop here for a mapping-only task."}
+{"id": "IMP-engine:comp-verbs-110", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1155, "anchor": "use exact bounds when an element ends inside a grid cell; do not include neighbouring content."}
+{"id": "IMP-engine:comp-verbs-112", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1299, "anchor": "a texture region is a clean sample cell of the material (ground with no ink on it), not the whole band it covers"}
+{"id": "IMP-engine:comp-verbs-113", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1299, "anchor": "ink that sits on the material gets its own text/control region."}
+{"id": "IMP-engine:comp-verbs-114", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1300, "anchor": "an asset crop must not include the next section"}
+{"id": "IMP-engine:comp-verbs-115", "file": "engine/crates/comp-verbs/src/comp_spec.rs", "line": 1326, "anchor": "refine the bands into the visible elements, remove the draft flag"}
+{"id": "IMP-engine:comp-verbs-127", "file": "engine/crates/comp-verbs/src/completion.rs", "line": 94, "anchor": "ask the user once"}
+{"id": "IMP-engine:comp-verbs-128", "file": "engine/crates/comp-verbs/src/completion.rs", "line": 94, "anchor": "with no one to answer, use your own guess and say so in your report"}
+{"id": "IMP-engine:comp-verbs-121", "file": "engine/crates/comp-verbs/src/font_match.rs", "line": 483, "anchor": "size this text by its box ({px_w}x{px_h}px) and inherit face and weight from the nearest measured region"}
+{"id": "IMP-engine:comp-verbs-123", "file": "engine/crates/comp-verbs/src/font_match.rs", "line": 562, "anchor": "render one headline word at that size, compare its cap height to the comp crop, and correct the size before building on it"}
+{"id": "IMP-engine:comp-verbs-124", "file": "engine/crates/comp-verbs/src/font_match.rs", "line": 584, "anchor": "match the width class first, then the weight class"}
+{"id": "IMP-engine:comp-verbs-125", "file": "engine/crates/comp-verbs/src/font_match.rs", "line": 661, "anchor": "open it before choosing"}
+{"id": "IMP-engine:comp-verbs-126", "file": "engine/crates/comp-verbs/src/font_match.rs", "line": 675, "anchor": "still too wide: try a more condensed face or a variable font with a wdth axis"}
+{"id": "IMP-engine:comp-verbs-119", "file": "engine/crates/comp-verbs/src/map_inspection.rs", "line": 222, "anchor": "split overly broad foreground bounds; review grouping must not change geometry."}
+{"id": "IMP-engine:comp-verbs-120", "file": "engine/crates/comp-verbs/src/map_inspection.rs", "line": 478, "anchor": "zero errors does not certify crop accuracy."}
+{"id": "IMP-engine:context-229", "file": "engine/crates/context/src/component_review/lifecycle.rs", "line": 60, "anchor": "request this review and await the user's decision."}
+{"id": "IMP-engine:context-226", "file": "engine/crates/context/src/component_review/manifest.rs", "line": 144, "anchor": "list it as a component or in coderegions"}
+{"id": "IMP-engine:context-227", "file": "engine/crates/context/src/component_review/manifest.rs", "line": 181, "anchor": "review groups are for repeated code components; raster assets remain individual"}
+{"id": "IMP-engine:context-220", "file": "engine/crates/context/src/component_review/plan.rs", "line": 154, "anchor": "produce these plates (the build-phase plates step), then run component-review plan again."}
+{"id": "IMP-engine:context-221", "file": "engine/crates/context/src/component_review/plan.rs", "line": 184, "anchor": "wait for the user's decision"}
+{"id": "IMP-engine:context-223", "file": "engine/crates/context/src/component_review/plan.rs", "line": 243, "anchor": "stop and report it; do not request the same review again"}
+{"id": "IMP-engine:context-225", "file": "engine/crates/context/src/component_review/plan.rs", "line": 251, "anchor": "read the receipt with {s} component-review status --session <session>, apply it"}
+{"id": "IMP-engine:context-231", "file": "engine/crates/context/src/component_review/verify.rs", "line": 27, "anchor": "await the user, then verify again"}
+{"id": "IMP-engine:context-176", "file": "engine/crates/context/src/concept_seed.rs", "line": 455, "anchor": "dress them in the committed visual identity before judging"}
+{"id": "IMP-engine:context-001", "file": "engine/crates/context/src/context_cli.rs", "line": 508, "anchor": "instruments: measure align available; polish runs it."}
+{"id": "IMP-engine:context-003", "file": "engine/crates/context/src/context_cli.rs", "line": 520, "anchor": "billed to the user's key; say so before the first render"}
+{"id": "IMP-engine:context-005", "file": "engine/crates/context/src/context_cli.rs", "line": 520, "anchor": "visualizing a direction before building it measurably strengthens the result."}
+{"id": "IMP-engine:context-006", "file": "engine/crates/context/src/context_cli.rs", "line": 535, "anchor": "it outranks existing styles such as starter css: build inside it per reference/new-work.md"}
+{"id": "IMP-engine:context-007", "file": "engine/crates/context/src/context_cli.rs", "line": 535, "anchor": "download and inspect its reference image: before designing (on code-led builds too)"}
+{"id": "IMP-engine:context-008", "file": "engine/crates/context/src/context_cli.rs", "line": 535, "anchor": "never roll, re-pick, or replace it on your own initiative"}
+{"id": "IMP-engine:context-009", "file": "engine/crates/context/src/context_cli.rs", "line": 535, "anchor": "an explicit request from the person for a redesign or a different world overrides this"}
+{"id": "IMP-engine:context-020", "file": "engine/crates/context/src/context_cli.rs", "line": 644, "anchor": "ship png output unconverted rather than probing per image."}
+{"id": "IMP-engine:context-021", "file": "engine/crates/context/src/context_cli.rs", "line": 646, "anchor": "use the first suitable one; never probe again this session."}
+{"id": "IMP-engine:context-022", "file": "engine/crates/context/src/context_cli.rs", "line": 722, "anchor": "run {install}, or uie hooks off to keep it off and stop this finding."}
+{"id": "IMP-engine:context-023", "file": "engine/crates/context/src/context_cli.rs", "line": 783, "anchor": "run {} list {} to see every persisted brief"}
+{"id": "IMP-engine:context-024", "file": "engine/crates/context/src/context_cli.rs", "line": 804, "anchor": "resolve the requested surface to its concrete primary or related source path, then run {} read <path> once before changing that surface."}
+{"id": "IMP-engine:context-025", "file": "engine/crates/context/src/context_cli.rs", "line": 862, "anchor": "if the user named a file, route, or child app, do not answer from this output."}
+{"id": "IMP-engine:context-026", "file": "engine/crates/context/src/context_cli.rs", "line": 862, "anchor": "rerun {} --target <path> and answer from that run's resolved_context fields."}
+{"id": "IMP-engine:context-027", "file": "engine/crates/context/src/context_cli.rs", "line": 878, "anchor": "reach one with --target <path> only when the user names it"}
+{"id": "IMP-engine:context-028", "file": "engine/crates/context/src/context_cli.rs", "line": 887, "anchor": "show each app with its productstatus/productpath and designstatus/designpath"}
+{"id": "IMP-engine:context-029", "file": "engine/crates/context/src/context_cli.rs", "line": 887, "anchor": "ask the user which app uie should use, then rerun uie helper commands from that child app cwd"}
+{"id": "IMP-engine:context-030", "file": "engine/crates/context/src/context_cli.rs", "line": 887, "anchor": "use --target <path> only as a fallback when changing cwd is not possible"}
+{"id": "IMP-engine:context-040", "file": "engine/crates/context/src/context_cli.rs", "line": 1079, "anchor": "using the old look only as evidence and anti-reference"}
+{"id": "IMP-engine:context-041", "file": "engine/crates/context/src/context_cli.rs", "line": 1079, "anchor": "narrow refinement commands may use existing code and assets without blocking, preserve them"}
+{"id": "IMP-engine:context-042", "file": "engine/crates/context/src/context_cli.rs", "line": 1081, "anchor": "or label explicit-brief assumptions if no answer mechanism exists"}
+{"id": "IMP-engine:context-045", "file": "engine/crates/context/src/context_cli.rs", "line": 1117, "anchor": "load reference/new-work.md only for shape, a whole new surface (preserve and document the code-defined world), or a redesign"}
+{"id": "IMP-engine:context-046", "file": "engine/crates/context/src/context_cli.rs", "line": 1119, "anchor": "load reference/new-work.md and establish the visual world with the user before developing the task concept"}
+{"id": "IMP-engine:context-047", "file": "engine/crates/context/src/context_cli.rs", "line": 1119, "anchor": "scoped fixes to existing code do not need this flow."}
+{"id": "IMP-engine:context-049", "file": "engine/crates/context/src/context_cli.rs", "line": 1128, "anchor": "surface it to the user"}
+{"id": "IMP-engine:context-055", "file": "engine/crates/context/src/context_cli.rs", "line": 1256, "anchor": "do not rerun uie context to see it."}
+{"id": "IMP-engine:context-216", "file": "engine/crates/context/src/critique_storage.rs", "line": 634, "anchor": "carry on; nothing else changes."}
+{"id": "IMP-engine:context-218", "file": "engine/crates/context/src/design_compact.rs", "line": 130, "anchor": "show the person, and add --write only once they agree"}
+{"id": "IMP-engine:context-219", "file": "engine/crates/context/src/design_compact.rs", "line": 186, "anchor": "show this to the person"}
+{"id": "IMP-engine:context-037", "file": "engine/crates/context/src/doctor.rs", "line": 178, "anchor": "run uie hooks on"}
+{"id": "IMP-engine:context-064", "file": "engine/crates/context/src/doctor.rs", "line": 257, "anchor": "run {} doctor --fix to apply the automatic migrations"}
+{"id": "IMP-engine:context-065", "file": "engine/crates/context/src/doctor.rs", "line": 346, "anchor": "remove or update {path} so tools and scripts don't run the older engine."}
+{"id": "IMP-engine:context-214", "file": "engine/crates/context/src/font_fetch.rs", "line": 164, "anchor": "check the name at fonts.google.com."}
+{"id": "IMP-engine:context-215", "file": "engine/crates/context/src/font_fetch.rs", "line": 214, "anchor": "paste these rules into your stylesheet; their paths are relative to the project root, so make them relative to the stylesheet if it lives elsewhere."}
+{"id": "IMP-engine:context-062", "file": "engine/crates/context/src/pin.rs", "line": 86, "anchor": "passing along any arguments provided here, and follow its instructions"}
+{"id": "IMP-engine:context-101", "file": "engine/crates/context/src/seed_text.rs", "line": 5, "anchor": "build candidate"}
+{"id": "IMP-engine:context-102", "file": "engine/crates/context/src/seed_text.rs", "line": 5, "anchor": "the assignment is the roll, not a suggestion"}
+{"id": "IMP-engine:context-103", "file": "engine/crates/context/src/seed_text.rs", "line": 5, "anchor": "it must"}
+{"id": "IMP-engine:context-104", "file": "engine/crates/context/src/seed_text.rs", "line": 5, "anchor": "in an"}
+{"id": "IMP-engine:context-110", "file": "engine/crates/context/src/seed_text.rs", "line": 5, "anchor": "re-roll"}
+{"id": "IMP-engine:context-147", "file": "engine/crates/context/src/seed_text.rs", "line": 5, "anchor": "its"}
+{"id": "IMP-engine:context-108", "file": "engine/crates/context/src/seed_text.rs", "line": 7, "anchor": "present the three dealt structures as full cards of equal salience, the"}
+{"id": "IMP-engine:context-109", "file": "engine/crates/context/src/seed_text.rs", "line": 7, "anchor": "visualize every dealt card: with image generation available and a"}
+{"id": "IMP-engine:context-116", "file": "engine/crates/context/src/seed_text.rs", "line": 9, "anchor": "one world owns the page."}
+{"id": "IMP-engine:context-117", "file": "engine/crates/context/src/seed_text.rs", "line": 9, "anchor": "carry every verdict, kept line, and raise into the decision page payload."}
+{"id": "IMP-engine:context-118", "file": "engine/crates/context/src/seed_text.rs", "line": 11, "anchor": "interaction, but never the committed visual identity."}
+{"id": "IMP-engine:context-120", "file": "engine/crates/context/src/seed_text.rs", "line": 13, "anchor": "the seed never chooses exact colors, fonts, tokens, or a user preference"}
+{"id": "IMP-engine:context-121", "file": "engine/crates/context/src/seed_text.rs", "line": 13, "anchor": "it never permits the world and first surface to be selected independently."}
+{"id": "IMP-engine:context-122", "file": "engine/crates/context/src/seed_text.rs", "line": 13, "anchor": "the seed never"}
+{"id": "IMP-engine:context-123", "file": "engine/crates/context/src/seed_text.rs", "line": 17, "anchor": "the creative spark is a complete visual system, not a theme or decorative"}
+{"id": "IMP-engine:context-124", "file": "engine/crates/context/src/seed_text.rs", "line": 17, "anchor": "translate every supplied system rule into the product"}
+{"id": "IMP-engine:context-125", "file": "engine/crates/context/src/seed_text.rs", "line": 17, "anchor": "keep the source's visible character, scale, rhythm, and interaction instead of"}
+{"id": "IMP-engine:context-126", "file": "engine/crates/context/src/seed_text.rs", "line": 17, "anchor": "keep a literal carrier only when it"}
+{"id": "IMP-engine:context-130", "file": "engine/crates/context/src/seed_text.rs", "line": 26, "anchor": "present the familiar"}
+{"id": "IMP-engine:context-132", "file": "engine/crates/context/src/seed_text.rs", "line": 28, "anchor": "tell the user, then run this"}
+{"id": "IMP-engine:context-134", "file": "engine/crates/context/src/seed_text.rs", "line": 36, "anchor": "never expose assignment metadata in user-facing labels."}
+{"id": "IMP-engine:context-141", "file": "engine/crates/context/src/seed_text.rs", "line": 39, "anchor": "derive that structure yourself and borrow only their sequence and attention laws."}
+{"id": "IMP-engine:context-142", "file": "engine/crates/context/src/seed_text.rs", "line": 45, "anchor": "they carry"}
+{"id": "IMP-engine:context-143", "file": "engine/crates/context/src/seed_text.rs", "line": 45, "anchor": "treat them as serious"}
+{"id": "IMP-engine:context-144", "file": "engine/crates/context/src/seed_text.rs", "line": 47, "anchor": "is eliminated and may not return reworded."}
+{"id": "IMP-engine:context-145", "file": "engine/crates/context/src/seed_text.rs", "line": 51, "anchor": "the hand is every dealt challenger below, each fused with the"}
+{"id": "IMP-engine:context-149", "file": "engine/crates/context/src/seed_text.rs", "line": 57, "anchor": "never as a mockup to copy; your surface serves this product, not that render."}
+{"id": "IMP-engine:context-150", "file": "engine/crates/context/src/seed_text.rs", "line": 76, "anchor": "genuinely new grounded candidates from unexplored angles before judging"}
+{"id": "IMP-engine:context-151", "file": "engine/crates/context/src/seed_text.rs", "line": 82, "anchor": "follow it even when your read of that file came back cut"}
+{"id": "IMP-engine:context-152", "file": "engine/crates/context/src/seed_text.rs", "line": 86, "anchor": "ask them two or three product questions before you present this hand"}
+{"id": "IMP-engine:context-153", "file": "engine/crates/context/src/seed_text.rs", "line": 86, "anchor": "through the structured question tool in one call"}
+{"id": "IMP-engine:context-154", "file": "engine/crates/context/src/seed_text.rs", "line": 86, "anchor": "product.md does not answer them."}
+{"id": "IMP-engine:context-157", "file": "engine/crates/context/src/seed_text.rs", "line": 92, "anchor": "rerun --wait only after it exits 3 with no answer"}
+{"id": "IMP-engine:context-159", "file": "engine/crates/context/src/seed_text.rs", "line": 94, "anchor": "writing its prompt sidecar as it lands"}
+{"id": "IMP-engine:context-160", "file": "engine/crates/context/src/seed_text.rs", "line": 96, "anchor": "one self-contained file of the first viewport only (1440 x 900 for a desktop surface"}
+{"id": "IMP-engine:context-161", "file": "engine/crates/context/src/seed_text.rs", "line": 96, "anchor": "with real content from the product, inline css, no javascript, nothing fetched but google fonts, under 200 lines"}
+{"id": "IMP-engine:context-162", "file": "engine/crates/context/src/seed_text.rs", "line": 96, "anchor": "any pictures must be inline data: urls or inline svg"}
+{"id": "IMP-engine:context-163", "file": "engine/crates/context/src/seed_text.rs", "line": 96, "anchor": "in parallel subagents where your harness has them"}
+{"id": "IMP-engine:context-164", "file": "engine/crates/context/src/seed_text.rs", "line": 96, "anchor": "generate those comps only when --wait prints build path flipped"}
+{"id": "IMP-engine:context-166", "file": "engine/crates/context/src/seed_text.rs", "line": 104, "anchor": "never ask the user about the build path."}
+{"id": "IMP-engine:context-168", "file": "engine/crates/context/src/seed_text.rs", "line": 106, "anchor": "never offer to record a flip made on this surface"}
+{"id": "IMP-engine:context-169", "file": "engine/crates/context/src/seed_text.rs", "line": 108, "anchor": "only when the answer returns buildpathflipped: true, offer once afterwards to keep the flipped value as the default"}
+{"id": "IMP-engine:context-170", "file": "engine/crates/context/src/seed_text.rs", "line": 116, "anchor": "the structured question tool is the fallback, never the first channel"}
+{"id": "IMP-engine:context-181", "file": "engine/crates/context/src/serve_question.rs", "line": 200, "anchor": "download them into the workspace and open the relative path"}
+{"id": "IMP-engine:context-184", "file": "engine/crates/context/src/serve_question.rs", "line": 206, "anchor": "never regenerate it from scratch."}
+{"id": "IMP-engine:context-185", "file": "engine/crates/context/src/serve_question.rs", "line": 209, "anchor": "build the real surface to match its arrangement, palette, type and density, lifting markup where it fits"}
+{"id": "IMP-engine:context-186", "file": "engine/crates/context/src/serve_question.rs", "line": 209, "anchor": "the build owes the responsive page, the content below the fold and every state it skipped"}
+{"id": "IMP-engine:context-187", "file": "engine/crates/context/src/serve_question.rs", "line": 213, "anchor": "ask once for two or three products this should sit alongside; their craft level becomes the quality bar."}
+{"id": "IMP-engine:context-188", "file": "engine/crates/context/src/serve_question.rs", "line": 213, "anchor": "execute the canon at full commitment, conventions embraced without irony or smuggled quirk."}
+{"id": "IMP-engine:context-189", "file": "engine/crates/context/src/serve_question.rs", "line": 217, "anchor": "the register is the user's steering, never yours to pre-select"}
+{"id": "IMP-engine:context-190", "file": "engine/crates/context/src/serve_question.rs", "line": 220, "anchor": "never leave the page waiting on a round you have not sent"}
+{"id": "IMP-engine:context-191", "file": "engine/crates/context/src/serve_question.rs", "line": 225, "anchor": "so it binds this session only, and the page never writes it back"}
+{"id": "IMP-engine:context-193", "file": "engine/crates/context/src/serve_question.rs", "line": 236, "anchor": "the ambition lives in the direction contract"}
+{"id": "IMP-engine:context-194", "file": "engine/crates/context/src/serve_question.rs", "line": 450, "anchor": "set \\\"kind\\\" on every option"}
+{"id": "IMP-engine:context-195", "file": "engine/crates/context/src/serve_question.rs", "line": 530, "anchor": "tell the user once, and suggest they run git rm -r --cached {} and commit"}
+{"id": "IMP-engine:context-196", "file": "engine/crates/context/src/serve_question.rs", "line": 1521, "anchor": "inline each picture as a data: url (or inline svg) and rewrite the sketch now."}
+{"id": "IMP-engine:context-197", "file": "engine/crates/context/src/serve_question.rs", "line": 1557, "anchor": "before writing any decision comp prompt"}
+{"id": "IMP-engine:context-198", "file": "engine/crates/context/src/serve_question.rs", "line": 1557, "anchor": "record the exact prompt in its sidecar"}
+{"id": "IMP-engine:context-200", "file": "engine/crates/context/src/serve_question.rs", "line": 1594, "anchor": "rewrite each now; the page shows a sketch only once it is written after the round was served."}
+{"id": "IMP-engine:context-201", "file": "engine/crates/context/src/serve_question.rs", "line": 1602, "anchor": "regenerate each into its slot now under the comp rules in {}, with its prompt sidecar, before the user decides."}
+{"id": "IMP-engine:context-202", "file": "engine/crates/context/src/serve_question.rs", "line": 1611, "anchor": "write each missing sidecar now, and read that file before the next comp"}
+{"id": "IMP-engine:context-203", "file": "engine/crates/context/src/serve_question.rs", "line": 1628, "anchor": "regenerate any that fail before the user answers"}
+{"id": "IMP-engine:context-204", "file": "engine/crates/context/src/serve_question.rs", "line": 1716, "anchor": "take the default (the assigned card, else your recommended option), say in one line what you chose and how to change it, and carry on"}
+{"id": "IMP-engine:context-205", "file": "engine/crates/context/src/serve_question.rs", "line": 1754, "anchor": "never write it to settings"}
+{"id": "IMP-engine:context-206", "file": "engine/crates/context/src/serve_question.rs", "line": 1754, "anchor": "generate each open card\u2019s comp into its declared path now, lead first, then collect the answer with --wait again"}
+{"id": "IMP-engine:context-207", "file": "engine/crates/context/src/serve_question.rs", "line": 1769, "anchor": "never proceed without their choice while their browser session is open."}
+{"id": "IMP-engine:context-208", "file": "engine/crates/context/src/serve_question.rs", "line": 1804, "anchor": "stop rerunning --wait: tell the user the choice is waiting on that page and to tell you once they pick, then end your turn"}
+{"id": "IMP-engine:context-209", "file": "engine/crates/context/src/serve_question.rs", "line": 1804, "anchor": "do not take a default or switch to the structured question tool while the page is open."}
+{"id": "IMP-engine:context-210", "file": "engine/crates/context/src/serve_question.rs", "line": 1807, "anchor": "run --wait --key {} again without messaging them."}
+{"id": "IMP-engine:context-211", "file": "engine/crates/context/src/serve_question.rs", "line": 2021, "anchor": "rerun this command once through the harness's network-enabled or unsandboxed command tool before falling back"}
+{"id": "IMP-engine:context-212", "file": "engine/crates/context/src/serve_question.rs", "line": 2032, "anchor": "in-app browser when the harness has one, otherwise the system opener"}
+{"id": "IMP-engine:context-075", "file": "engine/crates/context/src/staleness.rs", "line": 464, "anchor": "report the exact keys to the user."}
+{"id": "IMP-engine:context-076", "file": "engine/crates/context/src/staleness.rs", "line": 481, "anchor": "report the value."}
+{"id": "IMP-engine:context-077", "file": "engine/crates/context/src/staleness.rs", "line": 499, "anchor": "report the exact keys."}
+{"id": "IMP-engine:context-079", "file": "engine/crates/context/src/staleness.rs", "line": 537, "anchor": "write the answer to .design/config.json as \\\"buildpath\\\": \\\"comp\\\" or \\\"buildpath\\\": \\\"code\\\", merging with the keys already there."}
+{"id": "IMP-engine:context-080", "file": "engine/crates/context/src/staleness.rs", "line": 537, "anchor": "without image generation there is no choice to record: stay silent."}
+{"id": "IMP-engine:context-081", "file": "engine/crates/context/src/staleness.rs", "line": 578, "anchor": "ask whether the surface moved (repoint the brief) or was removed (delete the brief)."}
+{"id": "IMP-engine:context-082", "file": "engine/crates/context/src/staleness.rs", "line": 597, "anchor": "report the patterns and ask which directories they should name."}
+{"id": "IMP-engine:context-090", "file": "engine/crates/context/src/staleness_deep.rs", "line": 196, "anchor": "ask whether the section never applied or was never written."}
+{"id": "IMP-engine:context-091", "file": "engine/crates/context/src/staleness_deep.rs", "line": 244, "anchor": "removing them is safe; keeping a dead ignore hides that the rule is gone."}
+{"id": "IMP-engine:context-092", "file": "engine/crates/context/src/staleness_deep.rs", "line": 261, "anchor": "ask whether the file moved (repoint the entry) or was deleted (drop it)."}
+{"id": "IMP-engine:context-093", "file": "engine/crates/context/src/staleness_deep.rs", "line": 382, "anchor": "move the entry to posttooluse"}
+{"id": "IMP-engine:context-094", "file": "engine/crates/context/src/staleness_deep.rs", "line": 405, "anchor": "reinstall with uie hooks on, which rewrites the manifest against the skill's current location."}
+{"id": "IMP-engine:context-095", "file": "engine/crates/context/src/staleness_deep.rs", "line": 428, "anchor": "ask which was intended: uie hooks on to enable, or uie hooks off to uninstall the manifest entry as well."}
+{"id": "IMP-engine:context-096", "file": "engine/crates/context/src/staleness_deep.rs", "line": 456, "anchor": "safe to delete once no live session is running"}
+{"id": "IMP-engine:context-097", "file": "engine/crates/context/src/staleness_deep.rs", "line": 495, "anchor": "delete those files to reclaim the space"}
+{"id": "IMP-engine:context-098", "file": "engine/crates/context/src/staleness_deep.rs", "line": 495, "anchor": "doctor never deletes files."}
+{"id": "IMP-engine:context-100", "file": "engine/crates/context/src/staleness_deep.rs", "line": 590, "anchor": "ask the user whether the inherited record describes each app."}
+{"id": "IMP-engine:context-083", "file": "engine/crates/context/src/staleness_notice.rs", "line": 160, "anchor": "end your final reply to the user with this exact sentence as its last line"}
+{"id": "IMP-engine:context-084", "file": "engine/crates/context/src/staleness_notice.rs", "line": 160, "anchor": "say it once, do not list the findings, do not run doctor or any repair unless the user asks, and do not raise this again."}
+{"id": "IMP-engine:context-085", "file": "engine/crates/context/src/staleness_notice.rs", "line": 165, "anchor": "do not stop, reorder, or expand the requested task for these findings."}
+{"id": "IMP-engine:context-086", "file": "engine/crates/context/src/staleness_notice.rs", "line": 166, "anchor": "apply auto migrations on the next write without mentioning them"}
+{"id": "IMP-engine:detect-003", "file": "engine/crates/detect/src/cli.rs", "line": 1380, "anchor": "scan the running dev server (uie detect http://localhost:port) or a static site's built .html"}
+{"id": "IMP-engine:detect-004", "file": "engine/crates/detect/src/unused_ignores.rs", "line": 47, "anchor": "delete it, or the next real {rule} finding {scope} is swallowed."}
+{"id": "IMP-engine:detect-006", "file": "engine/crates/detect/src/wiring.rs", "line": 515, "anchor": "new items are not failures. justify each one in the handoff"}
+{"id": "IMP-registry-001", "file": "engine/crates/foundation/src/registry.rs", "line": 40, "anchor": "a bar down one side of a rounded box. use a full border, a background tint, or a leading icon or label instead."}
+{"id": "IMP-registry-002", "file": "engine/crates/foundation/src/registry.rs", "line": 50, "anchor": "thick accent border on a rounded card \u2014 the border clashes with the rounded corners. remove the border or the border-radius."}
+{"id": "IMP-registry-003", "file": "engine/crates/foundation/src/registry.rs", "line": 60, "anchor": "inter, roboto, fraunces, geist, plus jakarta sans, and space grotesk are used on so many sites they no longer feel distinctive."}
+{"id": "IMP-registry-004", "file": "engine/crates/foundation/src/registry.rs", "line": 70, "anchor": "dominant heading and body roles are separated by less than 1.25\u00d7 at every step, leaving the size hierarchy flat. add at least one stronger size step."}
+{"id": "IMP-registry-005", "file": "engine/crates/foundation/src/registry.rs", "line": 80, "anchor": "gradient text is decorative rather than meaningful \u2014 a common ai tell, especially on headings and metrics. use solid colors for text."}
+{"id": "IMP-registry-006", "file": "engine/crates/foundation/src/registry.rs", "line": 90, "anchor": "purple/violet gradients and cyan-on-dark are the most recognizable tells of ai-generated uis."}
+{"id": "IMP-registry-007", "file": "engine/crates/foundation/src/registry.rs", "line": 100, "anchor": "a warm cream or beige page background has become the default \\\"tasteful\\\" ai surface, reached for by reflex."}
+{"id": "IMP-registry-008", "file": "engine/crates/foundation/src/registry.rs", "line": 110, "anchor": "cards inside cards create visual noise and excessive depth. flatten the hierarchy \u2014 use spacing, typography, and dividers instead of nesting containers."}
+{"id": "IMP-registry-013", "file": "engine/crates/foundation/src/registry.rs", "line": 160, "anchor": "a large inline svg that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, not illustration."}
+{"id": "IMP-registry-014", "file": "engine/crates/foundation/src/registry.rs", "line": 170, "anchor": "a clip-path polygon with many arbitrary vertices, or a curved clip-path path(), is css approximating a torn edge, blob, or silhouette."}
+{"id": "IMP-registry-015", "file": "engine/crates/foundation/src/registry.rs", "line": 180, "anchor": "a background image under a near-opaque gradient wash, or a raster on an element at near-zero opacity, never reaches the screen:"}
+{"id": "IMP-registry-017", "file": "engine/crates/foundation/src/registry.rs", "line": 200, "anchor": "a zero-offset chromatic halo (box- or text-shadow) on any background, or any colored blurred shadow on a dark background"}
+{"id": "IMP-registry-018", "file": "engine/crates/foundation/src/registry.rs", "line": 210, "anchor": "used as a decorative background glow on a dark page."}
+{"id": "IMP-registry-019", "file": "engine/crates/foundation/src/registry.rs", "line": 220, "anchor": "an accent-colored radial gradient fading to transparent, dropped behind a hero or section as a \\\"spotlight\\\" and bright enough against that surface to read as a cloud floating over the"}
+{"id": "IMP-registry-021", "file": "engine/crates/foundation/src/registry.rs", "line": 240, "anchor": "a small rounded-square icon container above a heading is the universal ai feature-card template"}
+{"id": "IMP-registry-022", "file": "engine/crates/foundation/src/registry.rs", "line": 250, "anchor": "oversized italic serif (fraunces, recoleta, playfair, newsreader-italic) as the primary hero headline reads as taste in isolation but has become the universal ai-startup landing page hero."}
+{"id": "IMP-registry-023", "file": "engine/crates/foundation/src/registry.rs", "line": 260, "anchor": "a tiny uppercase letter-spaced label sitting immediately above an oversized hero headline"}
+{"id": "IMP-registry-024", "file": "engine/crates/foundation/src/registry.rs", "line": 270, "anchor": "a tiny tracked uppercase or small-caps label sitting as its own block directly above a heading is banned outright, repeated or not."}
+{"id": "IMP-registry-026", "file": "engine/crates/foundation/src/registry.rs", "line": 290, "anchor": "humans use em-dashes legitimately, so this fires only on saturation"}
+{"id": "IMP-registry-027", "file": "engine/crates/foundation/src/registry.rs", "line": 300, "anchor": "generic saas phrases (streamline / empower / supercharge / world-class / enterprise-grade / next-generation / cutting-edge / etc) are instant ai tells."}
+{"id": "IMP-registry-028", "file": "engine/crates/foundation/src/registry.rs", "line": 310, "anchor": "three or more sections landing on a short rebuttal sentence (\\\"x."}
+{"id": "IMP-registry-029", "file": "engine/crates/foundation/src/registry.rs", "line": 320, "anchor": "a full-sentence headline set at display size ends up dominating the viewport, leaving no room for anything else above the fold."}
+{"id": "IMP-registry-031", "file": "engine/crates/foundation/src/registry.rs", "line": 340, "anchor": "<img> tags with empty src, missing src, or placeholder values ship as broken-image boxes. use real images, generated assets, or remove the tag."}
+{"id": "IMP-registry-032", "file": "engine/crates/foundation/src/registry.rs", "line": 350, "anchor": "a script threw an uncaught exception or failed to parse while the page loaded."}
+{"id": "IMP-registry-034", "file": "engine/crates/foundation/src/registry.rs", "line": 370, "anchor": "cards inside a horizontal scroller or tab panel sit flush against the container edge at rest while keeping a gutter on the other side, so their edges and rounded corners"}
+{"id": "IMP-registry-035", "file": "engine/crates/foundation/src/registry.rs", "line": 380, "anchor": "text is painted under an opaque element or a second text run, so part of it cannot be read."}
+{"id": "IMP-registry-036", "file": "engine/crates/foundation/src/registry.rs", "line": 390, "anchor": "a multi-column opening section lets one column run far past the fold while its sibling fits in a single viewport, so the short column floats in dead space and the"}
+{"id": "IMP-registry-037", "file": "engine/crates/foundation/src/registry.rs", "line": 400, "anchor": "hovering or focusing a control moves the things around it:"}
+{"id": "IMP-registry-038", "file": "engine/crates/foundation/src/registry.rs", "line": 410, "anchor": "gray text looks washed out on colored backgrounds. use a darker shade of the background color instead, or white/near-white for contrast."}
+{"id": "IMP-registry-040", "file": "engine/crates/foundation/src/registry.rs", "line": 430, "anchor": "text lines wider than ~80 characters are hard to read."}
+{"id": "IMP-registry-041", "file": "engine/crates/foundation/src/registry.rs", "line": 440, "anchor": "text is too close to the edge of its container."}
+{"id": "IMP-registry-042", "file": "engine/crates/foundation/src/registry.rs", "line": 450, "anchor": "body paragraphs render flush against the left or right viewport edge with no container providing horizontal padding:"}
+{"id": "IMP-registry-043", "file": "engine/crates/foundation/src/registry.rs", "line": 460, "anchor": "line height below 1.3x the font size makes multi-line text hard to read. use 1.5 to 1.7 for body text so lines have room to breathe."}
+{"id": "IMP-registry-046", "file": "engine/crates/foundation/src/registry.rs", "line": 490, "anchor": "in a column this narrow, justifying without hyphenation stretches the word spaces until vertical rivers of white run down the block."}
+{"id": "IMP-registry-049", "file": "engine/crates/foundation/src/registry.rs", "line": 520, "anchor": "body text below 12px is hard to read, especially on high-dpi screens. use at least 14px for body content, 16px is ideal."}
+{"id": "IMP-registry-050", "file": "engine/crates/foundation/src/registry.rs", "line": 530, "anchor": "interactive and content-bearing ui text (links, buttons, nav items, labels, table cells, meta rows, timecodes) below 11px is a legibility failure, not a style choice."}
+{"id": "IMP-registry-051", "file": "engine/crates/foundation/src/registry.rs", "line": 540, "anchor": "we recognize words by shape (ascenders and descenders), which all-caps removes."}
+{"id": "IMP-registry-052", "file": "engine/crates/foundation/src/registry.rs", "line": 550, "anchor": "letter spacing above 0.05em on body text disrupts natural character groupings and slows reading. reserve wide tracking for short uppercase labels only."}
+{"id": "IMP-registry-053", "file": "engine/crates/foundation/src/registry.rs", "line": 560, "anchor": "a clipping ancestor cuts it off, it runs into another box, or it reaches the viewport edge."}
+{"id": "IMP-registry-054", "file": "engine/crates/foundation/src/registry.rs", "line": 570, "anchor": "the same literal text rendered three or more times in structurally different spots inside a single card or panel is redundant messaging"}
+{"id": "IMP-registry-055", "file": "engine/crates/foundation/src/registry.rs", "line": 580, "anchor": "a clipping container (overflow hidden or clip) wrapping an absolutely-positioned child cuts off tooltips, menus, and popovers that need to escape."}
+{"id": "IMP-registry-060", "file": "engine/crates/foundation/src/registry.rs", "line": 630, "anchor": "every card of this row wears a hairline border paired with a wide, diffuse shadow, which is a recurring generated-ui signature."}
+{"id": "IMP-registry-061", "file": "engine/crates/foundation/src/registry.rs", "line": 640, "anchor": "repeating-gradient stripes used as surface decoration are a recurring generated-ui signature. reach for a deliberate texture or leave the surface plain."}
+{"id": "IMP-registry-062", "file": "engine/crates/foundation/src/registry.rs", "line": 650, "anchor": "a decorative grid or line-field background drawn with hairline linear-gradient layers tiled by a fixed pixel cell is a recurring generated-ui signature."}
+{"id": "IMP-registry-063", "file": "engine/crates/foundation/src/registry.rs", "line": 660, "anchor": "dismissing something as \\\"theater\\\" is a recurring generated-copy tic. say plainly what the thing does or does not do."}
+{"id": "IMP-engine:hook-015", "file": "engine/crates/hook/src/admin.rs", "line": 1125, "anchor": "wildcard value ignores must be scoped with --file <glob>"}
+{"id": "IMP-engine:hook-009", "file": "engine/crates/hook/src/before_edit.rs", "line": 902, "anchor": "reconsider the issue immediately after the tool runs."}
+{"id": "IMP-engine:hook-010", "file": "engine/crates/hook/src/build_completion.rs", "line": 69, "anchor": "run {} build-phase finish --disposition ship again before you stop"}
+{"id": "IMP-engine:hook-011", "file": "engine/crates/hook/src/build_completion.rs", "line": 69, "anchor": "if it refuses, follow what it prints. if work is blocked, report what remains unresolved."}
+{"id": "IMP-engine:hook-012", "file": "engine/crates/hook/src/build_completion.rs", "line": 71, "anchor": "complete the remaining checks and record the actual finish disposition."}
+{"id": "IMP-engine:hook-013", "file": "engine/crates/hook/src/build_completion.rs", "line": 89, "anchor": "once the fixes are in, run {} build-phase finish --disposition ship again"}
+{"id": "IMP-engine:hook-002", "file": "engine/crates/hook/src/hook_lib.rs", "line": 1061, "anchor": "run {} audit to revisit."}
+{"id": "IMP-engine:hook-005", "file": "engine/crates/hook/src/hook_lib.rs", "line": 1536, "anchor": "ask before ignore-file/ignore-rule"}
+{"id": "IMP-engine:hook-006", "file": "engine/crates/hook/src/hook_lib.rs", "line": 1536, "anchor": "unsure: leave as is and note why."}
+{"id": "IMP-engine:hook-007", "file": "engine/crates/hook/src/hook_lib.rs", "line": 1900, "anchor": "handle them before finalizing"}
+{"id": "IMP-engine:skills-009", "file": "engine/crates/skills/src/bundle.rs", "line": 646, "anchor": "run uie update --user to refresh them, or remove them so the project agents apply."}
+{"id": "IMP-engine:skills-001", "file": "engine/crates/skills/src/commands.rs", "line": 95, "anchor": "type /ui:design-system init, then ask it to /ui:design critique a page"}
+{"id": "IMP-engine:skills-002", "file": "engine/crates/skills/src/commands.rs", "line": 276, "anchor": "run uie install -y, or name them with --providers=claude,codex."}
+{"id": "IMP-engine:skills-005", "file": "engine/crates/skills/src/commands.rs", "line": 533, "anchor": "run {command} doctor in your coding agent"}
+{"id": "IMP-engine:skills-006", "file": "engine/crates/skills/src/commands.rs", "line": 616, "anchor": "update with git submodule update --remote from your project root, then rerun this command if new skills are added."}
+{"id": "IMP-engine:skills-007", "file": "engine/crates/skills/src/commands.rs", "line": 913, "anchor": "update it with: uie update --user --providers={} --yes"}
+{"id": "IMP-engine:skills-008", "file": "engine/crates/skills/src/commands.rs", "line": 1146, "anchor": "cannot prompt for confirmation because stdin is not a tty."}
 {"id": "IMP-agent:asset-producer-001", "file": "plugin/agents/asset-producer.md", "line": 3, "anchor": "produces clean reusable raster assets"}
 {"id": "IMP-agent:asset-producer-018", "file": "plugin/agents/asset-producer.md", "line": 12, "anchor": "work only from the approved mock, assigned crops, contact sheets, and constraints the parent gives you."}
 {"id": "IMP-agent:asset-producer-002", "file": "plugin/agents/asset-producer.md", "line": 16, "anchor": "do not redesign. preserve the reference's visual role, silhouette, palette, lighting, material, texture, camera angle, and composition"}
@@ -107,6 +419,9 @@
 {"id": "IMP-agent:finish-reviewer-070", "file": "plugin/agents/finish-reviewer.md", "line": 45, "anchor": "return exactly two sections: verdict (the scored list) and remaining"}
 {"id": "IMP-agent:finish-reviewer-071", "file": "plugin/agents/finish-reviewer.md", "line": 45, "anchor": "unresolved or partial material findings can never recompute to ship"}
 {"id": "IMP-agent:finish-reviewer-072", "file": "plugin/agents/finish-reviewer.md", "line": 45, "anchor": "a return following your rebuild directive is a new full review"}
+{"id": "IMP-hooksjson-001", "file": "plugin/hooks/hooks.json", "line": 11, "anchor": "\"statusmessage\": \"preparing build session\""}
+{"id": "IMP-hooksjson-002", "file": "plugin/hooks/hooks.json", "line": 24, "anchor": "\"statusmessage\": \"checking ui changes\""}
+{"id": "IMP-hooksjson-003", "file": "plugin/hooks/hooks.json", "line": 36, "anchor": "\"statusmessage\": \"design deep pass\""}
 {"id": "IMP-skill-002", "file": "plugin/skills/design/SKILL.md", "line": 10, "anchor": "finish the job. no hedging, no shortcuts: the deliverable is complete, except assets the user must provide."}
 {"id": "IMP-skill-003", "file": "plugin/skills/design/SKILL.md", "line": 11, "anchor": "scale ambition to the surface's mode (see modes)."}
 {"id": "IMP-skill-004", "file": "plugin/skills/design/SKILL.md", "line": 11, "anchor": "persuade and experience get full commitment: bold, distinct work with a point of view."}

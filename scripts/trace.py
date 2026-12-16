@@ -31,7 +31,11 @@ RENAMES = [
     (r"(\{\{command_prefix\}\}|(?<![\w./-])/)impeccable (document|init|teach|extract)\b", r"/ui:design-system \2"),
     (r"(\{\{command_prefix\}\}|(?<![\w./-])/)impeccable (live|generate)\b", r"/ui:explore \2"),
     (r"(\{\{command_prefix\}\}|(?<![\w./-])/)impeccable\b(?![-_])", "/ui:design"),
+    (r"impeccable_manual_edit_applier", "ui:manual-edit-applier"),
     (r"impeccable[-_](finish|asset|documenter|manual|motion)", r"ui:\1"),
+    # the engine's own renames: live markers and attributes, the Windows launcher, the bare command name
+    (r"data-impeccable-", "data-uie-"), (r"impeccable-(variants|carbonize|param-values)", r"uie-\1"),
+    (r"impeccable\.cmd", "uie.cmd"), (r"(?<![\w/.-])impeccable (?=craft\b)", "/ui:design "),
     (r"\.impeccable/", ".design/"), (r"impeccable_", "uie_"), (r"(?<![\w/.-])impeccable (?=[a-z])", "uie "),
     (r"\.\./review-animations/standards\.md", "[standards](review/standards.md)"),
     (r"\[plan-template\.md\]\(plan-template\.md\)", "[plan template](improve/plan-template.md)"),
@@ -113,8 +117,13 @@ def find_anchor(files, text, near=None):
     return None
 
 
+def untruncated(quote):
+    """The quote without the ellipsis the inventory appends when it cuts a long quote short."""
+    return re.sub(r"\s*(\.\.\.|…)$", "", quote)
+
+
 def segments(quote):
-    parts = re.split(r"(?<=[.;:!?])\s+|\s+[-—]\s+", quote)
+    parts = re.split(r"(?<=[.;:!?])\s+|\s+[-—]\s+", untruncated(quote))
     return sorted((p.strip() for p in parts if len(check.normalize(p)) >= SEGMENT_MIN), key=len, reverse=True)
 
 
@@ -164,14 +173,14 @@ def update(skill):
         if r.engine_carried:
             if not has_engine:
                 continue
-            found = next((hit for pool in engine_pools(r) if (hit := find_anchor(pool, r.quote))), None)
+            found = next((hit for pool in engine_pools(r) if (hit := find_anchor(pool, untruncated(r.quote)))), None)
             if not found:
                 found = next(((seg, hit) for pool in engine_pools(r) for seg in segments(r.quote)
                               if (hit := find(pool, seg))), None)
                 partial += bool(found)
         else:
             pool = docs if r.path.endswith(".md") else files
-            found = find_anchor(pool, r.quote)
+            found = find_anchor(pool, untruncated(r.quote))
             if not found:
                 found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(pool, seg))), None)
                 partial += bool(found)

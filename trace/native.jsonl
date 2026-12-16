@@ -1,3 +1,9 @@
+{"id": "IMP-engine:context-035", "file": "engine/crates/context/src/context_cli.rs", "line": 992, "anchor": "the native platform reference is not loaded and commands take their web path, the detector included"}
+{"id": "IMP-engine:context-036", "file": "engine/crates/context/src/context_cli.rs", "line": 994, "anchor": "if that's wrong, write ## platform in product.md."}
+{"id": "IMP-engine:context-048", "file": "engine/crates/context/src/context_cli.rs", "line": 1128, "anchor": "name the design language the app renders, not the toolchain"}
+{"id": "IMP-engine:context-070", "file": "engine/crates/context/src/staleness.rs", "line": 347, "anchor": "ask the user which design language the app renders (web, ios, android, or adaptive) and write that value."}
+{"id": "IMP-engine:context-071", "file": "engine/crates/context/src/staleness.rs", "line": 350, "anchor": "if it should, write the value and load the matching native reference before designing."}
+{"id": "IMP-engine:context-099", "file": "engine/crates/context/src/staleness_deep.rs", "line": 568, "anchor": "give {} its own product.md with the right ## platform."}
 {"id": "IMP-agent:finish-reviewer-013", "file": "plugin/agents/finish-reviewer.md", "line": 21, "anchor": "read the platform reference alongside the craft floor, judge every check in the platform's own conventions"}
 {"id": "IMP-agent:finish-reviewer-014", "file": "plugin/agents/finish-reviewer.md", "line": 21, "anchor": "know your floor check is the build's only slop gate"}
 {"id": "IMP-skill-048", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "on ios, android, or adaptive, use the native link"}

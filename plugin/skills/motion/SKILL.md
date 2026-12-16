@@ -39,7 +39,7 @@ Spring tuning, frame-level smoothness and the remaining shared rules are in [pri
 
 These hold in every command (ADR-0008, ADR-0009). Every curve, duration and spring config comes from the codebase's tokens or from here; never approximate.
 
-- **Should it animate at all?** Decide whether to animate by asking how often users will see it: 100+/day (keyboard shortcuts, command palette) never; tens/day near-imperceptible or nothing; occasional (modals, drawers, toasts) standard; rare or first-time is where delight lives. Use motion only for state change, feedback, loading and reveal, and never move data the user is reading for style: do not apply decorative spring mouse-tracking to functional data like a banking graph.
+- **Should it animate at all?** Decide whether to animate by asking how often users will see it: 100+/day (keyboard shortcuts, command palette) never, even when asked: a disqualifier, not a judgment call, so leave it instant and say why; tens/day near-imperceptible or nothing; occasional (modals, drawers, toasts) standard; rare or first-time is where delight lives. Use motion only for state change, feedback, loading and reveal, and never move data the user is reading for style: do not apply decorative spring mouse-tracking to functional data like a banking graph.
 - **Easing.** Use custom easing curves instead of built-in CSS easings. Entering or exiting: ease-out; moving on screen: ease-in-out; hover and color: ease; constant motion: linear. Never ease-in on UI: ease-out at 200ms feels faster than ease-in at 200ms because the movement is immediate.
 
 ```css

@@ -27,11 +27,15 @@ _Avoid_: Provider, client, host
 ## Plugin shape
 
 **Skill**:
-One of the six model-invocable entry points: design, motion, design-system, explore, native, swift. Each is chosen by its description and owns a set of concerns.
+One of the six model-invocable entry points: interface, motion, design-system, explore, native, swift. Each is chosen by its description and owns a set of concerns.
 _Avoid_: Pack, module, plugin (for one skill)
 
+**Router**:
+`/ui:design`, the one entry point the user types. It takes any skill's command or a plain request and loads the skills that do the work. It owns no concern, and the model never loads it on its own.
+_Avoid_: Hub, dispatcher, the design skill (that skill is now `interface`)
+
 **Command**:
-A named procedure inside a skill, loaded on demand, e.g. `design polish` or `motion review`.
+A named procedure inside a skill, loaded on demand, e.g. `interface polish` or `motion review`.
 _Avoid_: Subskill, mode, verb (verbs belong to the engine)
 
 **Owner**:

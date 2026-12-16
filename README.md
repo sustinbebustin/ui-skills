@@ -6,7 +6,7 @@ The `ui` Claude Code plugin: one set of UI skills consolidated from pbakaus/impe
 
 | Path | What |
 |---|---|
-| `plugin/` | The plugin (`.claude-plugin/plugin.json` name `ui`): skills `design`, `design-system`, `explore`, `motion`, `native`, `swift` (invoked as `/ui:<skill>`); `agents/`; `hooks/hooks.json`; the `bin/uie` launcher; notices and licenses |
+| `plugin/` | The plugin (`.claude-plugin/plugin.json` name `ui`): the router `design` (`/ui:design <command or request>`, the usual entry point) and the skills `interface`, `design-system`, `explore`, `motion`, `native`, `swift` (also invocable directly as `/ui:<skill>`); `agents/`; `hooks/hooks.json`; the `bin/uie` launcher; notices and licenses |
 | `engine/` | The design engine `uie` (detector, context, comps, live mode, hooks): impeccable's Rust workspace forked at `c28cabf`, hosted service stripped (ADR-0002, ADR-0006) |
 | `.claude-plugin/marketplace.json` | Marketplace entry pointing at `plugin/` |
 | `evals/` | `triggers.json`, behavior cases in `cases/<skill>--<case>/`, and `distractors.json` (neighbour skills loaded beside the plugin) |

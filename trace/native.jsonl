@@ -1,0 +1,275 @@
+{"id": "IMP-agent:finish-reviewer-013", "file": "plugin/agents/finish-reviewer.md", "line": 21, "anchor": "read the platform reference alongside the craft floor, judge every check in the platform's own conventions"}
+{"id": "IMP-agent:finish-reviewer-014", "file": "plugin/agents/finish-reviewer.md", "line": 21, "anchor": "know your floor check is the build's only slop gate"}
+{"id": "IMP-skill-048", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "on ios, android, or adaptive, use the native link"}
+{"id": "IMP-adapt-003", "file": "plugin/skills/design/reference/adapt.md", "line": 6, "anchor": "native platforms (ios / android / adaptive) route to the native skill's adapt instead"}
+{"id": "IMP-layout-004", "file": "plugin/skills/design/reference/layout.md", "line": 10, "anchor": "follow the native skill's ios reference or the native skill's android reference for navigation, insets, adaptation, and touch targets"}
+{"id": "IMP-mode-read-015", "file": "plugin/skills/design/reference/mode-read.md", "line": 16, "anchor": "in a native app, the platform's body text style and its readable width"}
+{"id": "IMP-new-work-117", "file": "plugin/skills/design/reference/new-work.md", "line": 128, "anchor": "capture shipped device classes per os"}
+{"id": "IMP-typeset-005", "file": "plugin/skills/design/reference/typeset.md", "line": 10, "anchor": "follow the native skill's ios reference or the native skill's android reference, including platform scaling"}
+{"id": "IMP-routing-018", "file": "plugin/skills/native/SKILL.md", "line": 12, "anchor": "live, generate, and the bundled uie detect are web-only."}
+{"id": "IMP-routing-019", "file": "plugin/skills/native/SKILL.md", "line": 12, "anchor": "if setup.platform is ios, android, or adaptive, don't lead with any of them"}
+{"id": "IMP-adapt.native-002", "file": "plugin/skills/native/reference/adapt.md", "line": 6, "anchor": "read the target platform's reference before planning if setup hasn't already."}
+{"id": "IMP-adapt.native-003", "file": "plugin/skills/native/reference/adapt.md", "line": 6, "anchor": "the job is rethinking the experience for the new context"}
+{"id": "IMP-adapt.native-005", "file": "plugin/skills/native/reference/adapt.md", "line": 11, "anchor": "which device class (phone, tablet, foldable), orientation, platform, and usage posture"}
+{"id": "IMP-adapt.native-006", "file": "plugin/skills/native/reference/adapt.md", "line": 12, "anchor": "navigation that doesn't fit the target, layouts that stretch instead of restructure"}
+{"id": "IMP-adapt.native-008", "file": "plugin/skills/native/reference/adapt.md", "line": 18, "anchor": "use size classes (ios) / window size classes (android) to switch structure."}
+{"id": "IMP-adapt.native-009", "file": "plugin/skills/native/reference/adapt.md", "line": 19, "anchor": "tab bar stays or becomes a sidebar on ipad; android navigation bar becomes a rail or drawer on expanded width."}
+{"id": "IMP-adapt.native-010", "file": "plugin/skills/native/reference/adapt.md", "line": 20, "anchor": "split view / master-detail (list + detail side by side), multi-column grids, popovers where phones used sheets."}
+{"id": "IMP-adapt.native-011", "file": "plugin/skills/native/reference/adapt.md", "line": 21, "anchor": "multitasking is a size, not an edge case"}
+{"id": "IMP-adapt.native-012", "file": "plugin/skills/native/reference/adapt.md", "line": 25, "anchor": "landscape restructures (side-by-side panes, repositioned controls); never clip or letterbox."}
+{"id": "IMP-adapt.native-013", "file": "plugin/skills/native/reference/adapt.md", "line": 25, "anchor": "lock orientation only when the task truly demands it."}
+{"id": "IMP-adapt.native-014", "file": "plugin/skills/native/reference/adapt.md", "line": 26, "anchor": "react to posture and hinge via window size classes; test folded, unfolded, and tabletop."}
+{"id": "IMP-adapt.native-015", "file": "plugin/skills/native/reference/adapt.md", "line": 30, "anchor": "translate idioms; never transplant them:"}
+{"id": "IMP-adapt.native-016", "file": "plugin/skills/native/reference/adapt.md", "line": 34, "anchor": "| tab bar | navigation bar / rail / drawer |"}
+{"id": "IMP-adapt.native-017", "file": "plugin/skills/native/reference/adapt.md", "line": 35, "anchor": "| edge-swipe back, back chevron | predictive back gesture / button |"}
+{"id": "IMP-adapt.native-018", "file": "plugin/skills/native/reference/adapt.md", "line": 36, "anchor": "| switch, segmented control, system pickers | material switch, chips, material pickers |"}
+{"id": "IMP-adapt.native-019", "file": "plugin/skills/native/reference/adapt.md", "line": 37, "anchor": "| action sheet | bottom sheet / material dialog |"}
+{"id": "IMP-adapt.native-020", "file": "plugin/skills/native/reference/adapt.md", "line": 38, "anchor": "| sf symbols, sf pro, dynamic type | material symbols, roboto, sp scaling |"}
+{"id": "IMP-adapt.native-021", "file": "plugin/skills/native/reference/adapt.md", "line": 39, "anchor": "| semantic system colors, materials | material color roles, tonal elevation |"}
+{"id": "IMP-adapt.native-022", "file": "plugin/skills/native/reference/adapt.md", "line": 40, "anchor": "| system push/sheet transitions | container transform, shared-axis, fade-through |"}
+{"id": "IMP-adapt.native-023", "file": "plugin/skills/native/reference/adapt.md", "line": 42, "anchor": "rebuild navigation and controls in the target's vocabulary"}
+{"id": "IMP-adapt.native-024", "file": "plugin/skills/native/reference/adapt.md", "line": 46, "anchor": "reconform, don't reflow."}
+{"id": "IMP-adapt.native-025", "file": "plugin/skills/native/reference/adapt.md", "line": 46, "anchor": "the slop test there is the acceptance bar."}
+{"id": "IMP-adapt.native-026", "file": "plugin/skills/native/reference/adapt.md", "line": 50, "anchor": "drive structure from size classes / window size classes, never from device-model checks."}
+{"id": "IMP-adapt.native-027", "file": "plugin/skills/native/reference/adapt.md", "line": 51, "anchor": "respect safe areas and window insets in every new configuration"}
+{"id": "IMP-adapt.native-028", "file": "plugin/skills/native/reference/adapt.md", "line": 52, "anchor": "test on simulators for breadth, then real hardware for truth"}
+{"id": "IMP-adapt.native-033", "file": "plugin/skills/native/reference/adapt.md", "line": 60, "anchor": "lock orientation to dodge a layout bug"}
+{"id": "IMP-adapt.native-034", "file": "plugin/skills/native/reference/adapt.md", "line": 61, "anchor": "trust simulators alone (posture, gestures, and performance need hardware)"}
+{"id": "IMP-android-001", "file": "plugin/skills/native/reference/android.md", "line": 6, "anchor": "material design 3 governs structure, navigation, and interaction in every mode"}
+{"id": "IMP-android-002", "file": "plugin/skills/native/reference/android.md", "line": 6, "anchor": "brand expresses through material's theming (color roles, type scale, shape, motion)."}
+{"id": "IMP-android-003", "file": "plugin/skills/native/reference/android.md", "line": 6, "anchor": "still owes ios its os guarantees on that hardware: safe-area insets, reduce motion, edge-swipe back."}
+{"id": "IMP-android-004", "file": "plugin/skills/native/reference/android.md", "line": 10, "anchor": "material 3 is the rulebook; follow its components and theme the brand through it."}
+{"id": "IMP-android-005", "file": "plugin/skills/native/reference/android.md", "line": 10, "anchor": "an ios app wearing android's skin"}
+{"id": "IMP-android-006", "file": "plugin/skills/native/reference/android.md", "line": 14, "anchor": "navigation bar (bottom, 3\u20135 destinations) on compact width; navigation rail or drawer on expanded width."}
+{"id": "IMP-android-007", "file": "plugin/skills/native/reference/android.md", "line": 14, "anchor": "never ship a phone bottom-bar untouched on a tablet."}
+{"id": "IMP-android-008", "file": "plugin/skills/native/reference/android.md", "line": 15, "anchor": "honor the predictive back gesture and back button; never trap the user or hijack the gesture."}
+{"id": "IMP-android-009", "file": "plugin/skills/native/reference/android.md", "line": 16, "anchor": "apply the status bar, navigation bar, display cutout, and ime insets"}
+{"id": "IMP-android-010", "file": "plugin/skills/native/reference/android.md", "line": 17, "anchor": "top app bar for screen context; pair with a fab when the screen has a single primary action."}
+{"id": "IMP-android-011", "file": "plugin/skills/native/reference/android.md", "line": 21, "anchor": "48\u00d748 dp minimum for every touch target, with at least 8 dp between them."}
+{"id": "IMP-android-012", "file": "plugin/skills/native/reference/android.md", "line": 25, "anchor": "display, headline, title, body, label roles (large/medium/small each)."}
+{"id": "IMP-android-013", "file": "plugin/skills/native/reference/android.md", "line": 25, "anchor": "never hand-pick sizes per screen."}
+{"id": "IMP-android-014", "file": "plugin/skills/native/reference/android.md", "line": 26, "anchor": "theme a brand face in through the type scale, keeping body, labels, and controls legible and consistent."}
+{"id": "IMP-android-015", "file": "plugin/skills/native/reference/android.md", "line": 27, "anchor": "sp units, never fixed px, so type follows the system font-size setting."}
+{"id": "IMP-android-016", "file": "plugin/skills/native/reference/android.md", "line": 31, "anchor": "material color roles (primary, on-primary, surface, surface-variant, secondary-container, outline, error)."}
+{"id": "IMP-android-018", "file": "plugin/skills/native/reference/android.md", "line": 32, "anchor": "derive the scheme from the user's wallpaper on android 12+, with a static fallback."}
+{"id": "IMP-android-020", "file": "plugin/skills/native/reference/android.md", "line": 34, "anchor": "convey elevation through the standard surface tonal levels (plus shadow where appropriate); no arbitrary drop shadows."}
+{"id": "IMP-android-021", "file": "plugin/skills/native/reference/android.md", "line": 38, "anchor": "never port ios controls or invent equivalents."}
+{"id": "IMP-android-022", "file": "plugin/skills/native/reference/android.md", "line": 39, "anchor": "one fab, one primary action. never stack fabs or spend one on a secondary task."}
+{"id": "IMP-android-023", "file": "plugin/skills/native/reference/android.md", "line": 40, "anchor": "snackbars for transient feedback (actionable when useful, never a toast for that)"}
+{"id": "IMP-android-024", "file": "plugin/skills/native/reference/android.md", "line": 40, "anchor": "dialogs only for decisions that must interrupt."}
+{"id": "IMP-android-025", "file": "plugin/skills/native/reference/android.md", "line": 41, "anchor": "container transform, shared-axis, fade-through, with standard easing and durations"}
+{"id": "IMP-android-026", "file": "plugin/skills/native/reference/android.md", "line": 41, "anchor": "honor the system remove animations setting with a crossfade or instant cut."}
+{"id": "IMP-android-027", "file": "plugin/skills/native/reference/android.md", "line": 45, "anchor": "screenshots come from the emulator or a connected device, never a browser."}
+{"id": "IMP-android-028", "file": "plugin/skills/native/reference/android.md", "line": 45, "anchor": "adb exec-out screencap -p > <path>"}
+{"id": "IMP-android-029", "file": "plugin/skills/native/reference/android.md", "line": 45, "anchor": "capture every device class the app ships to, at least one phone and, when tablets are a target, one tablet"}
+{"id": "IMP-android-031", "file": "plugin/skills/native/reference/android.md", "line": 46, "anchor": "adb shell cmd uimode night yes flips the theme"}
+{"id": "IMP-android-032", "file": "plugin/skills/native/reference/android.md", "line": 46, "anchor": "adb shell settings put system font_scale 1.3"}
+{"id": "IMP-android-033", "file": "plugin/skills/native/reference/android.md", "line": 47, "anchor": "emulators give breadth; gestures, refresh rates, and performance need hardware."}
+{"id": "EMIL-animate-expo-004", "file": "plugin/skills/native/reference/animate.md", "line": 10, "anchor": "the whole craft is keeping motion on the ui runtime."}
+{"id": "EMIL-animate-expo-005", "file": "plugin/skills/native/reference/animate.md", "line": 11, "anchor": "interruptibility and velocity handoff aren't polish"}
+{"id": "EMIL-animate-expo-006", "file": "plugin/skills/native/reference/animate.md", "line": 15, "anchor": "make the call, state the reasoning in one line, write the code."}
+{"id": "EMIL-animate-expo-007", "file": "plugin/skills/native/reference/animate.md", "line": 15, "anchor": "never present motion options as a menu."}
+{"id": "EMIL-animate-expo-009", "file": "plugin/skills/native/reference/animate.md", "line": 20, "anchor": "a setstate per frame, a panresponder, an animated height"}
+{"id": "EMIL-animate-expo-105", "file": "plugin/skills/native/reference/animate.md", "line": 20, "anchor": "panresponder"}
+{"id": "EMIL-animate-expo-010", "file": "plugin/skills/native/reference/animate.md", "line": 24, "anchor": "run the sequence in order."}
+{"id": "EMIL-animate-expo-011", "file": "plugin/skills/native/reference/animate.md", "line": 25, "anchor": "reanimated, not core animated."}
+{"id": "EMIL-animate-expo-012", "file": "plugin/skills/native/reference/animate.md", "line": 26, "anchor": "no approximated values."}
+{"id": "EMIL-animate-expo-014", "file": "plugin/skills/native/reference/animate.md", "line": 28, "anchor": "feel is judged on a release build on the slowest device you support."}
+{"id": "EMIL-animate-expo-023", "file": "plugin/skills/native/reference/animate.md", "line": 53, "anchor": "walk down; stop at the first that fits."}
+{"id": "EMIL-animate-expo-024", "file": "plugin/skills/native/reference/animate.md", "line": 57, "anchor": "reanimated css transition"}
+{"id": "EMIL-animate-expo-025", "file": "plugin/skills/native/reference/animate.md", "line": 58, "anchor": "reanimated css animation"}
+{"id": "EMIL-animate-expo-027", "file": "plugin/skills/native/reference/animate.md", "line": 60, "anchor": "usesharedvalue + gesture + useanimatedstyle"}
+{"id": "EMIL-animate-expo-028", "file": "plugin/skills/native/reference/animate.md", "line": 61, "anchor": "never hand-roll this"}
+{"id": "EMIL-animate-expo-030", "file": "plugin/skills/native/reference/animate.md", "line": 63, "anchor": "nativetabs (from expo-router/unstable-native-tabs)"}
+{"id": "EMIL-animate-expo-031", "file": "plugin/skills/native/reference/animate.md", "line": 64, "anchor": "link.menu / link.preview (expo router, ios-only)"}
+{"id": "EMIL-animate-expo-032", "file": "plugin/skills/native/reference/animate.md", "line": 65, "anchor": "headerlargetitleenabled on the native stack"}
+{"id": "EMIL-animate-expo-033", "file": "plugin/skills/native/reference/animate.md", "line": 66, "anchor": "refreshcontrol"}
+{"id": "EMIL-animate-expo-035", "file": "plugin/skills/native/reference/animate.md", "line": 68, "anchor": "lottie"}
+{"id": "EMIL-animate-expo-036", "file": "plugin/skills/native/reference/animate.md", "line": 69, "anchor": "@shopify/react-native-skia"}
+{"id": "EMIL-animate-expo-037", "file": "plugin/skills/native/reference/animate.md", "line": 71, "anchor": "reach for a shared value only when the value is continuous or interruptible."}
+{"id": "EMIL-animate-expo-038", "file": "plugin/skills/native/reference/animate.md", "line": 73, "anchor": "install with npx expo install <package>"}
+{"id": "EMIL-animate-expo-039", "file": "plugin/skills/native/reference/animate.md", "line": 77, "anchor": "react-native-reanimated + react-native-worklets"}
+{"id": "EMIL-animate-expo-B002", "file": "plugin/skills/native/reference/animate.md", "line": 79, "anchor": "navigation, sheets, native tabs, menus | expo-router"}
+{"id": "EMIL-animate-expo-B003", "file": "plugin/skills/native/reference/animate.md", "line": 80, "anchor": "haptics | expo-haptics"}
+{"id": "EMIL-animate-expo-041", "file": "plugin/skills/native/reference/animate.md", "line": 81, "anchor": "needs keyboardprovider at the root"}
+{"id": "EMIL-animate-expo-045", "file": "plugin/skills/native/reference/animate.md", "line": 90, "anchor": "transform is an array and order matters"}
+{"id": "EMIL-animate-expo-046", "file": "plugin/skills/native/reference/animate.md", "line": 91, "anchor": "animating elevation re-renders the shadow every frame"}
+{"id": "EMIL-animate-expo-048", "file": "plugin/skills/native/reference/animate.md", "line": 93, "anchor": "percentages work in translate"}
+{"id": "EMIL-animate-expo-049", "file": "plugin/skills/native/reference/animate.md", "line": 97, "anchor": "if a finger is dragging, flinging, or releasing it, use a spring."}
+{"id": "EMIL-animate-expo-050", "file": "plugin/skills/native/reference/animate.md", "line": 97, "anchor": "press feedback is a discrete state change and uses timing."}
+{"id": "EMIL-animate-expo-051", "file": "plugin/skills/native/reference/animate.md", "line": 99, "anchor": "use this form, not mass/stiffness/damping"}
+{"id": "EMIL-animate-expo-052", "file": "plugin/skills/native/reference/animate.md", "line": 103, "anchor": "{ duration: 400, dampingratio: 1 }"}
+{"id": "EMIL-animate-expo-053", "file": "plugin/skills/native/reference/animate.md", "line": 104, "anchor": "{ duration: 400, dampingratio: 0.8, velocity }"}
+{"id": "EMIL-animate-expo-054", "file": "plugin/skills/native/reference/animate.md", "line": 105, "anchor": "{ duration: 300, dampingratio: 0.8, velocity }"}
+{"id": "EMIL-animate-expo-055", "file": "plugin/skills/native/reference/animate.md", "line": 106, "anchor": "add overshootclamping: true"}
+{"id": "EMIL-animate-expo-056", "file": "plugin/skills/native/reference/animate.md", "line": 108, "anchor": "bounce only when the gesture carried momentum."}
+{"id": "EMIL-animate-expo-062", "file": "plugin/skills/native/reference/animate.md", "line": 119, "anchor": "reanimated's built-ins are as weak as css's"}
+{"id": "EMIL-animate-expo-067", "file": "plugin/skills/native/reference/animate.md", "line": 134, "anchor": "150\u2013200ms"}
+{"id": "EMIL-animate-expo-068", "file": "plugin/skills/native/reference/animate.md", "line": 135, "anchor": "spring, ~300ms perceived"}
+{"id": "EMIL-animate-expo-069", "file": "plugin/skills/native/reference/animate.md", "line": 136, "anchor": "the platform default \u2014 don't override it"}
+{"id": "EMIL-animate-expo-070", "file": "plugin/skills/native/reference/animate.md", "line": 138, "anchor": "mobile ui animations stay under 300ms, same as web."}
+{"id": "EMIL-animate-expo-071", "file": "plugin/skills/native/reference/animate.md", "line": 138, "anchor": "match the platform for navigation, beat it everywhere else"}
+{"id": "EMIL-animate-expo-074", "file": "plugin/skills/native/reference/animate.md", "line": 145, "anchor": "scheduleonrn(fn, ...args) from react-native-worklets"}
+{"id": "EMIL-animate-expo-075", "file": "plugin/skills/native/reference/animate.md", "line": 146, "anchor": "never read a shared value during render"}
+{"id": "EMIL-animate-expo-077", "file": "plugin/skills/native/reference/animate.md", "line": 147, "anchor": "use .get() / .set(), not .value."}
+{"id": "EMIL-animate-expo-078", "file": "plugin/skills/native/reference/animate.md", "line": 148, "anchor": "functions called from a worklet need 'worklet'"}
+{"id": "EMIL-animate-expo-079", "file": "plugin/skills/native/reference/animate.md", "line": 154, "anchor": "feedback on press-in, commit on press-out."}
+{"id": "EMIL-animate-expo-080", "file": "plugin/skills/native/reference/animate.md", "line": 155, "anchor": "scale: 0.97 in 100\u2013150ms on any pressable"}
+{"id": "EMIL-animate-expo-081", "file": "plugin/skills/native/reference/animate.md", "line": 156, "anchor": "44\u00d744pt minimum touch target (48dp android)."}
+{"id": "EMIL-animate-expo-083", "file": "plugin/skills/native/reference/animate.md", "line": 157, "anchor": "pressretentionoffset so a finger drifting a few pixels doesn't cancel a press"}
+{"id": "EMIL-animate-expo-084", "file": "plugin/skills/native/reference/animate.md", "line": 158, "anchor": "android ripple only in a material-styled app."}
+{"id": "EMIL-animate-expo-087", "file": "plugin/skills/native/reference/animate.md", "line": 167, "anchor": "haptics.impactasync(haptics.impactfeedbackstyle.light)"}
+{"id": "EMIL-animate-expo-088", "file": "plugin/skills/native/reference/animate.md", "line": 168, "anchor": "haptics.impactasync(haptics.impactfeedbackstyle.medium)"}
+{"id": "EMIL-animate-expo-089", "file": "plugin/skills/native/reference/animate.md", "line": 169, "anchor": "haptics.notificationasync(haptics.notificationfeedbacktype.success / error)"}
+{"id": "EMIL-animate-expo-092", "file": "plugin/skills/native/reference/animate.md", "line": 175, "anchor": "never the only feedback."}
+{"id": "EMIL-animate-expo-093", "file": "plugin/skills/native/reference/animate.md", "line": 177, "anchor": "from a worklet, haptics must be scheduled back to the rn runtime: scheduleonrn(haptics.selectionasync)."}
+{"id": "EMIL-animate-expo-094", "file": "plugin/skills/native/reference/animate.md", "line": 184, "anchor": "const reduced = usereducedmotion();"}
+{"id": "EMIL-animate-expo-095", "file": "plugin/skills/native/reference/animate.md", "line": 191, "anchor": "reduced motion means fewer and gentler, not zero"}
+{"id": "EMIL-animate-expo-097", "file": "plugin/skills/native/reference/animate.md", "line": 193, "anchor": "never animate to a hardcoded height"}
+{"id": "EMIL-animate-expo-099", "file": "plugin/skills/native/reference/animate.md", "line": 200, "anchor": "gesturehandlerrootview must wrap the app"}
+{"id": "EMIL-animate-expo-100", "file": "plugin/skills/native/reference/animate.md", "line": 201, "anchor": "reanimated 4 requires the new architecture."}
+{"id": "EMIL-animate-expo-101", "file": "plugin/skills/native/reference/animate.md", "line": 202, "anchor": "expo go is not a performance environment."}
+{"id": "EMIL-animate-expo-102", "file": "plugin/skills/native/reference/animate.md", "line": 206, "anchor": "third-party animations are capped at 60fps unless cadisableminimumframedurationonphone is set"}
+{"id": "EMIL-animate-expo-103", "file": "plugin/skills/native/reference/animate.md", "line": 212, "anchor": "the frame budget is 8ms, not 16"}
+{"id": "EMIL-animate-expo-B012", "file": "plugin/skills/native/reference/animate.md", "line": 227, "anchor": "core animated for anything a finger touches | reanimated"}
+{"id": "EMIL-animate-expo-106", "file": "plugin/skills/native/reference/animate.md", "line": 230, "anchor": "entering on a virtualized list row"}
+{"id": "EMIL-animate-expo-B021", "file": "plugin/skills/native/reference/animate.md", "line": 238, "anchor": "judging feel in expo go or the simulator | release build, slowest supported device"}
+{"id": "EMIL-animate-expo-112", "file": "plugin/skills/native/reference/animate.md", "line": 246, "anchor": "name what to try: flick it, interrupt it mid-flight, reverse it, run it on the slowest android you have."}
+{"id": "EMIL-animate-expo-114", "file": "plugin/skills/native/reference/animate.md", "line": 252, "anchor": "opinionated and brief."}
+{"id": "EMIL-animate-expo-040", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 10, "anchor": "react-native-gesture-handler"}
+{"id": "EMIL-animate-expo-116", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 13, "anchor": "expo install, not npm install"}
+{"id": "EMIL-animate-expo-059", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 36, "anchor": "linear"}
+{"id": "EMIL-animate-expo-063", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 42, "anchor": "easing.bezier(0.23, 1, 0.32, 1)"}
+{"id": "EMIL-animate-expo-064", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 43, "anchor": "easing.bezier(0.77, 0, 0.175, 1)"}
+{"id": "EMIL-animate-expo-065", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 44, "anchor": "easing.bezier(0.32, 0.72, 0, 1)"}
+{"id": "EMIL-animate-expo-120", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 51, "anchor": "gestures are wrapped in usememo."}
+{"id": "EMIL-animate-expo-121", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 53, "anchor": "if the project is already on v3, the builder is legacy"}
+{"id": "EMIL-animate-expo-122", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 68, "anchor": "momentum projection decides *where a flick was going*"}
+{"id": "EMIL-animate-expo-124", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 72, "anchor": "apple's exponential-decay form"}
+{"id": "EMIL-animate-expo-125", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 79, "anchor": "constant = 0.55"}
+{"id": "EMIL-animate-expo-066", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 89, "anchor": "100\u2013150ms"}
+{"id": "EMIL-animate-expo-126", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 89, "anchor": "120ms and a 3% scale"}
+{"id": "EMIL-animate-expo-127", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 115, "anchor": "transitiontimingfunction: 'cubic-bezier(0.23, 1, 0.32, 1)',"}
+{"id": "EMIL-animate-expo-129", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 121, "anchor": "setstate is fine here"}
+{"id": "EMIL-animate-expo-130", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 127, "anchor": "if the sheet is its own destination, use presentation: 'formsheet'"}
+{"id": "EMIL-animate-expo-131", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 134, "anchor": ".activeoffsety([-10, 10])"}
+{"id": "EMIL-animate-expo-132", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 142, "anchor": "translatey.set(next >= 0 ? next : rubberband(next, height));"}
+{"id": "EMIL-animate-expo-133", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 146, "anchor": "if (projected > height * 0.4)"}
+{"id": "EMIL-animate-expo-134", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 148, "anchor": "duration: 300, dampingratio: 1, velocity: e.velocityy, overshootclamping: true,"}
+{"id": "EMIL-animate-expo-135", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 151, "anchor": "withspring(0, { duration: 300, dampingratio: 0.8, velocity: e.velocityy })"}
+{"id": "EMIL-animate-expo-136", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 152, "anchor": "it snapped home"}
+{"id": "EMIL-animate-expo-138", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 162, "anchor": "velocity decides, not distance."}
+{"id": "EMIL-animate-expo-139", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 163, "anchor": "velocity is handed to the spring"}
+{"id": "EMIL-animate-expo-140", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 164, "anchor": "overshootclamping on dismissal"}
+{"id": "EMIL-animate-expo-141", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 166, "anchor": "the backdrop derives from the same value"}
+{"id": "EMIL-animate-expo-142", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 178, "anchor": "reach for it when the row reveals action buttons."}
+{"id": "EMIL-animate-expo-145", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 191, "anchor": "withtiming(-width, { duration: 200, easing: ease_out }"}
+{"id": "EMIL-animate-expo-146", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 195, "anchor": "withspring(0, { duration: 300, dampingratio: 1, velocity: e.velocityx })"}
+{"id": "EMIL-animate-expo-147", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 200, "anchor": "closing the gap the deleted row left is the list's job, not the row's"}
+{"id": "EMIL-animate-expo-149", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 216, "anchor": "useanimatedscrollhandler((e) => { scrolly.set(e.contentoffset.y); })"}
+{"id": "EMIL-animate-expo-150", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 219, "anchor": "interpolate(scrolly.get(), [0, 60], [1, 0], extrapolation.clamp)"}
+{"id": "EMIL-animate-expo-151", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 223, "anchor": "scrolleventthrottle={16}"}
+{"id": "EMIL-animate-expo-152", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 226, "anchor": "never animate the header's height to collapse it."}
+{"id": "EMIL-animate-expo-153", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 228, "anchor": "extrapolation.clamp is not optional"}
+{"id": "EMIL-animate-expo-026", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 235, "anchor": "layout animations"}
+{"id": "EMIL-animate-expo-155", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 239, "anchor": "fadeindown.duration(250).delay(index * 40)"}
+{"id": "EMIL-animate-expo-156", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 246, "anchor": "stagger 30\u201380ms."}
+{"id": "EMIL-animate-expo-158", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 250, "anchor": "entrance animations are for content the user asked for and is waiting on."}
+{"id": "EMIL-animate-expo-159", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 256, "anchor": "needs its own module and a one-time provider"}
+{"id": "EMIL-animate-expo-160", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 274, "anchor": "usereanimatedkeyboardanimation()"}
+{"id": "EMIL-animate-expo-161", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 278, "anchor": "never build this from keyboard.addlistener plus a timing animation."}
+{"id": "EMIL-animate-expo-164", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 294, "anchor": "withtiming(l.x, { duration: 250, easing: ease_in_out })"}
+{"id": "EMIL-animate-expo-058", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 306, "anchor": "ease-in-out"}
+{"id": "EMIL-animate-expo-086", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 306, "anchor": "haptics.selectionasync()"}
+{"id": "EMIL-animate-expo-166", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 306, "anchor": "fire haptics.selectionasync() on the press, not when the pill lands."}
+{"id": "EMIL-animate-expo-170", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 317, "anchor": "presentation: 'modal'"}
+{"id": "EMIL-animate-expo-169", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 328, "anchor": "animation: 'default'"}
+{"id": "EMIL-animate-expo-171", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 330, "anchor": "presentation: 'formsheet' with detents"}
+{"id": "EMIL-animate-expo-174", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 334, "anchor": "set it whenever you set a custom animation"}
+{"id": "EMIL-animate-expo-175", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 338, "anchor": "android caps detents at three."}
+{"id": "EMIL-animate-expo-176", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 339, "anchor": "android shows no grabber"}
+{"id": "EMIL-animate-expo-177", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 340, "anchor": "android form sheets can't host native headers or nested stacks."}
+{"id": "EMIL-animate-expo-178", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 341, "anchor": "fittocontents needs explicitly sized content."}
+{"id": "EMIL-animate-expo-179", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 349, "anchor": "fadeindown.duration(300).easing(ease_out)"}
+{"id": "EMIL-animate-expo-180", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 359, "anchor": "the 300ms cap holds here too."}
+{"id": "EMIL-animate-expo-181", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 360, "anchor": "it exits the way it entered."}
+{"id": "EMIL-animate-expo-182", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 361, "anchor": "exit ~20% faster than entry."}
+{"id": "EMIL-animate-expo-183", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 362, "anchor": "safe area insets, always."}
+{"id": "EMIL-animate-expo-184", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 364, "anchor": "add itemlayoutanimation and expect to tune the opacity against the reflow by eye"}
+{"id": "EMIL-animate-expo-186", "file": "plugin/skills/native/reference/animate/recipes.md", "line": 386, "anchor": "the comparison runs on the ui thread every frame; the js call happens twice per pull."}
+{"id": "IMP-audit.native-004", "file": "plugin/skills/native/reference/audit.md", "line": 8, "anchor": "audit from source (swiftui / uikit / compose / react native / flutter); no browser tooling or uie detect applies."}
+{"id": "IMP-audit.native-005", "file": "plugin/skills/native/reference/audit.md", "line": 8, "anchor": "score against the platform reference(s): [ios.md](ios.md) / [android.md](android.md), both for adaptive."}
+{"id": "IMP-audit.native-006", "file": "plugin/skills/native/reference/audit.md", "line": 8, "anchor": "keep the two in sync when changing it"}
+{"id": "IMP-audit.native-008", "file": "plugin/skills/native/reference/audit.md", "line": 17, "anchor": "interactive elements without accessibility labels, traits/roles, or state announcements"}
+{"id": "IMP-audit.native-009", "file": "plugin/skills/native/reference/audit.md", "line": 18, "anchor": "illogical traversal, unreachable controls, focus lost on navigation"}
+{"id": "IMP-audit.native-010", "file": "plugin/skills/native/reference/audit.md", "line": 19, "anchor": "fixed point sizes defeating dynamic type (ios) or px instead of sp (android)"}
+{"id": "IMP-audit.native-011", "file": "plugin/skills/native/reference/audit.md", "line": 20, "anchor": "below 44 pt (ios) / 48 dp (android), or crammed without spacing"}
+{"id": "IMP-audit.native-013", "file": "plugin/skills/native/reference/audit.md", "line": 22, "anchor": "text failing contrast in either appearance, light or dark"}
+{"id": "IMP-audit.native-014", "file": "plugin/skills/native/reference/audit.md", "line": 24, "anchor": "score 0-4: 0=screen reader unusable"}
+{"id": "IMP-audit.native-015", "file": "plugin/skills/native/reference/audit.md", "line": 29, "anchor": "heavy work on launch before first frame"}
+{"id": "IMP-audit.native-016", "file": "plugin/skills/native/reference/audit.md", "line": 30, "anchor": "long content without flatlist / lazycolumn / list recycling"}
+{"id": "IMP-audit.native-017", "file": "plugin/skills/native/reference/audit.md", "line": 31, "anchor": "synchronous work in scroll or gesture paths, dropped frames on 60/120 hz"}
+{"id": "IMP-audit.native-018", "file": "plugin/skills/native/reference/audit.md", "line": 32, "anchor": "unnecessary re-renders (react native) or recompositions (compose); missing memoization/keys"}
+{"id": "IMP-audit.native-019", "file": "plugin/skills/native/reference/audit.md", "line": 33, "anchor": "full-size images decoded for thumbnails, no caching"}
+{"id": "IMP-audit.native-020", "file": "plugin/skills/native/reference/audit.md", "line": 34, "anchor": "bloated js bundle or binary, unused dependencies"}
+{"id": "IMP-audit.native-021", "file": "plugin/skills/native/reference/audit.md", "line": 36, "anchor": "score 0-4: 0=janky everywhere"}
+{"id": "IMP-audit.native-022", "file": "plugin/skills/native/reference/audit.md", "line": 41, "anchor": "raw hex instead of semantic system colors (ios) / material color roles (android) / design tokens"}
+{"id": "IMP-audit.native-023", "file": "plugin/skills/native/reference/audit.md", "line": 42, "anchor": "missing dark variants, poor contrast in dark, quick inverts"}
+{"id": "IMP-audit.native-024", "file": "plugin/skills/native/reference/audit.md", "line": 43, "anchor": "no static fallback scheme, or ignored where it fits"}
+{"id": "IMP-audit.native-025", "file": "plugin/skills/native/reference/audit.md", "line": 44, "anchor": "hand-rolled visual materials where system materials or tonal elevation are expected"}
+{"id": "IMP-audit.native-026", "file": "plugin/skills/native/reference/audit.md", "line": 46, "anchor": "score 0-4: 0=hard-coded everything"}
+{"id": "IMP-audit.native-027", "file": "plugin/skills/native/reference/audit.md", "line": 48, "anchor": "### 4. platform conformance (critical)"}
+{"id": "IMP-audit.native-028", "file": "plugin/skills/native/reference/audit.md", "line": 50, "anchor": "score against the loaded platform reference(s), including their slop tests."}
+{"id": "IMP-audit.native-029", "file": "plugin/skills/native/reference/audit.md", "line": 51, "anchor": "edge-swipe back disabled (ios), predictive back hijacked (android)"}
+{"id": "IMP-audit.native-030", "file": "plugin/skills/native/reference/audit.md", "line": 52, "anchor": "content under the notch, dynamic island, home indicator, status bar, or keyboard"}
+{"id": "IMP-audit.native-031", "file": "plugin/skills/native/reference/audit.md", "line": 53, "anchor": "custom global nav, overloaded tab bars, ios patterns on android or vice versa"}
+{"id": "IMP-audit.native-032", "file": "plugin/skills/native/reference/audit.md", "line": 54, "anchor": "html-style buttons, custom toggles, hover-dependent affordances"}
+{"id": "IMP-audit.native-033", "file": "plugin/skills/native/reference/audit.md", "line": 55, "anchor": "mixed icon sets instead of sf symbols / material symbols"}
+{"id": "IMP-audit.native-034", "file": "plugin/skills/native/reference/audit.md", "line": 56, "anchor": "repeated shortcuts or decorative patterns that conflict with the product, platform, or established design system"}
+{"id": "IMP-audit.native-035", "file": "plugin/skills/native/reference/audit.md", "line": 58, "anchor": "score 0-4: 0=web port (nothing native)"}
+{"id": "IMP-audit.native-036", "file": "plugin/skills/native/reference/audit.md", "line": 63, "anchor": "tablet/ipad rendering a scaled-up phone ui instead of using size classes / window size classes"}
+{"id": "IMP-audit.native-037", "file": "plugin/skills/native/reference/audit.md", "line": 64, "anchor": "landscape clipping, ignored, or locked without reason"}
+{"id": "IMP-audit.native-038", "file": "plugin/skills/native/reference/audit.md", "line": 65, "anchor": "inputs hidden behind the keyboard, no inset adjustment"}
+{"id": "IMP-audit.native-039", "file": "plugin/skills/native/reference/audit.md", "line": 66, "anchor": "ipad split view / android multi-window breaking layout"}
+{"id": "IMP-audit.native-040", "file": "plugin/skills/native/reference/audit.md", "line": 67, "anchor": "hinge-unaware layouts on posture change (android)"}
+{"id": "IMP-audit.native-041", "file": "plugin/skills/native/reference/audit.md", "line": 69, "anchor": "score 0-4: 0=one screen size only"}
+{"id": "IMP-audit.native-042", "file": "plugin/skills/native/reference/audit.md", "line": 77, "anchor": "| 1 | accessibility | ? | [most critical issue or \"--\"] |"}
+{"id": "IMP-audit.native-044", "file": "plugin/skills/native/reference/audit.md", "line": 87, "anchor": "start here. pass/fail: does this read as a native app or a ported website? list specific violations. be brutally honest."}
+{"id": "IMP-audit.native-046", "file": "plugin/skills/native/reference/audit.md", "line": 97, "anchor": "tag every issue with p0-p3 severity:"}
+{"id": "IMP-audit.native-048", "file": "plugin/skills/native/reference/audit.md", "line": 99, "anchor": "p1 major: significant difficulty or platform-guideline violation. fix before release"}
+{"id": "IMP-audit.native-051", "file": "plugin/skills/native/reference/audit.md", "line": 103, "anchor": "for each issue, document one row of the shared findings table"}
+{"id": "IMP-audit.native-063", "file": "plugin/skills/native/reference/audit.md", "line": 149, "anchor": "report false positives without verification"}
+{"id": "IMP-ios-001", "file": "plugin/skills/native/reference/ios.md", "line": 6, "anchor": "hig conformance governs structure, navigation, and interaction in every mode"}
+{"id": "IMP-ios-002", "file": "plugin/skills/native/reference/ios.md", "line": 6, "anchor": "brand expresses through the layer the platform leaves open (tint, type, motion, content)"}
+{"id": "IMP-ios-003", "file": "plugin/skills/native/reference/ios.md", "line": 10, "anchor": "default to the platform's components; depart only for a reason the user would thank you for."}
+{"id": "IMP-ios-004", "file": "plugin/skills/native/reference/ios.md", "line": 10, "anchor": "the tell is \"ported from a website\""}
+{"id": "IMP-ios-006", "file": "plugin/skills/native/reference/ios.md", "line": 14, "anchor": "no controls under the notch, dynamic island, home indicator, or rounded corners."}
+{"id": "IMP-ios-007", "file": "plugin/skills/native/reference/ios.md", "line": 15, "anchor": "tab bar for 2\u20135 top-level sections (sections, never actions)"}
+{"id": "IMP-ios-008", "file": "plugin/skills/native/reference/ios.md", "line": 15, "anchor": "navigation stack for hierarchy, sheet for self-contained tasks."}
+{"id": "IMP-ios-009", "file": "plugin/skills/native/reference/ios.md", "line": 15, "anchor": "no custom global nav, no mixed metaphors."}
+{"id": "IMP-ios-010", "file": "plugin/skills/native/reference/ios.md", "line": 16, "anchor": "never disable or overlay it."}
+{"id": "IMP-ios-011", "file": "plugin/skills/native/reference/ios.md", "line": 17, "anchor": "large titles on top-level screens, collapsing to inline on scroll."}
+{"id": "IMP-ios-012", "file": "plugin/skills/native/reference/ios.md", "line": 17, "anchor": "deep detail screens stay inline."}
+{"id": "IMP-ios-013", "file": "plugin/skills/native/reference/ios.md", "line": 21, "anchor": "44\u00d744 pt minimum for every tappable control, with breathing room between adjacent targets."}
+{"id": "IMP-ios-014", "file": "plugin/skills/native/reference/ios.md", "line": 25, "anchor": "use the system text styles (large title through caption) so text follows the user's reading size."}
+{"id": "IMP-ios-015", "file": "plugin/skills/native/reference/ios.md", "line": 25, "anchor": "no hard-coded point sizes."}
+{"id": "IMP-ios-016", "file": "plugin/skills/native/reference/ios.md", "line": 26, "anchor": "body, labels, and controls stay on sf pro / sf compact"}
+{"id": "IMP-ios-017", "file": "plugin/skills/native/reference/ios.md", "line": 26, "anchor": "a brand face may appear in display moments."}
+{"id": "IMP-ios-018", "file": "plugin/skills/native/reference/ios.md", "line": 27, "anchor": "11 pt floor; body is 17 pt."}
+{"id": "IMP-ios-019", "file": "plugin/skills/native/reference/ios.md", "line": 31, "anchor": "semantic system colors (label, secondarylabel, systembackground, separator, tint)."}
+{"id": "IMP-ios-021", "file": "plugin/skills/native/reference/ios.md", "line": 32, "anchor": "dark mode is a first-class appearance. design and test both."}
+{"id": "IMP-ios-023", "file": "plugin/skills/native/reference/ios.md", "line": 34, "anchor": "system materials for blur and translucency behind bars and sheets; no hand-rolled glassmorphism."}
+{"id": "IMP-ios-024", "file": "plugin/skills/native/reference/ios.md", "line": 38, "anchor": "switch, segmented control, stepper, system pickers, action sheets, alerts, context menus, swipe actions."}
+{"id": "IMP-ios-025", "file": "plugin/skills/native/reference/ios.md", "line": 39, "anchor": "sf symbols for iconography"}
+{"id": "IMP-ios-026", "file": "plugin/skills/native/reference/ios.md", "line": 39, "anchor": "don't mix in a web icon set."}
+{"id": "IMP-ios-027", "file": "plugin/skills/native/reference/ios.md", "line": 40, "anchor": "sheet for a focused dismissible sub-task, full-screen cover for immersion."}
+{"id": "IMP-ios-028", "file": "plugin/skills/native/reference/ios.md", "line": 40, "anchor": "clear cancel/done; honor swipe-to-dismiss unless data loss requires a guard."}
+{"id": "IMP-ios-029", "file": "plugin/skills/native/reference/ios.md", "line": 41, "anchor": "grouped/inset lists for settings-shaped content; no bespoke card stacks."}
+{"id": "IMP-ios-031", "file": "plugin/skills/native/reference/ios.md", "line": 45, "anchor": "custom transitions that fight the navigation model disorient."}
+{"id": "IMP-ios-032", "file": "plugin/skills/native/reference/ios.md", "line": 46, "anchor": "honor reduce motion. crossfade instead of parallax and large slides."}
+{"id": "IMP-ios-033", "file": "plugin/skills/native/reference/ios.md", "line": 50, "anchor": "screenshots come from the simulator, never a browser."}
+{"id": "IMP-ios-034", "file": "plugin/skills/native/reference/ios.md", "line": 50, "anchor": "xcrun simctl io booted screenshot <path>"}
+{"id": "IMP-ios-035", "file": "plugin/skills/native/reference/ios.md", "line": 50, "anchor": "capture every device class the app ships to, at least one iphone and, when ipad is a target, one ipad"}
+{"id": "IMP-ios-037", "file": "plugin/skills/native/reference/ios.md", "line": 51, "anchor": "xcrun simctl ui booted appearance dark flips appearance"}
+{"id": "IMP-ios-038", "file": "plugin/skills/native/reference/ios.md", "line": 51, "anchor": "a check at a large dynamic type size catches the truncation a fixed layout hides."}
+{"id": "IMP-ios-039", "file": "plugin/skills/native/reference/ios.md", "line": 52, "anchor": "simulators give breadth; posture, gestures, and performance need hardware."}

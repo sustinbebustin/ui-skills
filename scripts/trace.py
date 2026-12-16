@@ -21,6 +21,16 @@ SEGMENT_MIN = 30  # a quote fragment shorter than this is too generic to attribu
 # Source unit names -> merged names (ADR-0005), and source file links -> merged ones. A stale anchor is retried
 # with these applied, so a directive whose only change is a renamed cross-reference re-anchors without a hand trace.
 RENAMES = [
+    # impeccable placeholders and names, as rewritten for this plugin (patterns see normalized, lowercase text)
+    (r"(\{\{scripts_path\}\}|<skill-base-dir>/scripts)/impeccable(\.cmd)?|npx impeccable", "uie"),
+    (r"\{\{ask_instruction\}\}", "ask with askuserquestion."),
+    (r"\{\{available_commands\}\}", "/ui:design polish, layout, typeset, colorize, clarify, harden, adapt, distill, quieter, "
+     "bolder, onboard, delight, optimize, overdrive, break, layout-shift, mobile, metadata, and /ui:motion animate"),
+    (r"(\{\{command_prefix\}\}|(?<![\w./-])/)impeccable (document|init|teach|extract)\b", r"/ui:design-system \2"),
+    (r"(\{\{command_prefix\}\}|(?<![\w./-])/)impeccable (live|generate)\b", r"/ui:explore \2"),
+    (r"(\{\{command_prefix\}\}|(?<![\w./-])/)impeccable\b(?![-_])", "/ui:design"),
+    (r"impeccable[-_](finish|asset|documenter|manual|motion)", r"ui:\1"),
+    (r"\.impeccable/", ".design/"), (r"impeccable_", "uie_"), (r"(?<![\w/.-])impeccable (?=[a-z])", "uie "),
     (r"\.\./review-animations/standards\.md", "[standards](review/standards.md)"),
     (r"\[plan-template\.md\]\(plan-template\.md\)", "[plan template](improve/plan-template.md)"),
     (r"\[audit\.md\]\(audit\.md\)", "[audit](improve/audit.md)"),
@@ -103,7 +113,8 @@ def update(skill):
     traced = {e.id for e in out}
     auto = partial = 0
     for r in rows:
-        if r.fate is not check.Fate.KEEP or r.target != skill or r.id in traced:
+        # Engine-carried rows are engine text; a short quote of theirs would land on unrelated skill prose.
+        if r.fate is not check.Fate.KEEP or r.target != skill or r.id in traced or r.engine_carried:
             continue
         found = find_anchor(files, r.quote)
         if not found:

@@ -6,4 +6,4 @@ argument-hint: "[command] [target]"
 
 # Explore
 
-Present options; the user picks. Precedence: detector bans, `DESIGN.md`, then defaults. Commands: [prototype](reference/prototype.md), [live](reference/live.md), [generate](reference/generate.md), [canvas](reference/canvas.md), [component-canvas](reference/component-canvas.md), [extract-taste](reference/extract-taste.md), [refine-taste](reference/refine-taste.md).
+Present options; the user picks. Read the project's `DESIGN.md` first. Precedence: detector bans, `DESIGN.md`, then defaults. Commands, each in `reference/<command>.md`: prototype, live, generate, canvas, component-canvas, extract-taste, refine-taste.

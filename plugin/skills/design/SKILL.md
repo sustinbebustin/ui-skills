@@ -1,6 +1,6 @@
 ---
 name: design
-description: "Frontend interface design: design, redesign, shape, critique, audit, polish, simplify, harden, adapt or improve websites, landing pages, dashboards, app UI, components, forms, settings, onboarding and empty states. Handles UX review, hierarchy, layout and spacing, typography, color, UX copy, labels and error messages, accessibility, responsive and mobile-web behavior, layout shift, worst-case data, HTML metadata, making UI bolder or quieter, ambitious visual effects, and picking UI libraries. Not for animation and motion (motion skill), writing DESIGN.md or tokens (design-system skill), or native iOS/Android screens (native skill)."
+description: "Frontend interface design: design, redesign, shape, critique, audit, polish, simplify, harden, adapt or improve websites, landing pages, dashboards, app UI, components, forms, settings, onboarding and empty states. Handles UX review, hierarchy, layout and spacing, typography, color, UX copy, labels and error messages, accessibility, responsive and mobile-web behavior, layout shift, perceived speed (stuttering lists, sluggish inputs), worst-case data, HTML metadata, toasts (sonner), Apple-style design principles, making UI bolder or quieter, ambitious visual effects, and picking UI libraries. Not for animation and motion (motion skill), writing DESIGN.md or tokens (design-system skill), native iOS/Android screens (native skill), or generating images and media."
 argument-hint: "[command] [target]"
 ---
 

@@ -42,3 +42,5 @@
 {"adr": "0016", "match": {"fate_reason": "scope:ui-skills-cli"}, "set": {"fate": "drop", "fate_reason": "unit deleted outright: ui-skills CLI out of scope (ADR-0016)"}}
 {"adr": "0005", "match": {"fate_reason": "taxonomy"}, "set": {"fate": "keep", "fate_reason": "rewritten into owner skill router (ADR-0005)"}}
 {"adr": "0013", "match": {"id_in": ["EMIL-animation-performance-056"]}, "set": {"fate": "drop", "fate_reason": "superseded: motion performance is a fix command and applies its fixes (ADR-0013)"}}
+{"adr": "0006", "match": {"id_in": ["IMP-critique-140", "IMP-routing-003"]}, "set": {"fate": "drop", "fate_reason": "hosted report service stripped (ADR-0006)"}}
+{"adr": "0017", "match": {"id_in": ["IMP-hooks-014"]}, "set": {"fate": "drop", "fate_reason": "superseded: hooks ship on by default with no consent step (ADR-0017)"}}

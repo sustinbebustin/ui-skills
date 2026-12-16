@@ -49,4 +49,5 @@
 {"adr": "0006", "match": {"id_in": ["IMP-engine:context-146"]}, "set": {"fate": "drop", "fate_reason": "the roll's TELEMETRY line reported to the hosted service, stripped (ADR-0006)"}}
 {"adr": "0006", "match": {"id_in": ["IMP-engine:context-199"]}, "set": {"fate": "drop", "fate_reason": "card images came only from the hosted catalog, so no unfetched URL is ever listed (ADR-0006)"}}
 {"adr": "0003", "match": {"id_in": ["IBE-refine-taste-010"]}, "set": {"fate": "drop", "fate_reason": "non-target harness: Claude Code always runs background commands (ADR-0003)"}}
+{"adr": "0003", "match": {"id_in": ["IMP-skill-022", "IMP-skill-036", "IMP-skill-037"]}, "set": {"fate": "drop", "fate_reason": "no uie.cmd ships: Claude Code runs Bash through Git for Windows, so sh is always there (ADR-0003)"}}
 {"adr": "0017", "match": {"id_in": ["IMP-hooks-014", "IMP-engine:context-010", "IMP-engine:context-011", "IMP-engine:context-012", "IMP-engine:context-013"]}, "set": {"fate": "drop", "fate_reason": "superseded: hooks ship on by default with no consent step (ADR-0017)"}}

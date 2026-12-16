@@ -2,9 +2,7 @@
 # uie launcher: runs the design engine built from this repo's engine/ (ADR-0002). It never downloads anything.
 # Order: $UIE_BIN, then $UIE_HOME/bin/uie (default ~/.uie/bin/uie), then the release build next to this plugin
 # in a repo checkout (../../engine/target/release/uie, as with `claude --plugin-dir plugin`).
-# Install once from a checkout:
-#   cargo build --release -p uie --manifest-path engine/Cargo.toml
-#   install -D engine/target/release/uie ~/.uie/bin/uie
+# Claude Code runs hooks and Bash through sh on every platform (Git for Windows on Windows), so there is no .cmd twin.
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -14,16 +12,19 @@ for candidate in "${UIE_BIN:-}" "${UIE_HOME:-$HOME/.uie}/bin/uie" "$here/../../e
   fi
 done
 
-# Hooks run on every edit: with no engine they stay silent rather than fail every tool call.
+install_steps='Build it from a ui-skills checkout and install it where the launcher looks:
+  cargo build --release -p uie --manifest-path engine/Cargo.toml
+  install -D engine/target/release/uie ~/.uie/bin/uie
+or point UIE_BIN at a built binary.'
+
+# Hooks run on every edit, so with no engine they must not fail each tool call. SessionStart says once, in the
+# session's context, that the design hooks are off; the per-edit and Stop hooks stay silent.
 if [ "${1:-}" = "hook" ]; then
+  if grep -q '"hook_event_name" *: *"SessionStart"'; then
+    printf '%s\n%s\n' "The ui plugin's design engine (uie) is not installed, so its design hooks are off and uie commands will fail." "$install_steps"
+  fi
   exit 0
 fi
 
-cat >&2 <<'EOF'
-uie: the design engine is not installed, so this command did not run. Nothing was changed.
-Build it from a ui-skills checkout and install it where the launcher looks:
-  cargo build --release -p uie --manifest-path engine/Cargo.toml
-  install -D engine/target/release/uie ~/.uie/bin/uie
-or point UIE_BIN at a built binary.
-EOF
+printf '%s\n%s\n' "uie: the design engine is not installed, so this command did not run. Nothing was changed." "$install_steps" >&2
 exit 127

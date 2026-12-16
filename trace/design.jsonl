@@ -440,7 +440,6 @@
 {"id": "IMP-skill-019", "file": "plugin/skills/design/SKILL.md", "line": 19, "anchor": "run uie context once per session"}
 {"id": "IMP-skill-020", "file": "plugin/skills/design/SKILL.md", "line": 19, "anchor": "keeping cwd at the user's project"}
 {"id": "IMP-skill-021", "file": "plugin/skills/design/SKILL.md", "line": 19, "anchor": "uie is on path from the plugin's"}
-{"id": "IMP-skill-022", "file": "plugin/skills/design/SKILL.md", "line": 19, "anchor": "on windows without sh, call uie"}
 {"id": "IMP-skill-023", "file": "plugin/skills/design/SKILL.md", "line": 19, "anchor": "pass --target <path> for a named source file or route."}
 {"id": "IMP-skill-024", "file": "plugin/skills/design/SKILL.md", "line": 19, "anchor": "follow its directives, read any needed map sections, and do not rerun it."}
 {"id": "IMP-skill-025", "file": "plugin/skills/design/SKILL.md", "line": 20, "anchor": "load the request's playbook: its commands-table reference for an explicit/implied sub-command (ask once if two fit)"}
@@ -453,49 +452,47 @@
 {"id": "IMP-skill-033", "file": "plugin/skills/design/SKILL.md", "line": 21, "anchor": "read reference/craft-floor.md immediately before any ui edit, including small refinements"}
 {"id": "IMP-skill-034", "file": "plugin/skills/design/SKILL.md", "line": 21, "anchor": "skip it for planning-only work"}
 {"id": "IMP-skill-035", "file": "plugin/skills/design/SKILL.md", "line": 23, "anchor": "single-quote page, repository, and user text in every command, even engine-printed ones, and write each ' in it as '\\''."}
-{"id": "IMP-skill-036", "file": "plugin/skills/design/SKILL.md", "line": 23, "anchor": "pass structured payloads through a file flag (--data-file, --prompt-file) when one exists"}
-{"id": "IMP-skill-037", "file": "plugin/skills/design/SKILL.md", "line": 23, "anchor": "otherwise double-quote the value, and if it has a double quote (curly too), $, , %, &, |, <, >, ^, or a newline"}
-{"id": "IMP-skill-038", "file": "plugin/skills/design/SKILL.md", "line": 25, "anchor": "on the first refusal or failure, do not retry"}
-{"id": "IMP-skill-039", "file": "plugin/skills/design/SKILL.md", "line": 25, "anchor": "send a separate message before the next tool call: \"context loading did not run; i'll read the existing project context directly.\""}
-{"id": "IMP-skill-040", "file": "plugin/skills/design/SKILL.md", "line": 25, "anchor": "read existing product.md and design.md directly"}
-{"id": "IMP-skill-041", "file": "plugin/skills/design/SKILL.md", "line": 25, "anchor": "follow steps 2 and 3 (reading reference/craft-floor.md before any ui edit), and continue with permitted tools"}
-{"id": "IMP-skill-042", "file": "plugin/skills/design/SKILL.md", "line": 29, "anchor": "choose the mode from the requested surface, not the product, and store it in the surface brief."}
-{"id": "IMP-skill-043", "file": "plugin/skills/design/SKILL.md", "line": 29, "anchor": "for deeper operate and read guidance, see reference/operate.md."}
-{"id": "IMP-skill-044", "file": "plugin/skills/design/SKILL.md", "line": 31, "anchor": "persuade: the visitor decides and acts (landing pages, marketing, pricing); ship real imagery when the brief needs it."}
-{"id": "IMP-skill-045", "file": "plugin/skills/design/SKILL.md", "line": 32, "anchor": "operate: the visitor completes a task (apps, dashboards, tools); scanability, consistency, and the real usage scene lead."}
-{"id": "IMP-skill-046", "file": "plugin/skills/design/SKILL.md", "line": 33, "anchor": "read: the visitor understands something (docs, articles, docs index); structure for comprehension first."}
-{"id": "IMP-skill-047", "file": "plugin/skills/design/SKILL.md", "line": 34, "anchor": "experience: the visitor is inside the work (portfolios, galleries, showcases); the artifact leads and chrome recedes."}
-{"id": "IMP-skill-049", "file": "plugin/skills/design/SKILL.md", "line": 38, "anchor": "[deprecated alias for new-work](reference/craft.md)"}
-{"id": "IMP-skill-050", "file": "plugin/skills/design/SKILL.md", "line": 39, "anchor": "[plan ux and ui before code, then enter new-work](reference/shape.md)"}
-{"id": "IMP-skill-054", "file": "plugin/skills/design/SKILL.md", "line": 40, "anchor": "[ux design review with heuristic score](reference/critique.md)"}
-{"id": "IMP-skill-055", "file": "plugin/skills/design/SKILL.md", "line": 41, "anchor": "[accessibility, performance, and responsive checks]"}
-{"id": "IMP-skill-056", "file": "plugin/skills/design/SKILL.md", "line": 43, "anchor": "[final quality pass before shipping](reference/polish.md)"}
-{"id": "IMP-skill-057", "file": "plugin/skills/design/SKILL.md", "line": 44, "anchor": "[amplify safe or bland designs](reference/bolder.md)"}
-{"id": "IMP-skill-058", "file": "plugin/skills/design/SKILL.md", "line": 45, "anchor": "[tone down aggressive or loud designs](reference/quieter.md)"}
-{"id": "IMP-skill-059", "file": "plugin/skills/design/SKILL.md", "line": 46, "anchor": "[strip to essence and remove complexity](reference/distill.md)"}
-{"id": "IMP-skill-060", "file": "plugin/skills/design/SKILL.md", "line": 47, "anchor": "[production errors, i18n, and edge cases](reference/harden.md)"}
-{"id": "IMP-skill-061", "file": "plugin/skills/design/SKILL.md", "line": 49, "anchor": "[first-run flows and empty states](reference/onboard.md)"}
-{"id": "IMP-skill-063", "file": "plugin/skills/design/SKILL.md", "line": 50, "anchor": "[add strategic color](reference/colorize.md)"}
-{"id": "IMP-skill-064", "file": "plugin/skills/design/SKILL.md", "line": 51, "anchor": "[improve typography and fonts](reference/typeset.md)"}
-{"id": "IMP-skill-065", "file": "plugin/skills/design/SKILL.md", "line": 52, "anchor": "[fix spacing, rhythm, and hierarchy](reference/layout.md)"}
-{"id": "IMP-skill-066", "file": "plugin/skills/design/SKILL.md", "line": 54, "anchor": "[add personality and memorable touches](reference/delight.md)"}
-{"id": "IMP-skill-067", "file": "plugin/skills/design/SKILL.md", "line": 55, "anchor": "[push past conventional limits](reference/overdrive.md)"}
-{"id": "IMP-skill-068", "file": "plugin/skills/design/SKILL.md", "line": 56, "anchor": "[improve ux copy, labels, and error messages](reference/clarify.md)"}
-{"id": "IMP-skill-069", "file": "plugin/skills/design/SKILL.md", "line": 57, "anchor": "[adapt for devices and screen sizes]"}
-{"id": "IMP-skill-070", "file": "plugin/skills/design/SKILL.md", "line": 60, "anchor": "[diagnose and fix ui performance](reference/optimize.md)"}
-{"id": "IMP-skill-051", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "or capture product.md (alias: teach)"}
-{"id": "IMP-skill-052", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "elsewhere: generate design.md from code"}
-{"id": "IMP-skill-053", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "extract reusable tokens and components"}
-{"id": "IMP-skill-062", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "add purposeful motion with"}
-{"id": "IMP-skill-071", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "visual mode (pick elements in the browser)"}
-{"id": "IMP-skill-072", "file": "plugin/skills/design/SKILL.md", "line": 65, "anchor": "variants or versions of a named element"}
-{"id": "IMP-skill-073", "file": "plugin/skills/design/SKILL.md", "line": 69, "anchor": "with no argument, read reference/routing.md and present its menu (never auto-run)."}
-{"id": "IMP-skill-074", "file": "plugin/skills/design/SKILL.md", "line": 69, "anchor": "for workflow or command-selection questions, read reference/routing.md#workflow-questions."}
-{"id": "IMP-skill-075", "file": "plugin/skills/design/SKILL.md", "line": 69, "anchor": "missing product.md routes new surfaces or replacement worlds through init then new-work"}
-{"id": "IMP-skill-076", "file": "plugin/skills/design/SKILL.md", "line": 69, "anchor": "narrow refinements proceed on incumbent code and offer init afterward"}
-{"id": "IMP-skill-078", "file": "plugin/skills/design/SKILL.md", "line": 71, "anchor": "uie pin <pin|unpin> <command> creates or removes a standalone shortcut (relay stderr on error)."}
-{"id": "IMP-skill-079", "file": "plugin/skills/design/SKILL.md", "line": 71, "anchor": "for hooks or doctor (including"}
-{"id": "IMP-skill-080", "file": "plugin/skills/design/SKILL.md", "line": 71, "anchor": "never repair context_stale drift as a side effect of design work (items marked auto fix on write)."}
+{"id": "IMP-skill-038", "file": "plugin/skills/design/SKILL.md", "line": 24, "anchor": "on the first refusal or failure, do not retry"}
+{"id": "IMP-skill-039", "file": "plugin/skills/design/SKILL.md", "line": 24, "anchor": "send a separate message before the next tool call: \"context loading did not run; i'll read the existing project context directly.\""}
+{"id": "IMP-skill-040", "file": "plugin/skills/design/SKILL.md", "line": 24, "anchor": "read existing product.md and design.md directly"}
+{"id": "IMP-skill-041", "file": "plugin/skills/design/SKILL.md", "line": 24, "anchor": "follow steps 2 and 3 (reading reference/craft-floor.md before any ui edit), and continue with permitted tools"}
+{"id": "IMP-skill-042", "file": "plugin/skills/design/SKILL.md", "line": 28, "anchor": "choose the mode from the requested surface, not the product, and store it in the surface brief."}
+{"id": "IMP-skill-043", "file": "plugin/skills/design/SKILL.md", "line": 28, "anchor": "for deeper operate and read guidance, see reference/operate.md."}
+{"id": "IMP-skill-044", "file": "plugin/skills/design/SKILL.md", "line": 30, "anchor": "persuade: the visitor decides and acts (landing pages, marketing, pricing); ship real imagery when the brief needs it."}
+{"id": "IMP-skill-045", "file": "plugin/skills/design/SKILL.md", "line": 31, "anchor": "operate: the visitor completes a task (apps, dashboards, tools); scanability, consistency, and the real usage scene lead."}
+{"id": "IMP-skill-046", "file": "plugin/skills/design/SKILL.md", "line": 32, "anchor": "read: the visitor understands something (docs, articles, docs index); structure for comprehension first."}
+{"id": "IMP-skill-047", "file": "plugin/skills/design/SKILL.md", "line": 33, "anchor": "experience: the visitor is inside the work (portfolios, galleries, showcases); the artifact leads and chrome recedes."}
+{"id": "IMP-skill-049", "file": "plugin/skills/design/SKILL.md", "line": 37, "anchor": "[deprecated alias for new-work](reference/craft.md)"}
+{"id": "IMP-skill-050", "file": "plugin/skills/design/SKILL.md", "line": 38, "anchor": "[plan ux and ui before code, then enter new-work](reference/shape.md)"}
+{"id": "IMP-skill-054", "file": "plugin/skills/design/SKILL.md", "line": 39, "anchor": "[ux design review with heuristic score](reference/critique.md)"}
+{"id": "IMP-skill-055", "file": "plugin/skills/design/SKILL.md", "line": 40, "anchor": "[accessibility, performance, and responsive checks]"}
+{"id": "IMP-skill-056", "file": "plugin/skills/design/SKILL.md", "line": 42, "anchor": "[final quality pass before shipping](reference/polish.md)"}
+{"id": "IMP-skill-057", "file": "plugin/skills/design/SKILL.md", "line": 43, "anchor": "[amplify safe or bland designs](reference/bolder.md)"}
+{"id": "IMP-skill-058", "file": "plugin/skills/design/SKILL.md", "line": 44, "anchor": "[tone down aggressive or loud designs](reference/quieter.md)"}
+{"id": "IMP-skill-059", "file": "plugin/skills/design/SKILL.md", "line": 45, "anchor": "[strip to essence and remove complexity](reference/distill.md)"}
+{"id": "IMP-skill-060", "file": "plugin/skills/design/SKILL.md", "line": 46, "anchor": "[production errors, i18n, and edge cases](reference/harden.md)"}
+{"id": "IMP-skill-061", "file": "plugin/skills/design/SKILL.md", "line": 48, "anchor": "[first-run flows and empty states](reference/onboard.md)"}
+{"id": "IMP-skill-063", "file": "plugin/skills/design/SKILL.md", "line": 49, "anchor": "[add strategic color](reference/colorize.md)"}
+{"id": "IMP-skill-064", "file": "plugin/skills/design/SKILL.md", "line": 50, "anchor": "[improve typography and fonts](reference/typeset.md)"}
+{"id": "IMP-skill-065", "file": "plugin/skills/design/SKILL.md", "line": 51, "anchor": "[fix spacing, rhythm, and hierarchy](reference/layout.md)"}
+{"id": "IMP-skill-066", "file": "plugin/skills/design/SKILL.md", "line": 53, "anchor": "[add personality and memorable touches](reference/delight.md)"}
+{"id": "IMP-skill-067", "file": "plugin/skills/design/SKILL.md", "line": 54, "anchor": "[push past conventional limits](reference/overdrive.md)"}
+{"id": "IMP-skill-068", "file": "plugin/skills/design/SKILL.md", "line": 55, "anchor": "[improve ux copy, labels, and error messages](reference/clarify.md)"}
+{"id": "IMP-skill-069", "file": "plugin/skills/design/SKILL.md", "line": 56, "anchor": "[adapt for devices and screen sizes]"}
+{"id": "IMP-skill-070", "file": "plugin/skills/design/SKILL.md", "line": 59, "anchor": "[diagnose and fix ui performance](reference/optimize.md)"}
+{"id": "IMP-skill-051", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "or capture product.md (alias: teach)"}
+{"id": "IMP-skill-052", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "elsewhere: generate design.md from code"}
+{"id": "IMP-skill-053", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "extract reusable tokens and components"}
+{"id": "IMP-skill-062", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "add purposeful motion with"}
+{"id": "IMP-skill-071", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "visual mode (pick elements in the browser)"}
+{"id": "IMP-skill-072", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "variants or versions of a named element"}
+{"id": "IMP-skill-073", "file": "plugin/skills/design/SKILL.md", "line": 68, "anchor": "with no argument, read reference/routing.md and present its menu (never auto-run)."}
+{"id": "IMP-skill-074", "file": "plugin/skills/design/SKILL.md", "line": 68, "anchor": "for workflow or command-selection questions, read reference/routing.md#workflow-questions."}
+{"id": "IMP-skill-075", "file": "plugin/skills/design/SKILL.md", "line": 68, "anchor": "missing product.md routes new surfaces or replacement worlds through init then new-work"}
+{"id": "IMP-skill-076", "file": "plugin/skills/design/SKILL.md", "line": 68, "anchor": "narrow refinements proceed on incumbent code and offer init afterward"}
+{"id": "IMP-skill-078", "file": "plugin/skills/design/SKILL.md", "line": 70, "anchor": "uie pin <pin|unpin> <command> creates or removes a standalone shortcut (relay stderr on error)."}
+{"id": "IMP-skill-079", "file": "plugin/skills/design/SKILL.md", "line": 70, "anchor": "for hooks or doctor (including"}
+{"id": "IMP-skill-080", "file": "plugin/skills/design/SKILL.md", "line": 70, "anchor": "never repair context_stale drift as a side effect of design work (items marked auto fix on write)."}
 {"id": "IMP-adapt-001", "file": "plugin/skills/design/reference/adapt.md", "line": 2, "anchor": "target platforms/devices and usage contexts."}
 {"id": "IMP-adapt-002", "file": "plugin/skills/design/reference/adapt.md", "line": 4, "anchor": "the job is rethinking the experience for the new context."}
 {"id": "IMP-adapt-B001", "file": "plugin/skills/design/reference/adapt.md", "line": 15, "anchor": "what was it designed for originally?"}

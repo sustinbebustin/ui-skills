@@ -18,7 +18,7 @@
 {"id": "IMP-engine:live-021", "file": "engine/crates/live/src/instructions.rs", "line": 175, "anchor": "delegate the source edits to the ui:manual-edit-applier subagent when available"}
 {"id": "IMP-engine:live-022", "file": "engine/crates/live/src/instructions.rs", "line": 175, "anchor": "it must not poll or reply"}
 {"id": "IMP-engine:live-023", "file": "engine/crates/live/src/instructions.rs", "line": 175, "anchor": "status \\\"partial\\\"/\\\"error\\\" with failed[] when not every entry applied"}
-{"id": "IMP-engine:live-024", "file": "engine/crates/live/src/instructions.rs", "line": 175, "anchor": "on windows / uie.cmd write the json to a file and pass --data-file <path>"}
+{"id": "IMP-engine:live-024", "file": "engine/crates/live/src/instructions.rs", "line": 175, "anchor": "on windows write the json to a file and pass --data-file <path>"}
 {"id": "IMP-engine:live-028", "file": "engine/crates/live/src/instructions.rs", "line": 182, "anchor": "sweep leftover uie-variants-start / uie-carbonize-start markers from source."}
 {"id": "IMP-engine:live-029", "file": "engine/crates/live/src/instructions.rs", "line": 196, "anchor": "read the annotated screenshot first"}
 {"id": "IMP-engine:live-031", "file": "engine/crates/live/src/instructions.rs", "line": 200, "anchor": "do not ask for one and do not screenshot the page"}

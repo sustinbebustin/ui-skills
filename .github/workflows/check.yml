@@ -19,6 +19,11 @@ jobs:
           workspaces: engine
       - name: Build the engine (the canon check runs its detector)
         run: cargo build --release --locked -p uie --manifest-path engine/Cargo.toml
+      - name: Engine tests (crate tests and the recorded oracle vectors)
+        # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs; the browser tests launch Chrome.
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          cargo test --locked --workspace --manifest-path engine/Cargo.toml
       - name: Unit tests for the check scripts
         run: python3 -m unittest discover -s scripts/tests
       - name: Matrix, trace, tokens, license, service, canon, lint

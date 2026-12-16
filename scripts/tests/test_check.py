@@ -268,5 +268,61 @@ class ServiceTest(unittest.TestCase):
         self.assertTrue(any("account" in p for p in problems), problems)
 
 
+class CanonTest(unittest.TestCase):
+    """The detector must pass the motion skill's canonical examples and still flag a real bounce (ADR-0008, 0009)."""
+
+    BOUNCE = "cubic-bezier(0.68, -0.55, 0.265, 1.55)"
+
+    def setUp(self):
+        self.r = Repo()
+        self.r.write("engine/Cargo.toml", "")
+        self.r.write("plugin/skills/motion/reference/animate.md",
+                     "Prose.\n\n```css\n.a { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }\n```\n\n"
+                     "```jsx\n<div style={{ opacity: 1 }} />\n```\n\n```sh\nnpm i motion\n```\n")
+
+    def tearDown(self):
+        self.r.close()
+
+    def fake_detector(self, flags_canon):
+        """A stand-in `uie`: reports bounce-easing for any scanned file containing the bounce curve, and for every
+        canon file too when `flags_canon` is set."""
+        script = f"""#!/bin/sh
+import_dir=$(eval echo \\${{$#}})
+python3 - "$import_dir" <<'EOF'
+import json, pathlib, sys
+out = []
+for p in sorted(pathlib.Path(sys.argv[1]).rglob('*')):
+    if p.is_file() and ({flags_canon!r} or {self.BOUNCE!r} in p.read_text()):
+        out.append({{"antipattern": "bounce-easing", "file": str(p), "line": 1, "snippet": "x"}})
+print(json.dumps(out))
+EOF
+"""
+        p = self.r.write("bin/uie", script)
+        p.chmod(0o755)
+        return p
+
+    def test_examples_are_the_code_blocks_a_detector_can_read(self):
+        examples = check.canon_examples(self.r.root)
+        self.assertEqual(sorted(e.suffix for e in examples), [".css", ".jsx"])
+
+    def test_clean_canon_passes(self):
+        self.assertEqual(check.check_canon(self.r.root, self.fake_detector(flags_canon=False)), [])
+
+    def test_finding_on_canon_fails_naming_the_rule_and_source(self):
+        problems = check.check_canon(self.r.root, self.fake_detector(flags_canon=True))
+        self.assertTrue(problems)
+        self.assertTrue(all("bounce-easing" in p and "animate.md" in p for p in problems), problems)
+
+    def test_missing_binary_fails_with_the_build_command(self):
+        problems = check.check_canon(self.r.root, self.r.root / "nope/uie")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("cargo build", problems[0])
+
+    def test_no_engine_skips(self):
+        (self.r.root / "engine/Cargo.toml").unlink()
+        (self.r.root / "engine").rmdir()
+        self.assertEqual(check.check_canon(self.r.root, self.r.root / "nope/uie"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

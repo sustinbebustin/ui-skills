@@ -1,21 +1,24 @@
-"""Layer-1 static checks for the ui plugin: matrix, trace, token, license, service and lint rules (ADR-0004,
-ADR-0006, ADR-0014, ADR-0015).
+"""Layer-1 static checks for the ui plugin: matrix, trace, token, license, service, canon and lint rules (ADR-0004,
+ADR-0006, ADR-0008, ADR-0009, ADR-0014, ADR-0015).
 
-Usage: python3 scripts/check.py [matrix|trace|tokens|license|service|lint ...]   (default: all)
+Usage: python3 scripts/check.py [matrix|trace|tokens|license|service|canon|lint ...]   (default: all)
 
 Every check prints its problems and the run exits 1 if any check found one.
 `matrix`, `trace` and `tokens` rebuild evidence/matrix.jsonl first (needs opensrc/; see scripts/fetch-sources.sh).
+`canon` runs the built engine's detector ($UIE_BIN, else engine/target/release/uie).
 """
 import dataclasses
 import enum
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CHECKS = ("matrix", "trace", "tokens", "license", "service", "lint")
+CHECKS = ("matrix", "trace", "tokens", "license", "service", "canon", "lint")
 HEADER = "Derived from pbakaus/impeccable@c28cabf, modified"
 DESCRIPTION_CAP = 200  # tokens per skill description (ADR-0015)
 DESCRIPTIONS_TOTAL_CAP = 1200
@@ -451,6 +454,74 @@ def check_service(root):
     return problems
 
 
+CANON_LANGS = {"css": ".css", "js": ".js", "jsx": ".jsx", "ts": ".ts", "tsx": ".tsx", "html": ".html"}
+# A curve the detector must flag, so a detector that flags nothing can't pass the canon check vacuously.
+BOUNCE_PROBE = ".probe { transition: transform 300ms cubic-bezier(0.68, -0.55, 0.265, 1.55); }\n"
+
+
+@dataclasses.dataclass(frozen=True)
+class CanonExample:
+    source: str  # repo-relative markdown file the code block came from
+    line: int  # line of the block's opening fence
+    suffix: str
+    code: str
+
+
+def canon_examples(root):
+    """Every code block in the motion skill a detector can scan: the canonical motion examples (ADR-0008)."""
+    out = []
+    for f in sorted((root / "plugin/skills/motion").rglob("*.md")):
+        text = f.read_text()
+        for m in re.finditer(r"^```(\w+)\n(.*?)^```", text, re.S | re.M):
+            suffix = CANON_LANGS.get(m.group(1).lower())
+            if suffix:
+                out.append(CanonExample(str(f.relative_to(root)), text.count("\n", 0, m.start()) + 1, suffix, m.group(2)))
+    return out
+
+
+def detect(binary, target):
+    """The detector's JSON findings for `target`, or a problem string when it can't run."""
+    try:
+        done = subprocess.run([str(binary), "detect", "--json", "--no-config", str(target)],
+                              capture_output=True, text=True, timeout=120)
+        return json.loads(done.stdout)
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
+        return f"canon: `{binary} detect` did not return findings JSON ({e})"
+
+
+def check_canon(root, binary):
+    """The engine's detector must report nothing on the motion canon and still flag a bounce curve (ADR-0008,
+    ADR-0009, ADR-0017): otherwise the hooks fight the skill they ship with."""
+    if not (root / "engine").is_dir():
+        return []
+    if not pathlib.Path(binary).is_file():
+        return [f"canon: no engine binary at {binary}; build it with "
+                "`cargo build --release -p uie --manifest-path engine/Cargo.toml` (or set UIE_BIN) and rerun"]
+    examples = canon_examples(root)
+    with tempfile.TemporaryDirectory() as tmp:
+        scan, probe = pathlib.Path(tmp) / "canon", pathlib.Path(tmp) / "probe"
+        scan.mkdir()
+        probe.mkdir()
+        files = {}
+        for i, e in enumerate(examples):
+            p = scan / f"example-{i}{e.suffix}"
+            p.write_text(e.code)
+            files[str(p)] = e
+        (probe / "bounce.css").write_text(BOUNCE_PROBE)
+        found, control = detect(binary, scan), detect(binary, probe)
+    problems = [r for r in (found, control) if isinstance(r, str)]
+    if problems:
+        return problems
+    if not any(f.get("antipattern") == "bounce-easing" for f in control):
+        problems.append("canon: the detector did not flag a bounce curve, so a clean canon proves nothing")
+    for f in found:
+        e = files.get(f.get("file"))
+        where = f"{e.source}:{e.line + f.get('line', 1)}" if e else f.get("file")
+        problems.append(f"canon: {where} trips {f.get('antipattern')} ({f.get('snippet', '')}); the detector and "
+                        "the motion canon disagree: fix the rule or the example")
+    return problems
+
+
 def check_lint(root):
     problems = []
     for d in skills(root):
@@ -587,6 +658,7 @@ def main(argv):
         "tokens": tokens,
         "license": lambda: check_license(ROOT),
         "service": lambda: check_service(ROOT),
+        "canon": lambda: check_canon(ROOT, os.environ.get("UIE_BIN") or ROOT / "engine/target/release/uie"),
         "lint": lambda: check_lint(ROOT),
     }
     failed = 0

@@ -1,0 +1,20 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  layer-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the source repos at their fork SHAs
+        run: scripts/fetch-sources.sh
+      - name: Unit tests for the check scripts
+        run: python3 -m unittest discover -s scripts/tests
+      - name: Matrix, trace, tokens, license, service, lint
+        run: python3 scripts/check.py

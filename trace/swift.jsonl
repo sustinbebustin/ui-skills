@@ -1,0 +1,191 @@
+{"id": "EMIL-write-swift-003", "file": "plugin/skills/swift/SKILL.md", "line": 11, "anchor": "check swift --version."}
+{"id": "EMIL-write-swift-004", "file": "plugin/skills/swift/SKILL.md", "line": 11, "anchor": "if the project is on 6.1 or earlier, the concurrency reference's rules"}
+{"id": "EMIL-write-swift-005", "file": "plugin/skills/swift/SKILL.md", "line": 13, "anchor": "start with the simplest, most static, most single-threaded thing that works"}
+{"id": "EMIL-write-swift-006", "file": "plugin/skills/swift/SKILL.md", "line": 15, "anchor": "move down a level only with a reason you can state"}
+{"id": "EMIL-write-swift-007", "file": "plugin/skills/swift/SKILL.md", "line": 20, "anchor": "concrete type"}
+{"id": "EMIL-write-swift-008", "file": "plugin/skills/swift/SKILL.md", "line": 21, "anchor": "some p (generic)"}
+{"id": "EMIL-write-swift-009", "file": "plugin/skills/swift/SKILL.md", "line": 22, "anchor": "main actor, synchronous"}
+{"id": "EMIL-write-swift-010", "file": "plugin/skills/swift/SKILL.md", "line": 23, "anchor": "array, string"}
+{"id": "EMIL-write-swift-011", "file": "plugin/skills/swift/SKILL.md", "line": 24, "anchor": "safe api"}
+{"id": "EMIL-write-swift-B019", "file": "plugin/skills/swift/SKILL.md", "line": 33, "anchor": "shared mutable state | actor, or @mainactor class | class + a lock you must remember"}
+{"id": "EMIL-write-swift-183", "file": "plugin/skills/swift/SKILL.md", "line": 34, "anchor": "task.detached, dispatchqueue.global()"}
+{"id": "EMIL-write-swift-184", "file": "plugin/skills/swift/SKILL.md", "line": 39, "anchor": "task { } inside the callback"}
+{"id": "EMIL-write-swift-B026", "file": "plugin/skills/swift/SKILL.md", "line": 40, "anchor": "fixing a data race | stop sharing the object | @unchecked sendable"}
+{"id": "EMIL-write-swift-185", "file": "plugin/skills/swift/SKILL.md", "line": 42, "anchor": "dispatchsemaphore, nscondition"}
+{"id": "EMIL-write-swift-B030", "file": "plugin/skills/swift/SKILL.md", "line": 44, "anchor": "heterogeneous collection | [any p] | a class hierarchy"}
+{"id": "EMIL-write-swift-B037", "file": "plugin/skills/swift/SKILL.md", "line": 51, "anchor": "a new test | @test + #expect | xctestcase + xctassertequal"}
+{"id": "EMIL-write-swift-B038", "file": "plugin/skills/swift/SKILL.md", "line": 52, "anchor": "the same test over many inputs | @test(arguments:) | a for loop, or copy-paste"}
+{"id": "EMIL-write-swift-B039", "file": "plugin/skills/swift/SKILL.md", "line": 53, "anchor": "halting a test on failure | try #require | continueafterfailure = false"}
+{"id": "EMIL-write-swift-B040", "file": "plugin/skills/swift/SKILL.md", "line": 54, "anchor": "a temporarily broken test | withknownissue | .disabled, or commenting it out"}
+{"id": "EMIL-write-swift-B041", "file": "plugin/skills/swift/SKILL.md", "line": 55, "anchor": "diagnostics in shipping code | logger + a correlation id | print"}
+{"id": "EMIL-write-swift-031", "file": "plugin/skills/swift/reference/concurrency.md", "line": 9, "anchor": "do not skip steps."}
+{"id": "EMIL-write-swift-033", "file": "plugin/skills/swift/reference/concurrency.md", "line": 12, "anchor": "to hide latency (network, disk)"}
+{"id": "EMIL-write-swift-034", "file": "plugin/skills/swift/reference/concurrency.md", "line": 13, "anchor": "to move _your_ expensive work off the main thread"}
+{"id": "EMIL-write-swift-035", "file": "plugin/skills/swift/reference/concurrency.md", "line": 14, "anchor": "to move _state_ off the main actor"}
+{"id": "EMIL-write-swift-036", "file": "plugin/skills/swift/reference/concurrency.md", "line": 16, "anchor": "enable approachable concurrency in every project."}
+{"id": "EMIL-write-swift-037", "file": "plugin/skills/swift/reference/concurrency.md", "line": 16, "anchor": "also set default actor isolation to mainactor"}
+{"id": "EMIL-write-swift-038", "file": "plugin/skills/swift/reference/concurrency.md", "line": 16, "anchor": "do not set main-actor-by-default for a general-purpose library"}
+{"id": "EMIL-write-swift-039", "file": "plugin/skills/swift/reference/concurrency.md", "line": 16, "anchor": "libraries should ship nonisolated apis and let clients decide where work runs"}
+{"id": "EMIL-write-swift-041", "file": "plugin/skills/swift/reference/concurrency.md", "line": 22, "anchor": "use it on _your_ cpu-heavy work."}
+{"id": "EMIL-write-swift-043", "file": "plugin/skills/swift/reference/concurrency.md", "line": 37, "anchor": "profile before you offload."}
+{"id": "EMIL-write-swift-044", "file": "plugin/skills/swift/reference/concurrency.md", "line": 37, "anchor": "if the code can be made faster without concurrency, always do that first."}
+{"id": "EMIL-write-swift-045", "file": "plugin/skills/swift/reference/concurrency.md", "line": 38, "anchor": "don't spawn a task for trivial work."}
+{"id": "EMIL-write-swift-046", "file": "plugin/skills/swift/reference/concurrency.md", "line": 39, "anchor": "one task per end-to-end operation."}
+{"id": "EMIL-write-swift-047", "file": "plugin/skills/swift/reference/concurrency.md", "line": 40, "anchor": "re-check assumptions after every await."}
+{"id": "EMIL-write-swift-048", "file": "plugin/skills/swift/reference/concurrency.md", "line": 40, "anchor": "never hold a lock across one."}
+{"id": "EMIL-write-swift-049", "file": "plugin/skills/swift/reference/concurrency.md", "line": 40, "anchor": "never rely on thread-local storage across one."}
+{"id": "EMIL-write-swift-B005", "file": "plugin/skills/swift/reference/concurrency.md", "line": 44, "anchor": "actors guarantee mutual exclusion, not transactions. between two awaits on the same actor, other work runs."}
+{"id": "EMIL-write-swift-050", "file": "plugin/skills/swift/reference/concurrency.md", "line": 46, "anchor": "mutate actor state in synchronous methods."}
+{"id": "EMIL-write-swift-051", "file": "plugin/skills/swift/reference/concurrency.md", "line": 47, "anchor": "keep async actor methods thin"}
+{"id": "EMIL-write-swift-052", "file": "plugin/skills/swift/reference/concurrency.md", "line": 48, "anchor": "re-check after the await, or dedupe the in-flight work."}
+{"id": "EMIL-write-swift-053", "file": "plugin/skills/swift/reference/concurrency.md", "line": 49, "anchor": "if you need ordering, use a task (which runs start to finish) or an asyncstream, not an actor."}
+{"id": "EMIL-write-swift-054", "file": "plugin/skills/swift/reference/concurrency.md", "line": 56, "anchor": "marking a public type sendable is a promise to your clients, so swift makes you write it"}
+{"id": "EMIL-write-swift-B006", "file": "plugin/skills/swift/reference/concurrency.md", "line": 57, "anchor": "actors and @mainactor classes are implicitly sendable"}
+{"id": "EMIL-write-swift-055", "file": "plugin/skills/swift/reference/concurrency.md", "line": 58, "anchor": "most model classes should be neither @mainactor nor sendable."}
+{"id": "EMIL-write-swift-056", "file": "plugin/skills/swift/reference/concurrency.md", "line": 58, "anchor": "if they need to leave the main actor, make them nonisolated, not sendable."}
+{"id": "EMIL-write-swift-057", "file": "plugin/skills/swift/reference/concurrency.md", "line": 59, "anchor": "make all your mutations _before_ handing it off"}
+{"id": "EMIL-write-swift-058", "file": "plugin/skills/swift/reference/concurrency.md", "line": 60, "anchor": "only mark a function type @sendable if it genuinely crosses domains."}
+{"id": "EMIL-write-swift-059", "file": "plugin/skills/swift/reference/concurrency.md", "line": 61, "anchor": "reserve it for types with real internal synchronization"}
+{"id": "EMIL-write-swift-060", "file": "plugin/skills/swift/reference/concurrency.md", "line": 61, "anchor": "last resort, not a warning silencer"}
+{"id": "EMIL-write-swift-B007", "file": "plugin/skills/swift/reference/concurrency.md", "line": 63, "anchor": "when you hit a data-race error, work down this list:"}
+{"id": "EMIL-write-swift-061", "file": "plugin/skills/swift/reference/concurrency.md", "line": 65, "anchor": "don't share it. move the shared object into a local"}
+{"id": "EMIL-write-swift-062", "file": "plugin/skills/swift/reference/concurrency.md", "line": 66, "anchor": "make it a sendable value type"}
+{"id": "EMIL-write-swift-063", "file": "plugin/skills/swift/reference/concurrency.md", "line": 67, "anchor": "isolate it to an actor"}
+{"id": "EMIL-write-swift-064", "file": "plugin/skills/swift/reference/concurrency.md", "line": 68, "anchor": "only then reach for mutex/atomic from the synchronization module (store them in let properties), or @unchecked sendable."}
+{"id": "EMIL-write-swift-065", "file": "plugin/skills/swift/reference/concurrency.md", "line": 70, "anchor": "in order of preference: make it a let; put it on @mainactor; wrap it in a mutex; nonisolated(unsafe)."}
+{"id": "EMIL-write-swift-066", "file": "plugin/skills/swift/reference/concurrency.md", "line": 72, "anchor": "annotate delegate protocols with @mainactor if you own them"}
+{"id": "EMIL-write-swift-067", "file": "plugin/skills/swift/reference/concurrency.md", "line": 72, "anchor": "mark the method nonisolated and use mainactor.assumeisolated { }"}
+{"id": "EMIL-write-swift-068", "file": "plugin/skills/swift/reference/concurrency.md", "line": 72, "anchor": "use @preconcurrency import to temporarily silence sendability warnings"}
+{"id": "EMIL-write-swift-069", "file": "plugin/skills/swift/reference/concurrency.md", "line": 77, "anchor": "always prefer structured tasks."}
+{"id": "EMIL-write-swift-B008", "file": "plugin/skills/swift/reference/concurrency.md", "line": 79, "anchor": "structured tasks (async let, task groups) are scoped like local variables"}
+{"id": "EMIL-write-swift-070", "file": "plugin/skills/swift/reference/concurrency.md", "line": 81, "anchor": "for a fixed, statically known number of concurrent children"}
+{"id": "EMIL-write-swift-073", "file": "plugin/skills/swift/reference/concurrency.md", "line": 83, "anchor": "only when the work's lifetime doesn't fit a scope"}
+{"id": "EMIL-write-swift-074", "file": "plugin/skills/swift/reference/concurrency.md", "line": 84, "anchor": "task.detached almost never."}
+{"id": "EMIL-write-swift-075", "file": "plugin/skills/swift/reference/concurrency.md", "line": 86, "anchor": "check task.iscancelled or try task.checkcancellation() before starting expensive work"}
+{"id": "EMIL-write-swift-076", "file": "plugin/skills/swift/reference/concurrency.md", "line": 86, "anchor": "use withtaskcancellationhandler"}
+{"id": "EMIL-write-swift-077", "file": "plugin/skills/swift/reference/concurrency.md", "line": 88, "anchor": "bound your concurrency."}
+{"id": "EMIL-write-swift-078", "file": "plugin/skills/swift/reference/concurrency.md", "line": 90, "anchor": "make them optional so unbound reads have a sensible default."}
+{"id": "EMIL-write-swift-079", "file": "plugin/skills/swift/reference/concurrency.md", "line": 92, "anchor": "resume exactly once on every path"}
+{"id": "EMIL-write-swift-080", "file": "plugin/skills/swift/reference/concurrency.md", "line": 92, "anchor": "store the continuation and nil it out when you resume"}
+{"id": "EMIL-write-swift-081", "file": "plugin/skills/swift/reference/concurrency.md", "line": 94, "anchor": "adapt an existing handler- or delegate-based api with asyncstream"}
+{"id": "EMIL-write-swift-082", "file": "plugin/skills/swift/reference/concurrency.md", "line": 99, "anchor": "you almost never need to write @mainactor on a view or a view model"}
+{"id": "EMIL-write-swift-083", "file": "plugin/skills/swift/reference/concurrency.md", "line": 100, "anchor": "don't send self \u2014 copy the one value you need into the closure's capture list"}
+{"id": "EMIL-write-swift-084", "file": "plugin/skills/swift/reference/concurrency.md", "line": 108, "anchor": "must happen on the same frame as the event"}
+{"id": "EMIL-write-swift-085", "file": "plugin/skills/swift/reference/concurrency.md", "line": 108, "anchor": "put the withanimation state change in the synchronous callback"}
+{"id": "EMIL-write-swift-086", "file": "plugin/skills/swift/reference/concurrency.md", "line": 109, "anchor": "put a piece of state on the seam between ui and async work."}
+{"id": "EMIL-write-swift-B017", "file": "plugin/skills/swift/reference/concurrency.md", "line": 114, "anchor": "the order matters, and mixing steps is how migrations stall."}
+{"id": "EMIL-write-swift-176", "file": "plugin/skills/swift/reference/concurrency.md", "line": 116, "anchor": "build with the new compiler first."}
+{"id": "EMIL-write-swift-177", "file": "plugin/skills/swift/reference/concurrency.md", "line": 117, "anchor": "per target, enable complete concurrency checking"}
+{"id": "EMIL-write-swift-178", "file": "plugin/skills/swift/reference/concurrency.md", "line": 118, "anchor": "fix the warnings, cheapest first."}
+{"id": "EMIL-write-swift-179", "file": "plugin/skills/swift/reference/concurrency.md", "line": 119, "anchor": "flip the target to the swift 6 language mode to lock the work in."}
+{"id": "EMIL-write-swift-180", "file": "plugin/skills/swift/reference/concurrency.md", "line": 120, "anchor": "move to the next target and repeat."}
+{"id": "EMIL-write-swift-181", "file": "plugin/skills/swift/reference/concurrency.md", "line": 121, "anchor": "never combine a significant refactor with enabling data-race safety"}
+{"id": "EMIL-write-swift-182", "file": "plugin/skills/swift/reference/concurrency.md", "line": 123, "anchor": "enable approachable concurrency and, for app modules, main-actor-by-default _before_ you start"}
+{"id": "EMIL-write-swift-012", "file": "plugin/skills/swift/reference/language.md", "line": 7, "anchor": "default to struct and enum."}
+{"id": "EMIL-write-swift-013", "file": "plugin/skills/swift/reference/language.md", "line": 7, "anchor": "use class only for identity, shared mutable state, inheritance, or resource lifetime."}
+{"id": "EMIL-write-swift-014", "file": "plugin/skills/swift/reference/language.md", "line": 8, "anchor": "let by default; var only when you mutate."}
+{"id": "EMIL-write-swift-015", "file": "plugin/skills/swift/reference/language.md", "line": 9, "anchor": "a struct with a mutable reference-type property is neither a value nor a reference."}
+{"id": "EMIL-write-swift-016", "file": "plugin/skills/swift/reference/language.md", "line": 9, "anchor": "either keep the referenced type immutable, or make it a private stored property behind copy-on-write."}
+{"id": "EMIL-write-swift-017", "file": "plugin/skills/swift/reference/language.md", "line": 10, "anchor": "check isknownuniquelyreferenced(&storage) before mutating; copy first if it isn't"}
+{"id": "EMIL-write-swift-018", "file": "plugin/skills/swift/reference/language.md", "line": 11, "anchor": "enums are the tool for \"a fixed set of things\" and for mutually exclusive state."}
+{"id": "EMIL-write-swift-019", "file": "plugin/skills/swift/reference/language.md", "line": 12, "anchor": "a struct whose stored properties are all value types has value semantics for free"}
+{"id": "EMIL-write-swift-020", "file": "plugin/skills/swift/reference/language.md", "line": 29, "anchor": "express unique ownership: a file descriptor, a bank transfer, an open resource"}
+{"id": "EMIL-write-swift-021", "file": "plugin/skills/swift/reference/language.md", "line": 29, "anchor": "mark the finishing method consuming so the compiler proves it's the last use."}
+{"id": "EMIL-write-swift-022", "file": "plugin/skills/swift/reference/language.md", "line": 29, "anchor": "a ~copyable parameter has no default and must declare one."}
+{"id": "EMIL-write-swift-023", "file": "plugin/skills/swift/reference/language.md", "line": 36, "anchor": "recoverable \u2192 throw."}
+{"id": "EMIL-write-swift-024", "file": "plugin/skills/swift/reference/language.md", "line": 36, "anchor": "programmer mistake \u2192 precondition/fatalerror."}
+{"id": "EMIL-write-swift-025", "file": "plugin/skills/swift/reference/language.md", "line": 37, "anchor": "enums with associated values make the best error types."}
+{"id": "EMIL-write-swift-026", "file": "plugin/skills/swift/reference/language.md", "line": 38, "anchor": "guard for error conditions"}
+{"id": "EMIL-write-swift-027", "file": "plugin/skills/swift/reference/language.md", "line": 39, "anchor": "typed throws (throws(myerror)) are for internal functions, error-forwarding generic code, and constrained environments"}
+{"id": "EMIL-write-swift-028", "file": "plugin/skills/swift/reference/language.md", "line": 39, "anchor": "for public api, untyped throws preserves your freedom to change the error type later."}
+{"id": "EMIL-write-swift-029", "file": "plugin/skills/swift/reference/language.md", "line": 40, "anchor": "force-unwrap only where you can state the invariant"}
+{"id": "EMIL-write-swift-087", "file": "plugin/skills/swift/reference/language.md", "line": 45, "anchor": "don't start with a protocol either."}
+{"id": "EMIL-write-swift-088", "file": "plugin/skills/swift/reference/language.md", "line": 47, "anchor": "write concrete types \u2192 notice repeated code across them \u2192 factor the shared capability into a protocol \u2192 write generic code against it"}
+{"id": "EMIL-write-swift-089", "file": "plugin/skills/swift/reference/language.md", "line": 49, "anchor": "a protocol with no per-type customization is a wasted protocol."}
+{"id": "EMIL-write-swift-090", "file": "plugin/skills/swift/reference/language.md", "line": 50, "anchor": "prefer has-a to is-a."}
+{"id": "EMIL-write-swift-091", "file": "plugin/skills/swift/reference/language.md", "line": 51, "anchor": "if a type should be able to customize something, make it a requirement."}
+{"id": "EMIL-write-swift-092", "file": "plugin/skills/swift/reference/language.md", "line": 52, "anchor": "composition over inheritance."}
+{"id": "EMIL-write-swift-093", "file": "plugin/skills/swift/reference/language.md", "line": 53, "anchor": "a forced downcast is a code smell"}
+{"id": "EMIL-write-swift-B009", "file": "plugin/skills/swift/reference/language.md", "line": 58, "anchor": "some p \u2014 one fixed underlying type per scope."}
+{"id": "EMIL-write-swift-B010", "file": "plugin/skills/swift/reference/language.md", "line": 59, "anchor": "any p \u2014 type-erased box, dynamic type varies at runtime."}
+{"id": "EMIL-write-swift-095", "file": "plugin/skills/swift/reference/language.md", "line": 60, "anchor": "the fix is to pass the existential into a function taking some p"}
+{"id": "EMIL-write-swift-096", "file": "plugin/skills/swift/reference/language.md", "line": 61, "anchor": "declare primary associated types on your own protocols"}
+{"id": "EMIL-write-swift-097", "file": "plugin/skills/swift/reference/language.md", "line": 62, "anchor": "are how you pin down relationships across protocols"}
+{"id": "EMIL-write-swift-098", "file": "plugin/skills/swift/reference/language.md", "line": 67, "anchor": "clarity at the point of use is the goal that outranks every other one here."}
+{"id": "EMIL-write-swift-099", "file": "plugin/skills/swift/reference/language.md", "line": 69, "anchor": "no type prefixes in swift-only apis."}
+{"id": "EMIL-write-swift-100", "file": "plugin/skills/swift/reference/language.md", "line": 69, "anchor": "avoid very general names from specific frameworks"}
+{"id": "EMIL-write-swift-101", "file": "plugin/skills/swift/reference/language.md", "line": 70, "anchor": "drop leading get"}
+{"id": "EMIL-write-swift-102", "file": "plugin/skills/swift/reference/language.md", "line": 71, "anchor": "being explicit at the boundary is what forces the sendability and api-evolution decisions above."}
+{"id": "EMIL-write-swift-103", "file": "plugin/skills/swift/reference/language.md", "line": 72, "anchor": "design the model so illegal states can't be spelled."}
+{"id": "EMIL-write-swift-104", "file": "plugin/skills/swift/reference/language.md", "line": 73, "anchor": "property wrappers factor out an _access policy_"}
+{"id": "EMIL-write-swift-105", "file": "plugin/skills/swift/reference/language.md", "line": 74, "anchor": "macros when the boilerplate is code the compiler could have written"}
+{"id": "EMIL-write-swift-141", "file": "plugin/skills/swift/reference/language.md", "line": 79, "anchor": "reach for a macro when you're writing code the compiler could derive"}
+{"id": "EMIL-write-swift-B014", "file": "plugin/skills/swift/reference/language.md", "line": 81, "anchor": "macros are type-checked before expansion. arguments are checked against the macro's declared signature"}
+{"id": "EMIL-write-swift-142", "file": "plugin/skills/swift/reference/language.md", "line": 83, "anchor": "test macros as pure syntax-tree transforms"}
+{"id": "EMIL-write-swift-143", "file": "plugin/skills/swift/reference/language.md", "line": 84, "anchor": "emit real diagnostics when the macro doesn't apply."}
+{"id": "EMIL-write-swift-B015", "file": "plugin/skills/swift/reference/language.md", "line": 85, "anchor": "expanded code is ordinary swift: inspectable (\"expand macro\"), debuggable, steppable."}
+{"id": "EMIL-write-swift-154", "file": "plugin/skills/swift/reference/language.md", "line": 90, "anchor": "agents routinely write the older, longer form of all of these."}
+{"id": "EMIL-write-swift-155", "file": "plugin/skills/swift/reference/language.md", "line": 92, "anchor": "check the project's toolchain before using one, and prefer the older form if it targets 6.3 or earlier"}
+{"id": "EMIL-write-swift-156", "file": "plugin/skills/swift/reference/language.md", "line": 96, "anchor": "nested ternaries; an immediately-called closure to initialize a let"}
+{"id": "EMIL-write-swift-157", "file": "plugin/skills/swift/reference/language.md", "line": 97, "anchor": "overloads for 1, 2, 3\u2026 arguments"}
+{"id": "EMIL-write-swift-158", "file": "plugin/skills/swift/reference/language.md", "line": 98, "anchor": "observableobject + @published on every property"}
+{"id": "EMIL-write-swift-159", "file": "plugin/skills/swift/reference/language.md", "line": 99, "anchor": "polling an object for changes"}
+{"id": "EMIL-write-swift-160", "file": "plugin/skills/swift/reference/language.md", "line": 100, "anchor": "notificationcenter with stringly-typed userinfo"}
+{"id": "EMIL-write-swift-161", "file": "plugin/skills/swift/reference/language.md", "line": 101, "anchor": "process + pipes for scripting"}
+{"id": "EMIL-write-swift-162", "file": "plugin/skills/swift/reference/language.md", "line": 102, "anchor": "hand-rolled string index math"}
+{"id": "EMIL-write-swift-165", "file": "plugin/skills/swift/reference/language.md", "line": 105, "anchor": "manual task.iscancelled juggling to finish a write"}
+{"id": "EMIL-write-swift-166", "file": "plugin/skills/swift/reference/language.md", "line": 106, "anchor": "rebuilding a dictionary by hand to use the key"}
+{"id": "EMIL-write-swift-167", "file": "plugin/skills/swift/reference/language.md", "line": 107, "anchor": "@available(anyappleos ...)"}
+{"id": "EMIL-write-swift-168", "file": "plugin/skills/swift/reference/language.md", "line": 108, "anchor": "rocket.saturnv when a type shadows a module"}
+{"id": "EMIL-write-swift-169", "file": "plugin/skills/swift/reference/language.md", "line": 109, "anchor": "blanket \"warnings as errors\""}
+{"id": "EMIL-write-swift-170", "file": "plugin/skills/swift/reference/language.md", "line": 110, "anchor": "@unchecked sendable because of a weak var"}
+{"id": "EMIL-write-swift-171", "file": "plugin/skills/swift/reference/language.md", "line": 111, "anchor": "manually parsing binary formats with pointers"}
+{"id": "EMIL-write-swift-172", "file": "plugin/skills/swift/reference/language.md", "line": 112, "anchor": "awkward test function names"}
+{"id": "EMIL-write-swift-173", "file": "plugin/skills/swift/reference/language.md", "line": 114, "anchor": "never hand-roll date or number parsing inside a regex"}
+{"id": "EMIL-write-swift-174", "file": "plugin/skills/swift/reference/language.md", "line": 114, "anchor": "make the locale explicit rather than inheriting the system's."}
+{"id": "EMIL-write-swift-175", "file": "plugin/skills/swift/reference/language.md", "line": 114, "anchor": "use negativelookahead or local (atomic groups) to stop a pattern backtracking across a whole input"}
+{"id": "EMIL-write-swift-B011", "file": "plugin/skills/swift/reference/performance.md", "line": 5, "anchor": "low-level swift performance is dominated by four costs. know which one you're paying."}
+{"id": "EMIL-write-swift-106", "file": "plugin/skills/swift/reference/performance.md", "line": 12, "anchor": "do the algorithmic work first"}
+{"id": "EMIL-write-swift-108", "file": "plugin/skills/swift/reference/performance.md", "line": 15, "anchor": "if a pipeline runs per-pixel or per-element in a hot loop, size the output once and write into it."}
+{"id": "EMIL-write-swift-110", "file": "plugin/skills/swift/reference/performance.md", "line": 20, "anchor": "final on classes you don't intend to subclass"}
+{"id": "EMIL-write-swift-111", "file": "plugin/skills/swift/reference/performance.md", "line": 21, "anchor": "if you copy it a lot, use copy-on-write."}
+{"id": "EMIL-write-swift-112", "file": "plugin/skills/swift/reference/performance.md", "line": 22, "anchor": "give the large type indirect storage with copy-on-write and it fits in the buffer again"}
+{"id": "EMIL-write-swift-113", "file": "plugin/skills/swift/reference/performance.md", "line": 23, "anchor": "homogeneous [mymodel] beats [any model]"}
+{"id": "EMIL-write-swift-114", "file": "plugin/skills/swift/reference/performance.md", "line": 24, "anchor": "gives the compiler a known representation even without specialization"}
+{"id": "EMIL-write-swift-117", "file": "plugin/skills/swift/reference/performance.md", "line": 27, "anchor": "moving stored properties out of a nested class into the parent struct removes runtime exclusivity checks."}
+{"id": "EMIL-write-swift-118", "file": "plugin/skills/swift/reference/performance.md", "line": 28, "anchor": "when you've measured the need"}
+{"id": "EMIL-write-swift-B012", "file": "plugin/skills/swift/reference/performance.md", "line": 29, "anchor": "landing in swift 6.4 (unreleased"}
+{"id": "EMIL-write-swift-119", "file": "plugin/skills/swift/reference/performance.md", "line": 31, "anchor": "another reason not to make something async that has nothing to await"}
+{"id": "EMIL-write-swift-120", "file": "plugin/skills/swift/reference/performance.md", "line": 33, "anchor": "batch: push the loop _into_ loadarticles/updateui so they take arrays"}
+{"id": "EMIL-write-swift-121", "file": "plugin/skills/swift/reference/performance.md", "line": 38, "anchor": "code that depends on when a deinit runs is a latent bug."}
+{"id": "EMIL-write-swift-122", "file": "plugin/skills/swift/reference/performance.md", "line": 39, "anchor": "weak/unowned are for breaking reference cycles \u2014 nothing else."}
+{"id": "EMIL-write-swift-123", "file": "plugin/skills/swift/reference/performance.md", "line": 39, "anchor": "optional binding there is _worse_ than force-unwrap"}
+{"id": "EMIL-write-swift-124", "file": "plugin/skills/swift/reference/performance.md", "line": 40, "anchor": "don't build the cycle"}
+{"id": "EMIL-write-swift-125", "file": "plugin/skills/swift/reference/performance.md", "line": 41, "anchor": "so the object is only reachable through a strong reference"}
+{"id": "EMIL-write-swift-126", "file": "plugin/skills/swift/reference/performance.md", "line": 42, "anchor": "keep deinit side effects local."}
+{"id": "EMIL-write-swift-127", "file": "plugin/skills/swift/reference/performance.md", "line": 43, "anchor": "optimize object lifetimes"}
+{"id": "EMIL-write-swift-149", "file": "plugin/skills/swift/reference/performance.md", "line": 48, "anchor": "violating its preconditions is undefined behavior"}
+{"id": "EMIL-write-swift-150", "file": "plugin/skills/swift/reference/performance.md", "line": 49, "anchor": "prefer span over unsafe*pointer."}
+{"id": "EMIL-write-swift-151", "file": "plugin/skills/swift/reference/performance.md", "line": 50, "anchor": "keep the unsafe region as small as possible"}
+{"id": "EMIL-write-swift-152", "file": "plugin/skills/swift/reference/performance.md", "line": 51, "anchor": "enable strict memory safety in security-critical modules"}
+{"id": "EMIL-write-swift-153", "file": "plugin/skills/swift/reference/performance.md", "line": 52, "anchor": "adopt swift one file at a time; don't rewrite."}
+{"id": "EMIL-write-swift-128", "file": "plugin/skills/swift/reference/testing.md", "line": 5, "anchor": "use swift testing for new tests."}
+{"id": "EMIL-write-swift-B013", "file": "plugin/skills/swift/reference/testing.md", "line": 7, "anchor": "@test on any function \u2014 global, static, or instance; async, throws, and global-actor-isolated all work."}
+{"id": "EMIL-write-swift-129", "file": "plugin/skills/swift/reference/testing.md", "line": 8, "anchor": "#expect(...) takes ordinary expressions."}
+{"id": "EMIL-write-swift-130", "file": "plugin/skills/swift/reference/testing.md", "line": 9, "anchor": "to stop the test on failure, and to unwrap an optional safely"}
+{"id": "EMIL-write-swift-131", "file": "plugin/skills/swift/reference/testing.md", "line": 10, "anchor": "suites are structs."}
+{"id": "EMIL-write-swift-132", "file": "plugin/skills/swift/reference/testing.md", "line": 11, "anchor": "parameterize instead of copy-pasting or looping."}
+{"id": "EMIL-write-swift-133", "file": "plugin/skills/swift/reference/testing.md", "line": 12, "anchor": "never comment a test out"}
+{"id": "EMIL-write-swift-134", "file": "plugin/skills/swift/reference/testing.md", "line": 12, "anchor": "use @available rather than a runtime #available check so the testing library knows."}
+{"id": "EMIL-write-swift-135", "file": "plugin/skills/swift/reference/testing.md", "line": 13, "anchor": "for a test failing on something outside your control"}
+{"id": "EMIL-write-swift-136", "file": "plugin/skills/swift/reference/testing.md", "line": 14, "anchor": "for callbacks that fire n times"}
+{"id": "EMIL-write-swift-137", "file": "plugin/skills/swift/reference/testing.md", "line": 15, "anchor": "refactor rather than reaching for .serialized."}
+{"id": "EMIL-write-swift-138", "file": "plugin/skills/swift/reference/testing.md", "line": 16, "anchor": "cover precondition/fatalerror paths in an isolated child process"}
+{"id": "EMIL-write-swift-139", "file": "plugin/skills/swift/reference/testing.md", "line": 17, "anchor": "write new tests in swift testing today"}
+{"id": "EMIL-write-swift-140", "file": "plugin/skills/swift/reference/testing.md", "line": 17, "anchor": "set the mode to complete or strict (not limited, and never none)"}
+{"id": "EMIL-write-swift-144", "file": "plugin/skills/swift/reference/testing.md", "line": 22, "anchor": "logger from os, not print."}
+{"id": "EMIL-write-swift-145", "file": "plugin/skills/swift/reference/testing.md", "line": 23, "anchor": "opt in per value with privacy: .public only for data that is genuinely not personal."}
+{"id": "EMIL-write-swift-146", "file": "plugin/skills/swift/reference/testing.md", "line": 24, "anchor": "log at error/fault for the things you'll want in a bug report."}
+{"id": "EMIL-write-swift-147", "file": "plugin/skills/swift/reference/testing.md", "line": 25, "anchor": "log a correlation id"}
+{"id": "EMIL-write-swift-148", "file": "plugin/skills/swift/reference/testing.md", "line": 26, "anchor": "format: and align: are free"}
+{"id": "EMIL-write-swift-B016", "file": "plugin/skills/swift/reference/testing.md", "line": 27, "anchor": "lldb understands swift tasks: it steps through await across threads, swift task info shows priority and children"}

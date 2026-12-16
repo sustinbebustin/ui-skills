@@ -65,14 +65,15 @@ def plugin_files(skill):
     """The skill's docs and scripts plus the plugin's agents, path -> line index. Scripts carry `Script ...` rows."""
     base = ROOT / f"plugin/skills/{skill}"
     files = sorted(p for p in base.rglob("*") if p.suffix == ".md" or p.suffix in SCRIPT_SUFFIXES) + check.agents(ROOT)
-    return {str(f.relative_to(ROOT)): check.index(f.read_text()) for f in files}
+    return indexed(files)
 
 
+# Every engine row searches its whole crate, so each file is read and indexed once per run, not once per row.
 _indexes = {}
 
 
 def indexed(paths):
-    """path -> line index for each existing file, read once per run."""
+    """Repo-relative path -> line index for each file. Plugin and engine files don't change during a run."""
     out = {}
     for p in paths:
         rel = str(p.relative_to(ROOT))
@@ -142,15 +143,22 @@ def matrix():
     return rows
 
 
+def trace_quote(pools, quote):
+    """((anchor, (file, line)) or None, whether only a fragment matched): the whole quote in the first pool that
+    has it, else its longest fragment that some pool has."""
+    found = next((hit for pool in pools if (hit := find_anchor(pool, untruncated(quote)))), None)
+    if found:
+        return found, False
+    found = next(((seg, hit) for pool in pools for seg in segments(quote) if (hit := find(pool, seg))), None)
+    return found, found is not None
+
+
 def update(skill):
     rows = matrix()
     files = plugin_files(skill)
     entries = load(skill)
     # Entries traced outside the skill re-anchor in their own file; new rows still auto-trace inside the skill.
-    cited = dict(files)
-    for e in entries:
-        if e.file not in cited and (ROOT / e.file).is_file():
-            cited[e.file] = check.index((ROOT / e.file).read_text())
+    cited = dict(files) | indexed({ROOT / e.file for e in entries if e.file not in files and (ROOT / e.file).is_file()})
     stale, out = [], []
     for e in entries:
         found = find_anchor(cited, e.anchor, (e.file, e.line))
@@ -170,20 +178,11 @@ def update(skill):
             continue
         # Engine-carried rows are engine text: they trace into the engine file that carries them, never into skill
         # prose, where a short quote of theirs would land on unrelated text.
-        if r.engine_carried:
-            if not has_engine:
-                continue
-            found = next((hit for pool in engine_pools(r) if (hit := find_anchor(pool, untruncated(r.quote)))), None)
-            if not found:
-                found = next(((seg, hit) for pool in engine_pools(r) for seg in segments(r.quote)
-                              if (hit := find(pool, seg))), None)
-                partial += bool(found)
-        else:
-            pool = docs if r.path.endswith(".md") else files
-            found = find_anchor(pool, untruncated(r.quote))
-            if not found:
-                found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(pool, seg))), None)
-                partial += bool(found)
+        if r.engine_carried and not has_engine:
+            continue
+        pools = engine_pools(r) if r.engine_carried else [docs if r.path.endswith(".md") else files]
+        found, by_fragment = trace_quote(pools, r.quote)
+        partial += by_fragment
         if found:
             anchor, (file, line) = found
             out.append(check.TraceEntry(r.id, file, line, check.normalize(anchor)))
@@ -207,7 +206,7 @@ def add(skill, pairs):
                 print(f"  not found: {rid} file {file!r} is not a file under plugin/ or engine/; nothing written for it")
                 failed = 1
                 continue
-            hit = find({file: check.index(path.read_text())}, anchor)
+            hit = find(indexed([path]), anchor)
         else:
             hit = find(files, anchor)
         if not hit:
@@ -236,7 +235,7 @@ def parse_pairs(text):
         if not line.strip():
             continue
         if "\t" not in line:
-            sys.exit(f"stdin line {n} has no tab: {line!r}. Each line is <id><TAB><anchor>; nothing was written.")
+            sys.exit(f"stdin line {n} has no tab: {line!r}. Each line is <id><TAB><anchor>[<TAB><file>]; nothing was written.")
         rid, anchor, *file = line.split("\t", 2)
         pairs.append((rid.strip(), anchor.strip(), file[0].strip() if file else None))
     return pairs

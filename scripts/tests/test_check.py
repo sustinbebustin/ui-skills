@@ -1,6 +1,7 @@
 """Tests for scripts/check.py. Run: python3 -m unittest discover -s scripts/tests"""
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -271,7 +272,7 @@ class ServiceTest(unittest.TestCase):
 class CanonTest(unittest.TestCase):
     """The detector must pass the motion skill's canonical examples and still flag a real bounce (ADR-0008, 0009)."""
 
-    BOUNCE = "cubic-bezier(0.68, -0.55, 0.265, 1.55)"
+    BOUNCE = re.search(r"cubic-bezier\([^)]*\)", check.BOUNCE_PROBE).group(0)
 
     def setUp(self):
         self.r = Repo()
@@ -287,8 +288,8 @@ class CanonTest(unittest.TestCase):
         """A stand-in `uie`: reports bounce-easing for any scanned file containing the bounce curve, and for every
         canon file too when `flags_canon` is set."""
         script = f"""#!/bin/sh
-import_dir=$(eval echo \\${{$#}})
-python3 - "$import_dir" <<'EOF'
+target=$(eval echo \\${{$#}})
+python3 - "$target" <<'EOF'
 import json, pathlib, sys
 out = []
 for p in sorted(pathlib.Path(sys.argv[1]).rglob('*')):
@@ -312,6 +313,17 @@ EOF
         problems = check.check_canon(self.r.root, self.fake_detector(flags_canon=True))
         self.assertTrue(problems)
         self.assertTrue(all("bounce-easing" in p and "animate.md" in p for p in problems), problems)
+
+    def detector_printing(self, stdout, code=0):
+        p = self.r.write("bin/uie", f"#!/bin/sh\nprintf '%s' '{stdout}'\necho 'boom' >&2\nexit {code}\n")
+        p.chmod(0o755)
+        return p
+
+    def test_output_that_is_not_a_findings_list_is_a_problem_not_a_crash(self):
+        for stdout in ('{"findings": 1}', '[1, 2]', '[{"file": "x"}]', "not json"):
+            problems = check.check_canon(self.r.root, self.detector_printing(stdout, code=2))
+            self.assertTrue(problems, stdout)
+            self.assertTrue(all("exit 2" in p and "boom" in p for p in problems), problems)
 
     def test_missing_binary_fails_with_the_build_command(self):
         problems = check.check_canon(self.r.root, self.r.root / "nope/uie")

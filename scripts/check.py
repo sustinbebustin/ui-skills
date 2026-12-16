@@ -454,9 +454,10 @@ def check_service(root):
     return problems
 
 
-CANON_LANGS = {"css": ".css", "js": ".js", "jsx": ".jsx", "ts": ".ts", "tsx": ".tsx", "html": ".html"}
+CANON_LANGS = {"css", "js", "jsx", "ts", "tsx", "html"}  # fence languages the detector reads; each is its file suffix
 # A curve the detector must flag, so a detector that flags nothing can't pass the canon check vacuously.
 BOUNCE_PROBE = ".probe { transition: transform 300ms cubic-bezier(0.68, -0.55, 0.265, 1.55); }\n"
+ENGINE_BUILD = "cargo build --release -p uie --manifest-path engine/Cargo.toml"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -467,26 +468,56 @@ class CanonExample:
     code: str
 
 
+@dataclasses.dataclass(frozen=True)
+class Finding:
+    """One detector finding, as `uie detect --json` reports it."""
+    rule: str
+    file: str
+    line: int
+    snippet: str
+
+    @staticmethod
+    def parse_all(raw):
+        """The findings in `raw`, or None when it is not a list of findings."""
+        if not isinstance(raw, list):
+            return None
+        out = []
+        for f in raw:
+            if not (isinstance(f, dict) and isinstance(f.get("antipattern"), str) and isinstance(f.get("file"), str)):
+                return None
+            line = f.get("line")
+            out.append(Finding(f["antipattern"], f["file"], line if isinstance(line, int) else 0, str(f.get("snippet", ""))))
+        return out
+
+
 def canon_examples(root):
     """Every code block in the motion skill a detector can scan: the canonical motion examples (ADR-0008)."""
     out = []
     for f in sorted((root / "plugin/skills/motion").rglob("*.md")):
         text = f.read_text()
         for m in re.finditer(r"^```(\w+)\n(.*?)^```", text, re.S | re.M):
-            suffix = CANON_LANGS.get(m.group(1).lower())
-            if suffix:
-                out.append(CanonExample(str(f.relative_to(root)), text.count("\n", 0, m.start()) + 1, suffix, m.group(2)))
+            lang = m.group(1).lower()
+            if lang in CANON_LANGS:
+                out.append(CanonExample(str(f.relative_to(root)), text.count("\n", 0, m.start()) + 1, f".{lang}", m.group(2)))
     return out
 
 
 def detect(binary, target):
-    """The detector's JSON findings for `target`, or a problem string when it can't run."""
+    """The detector's findings for `target`, or a problem string when it can't run or prints something else."""
+    cmd = f"`{binary} detect --json --no-config {target}`"
     try:
         done = subprocess.run([str(binary), "detect", "--json", "--no-config", str(target)],
                               capture_output=True, text=True, timeout=120)
-        return json.loads(done.stdout)
-    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
-        return f"canon: `{binary} detect` did not return findings JSON ({e})"
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return f"canon: {cmd} did not run ({e}); rebuild the engine with `{ENGINE_BUILD}` and rerun"
+    try:
+        findings = Finding.parse_all(json.loads(done.stdout))
+    except json.JSONDecodeError:
+        findings = None
+    if findings is None:
+        return (f"canon: {cmd} printed no findings list (exit {done.returncode}; stdout {done.stdout[:200]!r}; "
+                f"stderr {done.stderr.strip()[:300]!r}); run it by hand to see why")
+    return findings
 
 
 def check_canon(root, binary):
@@ -495,8 +526,7 @@ def check_canon(root, binary):
     if not (root / "engine").is_dir():
         return []
     if not pathlib.Path(binary).is_file():
-        return [f"canon: no engine binary at {binary}; build it with "
-                "`cargo build --release -p uie --manifest-path engine/Cargo.toml` (or set UIE_BIN) and rerun"]
+        return [f"canon: no engine binary at {binary}; build it with `{ENGINE_BUILD}` (or set UIE_BIN) and rerun"]
     examples = canon_examples(root)
     with tempfile.TemporaryDirectory() as tmp:
         scan, probe = pathlib.Path(tmp) / "canon", pathlib.Path(tmp) / "probe"
@@ -512,13 +542,13 @@ def check_canon(root, binary):
     problems = [r for r in (found, control) if isinstance(r, str)]
     if problems:
         return problems
-    if not any(f.get("antipattern") == "bounce-easing" for f in control):
+    if not any(f.rule == "bounce-easing" for f in control):
         problems.append("canon: the detector did not flag a bounce curve, so a clean canon proves nothing")
     for f in found:
-        e = files.get(f.get("file"))
-        where = f"{e.source}:{e.line + f.get('line', 1)}" if e else f.get("file")
-        problems.append(f"canon: {where} trips {f.get('antipattern')} ({f.get('snippet', '')}); the detector and "
-                        "the motion canon disagree: fix the rule or the example")
+        e = files.get(f.file)
+        where = f"{e.source}:{e.line + max(f.line, 1)}" if e else f.file
+        problems.append(f"canon: {where} trips {f.rule} ({f.snippet}); the detector and the motion canon disagree: "
+                        "fix the rule or the example")
     return problems
 
 

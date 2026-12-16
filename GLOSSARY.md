@@ -1,40 +1,16 @@
 # UI Skills
 
-One owned repo of agent skills for UI work, consolidated from three upstream skill repos and kept traceable to them.
+One owned repo of agent skills for UI work. It started as a one-time fork of three upstream skill repos and is maintained here on its own.
 
-## Sources and evidence
-
-**Source repo**:
-An upstream repo whose skills are being consolidated, pinned to a commit: impeccable, emilkowalski-skills, ibelick-skills.
-_Avoid_: Upstream skill, original, vendor
-
-**Unit**:
-One loadable piece of a source repo: a skill, a reference file, an agent, a hook, a script, or a detector rule.
-_Avoid_: Module, component
-
-**Directive**:
-One atomic, checkable instruction in a source repo, cited to its `path:line`. A reviewer can say whether a UI or a diff followed it.
-_Avoid_: Rule (alone), guideline, tip
-
-**Detector rule**:
-A directive that impeccable's engine enforces mechanically, from its built-in registry, rather than one the agent reads as prose.
-_Avoid_: Lint, antipattern (alone)
+## Scope
 
 **Concern**:
-The design question area a directive belongs to: typography, color, motion, accessibility, critique/audit procedure, and so on, from a fixed list.
+A design question area: typography, color, motion, accessibility, critique/audit procedure, and so on.
 _Avoid_: Category, topic, domain
 
-**Cluster**:
-The set of directives, across all source repos, that answer the same design question.
-_Avoid_: Group, duplicate set
-
-**Contradiction**:
-A cluster in which two directives would make an agent do different things for the same target. Differences a source itself allows are not contradictions.
-_Avoid_: Conflict (when meaning a style difference)
-
-**Fate**:
-What happens to a directive in the consolidated repo: keep, merge into another directive, drop with a stated reason, or pending until a decision resolves it.
-_Avoid_: Status, disposition
+**Detector rule**:
+A rule the engine enforces mechanically, from its built-in registry, rather than guidance the agent reads as prose.
+_Avoid_: Lint, antipattern (alone)
 
 **Capability area**:
 A kind of work the tool covers. The areas are web UI core, canvases, native app UI and Swift engineering. Media production is out of scope.
@@ -59,7 +35,7 @@ A named procedure inside a skill, loaded on demand, e.g. `design polish` or `mot
 _Avoid_: Subskill, mode, verb (verbs belong to the engine)
 
 **Owner**:
-The single skill responsible for a concern. Directives about that concern live in it, and other skills defer to it.
+The single skill responsible for a concern. Guidance about that concern lives in it, and other skills defer to it.
 _Avoid_: Maintainer, home
 
 **Posture**:
@@ -93,10 +69,6 @@ A user prompt that no skill description claims, so no skill loads.
 
 ## Evaluation
 
-**Originals**:
-The source repos' in-scope units at their fork commits, loaded together as one plugin with their names unchanged, so the merged plugin can be scored against what it replaces. Never shipped.
-_Avoid_: Baseline (alone), source plugin
-
 **Arm**:
-One configuration an eval case runs under: the merged plugin, the originals, or no plugin.
+One configuration an eval case runs under: with the plugin, or with no plugin.
 _Avoid_: Variant, side

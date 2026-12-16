@@ -25,3 +25,4 @@ Baseline (`inventory.md` §5, in-scope units only):
 
 - `design` must be a thin router with per-command references. Its core rules (craft floor, posture, review procedure) have to fit in 3k tokens.
 - CI measures every tier and fails when a cap is exceeded or a command's load exceeds its originals' load.
+- Amended once the consolidation finished (ADR-0004): the comparison against the originals' load is retired with the evidence base. CI keeps the fixed caps: 200 tokens per description, 1.2k for all descriptions, 3k per `SKILL.md` body.

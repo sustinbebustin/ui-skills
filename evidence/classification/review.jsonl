@@ -1,5 +1,0 @@
-{"cluster": "agent-behavior-007", "verdict": "rejected", "note": "init.md:15 forbids offering DESIGN.md during init; init.md:109 recommends /impeccable document as a next step after init, conditional on the user wanting it. Different phases, not a conflict.", "relation": "complementary", "fate": "keep"}
-{"cluster": "native-media-101", "verdict": "rejected", "note": "photographing-software:69 is about stills, filming-software:79 about films. Different deliverables; each skill is internally consistent.", "relation": "complementary", "fate": "keep"}
-{"cluster": "tooling-003", "verdict": "confirmed", "note": "Intra-impeccable: live.md:5 points URL inspection at `impeccable detect <url>`; critique.md:72 says skip the CLI scan for URLs. Upstream inconsistency."}
-{"cluster": "critique-copy-005", "verdict": "confirmed", "note": "improve-ui/SKILL.md:78 ends 'Stop at three.' vs critique.md:62 'without capping or bundling'."}
-{"cluster": "motion-perf-059", "verdict": "confirmed", "note": "Intra-emil: choreograph/RECIPES.md:214 calls mode=wait the safe default; interrupt-ui/SKILL.md:50 lists it as the cause of 'new content waits' and replaces it."}

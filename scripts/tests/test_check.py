@@ -12,22 +12,6 @@ import check  # noqa: E402
 HEADER = "<!-- Derived from pbakaus/impeccable@c28cabf, modified -->"
 
 
-def raw_row(rid, fate="keep", target="motion", fate_target=None, quote="q", repo="emilkowalski-skills", unit="animate",
-            path="opensrc/emilkowalski-skills/skills/animate/SKILL.md"):
-    return {"id": rid, "fate": fate, "target": target, "fate_target": fate_target, "fate_reason": "", "quote": quote,
-            "repo": repo, "unit": unit, "path": path, "line": 1, "directive": "d"}
-
-
-def row(rid, **kw):
-    parsed = check.Row.parse(raw_row(rid, **kw))
-    assert isinstance(parsed, check.Row), parsed
-    return parsed
-
-
-def entry(rid, line, anchor, file="plugin/skills/motion/SKILL.md"):
-    return {"id": rid, "file": file, "line": line, "anchor": anchor}
-
-
 class Repo:
     """A throwaway repo root with a plugin and trace files."""
 
@@ -44,98 +28,11 @@ class Repo:
     def skill(self, name="motion", description="Animate UI.", body="Body line.\n", extra=""):
         return self.write(f"plugin/skills/{name}/SKILL.md", f"---\nname: {name}\ndescription: {description}\n{extra}---\n\n{body}")
 
-    def trace(self, skill, entries):
-        self.write(f"trace/{skill}.jsonl", "".join(json.dumps(e) + "\n" for e in entries))
+    def derived(self, *paths):
+        self.write("scripts/derived-files.txt", "# comment\n" + "".join(f"{p}\n" for p in paths))
 
     def close(self):
         self._tmp.cleanup()
-
-
-class TraceTest(unittest.TestCase):
-    def setUp(self):
-        self.r = Repo()
-        self.r.skill(body="Use ease-out for entrances.\n")
-
-    def tearDown(self):
-        self.r.close()
-
-    def test_complete_trace_passes(self):
-        self.r.trace("motion", [entry("EMIL-a-1", 6, "ease-out for entrances")])
-        self.assertEqual(check.check_trace(self.r.root, [row("EMIL-a-1")], ["motion"]), [])
-
-    def test_untraced_keep_row_fails(self):
-        self.r.trace("motion", [])
-        problems = check.check_trace(self.r.root, [row("EMIL-a-1")], ["motion"])
-        self.assertTrue(any("EMIL-a-1" in p and "untraced" in p for p in problems), problems)
-
-    def test_merge_row_needs_traced_target(self):
-        self.r.trace("motion", [])
-        rows = [row("EMIL-a-1"), row("IMP-b-1", fate="merge", fate_target="EMIL-a-1")]
-        problems = check.check_trace(self.r.root, rows, ["motion"])
-        self.assertTrue(any("IMP-b-1" in p and "EMIL-a-1" in p for p in problems), problems)
-
-    def test_merge_chain_resolves_to_its_kept_row(self):
-        self.r.trace("motion", [entry("EMIL-a-1", 6, "ease-out for entrances")])
-        rows = [row("EMIL-a-1"), row("EMIL-b-1", fate="merge", fate_target="EMIL-c-1"),
-                row("EMIL-c-1", fate="merge", fate_target="EMIL-a-1")]
-        self.assertEqual(check.check_trace(self.r.root, rows, ["motion"]), [])
-
-    def test_dropped_row_in_trace_fails(self):
-        self.r.trace("motion", [entry("EMIL-a-2", 6, "ease-out")])
-        problems = check.check_trace(self.r.root, [row("EMIL-a-2", fate="drop", target="")], ["motion"])
-        self.assertTrue(any("EMIL-a-2" in p and "drop" in p for p in problems), problems)
-
-    def test_dropped_text_reappearing_fails(self):
-        self.r.skill(body="Always ask the user which build path they want before you start.\n")
-        self.r.trace("motion", [])
-        problems = check.check_trace(self.r.root, [row("IMP-c-1", fate="drop", target="",
-                                                       quote="ask the user which **build path** they want before you start")], ["motion"])
-        self.assertTrue(any("IMP-c-1" in p and "reappears" in p for p in problems), problems)
-
-    def test_dropped_text_also_said_by_surviving_row_passes(self):
-        q = "ask the user which build path they want before you start"
-        self.r.skill(body=f"Always {q}.\n")
-        self.r.trace("motion", [entry("EMIL-k-1", 6, q)])
-        rows = [row("IMP-c-1", fate="drop", target="", quote=q), row("EMIL-k-1", quote=q)]
-        self.assertEqual(check.check_trace(self.r.root, rows, ["motion"]), [])
-
-    def test_line_out_of_range_or_blank_fails(self):
-        self.r.trace("motion", [entry("EMIL-a-1", 99, "x"), entry("EMIL-a-3", 5, "x")])
-        problems = check.check_trace(self.r.root, [row("EMIL-a-1"), row("EMIL-a-3")], ["motion"])
-        self.assertTrue(any("EMIL-a-1" in p for p in problems), problems)
-        self.assertTrue(any("EMIL-a-3" in p and "blank" in p for p in problems), problems)
-
-    def test_anchor_not_on_cited_line_fails(self):
-        self.r.trace("motion", [entry("EMIL-a-1", 6, "spring")])
-        problems = check.check_trace(self.r.root, [row("EMIL-a-1")], ["motion"])
-        self.assertTrue(any("anchor" in p for p in problems), problems)
-
-    def test_unbuilt_skill_is_not_required(self):
-        problems = check.check_trace(self.r.root, [row("IMP-x-1", target="design")], ["motion"])
-        self.assertEqual(problems, [])
-
-    def test_engine_row_waits_for_the_engine(self):
-        engine_row = row("IMP-engine:context-1", repo="impeccable", unit="engine:context",
-                         path="opensrc/impeccable/crates/cli/src/context.rs")
-        self.r.trace("motion", [])
-        self.assertEqual(check.check_trace(self.r.root, [engine_row], ["motion"]), [])
-        self.r.write("engine/crates/cli/src/context.rs", "// Read DESIGN.md before you start.\n")
-        problems = check.check_trace(self.r.root, [engine_row], ["motion"])
-        self.assertTrue(any("IMP-engine:context-1" in p and "untraced" in p for p in problems), problems)
-        self.r.trace("motion", [entry("IMP-engine:context-1", 1, "Read DESIGN.md", "engine/crates/cli/src/context.rs")])
-        self.assertEqual(check.check_trace(self.r.root, [engine_row], ["motion"]), [])
-
-    def test_malformed_entry_fails(self):
-        self.r.trace("motion", [{"id": "EMIL-a-1", "file": "plugin/skills/motion/SKILL.md"}])
-        problems = check.check_trace(self.r.root, [row("EMIL-a-1")], ["motion"])
-        self.assertTrue(any("trace/motion.jsonl" in p and "line" in p for p in problems), problems)
-
-
-class MatrixTest(unittest.TestCase):
-    def test_unclassified_row_fails(self):
-        rows, problems = check.parse_rows([raw_row("EMIL-a-1"), raw_row("EMIL-a-2", fate=None)])
-        self.assertEqual([r.id for r in rows], ["EMIL-a-1"])
-        self.assertTrue(any("EMIL-a-2" in p and "unclassified" in p for p in problems), problems)
 
 
 class TokensTest(unittest.TestCase):
@@ -145,46 +42,25 @@ class TokensTest(unittest.TestCase):
     def tearDown(self):
         self.r.close()
 
-    COSTS = [{"repo": "emilkowalski-skills", "unit": "animate", "always": 60, "on_invoke": 500, "on_demand_refs": 300},
-             {"repo": "impeccable", "unit": "ref:animate", "always": 0, "on_invoke": 0, "on_demand_refs": 200}]
-
-    def command(self, ref_chars, rows, description="Animate UI."):
-        self.r.skill(body="Core.\n", description=description)
-        self.r.write("plugin/skills/motion/reference/animate.md", "rule\n" + "r" * ref_chars)
-        self.r.trace("motion", [entry(r.id, 1, "rule", "plugin/skills/motion/reference/animate.md") for r in rows])
-        return check.check_tokens(self.r.root, rows, self.COSTS)
-
     def test_long_description_fails(self):
         self.r.skill(description="x" * 900)
-        problems = check.check_tokens(self.r.root, [], [])
+        problems = check.check_tokens(self.r.root)
         self.assertTrue(any("description" in p for p in problems), problems)
 
-    def test_command_load_over_originals_fails(self):
-        problems = self.command(4000, [row("EMIL-a-1")])
-        self.assertTrue(any("animate" in p and "originals" in p for p in problems), problems)
+    def test_long_body_fails(self):
+        self.r.skill(body="x" * 13000)
+        problems = check.check_tokens(self.r.root)
+        self.assertTrue(any("body" in p for p in problems), problems)
 
-    def test_command_load_within_originals_passes(self):
-        self.assertEqual(self.command(1600, [row("EMIL-a-1")]), [])
+    def test_descriptions_over_the_total_cap_fail(self):
+        for i in range(7):
+            self.r.skill(name=f"s{i}", description="x" * 760)
+        problems = check.check_tokens(self.r.root)
+        self.assertTrue(any("total" in p for p in problems), problems)
 
-    def test_originals_add_refs_only_when_a_ref_file_row_is_traced(self):
-        recipes = row("EMIL-a-2", path="opensrc/emilkowalski-skills/skills/animate/RECIPES.md")
-        self.assertTrue(self.command(2800, [row("EMIL-a-1")]))
-        self.assertEqual(self.command(2800, [row("EMIL-a-1"), recipes]), [])
-
-    def test_always_on_total_over_originals_fails(self):
-        self.assertEqual(self.command(100, [row("EMIL-a-1")], description="x" * 200), [])
-        problems = self.command(100, [row("EMIL-a-1")], description="x" * 300)
-        self.assertTrue(any("always-on" in p and "60" in p for p in problems), problems)
-
-    def test_always_on_counts_agent_descriptions(self):
-        self.r.write("plugin/agents/motion-reviewer.md", "---\nname: motion-reviewer\ndescription: " + "y" * 120 + "\n---\n")
-        problems = self.command(100, [row("EMIL-a-1")], description="x" * 200)
-        self.assertTrue(any("always-on" in p for p in problems), problems)
-
-    def test_units_from_several_repos_add_up(self):
-        imp = row("IMP-animate-1", repo="impeccable", unit="animate", path="opensrc/impeccable/skill/reference/animate.md")
-        self.assertTrue(self.command(2400, [row("EMIL-a-1")]))
-        self.assertEqual(self.command(2400, [row("EMIL-a-1"), imp]), [])
+    def test_within_caps_passes(self):
+        self.r.skill()
+        self.assertEqual(check.check_tokens(self.r.root), [])
 
 
 class LicenseTest(unittest.TestCase):
@@ -197,16 +73,21 @@ class LicenseTest(unittest.TestCase):
     def tearDown(self):
         self.r.close()
 
-    def test_impeccable_derived_file_needs_header(self):
+    def test_listed_derived_file_needs_header(self):
         self.r.skill(body="Line.\n")
-        self.r.trace("motion", [entry("IMP-animate-1", 6, "Line.")])
+        self.r.derived("plugin/skills/motion/SKILL.md")
         problems = check.check_license(self.r.root)
         self.assertTrue(any("Derived from" in p for p in problems), problems)
 
     def test_header_present_passes(self):
         self.r.skill(body=f"{HEADER}\nLine.\n")
-        self.r.trace("motion", [entry("IMP-animate-1", 7, "Line.")])
+        self.r.derived("plugin/skills/motion/SKILL.md")
         self.assertEqual(check.check_license(self.r.root), [])
+
+    def test_listed_file_that_no_longer_exists_fails(self):
+        self.r.derived("plugin/skills/motion/reference/gone.md")
+        problems = check.check_license(self.r.root)
+        self.assertTrue(any("gone.md" in p and "derived-files.txt" in p for p in problems), problems)
 
     def test_trademark_in_user_facing_name_fails(self):
         self.r.write("plugin/agents/impeccable-motion-reviewer.md", "---\nname: impeccable-motion-reviewer\ndescription: x\n---\n")
@@ -259,10 +140,9 @@ class LintTest(unittest.TestCase):
 
     def test_trigger_case_with_unknown_skill_fails(self):
         self.r.skill()
-        self.r.write("evidence/taxonomy.json", json.dumps({"skills": ["motion", "design"]}))
         self.r.write("evals/triggers.json", json.dumps({"runs": 3, "cases": [
-            {"id": "a", "expect": "animate", "accept": [], "originals": ["animate"], "prompt": "x"},
-            {"id": "a", "expect": None, "accept": [], "originals": [], "prompt": "y"}]}))
+            {"id": "a", "expect": "animate", "accept": [], "prompt": "x"},
+            {"id": "a", "expect": None, "accept": [], "prompt": "y"}]}))
         problems = check.check_lint(self.r.root)
         self.assertTrue(any("unknown skill animate" in p for p in problems), problems)
         self.assertTrue(any("duplicate id a" in p for p in problems), problems)

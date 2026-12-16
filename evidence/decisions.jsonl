@@ -43,6 +43,6 @@
 {"adr": "0005", "match": {"fate_reason": "taxonomy"}, "set": {"fate": "keep", "fate_reason": "rewritten into owner skill router (ADR-0005)"}}
 {"adr": "0013", "match": {"id_in": ["EMIL-animation-performance-056"]}, "set": {"fate": "drop", "fate_reason": "superseded: motion performance is a fix command and applies its fixes (ADR-0013)"}}
 {"adr": "0006", "match": {"id_in": ["IMP-critique-140", "IMP-routing-003"]}, "set": {"fate": "drop", "fate_reason": "hosted report service stripped (ADR-0006)"}}
-{"adr": "0006", "match": {"id_in": ["IMP-live-004", "IMP-live-B001"]}, "set": {"fate": "drop", "fate_reason": "designer --wait runs only on a hosted PLAN line, stripped with the service (ADR-0006)"}}
+{"adr": "0006", "match": {"id_in": ["IMP-live-004", "IMP-live-B001", "IMP-new-work-008", "IMP-new-work-009"]}, "set": {"fate": "drop", "fate_reason": "designer --wait runs only on a hosted PLAN line, stripped with the service (ADR-0006)"}}
 {"adr": "0003", "match": {"id_in": ["IBE-refine-taste-010"]}, "set": {"fate": "drop", "fate_reason": "non-target harness: Claude Code always runs background commands (ADR-0003)"}}
 {"adr": "0017", "match": {"id_in": ["IMP-hooks-014"]}, "set": {"fate": "drop", "fate_reason": "superseded: hooks ship on by default with no consent step (ADR-0017)"}}

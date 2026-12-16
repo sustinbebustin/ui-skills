@@ -108,7 +108,7 @@ Run when the `design` skill's new-work flow found an undocumented incumbent syst
 
 If `DESIGN.md` already exists, **do not silently overwrite it**. Show the user the existing file first. Ask with AskUserQuestion: offer refresh, overwrite, or merge. The sole exception is the first build on a seeded world, which refreshes automatically without asking. Preserve accepted decisions from an existing `DESIGN.md` unless the user or current governing evidence replaces them.
 
-A `DESIGN.md` seeded by `uie world` carries `world: "<id>"` in frontmatter and `seededFrom` in its sidecar. Preserve both unchanged across refreshes, overwrites, and merges; drop them only when an explicit redesign replaced that world (its direction roll passed `--replace-world`). They are the only provenance keys kept outside the schemas below.
+A `DESIGN.md` seeded from a catalog world carries `world: "<id>"` in frontmatter and `seededFrom` in its sidecar. Preserve both unchanged across refreshes, overwrites, and merges; drop them only when an explicit redesign replaced that world (its direction roll passed `--replace-world`). They are the only provenance keys kept outside the schemas below.
 
 ## Choose the mode
 

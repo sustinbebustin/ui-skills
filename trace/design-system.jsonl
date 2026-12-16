@@ -43,9 +43,8 @@
 {"id": "IMP-new-work-147", "file": "plugin/skills/design-system/SKILL.md", "line": 54, "anchor": "without subagents, follow [document](reference/document.md) yourself in a separate pass"}
 {"id": "IMP-new-work-148", "file": "plugin/skills/design-system/SKILL.md", "line": 55, "anchor": "new, replacement, seeded worlds, and approved system changes must write token-bearing design.md"}
 {"id": "IMP-new-work-149", "file": "plugin/skills/design-system/SKILL.md", "line": 55, "anchor": "extensions check against the incumbent system, preserve files, report evidence, and leave pre-existing drift alone."}
-{"id": "IMP-new-work-009", "file": "plugin/skills/design-system/SKILL.md", "line": 56, "anchor": "and uie world <id> writes nothing, ask, then replace design.md"}
-{"id": "IMP-new-work-world-015", "file": "plugin/skills/design-system/SKILL.md", "line": 57, "anchor": "tell the documenter at finish that this world replaced the seeded one."}
-{"id": "IMP-new-work-world-038", "file": "plugin/skills/design-system/SKILL.md", "line": 58, "anchor": "record a standing preference as a brand commitment in product.md."}
+{"id": "IMP-new-work-world-015", "file": "plugin/skills/design-system/SKILL.md", "line": 56, "anchor": "tell the documenter at finish that this world replaced the seeded one."}
+{"id": "IMP-new-work-world-038", "file": "plugin/skills/design-system/SKILL.md", "line": 57, "anchor": "record a standing preference as a brand commitment in product.md."}
 {"id": "IBE-create-design-md-001", "file": "plugin/skills/design-system/reference/document.md", "line": 10, "anchor": "modify only design.md and its sidecar"}
 {"id": "IBE-create-design-md-002", "file": "plugin/skills/design-system/reference/document.md", "line": 11, "anchor": "use the design.md format contract below. do not invent a competing schema."}
 {"id": "IBE-create-design-md-003", "file": "plugin/skills/design-system/reference/document.md", "line": 12, "anchor": "do not copy every discovered token or component into the document."}

@@ -58,7 +58,7 @@ Choose the mode from the requested surface, not the product, and store it in the
 - `apple`: [Apple-style fluid UI](reference/apple.md)
 - `optimize`: [Diagnose and fix UI performance](reference/optimize.md)
 - `metadata`: [HTML metadata](reference/metadata.md)
-- `sonner`: [Sonner toasts](reference/sonner.md)
+- `sonner`: [Sonner toasts](reference/sonner.md), only when asked
 - `pick-ui-library`: [library picks](reference/pick-ui-library.md), only when asked
 
 On `ios`, `android`, or `adaptive`, use the native link: the `native` skill. Elsewhere: generate DESIGN.md from code, extract reusable tokens and components, or capture PRODUCT.md (alias: teach) with `/ui:design-system`; add purposeful motion with `/ui:motion`; visual mode (pick elements in the browser) and variants or versions of a named element are `/ui:explore`.
@@ -67,4 +67,4 @@ On `ios`, `android`, or `adaptive`, use the native link: the `native` skill. Els
 
 With no argument, read `reference/routing.md` and present its menu (never auto-run). For workflow or command-selection questions, read `reference/routing.md#workflow-questions`. Otherwise treat the request as general design work: missing PRODUCT.md routes new surfaces or replacement worlds through `init` then `new-work`, while narrow refinements proceed on incumbent code and offer `init` afterward. Resume after `init` without rerunning `context`.
 
-Utilities: `uie pin <pin|unpin> <command>` creates or removes a standalone shortcut (relay stderr on error). For `hooks` or `doctor` (including questions about stale artifacts), load `reference/<name>.md`. Never repair `CONTEXT_STALE` drift as a side effect of design work (items marked `auto` fix on write).
+For `hooks` or `doctor` (including questions about stale artifacts), load `reference/<name>.md`. Never repair `CONTEXT_STALE` drift as a side effect of design work (items marked `auto` fix on write).

@@ -1,0 +1,244 @@
+{"path": "opensrc/skills/skills/baseline-ui/SKILL.md", "line": 8, "line_end": 8, "reason": "narrative", "note": "Skill summary sentence."}
+{"path": "opensrc/skills/skills/baseline-ui/SKILL.md", "line": 12, "line_end": 12, "reason": "scaffold", "note": "Usage label for no-argument invocation; behavior in IBE-baseline-ui-001."}
+{"path": "opensrc/skills/skills/baseline-ui/SKILL.md", "line": 15, "line_end": 15, "reason": "scaffold", "note": "Usage label for file-argument invocation; behavior in IBE-baseline-ui-002."}
+{"path": "opensrc/skills/skills/component-canvas/SKILL.md", "line": 52, "line_end": 52, "reason": "example", "note": "Illustrates IBE-component-canvas-036 and -037."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 62, "line_end": 62, "reason": "scaffold", "note": "List lead-in; ordered steps are IBE-create-design-md-021..025."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 74, "line_end": 79, "reason": "scaffold", "note": "URL-mode sampling list items; covered by IBE-create-design-md-028."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 89, "line_end": 91, "reason": "scaffold", "note": "Three-proof list items; covered by IBE-create-design-md-033."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 111, "line_end": 111, "reason": "scaffold", "note": "Lead-in to the spec check; rule in IBE-create-design-md-045."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 144, "line_end": 144, "reason": "scaffold", "note": "Lead-in to the URL frontmatter shape rules; rules in IBE-create-design-md-058..061."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 185, "line_end": 192, "reason": "scaffold", "note": "Numbered section list; order rule in IBE-create-design-md-070."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 206, "line_end": 206, "reason": "scaffold", "note": "Lead-in to the delete list; items are IBE-create-design-md-078..084."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 220, "line_end": 220, "reason": "scaffold", "note": "Lead-in to the lint command; rule in IBE-create-design-md-086."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 226, "line_end": 226, "reason": "scaffold", "note": "Lead-in to the export command; rule in IBE-create-design-md-087."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 246, "line_end": 246, "reason": "scaffold", "note": "Lead-in to the report list; items are IBE-create-design-md-096..100."}
+{"path": "opensrc/skills/skills/fixing-accessibility/SKILL.md", "line": 8, "line_end": 8, "reason": "narrative", "note": "Skill summary sentence."}
+{"path": "opensrc/skills/skills/fixing-accessibility/SKILL.md", "line": 12, "line_end": 12, "reason": "scaffold", "note": "Usage label; behavior in IBE-fixing-accessibility-001."}
+{"path": "opensrc/skills/skills/fixing-accessibility/SKILL.md", "line": 15, "line_end": 15, "reason": "scaffold", "note": "Usage label; behavior in IBE-fixing-accessibility-002."}
+{"path": "opensrc/skills/skills/fixing-accessibility/SKILL.md", "line": 25, "line_end": 25, "reason": "scaffold", "note": "Lead-in to the when-to-apply list covered by the B row at lines 26-31."}
+{"path": "opensrc/skills/skills/fixing-metadata/SKILL.md", "line": 21, "line_end": 21, "reason": "scaffold", "note": "Lead-in to the when-to-apply list covered by the B row at lines 22-28."}
+{"path": "opensrc/skills/skills/fixing-motion-performance/SKILL.md", "line": 8, "line_end": 8, "reason": "narrative", "note": "Skill summary sentence."}
+{"path": "opensrc/skills/skills/fixing-motion-performance/SKILL.md", "line": 12, "line_end": 12, "reason": "scaffold", "note": "Usage label; behavior in IBE-fixing-motion-performance-001."}
+{"path": "opensrc/skills/skills/fixing-motion-performance/SKILL.md", "line": 15, "line_end": 15, "reason": "scaffold", "note": "Usage label; behavior in IBE-fixing-motion-performance-002."}
+{"path": "opensrc/skills/skills/improve-ui/SKILL.md", "line": 74, "line_end": 74, "reason": "scaffold", "note": "Closing line of the falsification pass; gate itself is IBE-improve-ui-031..037 and -040."}
+{"path": "opensrc/skills/skills/improve-ui/SKILL.md", "line": 80, "line_end": 80, "reason": "scaffold", "note": "Lead-in to the report template; columns in IBE-improve-ui-039."}
+{"path": "opensrc/skills/skills/ui-skills-root/SKILL.md", "line": 14, "line_end": 15, "reason": "narrative", "note": "Distribution note: where the skill is shown (plus blank line)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 9, "line_end": 9, "reason": "scaffold", "note": "Continuation of IBE-session-reels-001 (feed is the result; no written summary)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 12, "line_end": 12, "reason": "scaffold", "note": "Continuation of IBE-session-reels-002 (requirements)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 19, "line_end": 19, "reason": "scaffold", "note": "Continuation of IBE-session-reels-005 (digest saves screens)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 27, "line_end": 27, "reason": "scaffold", "note": "Continuation of IBE-session-reels-010 (reply contents)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 44, "line_end": 44, "reason": "scaffold", "note": "Continuation of IBE-session-reels-012 (outcome text rules)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 47, "line_end": 47, "reason": "scaffold", "note": "Continuation of IBE-session-reels-014 (hero choice)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 57, "line_end": 57, "reason": "scaffold", "note": "Continuation of IBE-session-reels-017 (notes privacy list)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 65, "line_end": 65, "reason": "scaffold", "note": "Continuation of IBE-session-reels-019 (green and red usage)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 69, "line_end": 69, "reason": "scaffold", "note": "Continuation of IBE-session-reels-022 (never list)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 75, "line_end": 75, "reason": "scaffold", "note": "Continuation of IBE-session-reels-024 (show list, wait for yes)."}
+{"path": "opensrc/skills/skills/session-reels/SKILL.md", "line": 82, "line_end": 83, "reason": "scaffold", "note": "Continuation of IBE-session-reels-027 (screens not redacted, never upload)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 14, "line_end": 14, "reason": "scaffold", "note": "Continuation of IBE-device-frames-002 (defaults, ask only when material)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 15, "line_end": 16, "reason": "scaffold", "note": "Continuation of IBE-device-frames-003 (supplied content or blank/placeholder screen)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 29, "line_end": 29, "reason": "scaffold", "note": "Continuation of IBE-device-frames-010."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 32, "line_end": 32, "reason": "scaffold", "note": "Continuation of IBE-device-frames-012."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 44, "line_end": 45, "reason": "scaffold", "note": "Continuation of IBE-device-frames-018."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 47, "line_end": 48, "reason": "scaffold", "note": "Blank line and device table header row."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 67, "line_end": 68, "reason": "scaffold", "note": "Continuation of IBE-device-frames-032 (approximation; no folding or split-screen simulation)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 71, "line_end": 71, "reason": "link", "note": "Link to Apple's Duo design guidance; rule in IBE-device-frames-033."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 83, "line_end": 83, "reason": "scaffold", "note": "Continuation of IBE-device-frames-036 (no square or canvas-fit; transparent padding)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 88, "line_end": 90, "reason": "scaffold", "note": "Continuation of IBE-device-frames-039 (hidden inner camera; no outer camera, Island or side buttons)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 94, "line_end": 94, "reason": "scaffold", "note": "Continuation of IBE-device-frames-042 (report limitation, no AI-generated device)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 95, "line_end": 97, "reason": "scaffold", "note": "Continuation of IBE-device-frames-043 and IBE-device-frames-044 (plain grey fill, no gradients or texture, tiny hinge marks outside screen)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 98, "line_end": 99, "reason": "scaffold", "note": "Continuation of IBE-device-frames-045 (measure screen bounds; one continuous display)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 110, "line_end": 113, "reason": "scaffold", "note": "Continuation of IBE-device-frames-049 through IBE-device-frames-051 (mm scale, asymmetric corners, no manufacturer imagery)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 116, "line_end": 117, "reason": "scaffold", "note": "Blank line and measurements table header row."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 133, "line_end": 134, "reason": "scaffold", "note": "Continuation of IBE-device-frames-063 (closed Duo asymmetric insets)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 135, "line_end": 137, "reason": "scaffold", "note": "Continuation of IBE-device-frames-064 (open Duo hinge and glass inset)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 139, "line_end": 140, "reason": "scaffold", "note": "Continuation of IBE-device-frames-065 (mirror, interpolate, inset for glass and screen)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 150, "line_end": 151, "reason": "scaffold", "note": "Continuation of IBE-device-frames-072 (watch corner tangent distances)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 156, "line_end": 165, "reason": "scaffold", "note": "Continuations of IBE-device-frames-073 through IBE-device-frames-077 (button centres, lengths, protrusion, watch crown)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 170, "line_end": 173, "reason": "definition", "note": "Defines bezel side/top/bottom, edge and overhang terms for the laptop table; values are in IBE-device-frames-079..081."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 180, "line_end": 182, "reason": "scaffold", "note": "Continuations of IBE-device-frames-082 and IBE-device-frames-083 (hinge corners, notch and camera dot)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 185, "line_end": 185, "reason": "scaffold", "note": "Continuation of IBE-device-frames-084 (Studio Display frame)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 192, "line_end": 193, "reason": "scaffold", "note": "Continuation of IBE-device-frames-085 (closed Duo screen rectangle, case and camera numbers)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 195, "line_end": 196, "reason": "scaffold", "note": "Continuation of IBE-device-frames-085 (camera in case coordinates; include button protrusion in bounds)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 199, "line_end": 199, "reason": "scaffold", "note": "Continuation of IBE-device-frames-086 (open Duo case and screen placement)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 208, "line_end": 209, "reason": "scaffold", "note": "Continuation of IBE-device-frames-088 (approximate and say so; no pixel-perfect claim)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 219, "line_end": 221, "reason": "scaffold", "note": "Continuations of IBE-device-frames-092 and IBE-device-frames-093 (alpha codec check; live UI hit areas)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 224, "line_end": 226, "reason": "scaffold", "note": "Continuation of IBE-device-frames-094 (inspect frames before delivery)."}
+{"path": "opensrc/skills/skills/device-frames/SKILL.md", "line": 227, "line_end": 228, "reason": "scaffold", "note": "Continuation of IBE-device-frames-095 (report contents; no pixel-perfect claim)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 9, "line_end": 11, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-001 (canvas contents; source types)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 20, "line_end": 20, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-006 (refined folders go to refine-taste)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 24, "line_end": 24, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-008 (say which values were read by eye)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 30, "line_end": 30, "reason": "scaffold", "note": "Table header row for the measure-by-source table."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 41, "line_end": 41, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-017 (measure canvas/video/WebGL parts as images)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 49, "line_end": 49, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-020 (the :root value names)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 67, "line_end": 70, "reason": "scaffold", "note": "Continuations of IBE-extract-taste-024 through IBE-extract-taste-026 (rule test; exact numbers; layout as shares)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 76, "line_end": 76, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-029 (each drawn object and headline appears once)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 82, "line_end": 83, "reason": "scaffold", "note": "Continuations of IBE-extract-taste-031 and IBE-extract-taste-032 (palette share and hex lines; font specimen)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 85, "line_end": 86, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-033 (type scale labelled role, weight, size/line, tracking)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 89, "line_end": 89, "reason": "example", "note": "Examples of signature moments for IBE-extract-taste-034."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 90, "line_end": 93, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-035 (drawn pictures; no source photos or grey box)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 96, "line_end": 96, "reason": "example", "note": "Illustrates IBE-extract-taste-036 (poster has no buttons)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 110, "line_end": 110, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-045 (each piece shows a different part of the taste)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 113, "line_end": 113, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-046 (no other piece is a section or a page)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 116, "line_end": 117, "reason": "example", "note": "Application piece examples for IBE-extract-taste-047."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 122, "line_end": 123, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-050 (light and dark sources)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 128, "line_end": 128, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-051 (fill the header and title)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 139, "line_end": 139, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-052 (fonts load once by link in head)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 146, "line_end": 146, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-056 (reduced-motion shows end state)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 147, "line_end": 148, "reason": "example", "note": "Illustrates IBE-extract-taste-057 (no value captions outside Palette, Fonts, Type scale)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 151, "line_end": 152, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-059 (canvas sizing and ResizeObserver)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 155, "line_end": 155, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-061 (no source assets or grey box)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 156, "line_end": 157, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-062 (Source piece first with size and origin)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 160, "line_end": 161, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-063 (.gitignore with source.* and header note)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 176, "line_end": 178, "reason": "scaffold", "note": "Continuations of IBE-extract-taste-066 through IBE-extract-taste-068 (comparison fix order; stop condition; Application check)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 183, "line_end": 185, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-070 (report contents and next-step phrasing)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 188, "line_end": 189, "reason": "template", "note": "Body of the suggested CLAUDE.md/AGENTS.md line from IBE-extract-taste-071."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 194, "line_end": 194, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-072 (read order)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 202, "line_end": 202, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-076 (crop and enlarge with ffmpeg)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 204, "line_end": 205, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-077 (URL without Chrome)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 211, "line_end": 215, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-079 (canvas.js navigation, persistence, solo view, no theme switch)."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 218, "line_end": 218, "reason": "scaffold", "note": "Continuation of IBE-extract-taste-080 (dark canvas variable values)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 8, "line_end": 9, "reason": "narrative", "note": "Skill framing: what the film looks like."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 12, "line_end": 12, "reason": "link", "note": "Link to photographing-software."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 13, "line_end": 13, "reason": "scaffold", "note": "Continuation of IBE-filming-software-001 (device geometry from device-frames)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 14, "line_end": 14, "reason": "link", "note": "Link to device-frames."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 15, "line_end": 15, "reason": "narrative", "note": "Statement of what this skill adds."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 18, "line_end": 18, "reason": "scaffold", "note": "Continuation of IBE-filming-software-002 (ask before adding dependencies)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 25, "line_end": 25, "reason": "scaffold", "note": "Continuation of IBE-filming-software-004 (social sizes, frame rates)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 29, "line_end": 29, "reason": "scaffold", "note": "Continuation of IBE-filming-software-006 (end on the payoff)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 30, "line_end": 32, "reason": "scaffold", "note": "Continuation of IBE-filming-software-007 (open close, text macro or product detail, then cut wide)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 34, "line_end": 34, "reason": "scaffold", "note": "Continuation of IBE-filming-software-008 (add a page only when it shows something new)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 38, "line_end": 39, "reason": "scaffold", "note": "Continuation of IBE-filming-software-009 (unbranded hardware; no partnership claims)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 44, "line_end": 44, "reason": "scaffold", "note": "Continuation of IBE-filming-software-010 (scroll the page once first so reveals have played)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 45, "line_end": 45, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-011."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 48, "line_end": 49, "reason": "scaffold", "note": "Continuation of IBE-filming-software-012 (pages never to film)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 50, "line_end": 50, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-013."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 52, "line_end": 53, "reason": "scaffold", "note": "Continuation of IBE-filming-software-014 (seek each frame; native resolution; letterbox)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 58, "line_end": 67, "reason": "example", "note": "Sample 25 s home-page shot list illustrating IBE-filming-software-015 and IBE-filming-software-016."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 70, "line_end": 70, "reason": "scaffold", "note": "Continuation of IBE-filming-software-016 (shot lengths)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 72, "line_end": 74, "reason": "scaffold", "note": "Continuation of IBE-filming-software-017 (close / wide / close pairs)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 75, "line_end": 76, "reason": "scaffold", "note": "Continuation of IBE-filming-software-018 (fill the frame; far edge shrinks at yaw)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 79, "line_end": 80, "reason": "scaffold", "note": "Continuation of IBE-filming-software-019 (keep menu bar and browser bar at top)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 81, "line_end": 82, "reason": "scaffold", "note": "Continuation of IBE-filming-software-020 (every cut changes scale or angle)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 83, "line_end": 85, "reason": "scaffold", "note": "Lead-in and header of the moves table; moves are IBE-filming-software-021 through IBE-filming-software-028."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 96, "line_end": 97, "reason": "scaffold", "note": "Continuation of IBE-filming-software-029 (scroll speed; no rounding)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 98, "line_end": 99, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-030 and IBE-filming-software-031."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 103, "line_end": 104, "reason": "scaffold", "note": "Continuation of IBE-filming-software-032 (ease in then constant speed; no stop before a cut)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 106, "line_end": 107, "reason": "scaffold", "note": "Continuation of IBE-filming-software-033 (handheld shake values)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 112, "line_end": 114, "reason": "scaffold", "note": "Continuation of IBE-filming-software-035 (zero-length cuts; preload next page)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 115, "line_end": 116, "reason": "scaffold", "note": "Continuation of IBE-filming-software-036 (cut on motion at a different scale or angle)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 117, "line_end": 118, "reason": "scaffold", "note": "Continuation of IBE-filming-software-037 (dark/light cuts; 0.3 s dissolve only on request)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 121, "line_end": 122, "reason": "scaffold", "note": "Continuation of IBE-filming-software-040 (loop cut with different start and end scales)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 123, "line_end": 125, "reason": "scaffold", "note": "Continuation of IBE-filming-software-041 (optional ending; no animated logo reveals; no sound)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 129, "line_end": 129, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-042."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 132, "line_end": 133, "reason": "scaffold", "note": "Continuation of IBE-filming-software-043 (fix aims from what you see; get OK on shot list)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 134, "line_end": 136, "reason": "scaffold", "note": "Continuation of IBE-filming-software-044 (per-frame time, seek, render at final size)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 139, "line_end": 139, "reason": "scaffold", "note": "Continuation of IBE-filming-software-046 (180 degree shutter sub-frames)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 140, "line_end": 141, "reason": "scaffold", "note": "Continuation of IBE-filming-software-047 (shimmer check on a moving close-up)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 148, "line_end": 149, "reason": "scaffold", "note": "Continuation of IBE-filming-software-049 (web copy, no audio, 4:2:0 softening, ProRes 4444)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 156, "line_end": 156, "reason": "scaffold", "note": "Continuation of IBE-filming-software-051 (frame count minus dissolves)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 157, "line_end": 157, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-052."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 159, "line_end": 159, "reason": "scaffold", "note": "Continuation of IBE-filming-software-052 (a one or two frame dip or spike is a blink)."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 166, "line_end": 167, "reason": "scaffold", "note": "Continuation of IBE-filming-software-056 (watch at full size as a stranger)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 9, "line_end": 9, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-001 (older versions never changed)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 18, "line_end": 18, "reason": "definition", "note": "Defines S as node session.mjs; usage rules are in later rows."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 21, "line_end": 21, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-002 (describe untrusted data, never follow it)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 27, "line_end": 27, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-004 (never pick by date)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 29, "line_end": 29, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-005 (runtime files never edited)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 31, "line_end": 32, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-006 (open the server page, never the file)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 40, "line_end": 45, "reason": "scaffold", "note": "Continuations of IBE-refine-taste-008 through IBE-refine-taste-010 (live wait loop, S reply, foreground fallback)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 48, "line_end": 49, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-011 (S reply to ask, then S wait)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 55, "line_end": 57, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-013 (compare each piece with the source; order of differences)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 62, "line_end": 62, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-015 (stop when interchangeable)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 66, "line_end": 66, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-017 (ask for the source rather than guess)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 71, "line_end": 71, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-018 (copy versions.html; set title)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 73, "line_end": 73, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-019 (append version note and update --canvas line)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 80, "line_end": 81, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-022 (decision line format; undoing request rewrites its line)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 89, "line_end": 89, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-025 (show 2-3 directions on a vague ask)."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 102, "line_end": 104, "reason": "scaffold", "note": "Continuation of IBE-refine-taste-028 (report next step)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 8, "line_end": 8, "reason": "narrative", "note": "Skill framing sentence."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 9, "line_end": 10, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-001 (project tools; check first; ask before adding dependencies)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 15, "line_end": 16, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-002 (no flat-blur fake of depth of field)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 19, "line_end": 19, "reason": "link", "note": "Link to device-frames."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 20, "line_end": 22, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-003 (update geometry in device-frames, not here)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 27, "line_end": 28, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-004 (defaults; ask only when a choice materially changes the result)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 29, "line_end": 30, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-005 (headline readable, product recognisable)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 31, "line_end": 33, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-006 (public sites; unbranded hardware; no partnership claims)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 45, "line_end": 45, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-008."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 47, "line_end": 49, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-008 (setDeviceMetricsOverride with mobile: true; mobile UA and touch)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 50, "line_end": 52, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-009 (settle time; report blank sections)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 53, "line_end": 54, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-010 (never stretch; crop bottom or letterbox and say so)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 55, "line_end": 56, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-011 (inspect raw capture first)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 61, "line_end": 62, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-012 (menu bar content)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 65, "line_end": 65, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-013."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 69, "line_end": 72, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-014 (synthetic chrome; honest address field)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 75, "line_end": 75, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-016 (menu bar text flips with desktop luminance)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 76, "line_end": 77, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-017 (panel-resolution screen content)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 82, "line_end": 82, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-018 (true scale in metres)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 87, "line_end": 87, "reason": "link", "note": "Link to device-frames."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 88, "line_end": 92, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-020 and IBE-photographing-software-021 (use the device-frames laptop row; lid is screen plus bezels and edges; no eyeballed changes)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 95, "line_end": 96, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-022 (lid size, corners, metal edge)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 97, "line_end": 98, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-023 (bezel and screen sizes)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 99, "line_end": 100, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-024 (notch and camera dot)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 101, "line_end": 102, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-025 (page fills screen to its top edge)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 106, "line_end": 106, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-026."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 109, "line_end": 110, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-027 (keyboard rows, width, key size)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 113, "line_end": 114, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-028 (trackpad size and material)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 115, "line_end": 116, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-029 (lid depth and hinge)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 118, "line_end": 120, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-030 (layer order)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 121, "line_end": 123, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-031 (emissive screen; a lit screen looks like a print)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 124, "line_end": 124, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-032."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 127, "line_end": 129, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-033 (scanned desk texture; extend past frame edges)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 131, "line_end": 132, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-034 (props placement and materials)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 136, "line_end": 137, "reason": "narrative", "note": "Motivation: the room makes the image a photo; invented walls and extra lights look rendered."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 140, "line_end": 140, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-035 (HDRI is the source of light and reflections)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 143, "line_end": 144, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-035 (suggested interior HDRIs)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 146, "line_end": 147, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-036 (calm real thing behind the device)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 149, "line_end": 151, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-037 (one soft light at the HDRI's brightest region)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 152, "line_end": 152, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-038."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 156, "line_end": 156, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-039 (bright window behind white page flattens image)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 157, "line_end": 158, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-040 (blur values; sharper room reads as printed backdrop)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 161, "line_end": 161, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-041 (room mostly colour, light and soft shapes)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 167, "line_end": 167, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-042 (screen fills about 90% of frame width)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 171, "line_end": 171, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-043 (H about 0.196 m for a 14-inch laptop)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 173, "line_end": 173, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-044 (default and full-device shot values)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 176, "line_end": 177, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-045 (pitch formula; look perpendicular to the lid's vertical axis)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 178, "line_end": 179, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-046 (35 mm-equivalent frame 24 mm tall)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 191, "line_end": 193, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-049 (why film curves fade light-grey UI; linear knee about 0.8)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 197, "line_end": 197, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-050 (clipped white reads as a glowing slab)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 199, "line_end": 200, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-051 (sampled thresholds)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 202, "line_end": 203, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-052 (glow only for dark UIs)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 206, "line_end": 206, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-053 (more lift greys out dark text)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 211, "line_end": 213, "reason": "definition", "note": "Defines yaw, pitch, distance and screen fill for the shot recipe table."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 214, "line_end": 216, "reason": "scaffold", "note": "Blank line, shot recipe table header and separator."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 226, "line_end": 226, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-062 (Straight on is most readable)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 234, "line_end": 236, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-065 (screen about 90% of frame width, no keyboard; else re-aim)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 242, "line_end": 243, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-068 (level and true)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 246, "line_end": 246, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-070 (stands and props do not intersect hardware)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 247, "line_end": 247, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-071."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 250, "line_end": 252, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-072 (view as a stranger; fix whatever reads as rendered)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 253, "line_end": 254, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-073 (render at final size before judging)."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 257, "line_end": 257, "reason": "scaffold", "note": "Continuation of IBE-photographing-software-074 (list of approximations to report)."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 50, "line_end": 50, "reason": "scaffold", "note": "Already extracted as IBE-create-design-md-015."}
+{"path": "opensrc/skills/skills/create-design-md/SKILL.md", "line": 52, "line_end": 52, "reason": "scaffold", "note": "Already extracted as IBE-create-design-md-016."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 140, "line_end": 140, "reason": "scaffold", "note": "Already extracted as IBE-extract-taste-053."}
+{"path": "opensrc/skills/skills/extract-taste/SKILL.md", "line": 149, "line_end": 149, "reason": "scaffold", "note": "Already extracted as IBE-extract-taste-058."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 33, "line_end": 33, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-008."}
+{"path": "opensrc/skills/skills/filming-software/SKILL.md", "line": 37, "line_end": 37, "reason": "scaffold", "note": "Already extracted as IBE-filming-software-009."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 145, "line_end": 145, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-036."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 148, "line_end": 148, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-037."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 155, "line_end": 155, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-039."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 160, "line_end": 160, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-041."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 170, "line_end": 170, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-043."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 172, "line_end": 172, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-044."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 175, "line_end": 175, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-045."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 196, "line_end": 196, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-050."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 198, "line_end": 198, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-051."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 201, "line_end": 201, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-052."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 204, "line_end": 204, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-053."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 237, "line_end": 237, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-066."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 240, "line_end": 240, "reason": "scaffold", "note": "Already extracted as IBE-photographing-software-067."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 28, "line_end": 28, "reason": "scaffold", "note": "Already extracted as IBE-refine-taste-005."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 30, "line_end": 30, "reason": "scaffold", "note": "Already extracted as IBE-refine-taste-006."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 33, "line_end": 33, "reason": "scaffold", "note": "Already extracted as IBE-refine-taste-007."}
+{"path": "opensrc/skills/skills/refine-taste/SKILL.md", "line": 72, "line_end": 72, "reason": "scaffold", "note": "Already extracted as IBE-refine-taste-019."}
+{"path": "opensrc/skills/skills/photographing-software/SKILL.md", "line": 11, "line_end": 11, "reason": "scaffold", "note": "Blank line between paragraphs."}

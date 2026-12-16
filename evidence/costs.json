@@ -1,0 +1,785 @@
+[
+{
+"repo": "emilkowalski-skills",
+"unit": "animate",
+"always": 120,
+"on_invoke": 2896,
+"on_demand_refs": 2015,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "animate-expo",
+"always": 134,
+"on_invoke": 4353,
+"on_demand_refs": 4238,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "animation-performance",
+"always": 140,
+"on_invoke": 3369,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "animation-vocabulary",
+"always": 111,
+"on_invoke": 3178,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "apple-design",
+"always": 109,
+"on_invoke": 5573,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "ask-emil",
+"always": 0,
+"on_invoke": 1347,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": true
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "ask-sonner",
+"always": 108,
+"on_invoke": 1708,
+"on_demand_refs": 1166,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "break-ui",
+"always": 131,
+"on_invoke": 3525,
+"on_demand_refs": 2054,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "choreograph",
+"always": 186,
+"on_invoke": 3714,
+"on_demand_refs": 2520,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "emil-design-eng",
+"always": 98,
+"on_invoke": 6865,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "find-animation-opportunities",
+"always": 96,
+"on_invoke": 2360,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "fix-layout-shift",
+"always": 186,
+"on_invoke": 3446,
+"on_demand_refs": 3716,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "gestures",
+"always": 167,
+"on_invoke": 2198,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "improve-animations",
+"always": 116,
+"on_invoke": 2059,
+"on_demand_refs": 2744,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "interrupt-ui",
+"always": 130,
+"on_invoke": 1137,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "learn-taste",
+"always": 0,
+"on_invoke": 2258,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": true
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "mobile-native",
+"always": 188,
+"on_invoke": 4033,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "pick-ui-library",
+"always": 0,
+"on_invoke": 1128,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": true
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "prototype",
+"always": 0,
+"on_invoke": 1963,
+"on_demand_refs": 1926,
+"scripts_not_loaded": 0,
+"user_only": true
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "remove-animations",
+"always": 152,
+"on_invoke": 2706,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "review-animations",
+"always": 0,
+"on_invoke": 2013,
+"on_demand_refs": 2587,
+"scripts_not_loaded": 0,
+"user_only": true
+},
+{
+"repo": "emilkowalski-skills",
+"unit": "write-swift",
+"always": 123,
+"on_invoke": 10497,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "baseline-ui",
+"always": 40,
+"on_invoke": 807,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "component-canvas",
+"always": 32,
+"on_invoke": 2186,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "create-canvas",
+"always": 20,
+"on_invoke": 3358,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "create-design-md",
+"always": 98,
+"on_invoke": 3939,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "device-frames",
+"always": 70,
+"on_invoke": 4318,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "extract-taste",
+"always": 86,
+"on_invoke": 3432,
+"on_demand_refs": 0,
+"scripts_not_loaded": 29638,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "filming-software",
+"always": 117,
+"on_invoke": 2458,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "fixing-accessibility",
+"always": 60,
+"on_invoke": 1112,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "fixing-metadata",
+"always": 89,
+"on_invoke": 1003,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "fixing-motion-performance",
+"always": 62,
+"on_invoke": 1321,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "improve-ui",
+"always": 93,
+"on_invoke": 1854,
+"on_demand_refs": 494,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "photographing-software",
+"always": 102,
+"on_invoke": 4288,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "refine-taste",
+"always": 76,
+"on_invoke": 1338,
+"on_demand_refs": 0,
+"scripts_not_loaded": 4334,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "session-reels",
+"always": 100,
+"on_invoke": 1094,
+"on_demand_refs": 0,
+"scripts_not_loaded": 41913,
+"user_only": false
+},
+{
+"repo": "skills",
+"unit": "ui-skills-root",
+"always": 29,
+"on_invoke": 311,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "impeccable (SKILL.md)",
+"always": 50,
+"on_invoke": 1801,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:adapt",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2848,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:adapt.native",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 982,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:android",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1251,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:animate",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2186,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:audit",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2989,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:audit.native",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2136,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:bolder",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 862,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:clarify",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1152,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:colorize",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1138,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:component-review",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1966,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:craft-floor",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1620,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:craft",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 139,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:critique-rubric",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 4984,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:critique",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 5326,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:delight",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 933,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:distill",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1396,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:doctor",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 955,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:document",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 3298,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:extract",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 820,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:generate",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2000,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:harden",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2691,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:hooks",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2487,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:init",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2176,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:ios",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1161,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:layout",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1295,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:live-setup",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1476,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:live",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 6112,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:mode-operate",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1179,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:mode-persuade",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 922,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:mode-read",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1099,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:new-work-comp",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 3670,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:new-work-world",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 5309,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:new-work",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 6083,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:onboard",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1996,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:operate",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1340,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:optimize",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1898,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:overdrive",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 2284,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:polish",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1438,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:quieter",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1239,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:region-map",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 828,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:routing",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 863,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:shape",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 921,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:typeset",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 1764,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "ref:visualize",
+"always": 0,
+"on_invoke": 0,
+"on_demand_refs": 3520,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "agent:impeccable-asset-producer",
+"always": 28,
+"on_invoke": 2013,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "agent:impeccable-documenter",
+"always": 37,
+"on_invoke": 830,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "agent:impeccable-finish-reviewer",
+"always": 42,
+"on_invoke": 4060,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "agent:impeccable-manual-edit-applier",
+"always": 26,
+"on_invoke": 1555,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+},
+{
+"repo": "impeccable",
+"unit": "agent:impeccable-motion-reviewer",
+"always": 34,
+"on_invoke": 1537,
+"on_demand_refs": 0,
+"scripts_not_loaded": 0,
+"user_only": false
+}
+]

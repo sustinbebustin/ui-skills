@@ -1,0 +1,167 @@
+"""Maintain trace/<skill>.jsonl: each kept matrix row -> the plugin file and line that carries it.
+
+Usage:
+  python3 scripts/trace.py update <skill>    re-anchor existing entries, auto-trace kept rows whose quote is in the plugin
+  python3 scripts/trace.py todo <skill>      list the kept rows still untraced, with their directive
+  python3 scripts/trace.py add <skill>       trace reworded rows by hand; stdin lines are <id><TAB><anchor>
+
+An entry is {"id", "file", "line", "anchor"}: `anchor` is text that starts on `line` (compared after
+check.normalize). Rows reworded in the merge are traced with `add`, using an anchor from the new wording.
+"""
+import dataclasses
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import check  # noqa: E402
+
+ROOT = check.ROOT
+SEGMENT_MIN = 30  # a quote fragment shorter than this is too generic to attribute
+# Source unit names -> merged names (ADR-0005), and source file links -> merged ones. A stale anchor is retried
+# with these applied, so a directive whose only change is a renamed cross-reference re-anchors without a hand trace.
+RENAMES = [
+    (r"\.\./review-animations/standards\.md", "[standards](review/standards.md)"),
+    (r"\[plan-template\.md\]\(plan-template\.md\)", "[plan template](improve/plan-template.md)"),
+    (r"\[audit\.md\]\(audit\.md\)", "[audit](improve/audit.md)"),
+    (r"\[recipes\.md\]\(recipes\.md\)", "[recipes](choreograph/recipes.md)"),
+    (r"\[standards\.md\]\(standards\.md\)", "[standards](review/standards.md)"),
+    (r"\.\./choreograph/skill\.md", "the choreograph command"),
+    (r"audit\.md", "the audit reference"),
+    (r"improve-animations (plan|execute)", r"/ui:motion improve \1"),
+    (r"review-animations", "review"), (r"improve-animations", "improve"),
+    (r"find-animation-opportunities", "find"), (r"remove-animations", "remove"), (r"interrupt-ui", "interrupt"),
+    (r"animation-performance", "performance"), (r"animation-vocabulary", "vocabulary"), (r"animate-expo", "the native skill"),
+]
+
+
+def renamed(text):
+    out = check.normalize(text)
+    for pat, rep in RENAMES:
+        out = re.sub(pat, rep, out)
+    return check.normalize(out)
+
+
+def plugin_files(skill):
+    files = sorted((ROOT / f"plugin/skills/{skill}").rglob("*.md")) + check.agents(ROOT)
+    return {str(f.relative_to(ROOT)): check.index(f.read_text()) for f in files}
+
+
+def find(files, needle, near=None):
+    """(file, line) of `needle`, preferring the hit nearest `near` = (file, line)."""
+    hits = [(f, n) for f, idx in files.items() for n in check.find_lines(idx, needle)]
+    if not hits:
+        return None
+    if near:
+        same = [h for h in hits if h[0] == near[0]]
+        if same:
+            return min(same, key=lambda h: abs(h[1] - near[1]))
+    return hits[0]
+
+
+def find_anchor(files, text, near=None):
+    """(anchor, (file, line)) for `text` as written, else with RENAMES applied; None if neither is found."""
+    for anchor in (text, renamed(text)):
+        hit = find(files, anchor, near)
+        if hit:
+            return anchor, hit
+    return None
+
+
+def segments(quote):
+    parts = re.split(r"(?<=[.;:!?])\s+|\s+[-—]\s+", quote)
+    return sorted((p.strip() for p in parts if len(check.normalize(p)) >= SEGMENT_MIN), key=len, reverse=True)
+
+
+def load(skill):
+    """This skill's trace entries, or exit with the malformed lines named."""
+    entries, problems = check.load_trace(ROOT)
+    if problems:
+        sys.exit("\n".join(problems) + "\nFix these lines in the trace file; nothing was written.")
+    return entries.get(skill, [])
+
+
+def matrix():
+    rows, problems = check.matrix_rows(ROOT)
+    if problems:
+        sys.exit("\n".join(problems))
+    return rows
+
+
+def update(skill):
+    rows = matrix()
+    files = plugin_files(skill)
+    stale, out = [], []
+    for e in load(skill):
+        found = find_anchor(files, e.anchor, (e.file, e.line))
+        if found:
+            anchor, (file, line) = found
+            e = dataclasses.replace(e, anchor=anchor, file=file, line=line)
+        else:
+            stale.append(e)
+        out.append(e)
+    traced = {e.id for e in out}
+    auto = partial = 0
+    for r in rows:
+        if r.fate is not check.Fate.KEEP or r.target != skill or r.id in traced:
+            continue
+        found = find_anchor(files, r.quote)
+        if not found:
+            found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(files, seg))), None)
+            partial += bool(found)
+        if found:
+            anchor, (file, line) = found
+            out.append(check.TraceEntry(r.id, file, line, check.normalize(anchor)))
+            auto += 1
+    check.write_trace(ROOT / f"trace/{skill}.jsonl", out)
+    print(f"trace/{skill}.jsonl: {len(out)} entries ({auto} new, {partial} of them by a quote fragment)")
+    for e in stale:
+        print(f"  stale: {e.id} anchor {e.anchor!r} not found in plugin files; retrace it with `add`")
+    return 1 if stale else 0
+
+
+def add(skill, pairs):
+    """Trace reworded rows by hand: each pair is an id and an anchor from the new wording."""
+    entries = {e.id: e for e in load(skill)}
+    files = plugin_files(skill)
+    failed = 0
+    for rid, anchor in pairs:
+        hit = find(files, anchor)
+        if not hit:
+            print(f"  not found: {rid} anchor {anchor!r}; nothing written for it")
+            failed = 1
+            continue
+        entries[rid] = check.TraceEntry(rid, hit[0], hit[1], check.normalize(anchor))
+    check.write_trace(ROOT / f"trace/{skill}.jsonl", entries.values())
+    return failed
+
+
+def todo(skill):
+    traced = {e.id for e in load(skill)}
+    left = [r for r in matrix() if r.fate is check.Fate.KEEP and r.target == skill and r.id not in traced]
+    for r in sorted(left, key=lambda r: (r.path, r.line)):
+        print(f"{r.id}\t{r.path.removeprefix('opensrc/')}:{r.line}\t{r.directive}")
+    print(f"{len(left)} untraced kept rows for {skill}")
+    return 0
+
+
+def parse_pairs(text):
+    """(id, anchor) pairs from `<id><TAB><anchor>` lines, or exit naming the first line without a tab."""
+    pairs = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        if "\t" not in line:
+            sys.exit(f"stdin line {n} has no tab: {line!r}. Each line is <id><TAB><anchor>; nothing was written.")
+        rid, anchor = line.split("\t", 1)
+        pairs.append((rid.strip(), anchor.strip()))
+    return pairs
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] in ("update", "todo"):
+        sys.exit({"update": update, "todo": todo}[sys.argv[1]](sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == "add":
+        sys.exit(add(sys.argv[2], parse_pairs(sys.stdin.read())))
+    print(__doc__)
+    sys.exit(2)

@@ -1,0 +1,809 @@
+{"id": "EMIL-apple-design-B003", "cluster": "visual-169", "relation": "duplicated-intra", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "merge", "fate_target": "EMIL-apple-design-048", "fate_reason": null}
+{"id": "EMIL-apple-design-B014", "cluster": "visual-169", "relation": "duplicated-intra", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "merge", "fate_target": "EMIL-apple-design-048", "fate_reason": null}
+{"id": "EMIL-apple-design-B015", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-mobile-native-B005", "cluster": "visual-092", "relation": "contradictory", "with": ["IBE-baseline-ui-018"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-mobile-native-B006", "cluster": "visual-093", "relation": "complementary", "with": ["IMP-harden-011"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-B009", "cluster": "visual-030", "relation": "duplicated-cross", "with": ["IMP-adapt-120", "IMP-adapt-119"], "fate": "merge", "fate_target": "IMP-adapt-120", "fate_reason": null}
+{"id": "EMIL-mobile-native-B022", "cluster": "visual-092", "relation": "duplicated-intra", "with": ["IBE-baseline-ui-018"], "fate": "merge", "fate_target": "EMIL-mobile-native-020", "fate_reason": null}
+{"id": "EMIL-mobile-native-B023", "cluster": "visual-092", "relation": "contradictory", "with": ["IBE-baseline-ui-018"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-mobile-native-B028", "cluster": "visual-030", "relation": "complementary", "with": ["IMP-adapt-120", "IMP-adapt-119"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-B030", "cluster": "visual-090", "relation": "duplicated-cross", "with": ["IMP-adapt-111", "IMP-adapt-130", "IMP-harden-060"], "fate": "merge", "fate_target": "IMP-adapt-111", "fate_reason": null}
+{"id": "EMIL-review-animations-B009", "cluster": "visual-175", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-emil-design-eng-002", "cluster": "visual-104", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-048", "cluster": "visual-169", "relation": "duplicated-intra", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-049", "cluster": "visual-169", "relation": "complementary", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-050", "cluster": "visual-169", "relation": "complementary", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-051", "cluster": "visual-171", "relation": "complementary", "with": ["IMP-layout-033", "IBE-baseline-ui-044", "IMP-android-020"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-052", "cluster": "visual-171", "relation": "complementary", "with": ["IMP-layout-033", "IBE-baseline-ui-044", "IMP-android-020"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-053", "cluster": "visual-170", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-054", "cluster": "visual-170", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-055", "cluster": "visual-170", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-056", "cluster": "visual-169", "relation": "complementary", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-057", "cluster": "visual-020", "relation": "complementary", "with": ["IMP-colorize-036"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-058", "cluster": "visual-014", "relation": "contradictory", "with": ["IBE-baseline-ui-041"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-060", "cluster": "visual-169", "relation": "complementary", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-061", "cluster": "visual-169", "relation": "complementary", "with": ["IMP-craft-floor-034", "IMP-ios-023", "IMP-audit.native-025"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-076", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-077", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-078", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-079", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-080", "cluster": "visual-141", "relation": "complementary", "with": ["IMP-registry-043", "IMP-typeset-029", "IMP-typeset-031"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-081", "cluster": "visual-141", "relation": "complementary", "with": ["IMP-registry-043", "IMP-typeset-029", "IMP-typeset-031"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-082", "cluster": "visual-142", "relation": "duplicated-cross", "with": ["IMP-typeset-024", "IMP-quieter-015"], "fate": "merge", "fate_target": "IMP-typeset-024", "fate_reason": null}
+{"id": "EMIL-apple-design-083", "cluster": "visual-142", "relation": "complementary", "with": ["IMP-typeset-024", "IMP-quieter-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-084", "cluster": "visual-026", "relation": "complementary", "with": ["IMP-harden-012", "IMP-harden-013", "IMP-audit-037", "IMP-ios-014", "IMP-ios-015", "IMP-android-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-085", "cluster": "visual-026", "relation": "complementary", "with": ["IMP-harden-012", "IMP-harden-013", "IMP-audit-037", "IMP-ios-014", "IMP-ios-015", "IMP-android-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-086", "cluster": "visual-146", "relation": "contradictory", "with": ["IMP-craft-floor-040", "IMP-craft-floor-042", "IMP-new-work-057", "IMP-new-work-055", "IMP-new-work-056", "IMP-operate-034", "IMP-ios-016", "IMP-ios-017", "IMP-android-014"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-087", "cluster": "visual-141", "relation": "complementary", "with": ["IMP-registry-043", "IMP-typeset-029", "IMP-typeset-031"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-088", "cluster": "visual-141", "relation": "complementary", "with": ["IMP-registry-043", "IMP-typeset-029", "IMP-typeset-031"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-089", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-apple-design-090", "cluster": "visual-165", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-098", "cluster": "visual-105", "relation": "complementary", "with": ["IMP-skill-005", "IMP-operate-004", "IMP-operate-005", "IMP-operate-037", "IMP-mode-operate-011", "IMP-operate-B001"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-101", "cluster": "visual-091", "relation": "complementary", "with": ["IMP-adapt-113", "IMP-adapt-112", "IMP-adapt-089"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-104", "cluster": "visual-076", "relation": "complementary", "with": ["IMP-distill-001", "IMP-critique-rubric-096", "IMP-critique-rubric-097", "IMP-critique-rubric-100", "IMP-critique-rubric-101", "IMP-distill-004", "IMP-distill-005", "IMP-distill-040", "IMP-distill-043"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-106", "cluster": "visual-027", "relation": "complementary", "with": ["IMP-critique-rubric-041", "IMP-polish-030", "IMP-critique-rubric-098", "IMP-critique-rubric-059", "IMP-layout-027", "IMP-distill-042", "IMP-layout-008", "IMP-quieter-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-108", "cluster": "visual-062", "relation": "complementary", "with": ["IMP-layout-025", "IMP-distill-017", "IMP-layout-026", "IMP-mode-operate-021", "IMP-quieter-028"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-109", "cluster": "visual-106", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-114", "cluster": "visual-028", "relation": "complementary", "with": ["IMP-layout-023", "IMP-layout-009", "IMP-critique-rubric-044", "IMP-layout-028"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-apple-design-115", "cluster": "visual-028", "relation": "complementary", "with": ["IMP-layout-023", "IMP-layout-009", "IMP-critique-rubric-044", "IMP-layout-028"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-animate-135", "cluster": "visual-174", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-animation-vocabulary-014", "cluster": "visual-159", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-033", "IMP-typeset-033"], "fate": "merge", "fate_target": "EMIL-break-ui-057", "fate_reason": null}
+{"id": "EMIL-mobile-native-007", "cluster": "visual-090", "relation": "complementary", "with": ["IMP-adapt-111", "IMP-adapt-130", "IMP-harden-060"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-008", "cluster": "visual-090", "relation": "duplicated-cross", "with": ["IMP-adapt-111", "IMP-adapt-130", "IMP-harden-060"], "fate": "merge", "fate_target": "IMP-adapt-111", "fate_reason": null}
+{"id": "EMIL-mobile-native-019", "cluster": "visual-092", "relation": "complementary", "with": ["IBE-baseline-ui-018"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-020", "cluster": "visual-092", "relation": "duplicated-intra", "with": ["IBE-baseline-ui-018"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-021", "cluster": "visual-092", "relation": "contradictory", "with": ["IBE-baseline-ui-018"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-mobile-native-022", "cluster": "visual-092", "relation": "complementary", "with": ["IBE-baseline-ui-018"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-023", "cluster": "visual-092", "relation": "complementary", "with": ["IBE-baseline-ui-018"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-038", "cluster": "visual-030", "relation": "duplicated-cross", "with": ["IMP-adapt-120", "IMP-adapt-119"], "fate": "merge", "fate_target": "IMP-adapt-120", "fate_reason": null}
+{"id": "EMIL-mobile-native-039", "cluster": "visual-029", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-019", "IMP-adapt-117", "IMP-adapt-118"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-040", "cluster": "visual-029", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-019", "IMP-adapt-117", "IMP-adapt-118"], "fate": "merge", "fate_target": "IMP-adapt-118", "fate_reason": null}
+{"id": "EMIL-mobile-native-051", "cluster": "visual-001", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-052", "cluster": "visual-001", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-053", "cluster": "visual-001", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-054", "cluster": "visual-001", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-061", "cluster": "visual-030", "relation": "complementary", "with": ["IMP-adapt-120", "IMP-adapt-119"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-062", "cluster": "visual-030", "relation": "complementary", "with": ["IMP-adapt-120", "IMP-adapt-119"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-mobile-native-063", "cluster": "visual-030", "relation": "complementary", "with": ["IMP-adapt-120", "IMP-adapt-119"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-animate-expo-178", "cluster": "visual-031", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "EMIL-animate-expo-183", "cluster": "visual-029", "relation": "complementary", "with": ["IBE-baseline-ui-019", "IMP-adapt-117", "IMP-adapt-118"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "EMIL-break-ui-037", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-break-ui-038", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-break-ui-041", "cluster": "visual-045", "relation": "complementary", "with": ["IMP-craft-floor-017", "IMP-layout-013", "IMP-polish-034", "IMP-new-work-comp-067"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-043", "cluster": "visual-046", "relation": "complementary", "with": ["IMP-harden-019", "IMP-audit-040", "IMP-audit-042", "IMP-audit-041", "IMP-audit-043", "IMP-audit-044", "IMP-audit-045", "IMP-audit-046", "IMP-harden-020"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-046", "cluster": "visual-033", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-047", "cluster": "visual-032", "relation": "duplicated-cross", "with": ["IMP-harden-007", "IMP-harden-008"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-048", "cluster": "visual-035", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-049", "cluster": "visual-032", "relation": "complementary", "with": ["IMP-harden-007", "IMP-harden-008"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-050", "cluster": "visual-033", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-051", "cluster": "visual-037", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-052", "cluster": "visual-038", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-053", "cluster": "visual-035", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-055", "cluster": "visual-039", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-057", "cluster": "visual-159", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-033", "IMP-typeset-033"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-059", "cluster": "visual-040", "relation": "duplicated-cross", "with": ["IMP-harden-018", "IMP-harden-017", "IMP-harden-087", "IMP-harden-015", "IMP-audit-028"], "fate": "merge", "fate_target": "IMP-harden-018", "fate_reason": null}
+{"id": "EMIL-break-ui-060", "cluster": "visual-141", "relation": "complementary", "with": ["IMP-registry-043", "IMP-typeset-029", "IMP-typeset-031"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-064", "cluster": "visual-041", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-065", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-066", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-067", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-068", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-070", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-071", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-072", "cluster": "visual-034", "relation": "complementary", "with": ["IMP-harden-006", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-092", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-094", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-095", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-098", "cluster": "visual-141", "relation": "complementary", "with": ["IMP-registry-043", "IMP-typeset-029", "IMP-typeset-031"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-100", "cluster": "visual-046", "relation": "complementary", "with": ["IMP-harden-019", "IMP-audit-040", "IMP-audit-042", "IMP-audit-041", "IMP-audit-043", "IMP-audit-044", "IMP-audit-045", "IMP-audit-046", "IMP-harden-020"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-108", "cluster": "visual-035", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-109", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-110", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-113", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-114", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-115", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-116", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-117", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-118", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-119", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-120", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-122", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-123", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-124", "cluster": "visual-039", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-125", "cluster": "visual-041", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-126", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-127", "cluster": "visual-042", "relation": "complementary", "with": ["IMP-layout-014", "IMP-typeset-015"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-131", "cluster": "visual-043", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-135", "cluster": "visual-043", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-138", "cluster": "visual-159", "relation": "complementary", "with": ["IBE-baseline-ui-033", "IMP-typeset-033"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-140", "cluster": "visual-043", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-141", "cluster": "visual-043", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-143", "cluster": "visual-043", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-144", "cluster": "visual-043", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-154", "cluster": "visual-044", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-155", "cluster": "visual-044", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-156", "cluster": "visual-003", "relation": "complementary", "with": ["IMP-colorize-024", "IMP-audit-024", "IMP-audit.native-023", "IMP-ios-021", "IMP-android-019"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-164", "cluster": "visual-045", "relation": "complementary", "with": ["IMP-craft-floor-017", "IMP-layout-013", "IMP-polish-034", "IMP-new-work-comp-067"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-165", "cluster": "visual-045", "relation": "complementary", "with": ["IMP-craft-floor-017", "IMP-layout-013", "IMP-polish-034", "IMP-new-work-comp-067"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-166", "cluster": "visual-045", "relation": "complementary", "with": ["IMP-craft-floor-017", "IMP-layout-013", "IMP-polish-034", "IMP-new-work-comp-067"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-167", "cluster": "visual-045", "relation": "complementary", "with": ["IMP-craft-floor-017", "IMP-layout-013", "IMP-polish-034", "IMP-new-work-comp-067"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-169", "cluster": "visual-003", "relation": "complementary", "with": ["IMP-colorize-024", "IMP-audit-024", "IMP-audit.native-023", "IMP-ios-021", "IMP-android-019"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-break-ui-170", "cluster": "visual-046", "relation": "complementary", "with": ["IMP-harden-019", "IMP-audit-040", "IMP-audit-042", "IMP-audit-041", "IMP-audit-043", "IMP-audit-044", "IMP-audit-045", "IMP-audit-046", "IMP-harden-020"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-107", "cluster": "visual-159", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-033", "IMP-typeset-033"], "fate": "merge", "fate_target": "EMIL-break-ui-057", "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-108", "cluster": "visual-050", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-109", "cluster": "visual-050", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-110", "cluster": "visual-050", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-111", "cluster": "visual-050", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-112", "cluster": "visual-050", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-113", "cluster": "visual-050", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-114", "cluster": "visual-051", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-115", "cluster": "visual-051", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-120", "cluster": "visual-052", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-121", "cluster": "visual-052", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-122", "cluster": "visual-051", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-123", "cluster": "visual-051", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-124", "cluster": "visual-092", "relation": "contradictory", "with": ["IBE-baseline-ui-018"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-fix-layout-shift-125", "cluster": "visual-092", "relation": "contradictory", "with": ["IBE-baseline-ui-018"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-fix-layout-shift-126", "cluster": "visual-052", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-130", "cluster": "visual-090", "relation": "complementary", "with": ["IMP-adapt-111", "IMP-adapt-130", "IMP-harden-060"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-fix-layout-shift-142", "cluster": "visual-053", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-prototype-025", "cluster": "visual-107", "relation": "complementary", "with": ["IMP-live-066", "IMP-live-071", "IMP-live-077", "IMP-live-079"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-prototype-060", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-prototype-064", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-prototype-065", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-prototype-066", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-prototype-074", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-prototype-075", "cluster": "visual-054", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "EMIL-ask-sonner-031", "cluster": "visual-002", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-ask-sonner-038", "cluster": "visual-002", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "EMIL-ask-sonner-031", "fate_reason": null}
+{"id": "EMIL-ask-sonner-044", "cluster": "visual-094", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-ask-sonner-046", "cluster": "visual-002", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "EMIL-ui-cheatsheet-002", "cluster": "visual-159", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-033", "IMP-typeset-033"], "fate": "merge", "fate_target": "EMIL-break-ui-057", "fate_reason": null}
+{"id": "EMIL-ui-cheatsheet-003", "cluster": "visual-139", "relation": "contradictory", "with": ["IBE-baseline-ui-035", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "EMIL-ui-cheatsheet-004", "cluster": "visual-154", "relation": "duplicated-cross", "with": ["IMP-registry-040", "IMP-craft-floor-012", "IMP-operate-011", "IMP-typeset-028", "IMP-typeset-014", "IMP-operate-012", "IMP-mode-read-014"], "fate": "merge", "fate_target": "IMP-registry-040", "fate_reason": null}
+{"id": "EMIL-ui-cheatsheet-006", "cluster": "visual-033", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "EMIL-break-ui-046", "fate_reason": null}
+{"id": "EMIL-ui-cheatsheet-007", "cluster": "visual-014", "relation": "complementary", "with": ["IBE-baseline-ui-041"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-extract-taste-B001", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-B002", "cluster": "visual-108", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-B003", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-B004", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-B005", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-B007", "cluster": "visual-109", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-refine-taste-B002", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-refine-taste-B003", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-refine-taste-B004", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-refine-taste-B005", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-refine-taste-B007", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-refine-taste-B008", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-baseline-ui-018", "cluster": "visual-092", "relation": "contradictory", "with": ["EMIL-mobile-native-020", "EMIL-mobile-native-B023", "EMIL-mobile-native-021", "EMIL-mobile-native-B005", "EMIL-fix-layout-shift-124", "EMIL-fix-layout-shift-125", "EMIL-mobile-native-B022", "EMIL-mobile-native-019", "EMIL-mobile-native-022", "EMIL-mobile-native-023"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IBE-baseline-ui-019", "cluster": "visual-029", "relation": "duplicated-cross", "with": ["EMIL-mobile-native-039", "IMP-adapt-117", "IMP-adapt-118", "EMIL-mobile-native-040", "EMIL-animate-expo-183"], "fate": "merge", "fate_target": "EMIL-mobile-native-039", "fate_reason": null}
+{"id": "IBE-baseline-ui-032", "cluster": "visual-158", "relation": "duplicated-cross", "with": ["IMP-typeset-042", "IMP-typeset-043", "IMP-registry-047", "IMP-registry-048", "IMP-craft-floor-015", "IMP-typeset-B003", "IMP-typeset-044", "IMP-typeset-045", "IMP-typeset-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-033", "cluster": "visual-159", "relation": "duplicated-cross", "with": ["EMIL-break-ui-057", "EMIL-fix-layout-shift-107", "EMIL-animation-vocabulary-014", "EMIL-ui-cheatsheet-002", "EMIL-break-ui-138", "IMP-typeset-033"], "fate": "merge", "fate_target": "EMIL-break-ui-057", "fate_reason": null}
+{"id": "IBE-baseline-ui-034", "cluster": "visual-034", "relation": "complementary", "with": ["EMIL-break-ui-065", "EMIL-break-ui-066", "EMIL-break-ui-067", "EMIL-break-ui-068", "EMIL-break-ui-070", "EMIL-break-ui-071", "EMIL-break-ui-072", "IMP-harden-006"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-035", "cluster": "visual-139", "relation": "contradictory", "with": ["EMIL-apple-design-076", "EMIL-apple-design-077", "EMIL-apple-design-078", "EMIL-apple-design-079", "EMIL-apple-design-089", "EMIL-apple-design-B015", "EMIL-ui-cheatsheet-003", "IMP-typeset-030", "IMP-registry-052"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IBE-baseline-ui-036", "cluster": "visual-055", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-037", "cluster": "visual-056", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-041", "cluster": "visual-014", "relation": "contradictory", "with": ["EMIL-apple-design-058", "EMIL-ui-cheatsheet-007"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IBE-baseline-ui-042", "cluster": "visual-013", "relation": "complementary", "with": ["IMP-registry-006"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-043", "cluster": "visual-016", "relation": "complementary", "with": ["IMP-registry-017", "IMP-craft-floor-009", "IMP-registry-018", "IMP-registry-019"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-044", "cluster": "visual-171", "relation": "complementary", "with": ["IMP-layout-033", "EMIL-apple-design-051", "EMIL-apple-design-052", "IMP-android-020"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-baseline-ui-046", "cluster": "visual-008", "relation": "contradictory", "with": ["IMP-new-work-051", "IMP-mode-operate-006", "IMP-new-work-052", "IMP-colorize-003", "IMP-new-work-053", "IMP-colorize-013", "IMP-colorize-018", "IMP-operate-013", "IMP-operate-014", "IMP-mode-operate-005", "IMP-colorize-005", "IMP-quieter-009", "IMP-quieter-010", "IMP-distill-011", "IMP-quieter-031", "IMP-live-083"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IBE-baseline-ui-047", "cluster": "visual-005", "relation": "complementary", "with": ["IMP-colorize-002", "IMP-colorize-015", "IMP-live-076"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IBE-component-canvas-020", "cluster": "visual-114", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-022", "cluster": "visual-021", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-023", "cluster": "visual-021", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-024", "cluster": "visual-022", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-025", "cluster": "visual-022", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-026", "cluster": "visual-022", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-027", "cluster": "visual-057", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-028", "cluster": "visual-057", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-029", "cluster": "visual-057", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-031", "cluster": "visual-057", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-032", "cluster": "visual-114", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-component-canvas-062", "cluster": "visual-057", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-024", "cluster": "visual-058", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-025", "cluster": "visual-058", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-026", "cluster": "visual-114", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-027", "cluster": "visual-058", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-028", "cluster": "visual-114", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-041", "cluster": "visual-021", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-042", "cluster": "visual-021", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-045", "cluster": "visual-059", "relation": "complementary", "with": ["IMP-agent:asset-producer-009"], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-create-canvas-105", "cluster": "visual-021", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-device-frames-011", "cluster": "visual-176", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-device-frames-013", "cluster": "visual-176", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-device-frames-043", "cluster": "visual-176", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-device-frames-044", "cluster": "visual-176", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-extract-taste-001", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-016", "cluster": "visual-112", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-018", "cluster": "visual-109", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-019", "cluster": "visual-109", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-024", "cluster": "visual-110", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-026", "cluster": "visual-060", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-032", "cluster": "visual-108", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-033", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-034", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-035", "cluster": "visual-109", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-038", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-045", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-050", "cluster": "visual-023", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-058", "cluster": "visual-108", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-060", "cluster": "visual-109", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-061", "cluster": "visual-109", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-074", "cluster": "visual-111", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-075", "cluster": "visual-109", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-extract-taste-080", "cluster": "visual-023", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-filming-software-045", "cluster": "visual-177", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-photographing-software-016", "cluster": "visual-024", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-photographing-software-053", "cluster": "visual-177", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-photographing-software-054", "cluster": "visual-177", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-refine-taste-024", "cluster": "visual-113", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:canvas"}
+{"id": "IBE-session-reels-018", "cluster": "visual-115", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-session-reels-019", "cluster": "visual-115", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IBE-session-reels-022", "cluster": "visual-115", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:media"}
+{"id": "IMP-agent:asset-producer-003", "cluster": "visual-178", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:asset-producer-004", "cluster": "visual-178", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:asset-producer-009", "cluster": "visual-059", "relation": "complementary", "with": ["IBE-create-canvas-045"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:asset-producer-012", "cluster": "visual-179", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:finish-reviewer-031", "cluster": "visual-181", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:finish-reviewer-032", "cluster": "visual-181", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:finish-reviewer-033", "cluster": "visual-181", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:finish-reviewer-034", "cluster": "visual-015", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:finish-reviewer-035", "cluster": "visual-181", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-agent:finish-reviewer-054", "cluster": "visual-182", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-015", "fate_reason": null}
+{"id": "IMP-registry-001", "cluster": "visual-183", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-002", "cluster": "visual-183", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-003", "cluster": "visual-147", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-004", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-005", "cluster": "visual-012", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-006", "cluster": "visual-013", "relation": "complementary", "with": ["IBE-baseline-ui-042"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-007", "cluster": "visual-015", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-009", "cluster": "visual-061", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-013", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-014", "cluster": "visual-186", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-015", "cluster": "visual-182", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-016", "cluster": "visual-173", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-craft-floor-037", "fate_reason": null}
+{"id": "IMP-registry-017", "cluster": "visual-016", "relation": "duplicated-intra", "with": ["IBE-baseline-ui-043"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-018", "cluster": "visual-016", "relation": "complementary", "with": ["IBE-baseline-ui-043"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-019", "cluster": "visual-016", "relation": "complementary", "with": ["IBE-baseline-ui-043"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-022", "cluster": "visual-151", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-023", "cluster": "visual-152", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-024", "cluster": "visual-152", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-025", "cluster": "visual-124", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-craft-floor-031", "fate_reason": null}
+{"id": "IMP-registry-029", "cluster": "visual-153", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-030", "cluster": "visual-140", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-craft-floor-014", "fate_reason": null}
+{"id": "IMP-registry-031", "cluster": "visual-180", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-034", "cluster": "visual-064", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-035", "cluster": "visual-065", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-036", "cluster": "visual-066", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-038", "cluster": "visual-010", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-040", "cluster": "visual-154", "relation": "duplicated-cross", "with": ["EMIL-ui-cheatsheet-004"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-041", "cluster": "visual-067", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-042", "cluster": "visual-095", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-043", "cluster": "visual-141", "relation": "complementary", "with": ["EMIL-apple-design-080", "EMIL-apple-design-081", "EMIL-apple-design-087", "EMIL-apple-design-088", "EMIL-break-ui-060", "EMIL-break-ui-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-045", "cluster": "visual-061", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-craft-floor-010", "fate_reason": null}
+{"id": "IMP-registry-046", "cluster": "visual-155", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-047", "cluster": "visual-158", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-032"], "fate": "merge", "fate_target": "IBE-baseline-ui-032", "fate_reason": null}
+{"id": "IMP-registry-048", "cluster": "visual-158", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-032"], "fate": "merge", "fate_target": "IBE-baseline-ui-032", "fate_reason": null}
+{"id": "IMP-registry-049", "cluster": "visual-157", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-050", "cluster": "visual-157", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-051", "cluster": "visual-156", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-052", "cluster": "visual-139", "relation": "complementary", "with": ["EMIL-apple-design-076", "IBE-baseline-ui-035", "EMIL-apple-design-077", "EMIL-apple-design-078", "EMIL-apple-design-079", "EMIL-apple-design-089", "EMIL-apple-design-B015", "EMIL-ui-cheatsheet-003"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-053", "cluster": "visual-036", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-055", "cluster": "visual-068", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-060", "cluster": "visual-172", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-061", "cluster": "visual-187", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-registry-062", "cluster": "visual-187", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-B001", "cluster": "visual-096", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-B002", "cluster": "visual-096", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-B003", "cluster": "visual-096", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-B004", "cluster": "visual-089", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-002", "fate_reason": null}
+{"id": "IMP-adapt-B005", "cluster": "visual-097", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-127", "fate_reason": null}
+{"id": "IMP-colorize-B001", "cluster": "visual-006", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-B002", "cluster": "visual-004", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-colorize-014", "fate_reason": null}
+{"id": "IMP-delight-B001", "cluster": "visual-116", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-B002", "cluster": "visual-117", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-B001", "cluster": "visual-069", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-B003", "cluster": "visual-015", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-new-work-B004", "cluster": "visual-015", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-operate-B001", "cluster": "visual-105", "relation": "complementary", "with": ["EMIL-apple-design-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-B004", "cluster": "visual-118", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-B001", "cluster": "visual-163", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-B002", "cluster": "visual-164", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-B003", "cluster": "visual-158", "relation": "complementary", "with": ["IBE-baseline-ui-032"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-001", "cluster": "visual-148", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-002", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-003", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-004", "cluster": "visual-144", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-007", "cluster": "visual-148", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-011", "cluster": "visual-144", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-012", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-013", "cluster": "visual-145", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-014", "cluster": "visual-154", "relation": "complementary", "with": ["EMIL-ui-cheatsheet-004"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-015", "cluster": "visual-042", "relation": "complementary", "with": ["EMIL-break-ui-092", "EMIL-break-ui-094", "EMIL-break-ui-095", "EMIL-break-ui-109", "EMIL-break-ui-110", "EMIL-break-ui-113", "EMIL-break-ui-114", "EMIL-break-ui-115", "EMIL-break-ui-116", "EMIL-break-ui-117", "EMIL-break-ui-118", "EMIL-break-ui-119", "EMIL-break-ui-120", "EMIL-break-ui-122", "EMIL-break-ui-123", "EMIL-break-ui-126", "EMIL-break-ui-127"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-023", "cluster": "visual-144", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-024", "cluster": "visual-142", "relation": "duplicated-cross", "with": ["EMIL-apple-design-082", "EMIL-apple-design-083"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-026", "cluster": "visual-157", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-028", "cluster": "visual-154", "relation": "complementary", "with": ["EMIL-ui-cheatsheet-004"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-029", "cluster": "visual-141", "relation": "complementary", "with": ["EMIL-apple-design-080", "EMIL-apple-design-081", "EMIL-apple-design-087", "EMIL-apple-design-088", "EMIL-break-ui-060", "EMIL-break-ui-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-030", "cluster": "visual-139", "relation": "contradictory", "with": ["EMIL-apple-design-076", "IBE-baseline-ui-035", "EMIL-apple-design-077", "EMIL-apple-design-078", "EMIL-apple-design-079", "EMIL-apple-design-089", "EMIL-apple-design-B015", "EMIL-ui-cheatsheet-003"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-typeset-031", "cluster": "visual-141", "relation": "complementary", "with": ["EMIL-apple-design-080", "EMIL-apple-design-081", "EMIL-apple-design-087", "EMIL-apple-design-088", "EMIL-break-ui-060", "EMIL-break-ui-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-032", "cluster": "visual-145", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-033", "cluster": "visual-159", "relation": "complementary", "with": ["EMIL-break-ui-057", "EMIL-fix-layout-shift-107", "EMIL-animation-vocabulary-014", "EMIL-ui-cheatsheet-002", "IBE-baseline-ui-033", "EMIL-break-ui-138"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-036", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-037", "cluster": "visual-071", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-layout-003", "fate_reason": null}
+{"id": "IMP-typeset-039", "cluster": "visual-162", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-040", "cluster": "visual-149", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-041", "cluster": "visual-144", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-042", "cluster": "visual-158", "relation": "complementary", "with": ["IBE-baseline-ui-032"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-043", "cluster": "visual-158", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-032"], "fate": "merge", "fate_target": "IBE-baseline-ui-032", "fate_reason": null}
+{"id": "IMP-typeset-044", "cluster": "visual-158", "relation": "complementary", "with": ["IBE-baseline-ui-032"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-045", "cluster": "visual-158", "relation": "complementary", "with": ["IBE-baseline-ui-032"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-046", "cluster": "visual-158", "relation": "complementary", "with": ["IBE-baseline-ui-032"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-047", "cluster": "visual-160", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-048", "cluster": "visual-160", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-049", "cluster": "visual-161", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-typeset-050", "cluster": "visual-160", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-002", "cluster": "visual-005", "relation": "complementary", "with": ["IBE-baseline-ui-047"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-003", "cluster": "visual-008", "relation": "contradictory", "with": ["IBE-baseline-ui-046"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-colorize-004", "cluster": "visual-009", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-005", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-007", "cluster": "visual-006", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-008", "cluster": "visual-006", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-012", "cluster": "visual-006", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-013", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-014", "cluster": "visual-004", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-015", "cluster": "visual-005", "relation": "complementary", "with": ["IBE-baseline-ui-047"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-016", "cluster": "visual-007", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-017", "cluster": "visual-018", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-018", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-019", "cluster": "visual-009", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-020", "cluster": "visual-011", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-021", "cluster": "visual-010", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-038", "fate_reason": null}
+{"id": "IMP-colorize-022", "cluster": "visual-018", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-024", "cluster": "visual-003", "relation": "duplicated-intra", "with": ["EMIL-break-ui-169", "EMIL-break-ui-156"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-027", "cluster": "visual-009", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-035", "cluster": "visual-007", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-colorize-036", "cluster": "visual-020", "relation": "complementary", "with": ["EMIL-apple-design-057"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-001", "cluster": "visual-069", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-002", "cluster": "visual-071", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-003", "cluster": "visual-071", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-008", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-009", "cluster": "visual-028", "relation": "complementary", "with": ["EMIL-apple-design-114", "EMIL-apple-design-115"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-010", "cluster": "visual-061", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-009", "fate_reason": null}
+{"id": "IMP-layout-011", "cluster": "visual-069", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-012", "cluster": "visual-072", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-013", "cluster": "visual-045", "relation": "complementary", "with": ["EMIL-break-ui-041", "EMIL-break-ui-164", "EMIL-break-ui-165", "EMIL-break-ui-166", "EMIL-break-ui-167"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-014", "cluster": "visual-042", "relation": "complementary", "with": ["EMIL-break-ui-092", "EMIL-break-ui-094", "EMIL-break-ui-095", "EMIL-break-ui-109", "EMIL-break-ui-110", "EMIL-break-ui-113", "EMIL-break-ui-114", "EMIL-break-ui-115", "EMIL-break-ui-116", "EMIL-break-ui-117", "EMIL-break-ui-118", "EMIL-break-ui-119", "EMIL-break-ui-120", "EMIL-break-ui-122", "EMIL-break-ui-123", "EMIL-break-ui-126", "EMIL-break-ui-127"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-021", "cluster": "visual-075", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-023", "cluster": "visual-028", "relation": "complementary", "with": ["EMIL-apple-design-114", "EMIL-apple-design-115"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-024", "cluster": "visual-061", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-009", "fate_reason": null}
+{"id": "IMP-layout-025", "cluster": "visual-062", "relation": "duplicated-intra", "with": ["EMIL-apple-design-108"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-026", "cluster": "visual-062", "relation": "complementary", "with": ["EMIL-apple-design-108"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-027", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-028", "cluster": "visual-028", "relation": "complementary", "with": ["EMIL-apple-design-114", "EMIL-apple-design-115"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-029", "cluster": "visual-089", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-030", "cluster": "visual-086", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-031", "cluster": "visual-061", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-033", "cluster": "visual-171", "relation": "complementary", "with": ["EMIL-apple-design-051", "EMIL-apple-design-052", "IBE-baseline-ui-044"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-034", "cluster": "visual-070", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-layout-035", "cluster": "visual-063", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-animate-014", "cluster": "visual-117", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-002", "cluster": "visual-117", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-003", "cluster": "visual-116", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-004", "cluster": "visual-116", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-005", "cluster": "visual-116", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-007", "cluster": "visual-116", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-010", "cluster": "visual-117", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-delight-030", "cluster": "visual-116", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-003", "cluster": "visual-119", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-004", "cluster": "visual-119", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-011", "cluster": "visual-119", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-012", "cluster": "visual-119", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-015", "cluster": "visual-119", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-016", "cluster": "visual-119", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-017", "cluster": "visual-063", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-bolder-019", "cluster": "visual-179", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-001", "cluster": "visual-118", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-002", "cluster": "visual-118", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-003", "cluster": "visual-118", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-005", "cluster": "visual-118", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-007", "cluster": "visual-019", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-008", "cluster": "visual-019", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-009", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-010", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-011", "cluster": "visual-019", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-012", "cluster": "visual-011", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-013", "cluster": "visual-010", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-038", "fate_reason": null}
+{"id": "IMP-quieter-014", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-015", "cluster": "visual-142", "relation": "complementary", "with": ["EMIL-apple-design-082", "EMIL-apple-design-083"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-016", "cluster": "visual-072", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-017", "cluster": "visual-188", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-018", "cluster": "visual-188", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-019", "cluster": "visual-188", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-020", "cluster": "visual-188", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-021", "cluster": "visual-188", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-027", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-028", "cluster": "visual-062", "relation": "complementary", "with": ["EMIL-apple-design-108"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-029", "cluster": "visual-061", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-030", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-031", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-032", "cluster": "visual-118", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-quieter-034", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-001", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-004", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-005", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-011", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-013", "cluster": "visual-144", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-014", "cluster": "visual-188", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-017", "cluster": "visual-062", "relation": "duplicated-intra", "with": ["EMIL-apple-design-108"], "fate": "merge", "fate_target": "IMP-layout-025", "fate_reason": null}
+{"id": "IMP-distill-018", "cluster": "visual-075", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-019", "cluster": "visual-075", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-020", "cluster": "visual-075", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-021", "cluster": "visual-075", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-022", "cluster": "visual-072", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-040", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-042", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-distill-043", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-002", "cluster": "visual-089", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-007", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-008", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-009", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-010", "cluster": "visual-081", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-016", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-017", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-019", "cluster": "visual-157", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-harden-010", "fate_reason": null}
+{"id": "IMP-adapt-020", "cluster": "visual-081", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-021", "cluster": "visual-081", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-022", "cluster": "visual-081", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-023", "cluster": "visual-081", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-024", "cluster": "visual-082", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-025", "cluster": "visual-082", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-026", "cluster": "visual-082", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-027", "cluster": "visual-098", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-030", "cluster": "visual-082", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-031", "cluster": "visual-082", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-032", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-033", "cluster": "visual-081", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-034", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-035", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-041", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-042", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-043", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-044", "cluster": "visual-083", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-045", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-046", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-047", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-048", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-049", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-050", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-051", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-052", "cluster": "visual-025", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-053", "cluster": "visual-079", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-054", "cluster": "visual-079", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-055", "cluster": "visual-079", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-056", "cluster": "visual-079", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-060", "cluster": "visual-084", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-061", "cluster": "visual-084", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-062", "cluster": "visual-084", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-063", "cluster": "visual-084", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-107", "fate_reason": null}
+{"id": "IMP-adapt-064", "cluster": "visual-089", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-065", "cluster": "visual-086", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-layout-030", "fate_reason": null}
+{"id": "IMP-adapt-066", "cluster": "visual-087", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-110", "fate_reason": null}
+{"id": "IMP-adapt-067", "cluster": "visual-089", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-068", "cluster": "visual-089", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-075", "cluster": "visual-100", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-078", "cluster": "visual-081", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-020", "fate_reason": null}
+{"id": "IMP-adapt-079", "cluster": "visual-081", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-010", "fate_reason": null}
+{"id": "IMP-adapt-080", "cluster": "visual-081", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-033", "fate_reason": null}
+{"id": "IMP-adapt-081", "cluster": "visual-081", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-082", "cluster": "visual-097", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-127", "fate_reason": null}
+{"id": "IMP-adapt-083", "cluster": "visual-099", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-085", "cluster": "visual-099", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-086", "cluster": "visual-103", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-087", "cluster": "visual-098", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-088", "cluster": "visual-084", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-107", "fate_reason": null}
+{"id": "IMP-adapt-089", "cluster": "visual-091", "relation": "complementary", "with": ["EMIL-apple-design-101"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-105", "cluster": "visual-085", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-106", "cluster": "visual-085", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-107", "cluster": "visual-084", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-108", "cluster": "visual-084", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-109", "cluster": "visual-084", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-110", "cluster": "visual-087", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-111", "cluster": "visual-090", "relation": "duplicated-cross", "with": ["EMIL-mobile-native-008", "EMIL-mobile-native-B030", "EMIL-mobile-native-007", "EMIL-fix-layout-shift-130"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-112", "cluster": "visual-091", "relation": "complementary", "with": ["EMIL-apple-design-101"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-113", "cluster": "visual-091", "relation": "complementary", "with": ["EMIL-apple-design-101"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-117", "cluster": "visual-029", "relation": "duplicated-cross", "with": ["EMIL-mobile-native-039", "IBE-baseline-ui-019", "EMIL-mobile-native-040", "EMIL-animate-expo-183"], "fate": "merge", "fate_target": "EMIL-mobile-native-039", "fate_reason": null}
+{"id": "IMP-adapt-118", "cluster": "visual-029", "relation": "duplicated-cross", "with": ["EMIL-mobile-native-039", "IBE-baseline-ui-019", "EMIL-mobile-native-040", "EMIL-animate-expo-183"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-119", "cluster": "visual-030", "relation": "duplicated-cross", "with": ["EMIL-mobile-native-038", "EMIL-mobile-native-B009", "EMIL-mobile-native-B028", "EMIL-mobile-native-062", "EMIL-mobile-native-063", "EMIL-mobile-native-061"], "fate": "merge", "fate_target": "IMP-adapt-120", "fate_reason": null}
+{"id": "IMP-adapt-120", "cluster": "visual-030", "relation": "duplicated-cross", "with": ["EMIL-mobile-native-038", "EMIL-mobile-native-B009", "EMIL-mobile-native-B028", "EMIL-mobile-native-062", "EMIL-mobile-native-063", "EMIL-mobile-native-061"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-123", "cluster": "visual-081", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-124", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-125", "cluster": "visual-080", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-126", "cluster": "visual-097", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-127", "cluster": "visual-097", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-129", "cluster": "visual-085", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-105", "fate_reason": null}
+{"id": "IMP-adapt-130", "cluster": "visual-090", "relation": "complementary", "with": ["EMIL-mobile-native-008", "EMIL-mobile-native-B030", "EMIL-mobile-native-007", "EMIL-fix-layout-shift-130"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-131", "cluster": "visual-099", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-adapt-132", "cluster": "visual-098", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-adapt-087", "fate_reason": null}
+{"id": "IMP-adapt.native-007", "cluster": "visual-089", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-008", "cluster": "visual-101", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-010", "cluster": "visual-082", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-011", "cluster": "visual-101", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-012", "cluster": "visual-098", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-013", "cluster": "visual-098", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-014", "cluster": "visual-101", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-030", "cluster": "visual-089", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-032", "cluster": "visual-099", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-adapt.native-033", "cluster": "visual-098", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-004", "cluster": "visual-103", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-014", "cluster": "visual-026", "relation": "complementary", "with": ["EMIL-apple-design-084", "EMIL-apple-design-085"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-015", "cluster": "visual-026", "relation": "complementary", "with": ["EMIL-apple-design-084", "EMIL-apple-design-085"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-016", "cluster": "visual-146", "relation": "complementary", "with": ["EMIL-apple-design-086"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-017", "cluster": "visual-146", "relation": "complementary", "with": ["EMIL-apple-design-086"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-018", "cluster": "visual-157", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-019", "cluster": "visual-004", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-020", "cluster": "visual-004", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-021", "cluster": "visual-003", "relation": "complementary", "with": ["EMIL-break-ui-169", "EMIL-break-ui-156"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-022", "cluster": "visual-009", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-023", "cluster": "visual-169", "relation": "complementary", "with": ["EMIL-apple-design-048", "EMIL-apple-design-B003", "EMIL-apple-design-B014", "EMIL-apple-design-049", "EMIL-apple-design-050", "EMIL-apple-design-060", "EMIL-apple-design-061", "EMIL-apple-design-056"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-025", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-ios-026", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-005", "cluster": "visual-103", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-007", "cluster": "visual-081", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-012", "cluster": "visual-145", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-013", "cluster": "visual-145", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-014", "cluster": "visual-146", "relation": "complementary", "with": ["EMIL-apple-design-086"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-015", "cluster": "visual-026", "relation": "complementary", "with": ["EMIL-apple-design-084", "EMIL-apple-design-085"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-016", "cluster": "visual-004", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-017", "cluster": "visual-004", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-018", "cluster": "visual-004", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-019", "cluster": "visual-003", "relation": "duplicated-intra", "with": ["EMIL-break-ui-169", "EMIL-break-ui-156"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-android-020", "cluster": "visual-171", "relation": "complementary", "with": ["EMIL-apple-design-051", "EMIL-apple-design-052", "IBE-baseline-ui-044"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-overdrive-012", "cluster": "visual-120", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-overdrive-013", "cluster": "visual-120", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-overdrive-016", "cluster": "visual-120", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-overdrive-026", "cluster": "visual-192", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-overdrive-050", "cluster": "visual-120", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-overdrive-051", "cluster": "visual-120", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-onboard-080", "cluster": "visual-191", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-skill-004", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-skill-005", "cluster": "visual-105", "relation": "complementary", "with": ["EMIL-apple-design-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-skill-011", "cluster": "visual-121", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-skill-012", "cluster": "visual-121", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-skill-017", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-002", "cluster": "visual-121", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-008", "cluster": "visual-010", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-038", "fate_reason": null}
+{"id": "IMP-craft-floor-009", "cluster": "visual-016", "relation": "duplicated-intra", "with": ["IBE-baseline-ui-043"], "fate": "merge", "fate_target": "IMP-registry-017", "fate_reason": null}
+{"id": "IMP-craft-floor-010", "cluster": "visual-061", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-012", "cluster": "visual-154", "relation": "duplicated-cross", "with": ["EMIL-ui-cheatsheet-004"], "fate": "merge", "fate_target": "IMP-registry-040", "fate_reason": null}
+{"id": "IMP-craft-floor-013", "cluster": "visual-153", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-014", "cluster": "visual-140", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-015", "cluster": "visual-158", "relation": "duplicated-cross", "with": ["IBE-baseline-ui-032"], "fate": "merge", "fate_target": "IBE-baseline-ui-032", "fate_reason": null}
+{"id": "IMP-craft-floor-016", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-017", "cluster": "visual-045", "relation": "complementary", "with": ["EMIL-break-ui-041", "EMIL-break-ui-164", "EMIL-break-ui-165", "EMIL-break-ui-166", "EMIL-break-ui-167"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-022", "cluster": "visual-168", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-026", "cluster": "visual-121", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-027", "cluster": "visual-073", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-028", "cluster": "visual-074", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-029", "cluster": "visual-123", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-030", "cluster": "visual-152", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-024", "fate_reason": null}
+{"id": "IMP-craft-floor-031", "cluster": "visual-124", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-033", "cluster": "visual-012", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-005", "fate_reason": null}
+{"id": "IMP-craft-floor-034", "cluster": "visual-169", "relation": "complementary", "with": ["EMIL-apple-design-048", "EMIL-apple-design-B003", "EMIL-apple-design-B014", "EMIL-apple-design-049", "EMIL-apple-design-050", "EMIL-apple-design-060", "EMIL-apple-design-061", "EMIL-apple-design-056"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-035", "cluster": "visual-183", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-001", "fate_reason": null}
+{"id": "IMP-craft-floor-036", "cluster": "visual-183", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-037", "cluster": "visual-173", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-038", "cluster": "visual-125", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-039", "cluster": "visual-150", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-040", "cluster": "visual-146", "relation": "contradictory", "with": ["EMIL-apple-design-086"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-craft-floor-042", "cluster": "visual-146", "relation": "contradictory", "with": ["EMIL-apple-design-086"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-craft-floor-043", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-044", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-045", "cluster": "visual-186", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-registry-014", "fate_reason": null}
+{"id": "IMP-craft-floor-046", "cluster": "visual-186", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-047", "cluster": "visual-126", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-048", "cluster": "visual-126", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-craft-floor-049", "cluster": "visual-017", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-new-work-054", "fate_reason": null}
+{"id": "IMP-craft-floor-050", "cluster": "visual-140", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-051", "cluster": "visual-172", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-052", "cluster": "visual-194", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-053", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-054", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-055", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-056", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-057", "cluster": "visual-187", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-058", "cluster": "visual-187", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-craft-floor-062", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-004", "cluster": "visual-105", "relation": "complementary", "with": ["EMIL-apple-design-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-005", "cluster": "visual-105", "relation": "complementary", "with": ["EMIL-apple-design-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-006", "cluster": "visual-149", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-007", "cluster": "visual-144", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-typeset-004", "fate_reason": null}
+{"id": "IMP-operate-008", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-009", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-010", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-011", "cluster": "visual-154", "relation": "duplicated-cross", "with": ["EMIL-ui-cheatsheet-004"], "fate": "merge", "fate_target": "IMP-registry-040", "fate_reason": null}
+{"id": "IMP-operate-012", "cluster": "visual-154", "relation": "complementary", "with": ["EMIL-ui-cheatsheet-004"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-013", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-014", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-015", "cluster": "visual-004", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-016", "cluster": "visual-009", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-017", "cluster": "visual-011", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-018", "cluster": "visual-089", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-030", "cluster": "visual-149", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-032", "cluster": "visual-009", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-034", "cluster": "visual-146", "relation": "complementary", "with": ["EMIL-apple-design-086"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-036", "cluster": "visual-072", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-operate-037", "cluster": "visual-105", "relation": "complementary", "with": ["EMIL-apple-design-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-002", "cluster": "visual-133", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-009", "cluster": "visual-127", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-010", "cluster": "visual-127", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-011", "cluster": "visual-127", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-012", "cluster": "visual-127", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-013", "cluster": "visual-127", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-014", "cluster": "visual-073", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-015", "cluster": "visual-073", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-020", "cluster": "visual-061", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-021", "cluster": "visual-127", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-022", "cluster": "visual-128", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-023", "cluster": "visual-128", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-024", "cluster": "visual-128", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-persuade-025", "cluster": "visual-128", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-002", "cluster": "visual-129", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-003", "cluster": "visual-129", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-005", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-006", "cluster": "visual-008", "relation": "contradictory", "with": ["IBE-baseline-ui-046"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-mode-operate-008", "cluster": "visual-130", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-011", "cluster": "visual-105", "relation": "complementary", "with": ["EMIL-apple-design-098"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-013", "cluster": "visual-132", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-017", "cluster": "visual-131", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-019", "cluster": "visual-130", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-021", "cluster": "visual-062", "relation": "complementary", "with": ["EMIL-apple-design-108"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-022", "cluster": "visual-132", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-025", "cluster": "visual-009", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-operate-029", "cluster": "visual-131", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-002", "cluster": "visual-129", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-005", "cluster": "visual-129", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-006", "cluster": "visual-131", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-008", "cluster": "visual-134", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-009", "cluster": "visual-130", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-mode-operate-008", "fate_reason": null}
+{"id": "IMP-mode-read-014", "cluster": "visual-154", "relation": "complementary", "with": ["EMIL-ui-cheatsheet-004"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-016", "cluster": "visual-143", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-018", "cluster": "visual-150", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-020", "cluster": "visual-132", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-021", "cluster": "visual-131", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-025", "cluster": "visual-131", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-mode-read-028", "cluster": "visual-131", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-051", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-052", "cluster": "visual-008", "relation": "contradictory", "with": ["IBE-baseline-ui-046"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-new-work-053", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-054", "cluster": "visual-017", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-055", "cluster": "visual-146", "relation": "complementary", "with": ["EMIL-apple-design-086"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-056", "cluster": "visual-146", "relation": "complementary", "with": ["EMIL-apple-design-086"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-057", "cluster": "visual-146", "relation": "contradictory", "with": ["EMIL-apple-design-086"], "fate": "pending", "fate_target": null, "fate_reason": "contradiction"}
+{"id": "IMP-new-work-058", "cluster": "visual-147", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-059", "cluster": "visual-147", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-060", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-061", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-062", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-063", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-064", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-065", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-066", "cluster": "visual-138", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-067", "cluster": "visual-015", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-068", "cluster": "visual-121", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-069", "cluster": "visual-015", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-new-work-070", "cluster": "visual-015", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "harness"}
+{"id": "IMP-new-work-090", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-092", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-093", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-096", "cluster": "visual-137", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-098", "cluster": "visual-137", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-101", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-102", "cluster": "visual-185", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-103", "cluster": "visual-185", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-104", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-106", "cluster": "visual-063", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-107", "cluster": "visual-061", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-craft-floor-010", "fate_reason": null}
+{"id": "IMP-new-work-108", "cluster": "visual-179", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-109", "cluster": "visual-180", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-comp-019", "cluster": "visual-166", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-020", "cluster": "visual-166", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-026", "cluster": "visual-184", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-027", "cluster": "visual-193", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-028", "cluster": "visual-193", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-029", "cluster": "visual-193", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-034", "cluster": "visual-193", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-035", "cluster": "visual-193", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-040", "cluster": "visual-193", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-044", "cluster": "visual-193", "relation": "duplicated-intra", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-045", "cluster": "visual-193", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-055", "cluster": "visual-166", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-056", "cluster": "visual-167", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-067", "cluster": "visual-045", "relation": "complementary", "with": ["EMIL-break-ui-041", "EMIL-break-ui-164", "EMIL-break-ui-165", "EMIL-break-ui-166", "EMIL-break-ui-167"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-comp-068", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-new-work-world-006", "cluster": "visual-130", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-world-007", "cluster": "visual-130", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-world-022", "cluster": "visual-135", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-world-071", "cluster": "visual-133", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-world-073", "cluster": "visual-136", "relation": "unique", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-new-work-world-075", "cluster": "visual-126", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-craft-floor-047", "fate_reason": null}
+{"id": "IMP-new-work-world-078", "cluster": "visual-122", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-034", "cluster": "visual-077", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-036", "cluster": "visual-077", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-041", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-044", "cluster": "visual-028", "relation": "complementary", "with": ["EMIL-apple-design-114", "EMIL-apple-design-115"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-057", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-059", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-087", "cluster": "visual-190", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-096", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-097", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-098", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-099", "cluster": "visual-009", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-100", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-101", "cluster": "visual-076", "relation": "complementary", "with": ["EMIL-apple-design-104"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-137", "cluster": "visual-190", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-critique-rubric-087", "fate_reason": null}
+{"id": "IMP-critique-rubric-167", "cluster": "visual-078", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-168", "cluster": "visual-078", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-critique-rubric-173", "cluster": "visual-078", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-024", "cluster": "visual-003", "relation": "complementary", "with": ["EMIL-break-ui-169", "EMIL-break-ui-156"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-028", "cluster": "visual-040", "relation": "complementary", "with": ["EMIL-break-ui-059"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-036", "cluster": "visual-036", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-037", "cluster": "visual-026", "relation": "complementary", "with": ["EMIL-apple-design-084", "EMIL-apple-design-085"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-038", "cluster": "visual-084", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-040", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-041", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-042", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-043", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-044", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-045", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit-046", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-audit.native-023", "cluster": "visual-003", "relation": "complementary", "with": ["EMIL-break-ui-169", "EMIL-break-ui-156"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-025", "cluster": "visual-169", "relation": "complementary", "with": ["EMIL-apple-design-048", "EMIL-apple-design-B003", "EMIL-apple-design-B014", "EMIL-apple-design-049", "EMIL-apple-design-050", "EMIL-apple-design-060", "EMIL-apple-design-061", "EMIL-apple-design-056"], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-033", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-036", "cluster": "visual-089", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-037", "cluster": "visual-098", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-038", "cluster": "visual-102", "relation": "unique", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-039", "cluster": "visual-101", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-audit.native-040", "cluster": "visual-101", "relation": "complementary", "with": [], "fate": "pending", "fate_target": null, "fate_reason": "scope:native"}
+{"id": "IMP-polish-030", "cluster": "visual-027", "relation": "complementary", "with": ["EMIL-apple-design-106"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-polish-032", "cluster": "visual-061", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-polish-033", "cluster": "visual-145", "relation": "duplicated-intra", "with": [], "fate": "merge", "fate_target": "IMP-typeset-032", "fate_reason": null}
+{"id": "IMP-polish-034", "cluster": "visual-045", "relation": "complementary", "with": ["EMIL-break-ui-041", "EMIL-break-ui-164", "EMIL-break-ui-165", "EMIL-break-ui-166", "EMIL-break-ui-167"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-polish-035", "cluster": "visual-004", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-polish-036", "cluster": "visual-189", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-004", "cluster": "visual-047", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-006", "cluster": "visual-034", "relation": "complementary", "with": ["EMIL-break-ui-065", "EMIL-break-ui-066", "EMIL-break-ui-067", "EMIL-break-ui-068", "EMIL-break-ui-070", "EMIL-break-ui-071", "EMIL-break-ui-072", "IBE-baseline-ui-034"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-007", "cluster": "visual-032", "relation": "duplicated-cross", "with": ["EMIL-break-ui-047", "EMIL-break-ui-049"], "fate": "merge", "fate_target": "EMIL-break-ui-047", "fate_reason": null}
+{"id": "IMP-harden-008", "cluster": "visual-032", "relation": "complementary", "with": ["EMIL-break-ui-047", "EMIL-break-ui-049"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-009", "cluster": "visual-088", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-010", "cluster": "visual-157", "relation": "duplicated-intra", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-011", "cluster": "visual-093", "relation": "complementary", "with": ["EMIL-mobile-native-B006"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-012", "cluster": "visual-026", "relation": "complementary", "with": ["EMIL-apple-design-084", "EMIL-apple-design-085"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-013", "cluster": "visual-026", "relation": "complementary", "with": ["EMIL-apple-design-084", "EMIL-apple-design-085"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-014", "cluster": "visual-047", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-015", "cluster": "visual-040", "relation": "complementary", "with": ["EMIL-break-ui-059"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-016", "cluster": "visual-047", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-017", "cluster": "visual-040", "relation": "duplicated-intra", "with": ["EMIL-break-ui-059"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-018", "cluster": "visual-040", "relation": "duplicated-cross", "with": ["EMIL-break-ui-059"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-019", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-020", "cluster": "visual-046", "relation": "complementary", "with": ["EMIL-break-ui-043", "EMIL-break-ui-100", "EMIL-break-ui-170"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-021", "cluster": "visual-049", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-022", "cluster": "visual-049", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-023", "cluster": "visual-048", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-024", "cluster": "visual-048", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-025", "cluster": "visual-049", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-026", "cluster": "visual-049", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-027", "cluster": "visual-049", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-028", "cluster": "visual-049", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-029", "cluster": "visual-048", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-060", "cluster": "visual-090", "relation": "complementary", "with": ["EMIL-mobile-native-008", "EMIL-mobile-native-B030", "EMIL-mobile-native-007", "EMIL-fix-layout-shift-130"], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-083", "cluster": "visual-047", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-harden-087", "cluster": "visual-040", "relation": "duplicated-intra", "with": ["EMIL-break-ui-059"], "fate": "merge", "fate_target": "IMP-harden-017", "fate_reason": null}
+{"id": "IMP-harden-088", "cluster": "visual-047", "relation": "complementary", "with": [], "fate": "keep", "fate_target": null, "fate_reason": null}
+{"id": "IMP-live-066", "cluster": "visual-107", "relation": "complementary", "with": ["EMIL-prototype-025"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-live-071", "cluster": "visual-107", "relation": "complementary", "with": ["EMIL-prototype-025"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-live-076", "cluster": "visual-005", "relation": "complementary", "with": ["IBE-baseline-ui-047"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-live-077", "cluster": "visual-107", "relation": "complementary", "with": ["EMIL-prototype-025"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-live-079", "cluster": "visual-107", "relation": "complementary", "with": ["EMIL-prototype-025"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}
+{"id": "IMP-live-083", "cluster": "visual-008", "relation": "complementary", "with": ["IBE-baseline-ui-046"], "fate": "pending", "fate_target": null, "fate_reason": "scope:engine"}

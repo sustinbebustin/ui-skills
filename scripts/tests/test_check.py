@@ -134,7 +134,7 @@ class TokensTest(unittest.TestCase):
         self.r.close()
 
     COSTS = [{"repo": "emilkowalski-skills", "unit": "animate", "always": 60, "on_invoke": 500, "on_demand_refs": 300},
-             {"repo": "impeccable", "unit": "ref:animate", "always": 0, "on_invoke": 200, "on_demand_refs": 0}]
+             {"repo": "impeccable", "unit": "ref:animate", "always": 0, "on_invoke": 0, "on_demand_refs": 200}]
 
     def command(self, ref_chars, rows, description="Animate UI."):
         self.r.skill(body="Core.\n", description=description)

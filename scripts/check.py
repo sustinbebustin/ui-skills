@@ -363,14 +363,14 @@ def command_loads(root, cost, traced_in):
         commands = {ref.stem: loaded_files(d, ref.resolve()) for ref in sorted((d / "reference").glob("*.md"))}
         for cmd, files in (commands or {"SKILL.md": set()}).items():
             merged = body + sum(tok(len(f.read_text())) for f in files)
-            # Per unit: whether its on-demand reference files count too (a traced row came from one; impeccable's
-            # references are already priced as their own units).
+            # Per unit: whether its on-demand load counts too. Each impeccable reference is its own unit whose whole
+            # cost is on-demand; an emil or ibelick unit's reference files count once a row from one is traced.
             counts_refs = {}
             for f in files | {main.resolve()}:
                 for r in traced_in.get(f, []):
                     key = cost_key(r)
                     if key in cost:
-                        counts_refs[key] = counts_refs.get(key, False) or (r.repo != "impeccable" and r.from_ref_file)
+                        counts_refs[key] = counts_refs.get(key, False) or r.repo == "impeccable" or r.from_ref_file
             originals = sum(cost[k].get("on_invoke", 0) + (cost[k].get("on_demand_refs", 0) if refs else 0)
                             for k, refs in counts_refs.items())
             if merged > originals:

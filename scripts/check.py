@@ -72,6 +72,11 @@ class Row:
         return Row(**{**fields, "fate": fate, "fate_reason": fields["fate_reason"] or "", "target": fields["target"] or ""})
 
     @property
+    def engine_carried(self):
+        """Whether the engine carries this directive (its prompts, detector registry or hooks), not skill text."""
+        return self.path.startswith(("opensrc/impeccable/crates/", "opensrc/impeccable/plugin/hooks/"))
+
+    @property
     def from_ref_file(self):
         """Whether the directive came from a file the source loads on demand, not its SKILL.md."""
         return not self.path.endswith("SKILL.md")
@@ -216,8 +221,11 @@ def write_trace(path, entries):
 
 
 def check_trace(root, rows, built):
-    """Trace rules (ADR-0004). Only skills in `built` must have their keep rows traced."""
+    """Trace rules (ADR-0004). Only skills in `built` must have their keep rows traced, and engine-carried rows
+    only once engine/ exists."""
     entries, problems = load_trace(root)
+    has_engine = (root / "engine").is_dir()
+    required = [r for r in rows if r.target in built and (has_engine or not r.engine_carried)]
     by_id = {r.id: r for r in rows}
     traced = set()
     for skill, skill_entries in entries.items():
@@ -233,8 +241,8 @@ def check_trace(root, rows, built):
                 problems.append(f"{where} is traced twice")
             traced.add(e.id)
             f = root / e.file
-            if not e.file.startswith("plugin/") or not f.is_file():
-                problems.append(f"{where} cites a file that doesn't exist in plugin/: {e.file}")
+            if not e.file.startswith(("plugin/", "engine/")) or not f.is_file():
+                problems.append(f"{where} cites a file that doesn't exist in plugin/ or engine/: {e.file}")
                 continue
             text = f.read_text()
             lines = text.split("\n")
@@ -244,14 +252,14 @@ def check_trace(root, rows, built):
                 problems.append(f"{where} cites {e.file}:{e.line}, which is blank")
             elif e.line not in locate(text, e.anchor):
                 problems.append(f"{where} anchor {e.anchor!r} doesn't start on {e.file}:{e.line}; run scripts/trace.py update")
-    for r in rows:
-        if r.fate is Fate.KEEP and r.target in built and r.id not in traced:
+    for r in required:
+        if r.fate is Fate.KEEP and r.id not in traced:
             problems.append(f"trace/{r.target}.jsonl: keep row {r.id} is untraced")
-        if r.fate is Fate.MERGE and r.target in built:
+        if r.fate is Fate.MERGE:
             end = merge_end(by_id, r)
             if end is None:
                 problems.append(f"matrix: {r.id} merges into a chain that ends in no kept row")
-            elif end.target in built and end.id not in traced:
+            elif end.target in built and (has_engine or not end.engine_carried) and end.id not in traced:
                 problems.append(f"trace/{end.target}.jsonl: {r.id} merges into {end.id}, which is untraced")
     problems += dropped_text(root, rows)
     return problems

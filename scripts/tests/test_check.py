@@ -113,6 +113,17 @@ class TraceTest(unittest.TestCase):
         problems = check.check_trace(self.r.root, [row("IMP-x-1", target="design")], ["motion"])
         self.assertEqual(problems, [])
 
+    def test_engine_row_waits_for_the_engine(self):
+        engine_row = row("IMP-engine:context-1", repo="impeccable", unit="engine:context",
+                         path="opensrc/impeccable/crates/cli/src/context.rs")
+        self.r.trace("motion", [])
+        self.assertEqual(check.check_trace(self.r.root, [engine_row], ["motion"]), [])
+        self.r.write("engine/crates/cli/src/context.rs", "// Read DESIGN.md before you start.\n")
+        problems = check.check_trace(self.r.root, [engine_row], ["motion"])
+        self.assertTrue(any("IMP-engine:context-1" in p and "untraced" in p for p in problems), problems)
+        self.r.trace("motion", [entry("IMP-engine:context-1", 1, "Read DESIGN.md", "engine/crates/cli/src/context.rs")])
+        self.assertEqual(check.check_trace(self.r.root, [engine_row], ["motion"]), [])
+
     def test_malformed_entry_fails(self):
         self.r.trace("motion", [{"id": "EMIL-a-1", "file": "plugin/skills/motion/SKILL.md"}])
         problems = check.check_trace(self.r.root, [row("EMIL-a-1")], ["motion"])

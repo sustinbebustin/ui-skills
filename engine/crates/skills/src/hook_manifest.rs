@@ -805,7 +805,7 @@ pub fn copy_provider_hooks(sys: &crate::providers::Sys, bundle_dir: &str, root: 
                             }
                         };
                         let cmd = if cfg!(windows) {
-                            format!("move \"{}\" \"{bak}\" && npx uie install", artifact.dest)
+                            format!("move \"{}\" \"{bak}\" && uie install", artifact.dest)
                         } else {
                             let q = |s: &str| {
                                 if !s.is_empty()
@@ -819,7 +819,7 @@ pub fn copy_provider_hooks(sys: &crate::providers::Sys, bundle_dir: &str, root: 
                                     format!("'{}'", s.replace('\'', r"'\''"))
                                 }
                             };
-                            format!("mv {} {} && npx uie install", q(&artifact.dest), q(&bak))
+                            format!("mv {} {} && uie install", q(&artifact.dest), q(&bak))
                         };
                         return Err(format!(
                             "{} isn't valid JSON, so it was left alone. To keep a backup and reinstall: {cmd}",

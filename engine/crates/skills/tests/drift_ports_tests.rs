@@ -1375,8 +1375,8 @@ fn update_names_a_codex_skills_copy_it_cannot_find() {
     let r = run_cli(&["update", "-y"], &project, &env);
     assert_eq!(r.code, 1, "{}\n{}", r.stdout, r.stderr);
     let expected = "No uie skill folders found in this project or at the user level.\n\
-        Found an uie skill at .codex/skills/uie, which update does not manage: Codex reads repository skills from .agents/skills, so that copy is never loaded. Run `npx uie install --providers=codex` to install it there, then delete .codex/skills/uie.\n\
-        Run `npx uie install` to install first.\n";
+        Found an uie skill at .codex/skills/uie, which update does not manage: Codex reads repository skills from .agents/skills, so that copy is never loaded. Run `uie install --providers=codex` to install it there, then delete .codex/skills/uie.\n\
+        Run `uie install` to install first.\n";
     assert_eq!(r.stdout, expected);
     assert!(read(&format!("{project}/.codex/skills/uie/SKILL.md")).contains("version: 3.9.1"));
     std::fs::remove_dir_all(&root).ok();
@@ -1444,7 +1444,7 @@ fn update_falling_back_to_the_user_install_names_the_project_codex_copy() {
     let r = run_cli(&["update", "-y", "--no-hooks"], &project, &env);
     assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
     assert!(r.stdout.contains("Updating the user level install"), "{}", r.stdout);
-    let note = "Found an uie skill at .codex/skills/uie, which update does not manage: Codex reads repository skills from .agents/skills, so that copy is never loaded. Run `npx uie install --providers=codex` to install it there, then delete .codex/skills/uie.\nDone!\n";
+    let note = "Found an uie skill at .codex/skills/uie, which update does not manage: Codex reads repository skills from .agents/skills, so that copy is never loaded. Run `uie install --providers=codex` to install it there, then delete .codex/skills/uie.\nDone!\n";
     assert!(r.stdout.contains(note), "{}", r.stdout);
     assert!(read(&format!("{project}/.codex/skills/uie/SKILL.md")).contains("version: 3.9.1"));
     assert!(read(&format!("{home}/.agents/skills/uie/SKILL.md")).contains("9.9.9-local"));
@@ -1466,7 +1466,7 @@ fn update_user_names_a_codex_skills_copy_under_home() {
     let r = run_cli(&["update", "-y", "--user"], &project, &env);
     assert_eq!(r.code, 1, "{}\n{}", r.stdout, r.stderr);
     assert!(
-        r.stdout.contains("Found an uie skill at ~/.codex/skills/uie, which update does not manage: the user-level install uie maintains is ~/.agents/skills/uie. Run `npx uie install --providers=codex --scope=global` to install it there, then delete ~/.codex/skills/uie so Codex loads one copy.\n"),
+        r.stdout.contains("Found an uie skill at ~/.codex/skills/uie, which update does not manage: the user-level install uie maintains is ~/.agents/skills/uie. Run `uie install --providers=codex --scope=global` to install it there, then delete ~/.codex/skills/uie so Codex loads one copy.\n"),
         "{}",
         r.stdout
     );

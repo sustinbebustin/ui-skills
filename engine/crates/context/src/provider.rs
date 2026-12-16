@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn other_spellings_are_unchanged() {
-        for value in [r"C:\skill\scripts\uie.cmd", "/Users/a b/skill/scripts/uie", "npx uie"] {
+        for value in [r"C:\skill\scripts\uie.cmd", "/Users/a b/skill/scripts/uie", "uie"] {
             let p = with_self(value);
             assert_eq!(p.self_cmd, value);
             assert_eq!(p.self_raw, value);

@@ -276,7 +276,7 @@ fn format_agent_notice(pending: &Pending) -> String {
     let manual = manual_lines(pending);
     if pending.can_auto_enable() {
         format!(
-            "\nHooks require approval before they run in: {names}.\nAsk the user once whether they want uie to auto-enable these hooks now:\n- If yes: run `npx uie hooks trust` (or rerun with `--trust-hooks`).\n- Otherwise, share how to approve them manually:\n{manual}"
+            "\nHooks require approval before they run in: {names}.\nAsk the user once whether they want uie to auto-enable these hooks now:\n- If yes: run `uie hooks trust` (or rerun with `--trust-hooks`).\n- Otherwise, share how to approve them manually:\n{manual}"
         )
     } else {
         format!(
@@ -288,7 +288,7 @@ fn format_agent_notice(pending: &Pending) -> String {
 fn format_declined_notice(pending: &Pending) -> String {
     let manual = manual_lines(pending);
     format!(
-        "Left harness hook settings untouched. To approve uie's hooks yourself:\n{manual}You can also review hooks in Claude Code (`/hooks`) or Cursor (Settings > Hooks), or run `npx uie hooks trust` later.\n"
+        "Left harness hook settings untouched. To approve uie's hooks yourself:\n{manual}You can also review hooks in Claude Code (`/hooks`) or Cursor (Settings > Hooks), or run `uie hooks trust` later.\n"
     )
 }
 
@@ -405,7 +405,7 @@ mod tests {
         let notice = format_agent_notice(&pending);
         assert!(notice.contains("Codex and Hermes"), "{notice}");
         assert!(notice.contains("Ask the user once"), "{notice}");
-        assert!(notice.contains("npx uie hooks trust"), "{notice}");
+        assert!(notice.contains("uie hooks trust"), "{notice}");
         assert!(notice.contains("--trust-hooks"), "{notice}");
         assert!(notice.contains("/hooks"), "{notice}");
         assert!(notice.contains("hermes plugins enable uie-design-hook"), "{notice}");
@@ -414,6 +414,6 @@ mod tests {
         assert!(declined.contains("Left harness hook settings untouched"), "{declined}");
         assert!(declined.contains("/hooks"), "{declined}");
         assert!(declined.contains("hermes plugins enable uie-design-hook"), "{declined}");
-        assert!(declined.contains("npx uie hooks trust"), "{declined}");
+        assert!(declined.contains("uie hooks trust"), "{declined}");
     }
 }

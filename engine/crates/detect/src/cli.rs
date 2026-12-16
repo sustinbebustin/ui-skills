@@ -1377,7 +1377,7 @@ fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> 
     );
     if ports.is_empty() {
         note.push_str(
-            "For the full check, scan the running dev server (npx uie detect http://localhost:PORT) or a static site's built .html.\n",
+            "For the full check, scan the running dev server (uie detect http://localhost:PORT) or a static site's built .html.\n",
         );
     } else {
         // One URL per scanned project, so a run over a Vite app and a Next
@@ -1388,7 +1388,7 @@ fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> 
             "For the full check, scan each running app:\n"
         });
         for p in ports {
-            note.push_str(&format!("  npx uie detect http://localhost:{p}\n"));
+            note.push_str(&format!("  uie detect http://localhost:{p}\n"));
         }
     }
     let templates: Vec<&str> = listed
@@ -1504,7 +1504,7 @@ fn scan_targets(
                     let probe = is_port_listening(fw.port, Some(fw.fingerprint));
                     let msg = if probe.listening && probe.matched {
                         format!(
-                            "\n{} dev server detected on localhost:{}.\nFor more accurate results, scan the running site:\n  npx uie detect http://localhost:{}\n\n",
+                            "\n{} dev server detected on localhost:{}.\nFor more accurate results, scan the running site:\n  uie detect http://localhost:{}\n\n",
                             fw.name, fw.port, fw.port
                         )
                     } else if probe.listening && !probe.matched {
@@ -1517,7 +1517,7 @@ fn scan_targets(
                         )
                     } else {
                         format!(
-                            "\n{} project detected ({}).\nStart the dev server and scan via URL for best results:\n  npx uie detect http://localhost:{}\n\n",
+                            "\n{} project detected ({}).\nStart the dev server and scan via URL for best results:\n  uie detect http://localhost:{}\n\n",
                             fw.name,
                             jsp::basename(&fw.config_path),
                             fw.port

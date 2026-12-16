@@ -492,7 +492,7 @@ fn a_box_framed_on_its_other_sides_above_is_content_not_a_rule() {
         let mut p = crowded_pair();
         let (sec, y) = p.case(240.0);
         p.el(sec, "p", (0.0, y, W, 48.0), &[], LONG);
-        p.el(sec, "pre", (0.0, y + 48.0, W, 54.0), styles, "npx uie detect src/");
+        p.el(sec, "pre", (0.0, y + 48.0, W, 54.0), styles, "uie detect src/");
         p.el(sec, "h2", (0.0, y + 114.0, W, 32.0), &[("fontSize", "24px")], "Heading Under A Framed Block");
         p.el(sec, "p", (0.0, y + 182.0, W, 48.0), &[], LONG);
         p

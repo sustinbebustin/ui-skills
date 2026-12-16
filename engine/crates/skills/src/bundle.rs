@@ -643,7 +643,7 @@ pub fn report_provider_agents(sys: &Sys, io: &mut Io, results: &[AgentResult]) {
                 sys.format_path_for_display(&result.user_dir),
                 result.shadowed.join(", ")
             ));
-            io.err("Run `npx uie update --user` to refresh them, or remove them so the project agents apply.\n");
+            io.err("Run `uie update --user` to refresh them, or remove them so the project agents apply.\n");
         }
     }
 }

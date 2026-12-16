@@ -121,7 +121,7 @@ fn check(io: &mut Io) -> R<()> {
     };
     if sys.is_already_installed(&root, scope).is_none() {
         out(io, "uie is not installed in this project.");
-        out(io, "Run `npx uie install` to install.");
+        out(io, "Run `uie install` to install.");
         return Err(Flow::Exit(0));
     }
     let providers = sys.find_uie_providers(&root, scope);
@@ -139,7 +139,7 @@ fn check(io: &mut Io) -> R<()> {
         }
         Ok(false) => {
             out(io, "Updates available.");
-            out(io, "Run `npx uie update` to update.");
+            out(io, "Run `uie update` to update.");
         }
         Err(e) => {
             err(io, &format!("Could not check for updates: {e}"));
@@ -273,7 +273,7 @@ fn prompt_for_providers(prompt: &mut Prompt, io: &mut Io, defaults: &[&Detection
         // No terminal and no more answers (an agent's shell, a script, CI): asking again would loop forever.
         if prompt.stdin_exhausted() {
             return Err(Flow::Throw(
-                "No harness chosen and no more input to read. Run npx uie install -y, or name them with --providers=claude,codex.".into(),
+                "No harness chosen and no more input to read. Run uie install -y, or name them with --providers=claude,codex.".into(),
             ));
         }
         if !invalid.is_empty() {
@@ -508,7 +508,7 @@ fn note_unmanaged_codex_skill(sys: &Sys, io: &mut Io, root: &str, user: bool, ha
     } else {
         "Codex reads repository skills from .agents/skills, so that copy is never loaded"
     };
-    let install = if user { "`npx uie install --providers=codex --scope=global`" } else { "`npx uie install --providers=codex`" };
+    let install = if user { "`uie install --providers=codex --scope=global`" } else { "`uie install --providers=codex`" };
     let tail = if user { " so Codex loads one copy" } else { "" };
     let step = if has_agents {
         format!("Delete {shown}{tail}")
@@ -683,7 +683,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
         let outcome: Result<(), String> = (|| {
             if !linked_targets.is_empty() {
                 out(io, &format!("Linked skills found in: {}", linked_targets.join(", ")));
-                out(io, "Update the source checkout with `git submodule update --remote`, then rerun `npx uie link --source=.uie` if new skills are added.");
+                out(io, "Update the source checkout with `git submodule update --remote`, then rerun `uie link --source=.uie` if new skills are added.");
                 if !copy_targets.is_empty() {
                     out(io, &format!("Continuing with copied installs in: {}\n", copy_targets.join(", ")));
                 }
@@ -910,7 +910,7 @@ fn name_global_copy(sys: &Sys, io: &mut Io, root: &str, scope: Scope, targets: &
 fn global_copy_line(project: bool, provider: &str, global: Option<String>, here: Option<String>) -> Option<String> {
     let (global, here) = (global?, here?);
     (project && global != here).then(|| format!(
-        "\n{} also has uie {global} installed for all projects and may use it instead of {here}. Update it with: npx uie update --user --providers={} --yes",
+        "\n{} also has uie {global} installed for all projects and may use it instead of {here}. Update it with: uie update --user --providers={} --yes",
         provider_display_name(provider),
         provider_input_name(provider)
     ))
@@ -980,7 +980,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
         if codex_in_scope && explicit_scope != Some(Scope::Project) {
             note_unmanaged_codex_skill(&sys, io, &home, true, false, &[]);
         }
-        out(io, "Run `npx uie install` to install first.");
+        out(io, "Run `uie install` to install first.");
         return Err(Flow::Exit(1));
     };
 
@@ -1028,7 +1028,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
 
     if !linked_providers.is_empty() {
         out(io, &format!("Linked skills found in: {}", linked_providers.join(", ")));
-        out(io, "Update the source checkout with `git submodule update --remote`, then rerun `npx uie link --source=.uie` if new skills are added.");
+        out(io, "Update the source checkout with `git submodule update --remote`, then rerun `uie link --source=.uie` if new skills are added.");
         if copy_providers.is_empty() {
             if only.is_none() {
                 let cleanup: Result<bool, String> = (|| {
@@ -1127,7 +1127,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
     if !yes {
         if !prompt.stdin_tty {
             util::rm_rf(&tmp_dir);
-            let mut retry = String::from("npx uie update");
+            let mut retry = String::from("uie update");
             match scope {
                 Some(Scope::User) => retry.push_str(" --user"),
                 Some(Scope::Project) => retry.push_str(" --project"),
@@ -1394,7 +1394,7 @@ mod offline_install_tests {
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
         assert!(stderr.contains("stdin is not a TTY"), "{stderr}");
         assert!(
-            stderr.contains("npx uie update --project --providers=claude --no-hooks --yes"),
+            stderr.contains("uie update --project --providers=claude --no-hooks --yes"),
             "{stderr}"
         );
         assert!(!stdout.contains("Update skills in"), "must not print confirmation prompt when non-TTY:\n{stdout}");
@@ -1416,7 +1416,7 @@ mod global_copy_tests {
         assert!(
             line.contains("Codex CLI")
                 && line.contains("4.8.0")
-                && line.contains("npx uie update --user --providers=codex --yes"),
+                && line.contains("uie update --user --providers=codex --yes"),
             "{line}"
         );
         assert_eq!(global_copy_line(true, ".claude", v("4.9.1"), v("4.9.1")), None);

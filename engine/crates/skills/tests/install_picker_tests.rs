@@ -146,6 +146,6 @@ fn install_with_no_input_left_stops_instead_of_asking_forever() {
     });
     let (code, err) = rx.recv_timeout(std::time::Duration::from_secs(10)).expect("install returns instead of asking forever");
     assert_eq!(code, 1, "{err}");
-    assert!(err.contains("npx uie install -y") && err.contains("--providers="), "{err}");
+    assert!(err.contains("uie install -y") && err.contains("--providers="), "{err}");
     std::fs::remove_dir_all(&fx.root).ok();
 }

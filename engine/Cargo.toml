@@ -22,8 +22,6 @@ uie-detect = { path = "crates/detect" }
 # The binary (`crates/cli`) depends on the crate by path and takes the
 # default.
 uie-html = { path = "crates/html", default-features = false }
-uie-browser = { path = "crates/browser" }
-uie-live = { path = "crates/live" }
 uie-context = { path = "crates/context" }
 uie-hook = { path = "crates/hook" }
 uie-comp = { path = "crates/comp" }
@@ -31,7 +29,6 @@ uie-comp-verbs = { path = "crates/comp-verbs" }
 uie-shot = { path = "crates/shot" }
 uie-agents = { path = "crates/agents" }
 uie-bundle = { path = "crates/bundle" }
-uie-foundations-scan = { path = "crates/foundations-scan" }
 uie-distill = { path = "crates/distill" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }

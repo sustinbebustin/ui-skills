@@ -67,7 +67,7 @@ fn run_inner(args: &[String], io: &mut Io, pack: InstalledPack) -> i32 {
             0
         }
         "--version" | "-v" => {
-            // The installed skill's version, the number `npx uie update` moves;
+            // The installed skill's version, the number `uie update` moves;
             // the npm shim answers --version itself, so this reaches direct runs only.
             let cwd = io.cwd.to_string_lossy().into_owned();
             let version = uie_context::context_cli::installed_skill_version(&io.env, &cwd)
@@ -209,7 +209,7 @@ fn run_inner(args: &[String], io: &mut Io, pack: InstalledPack) -> i32 {
             _ => uie_hook::run_hook_admin(rest, io),
         },
         v if v.starts_with("live") => uie_live::run(v, rest, io),
-        // `npx uie src/` shorthand: a path-shaped, flag, URL, or existing
+        // `uie src/` shorthand: a path-shaped, flag, URL, or existing
         // first arg is a detect target (cli.js looksLikeDetectTarget).
         v if uie_detect::looks_like_detect_target(v, &io.cwd.to_string_lossy()) => {
             detect(args, io, &engines, pack.rule_pack)

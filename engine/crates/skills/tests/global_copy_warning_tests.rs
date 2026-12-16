@@ -88,7 +88,7 @@ fn claude_global_copy_warns_and_names_claude_code() {
     for stdout in install_claude_twice(&fx) {
         let line = stdout.lines().find(|l| l.contains(WARNING)).unwrap_or_else(|| panic!("no warning:\n{stdout}"));
         assert!(line.contains("Claude Code") && line.contains("4.7.1") && line.contains("9.9.9"), "{line}");
-        assert!(line.contains("npx uie update --user --providers=claude"), "{line}");
+        assert!(line.contains("uie update --user --providers=claude"), "{line}");
         assert!(!line.contains("4.3.1"), "named the Cursor copy: {line}");
     }
 }

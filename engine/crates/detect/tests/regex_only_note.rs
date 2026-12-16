@@ -14,7 +14,7 @@ use uie_detect::{Engines, HtmlEngine, MissingHtmlEngine, ScanOptions};
 
 const RULES: &str = "Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.\n";
 /// No framework config in the scanned directory, so no port to spell.
-const NO_PORT: &str = "For the full check, scan the running dev server (npx uie detect http://localhost:PORT) or a static site's built .html.\n";
+const NO_PORT: &str = "For the full check, scan the running dev server (uie detect http://localhost:PORT) or a static site's built .html.\n";
 const ASTRO_OPT_IN: &str = ".astro files can take the HTML engine instead: add { \"ext\": \".astro\", \"engine\": \"html\" } under detector.extensions in .design/config.json (trades the regex rules and line numbers for the element rules).\n";
 
 fn run(dir: &std::path::Path, flags: &[&str]) -> (i32, String, String) {
@@ -87,7 +87,7 @@ fn framework_directory_spells_the_dev_server_scan() {
     assert_eq!(code, 0);
     assert!(
         err.ends_with(&format!(
-            "\n2 files scanned with regex matching only (.js, .tsx).\n{RULES}For the full check, scan the running app:\n  npx uie detect http://localhost:5173\n"
+            "\n2 files scanned with regex matching only (.js, .tsx).\n{RULES}For the full check, scan the running app:\n  uie detect http://localhost:5173\n"
         )),
         "stderr was: {err:?}"
     );
@@ -122,7 +122,7 @@ fn two_framework_directories_get_one_url_each() {
     // Ports are listed in ascending order, whichever directory came first.
     assert!(
         err.ends_with(&format!(
-            "\n4 files scanned with regex matching only (.js, .tsx).\n{RULES}For the full check, scan each running app:\n  npx uie detect http://localhost:3000\n  npx uie detect http://localhost:5173\n"
+            "\n4 files scanned with regex matching only (.js, .tsx).\n{RULES}For the full check, scan each running app:\n  uie detect http://localhost:3000\n  uie detect http://localhost:5173\n"
         )),
         "stderr was: {err:?}"
     );

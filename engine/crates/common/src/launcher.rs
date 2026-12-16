@@ -12,7 +12,7 @@
 //!
 //! The rule keys on the `.cmd` suffix, not on the OS: only `uie.cmd`
 //! exports a `.cmd` self path, and it only runs on a Windows shell without
-//! sh. The sh launcher, the npm shim's `npx uie`, and unquoted paths
+//! sh. The sh launcher, the npm shim's `uie`, and unquoted paths
 //! keep their spelling.
 
 /// True when `value` names the Windows `.cmd` launcher. Compares bytes, so a
@@ -62,7 +62,7 @@ pub fn spell_self(raw: &str) -> String {
 
 /// How a printed command spells `UIE_SELF`. The skill launcher exports
 /// a raw filename (`is_file`); one with characters a shell would split or
-/// expand is quoted. A command prefix such as `npx uie` is not a file
+/// expand is quoted. A command prefix such as `uie` is not a file
 /// and stays as it is.
 pub fn printed_self(value: &str, is_file: bool) -> String {
     let plain = value.bytes().all(|b| {
@@ -116,7 +116,7 @@ mod tests {
         assert!(is_cmd_launcher(r"C:\Users\A B\skill\scripts\uie.cmd"));
         assert!(is_cmd_launcher("C:/skill/scripts/UIE.CMD"));
         assert!(!is_cmd_launcher("/Users/a b/skill/scripts/uie"));
-        assert!(!is_cmd_launcher("npx uie"));
+        assert!(!is_cmd_launcher("uie"));
         assert!(!is_cmd_launcher(".cmd"));
     }
 
@@ -157,7 +157,7 @@ mod tests {
         assert_eq!(spell_self(r"C:\Users\A B\uie.cmd"), r"& 'C:\Users\A B\uie.cmd'");
         assert_eq!(spell_self(r"C:\skill\uie.cmd"), r"C:\skill\uie.cmd");
         assert_eq!(spell_self("/Users/a b/skill/scripts/uie"), "/Users/a b/skill/scripts/uie");
-        assert_eq!(spell_self("npx uie"), "npx uie");
+        assert_eq!(spell_self("uie"), "uie");
         // Already spelled: never double-wrapped.
         let spelled = spell_self(r"C:\A B\uie.cmd");
         assert_eq!(spell_self(&spelled), spelled);

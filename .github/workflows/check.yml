@@ -14,7 +14,12 @@ jobs:
           python-version: "3.12"
       - name: Fetch the source repos at their fork SHAs
         run: scripts/fetch-sources.sh
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+      - name: Build the engine (the canon check runs its detector)
+        run: cargo build --release --locked -p uie --manifest-path engine/Cargo.toml
       - name: Unit tests for the check scripts
         run: python3 -m unittest discover -s scripts/tests
-      - name: Matrix, trace, tokens, license, service, lint
+      - name: Matrix, trace, tokens, license, service, canon, lint
         run: python3 scripts/check.py

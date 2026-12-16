@@ -1,12 +1,14 @@
-# The uie runtime: one Cargo workspace next to the skill it powers.
-# `cargo build --release -p uie` produces the engine binary the launcher
-# (skill/scripts/uie) runs. See docs/ENGINE.md.
+# Derived from pbakaus/impeccable@c28cabf, modified
+# The uie runtime: one Cargo workspace behind the ui plugin.
+# `cargo build --release -p uie` produces the engine binary the plugin's
+# launcher (plugin/bin/uie) runs. uie keeps its own version line, starting at
+# 1.0.0 when it forked from upstream 0.1.51.
 [workspace]
 resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.51"
+version = "1.0.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false

@@ -6081,7 +6081,7 @@ mod tests {
         d.set_style(body, "backgroundColor", "rgb(255, 255, 255)");
         let wrap = d.add(Some(body), "div");
         d.set_rect(wrap, 135.0, 224.0, 1009.0, 221.0);
-        let mut copy = |d: &mut FakeDom, color: &str, styles: &[(&str, &str)]| {
+        let copy = |d: &mut FakeDom, color: &str, styles: &[(&str, &str)]| {
             let h1 = d.add(Some(wrap), "h1");
             d.set_rect(h1, 135.0, 224.0, 1009.0, 221.0);
             d.set_styles(h1, &[("position", "relative"), ("opacity", "1")]);

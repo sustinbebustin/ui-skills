@@ -14,7 +14,6 @@ publish.workspace = true
 # `jsnum`. No CLI verbs and no browser rendering live here (that is step 2).
 
 [dependencies]
-serde = { workspace = true }
 serde_json = { workspace = true, features = ["preserve_order", "float_roundtrip"] }
 regex = { workspace = true }
 once_cell = { workspace = true }

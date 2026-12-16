@@ -6741,7 +6741,7 @@ mod tests {
         let track = d.add(Some(clip), "div");
         d.set_styles(track, &flow);
         d.set_rect(track, -900.0, 400.0, 800.0, 200.0);
-        let mut group = |d: &mut FakeDom, parent: ElId, x: f64, y: f64, title: &str| {
+        let group = |d: &mut FakeDom, parent: ElId, x: f64, y: f64, title: &str| {
             let p0 = d.add(Some(parent), "p");
             d.add_text(p0, "Intro paragraph text that runs well past forty characters");
             d.set_styles(p0, &flow);

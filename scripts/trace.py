@@ -52,8 +52,13 @@ def renamed(text):
     return check.normalize(out)
 
 
+SCRIPT_SUFFIXES = {".js", ".mjs", ".html", ".css", ".json", ".sh"}
+
+
 def plugin_files(skill):
-    files = sorted((ROOT / f"plugin/skills/{skill}").rglob("*.md")) + check.agents(ROOT)
+    """The skill's docs and scripts plus the plugin's agents, path -> line index. Scripts carry `Script ...` rows."""
+    base = ROOT / f"plugin/skills/{skill}"
+    files = sorted(p for p in base.rglob("*") if p.suffix == ".md" or p.suffix in SCRIPT_SUFFIXES) + check.agents(ROOT)
     return {str(f.relative_to(ROOT)): check.index(f.read_text()) for f in files}
 
 
@@ -111,14 +116,17 @@ def update(skill):
             stale.append(e)
         out.append(e)
     traced = {e.id for e in out}
+    # A prose row auto-traces into prose only: a short quote of it would otherwise land in minified script text.
+    docs = {f: idx for f, idx in files.items() if f.endswith(".md")}
     auto = partial = 0
     for r in rows:
         # Engine-carried rows are engine text; a short quote of theirs would land on unrelated skill prose.
         if r.fate is not check.Fate.KEEP or r.target != skill or r.id in traced or r.engine_carried:
             continue
-        found = find_anchor(files, r.quote)
+        pool = docs if r.path.endswith(".md") else files
+        found = find_anchor(pool, r.quote)
         if not found:
-            found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(files, seg))), None)
+            found = next(((seg, hit) for seg in segments(r.quote) if (hit := find(pool, seg))), None)
             partial += bool(found)
         if found:
             anchor, (file, line) = found

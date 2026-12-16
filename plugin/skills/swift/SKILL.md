@@ -23,7 +23,7 @@ Model this hierarchy of defaults. Move down a level only with a reason you can s
 | Memory       | `Array`, `String`       | profiling shows the cost → `InlineArray`, `Span`           |
 | Safety       | safe API                | C interop or a measured hot path → `Unsafe*`               |
 
-Read the reference for the work at hand: [language](reference/language.md) (value types, errors and optionals, protocols and generics, API design, macros, modern syntax), [concurrency](reference/concurrency.md) (isolation, Sendable, structured concurrency, SwiftUI, Swift 6 migration), [performance](reference/performance.md) (measuring, ARC, unsafe code and interop), [testing](reference/testing.md) (Swift Testing, logging and debugging).
+Before writing or fixing code, Read the reference for the work at hand (the topic argument names it, as `reference/<topic>.md`), even for a one-line fix: [language](reference/language.md) (value types, errors and optionals, protocols and generics, API design, macros, modern syntax), [concurrency](reference/concurrency.md) (isolation, Sendable, structured concurrency, SwiftUI, Swift 6 migration), [performance](reference/performance.md) (measuring, ARC, unsafe code and interop), [testing](reference/testing.md) (Swift Testing, logging and debugging).
 
 ## Quick Reference
 

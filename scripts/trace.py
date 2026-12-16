@@ -3,7 +3,9 @@
 Usage:
   python3 scripts/trace.py update <skill>    re-anchor existing entries, auto-trace kept rows whose quote is in the plugin
   python3 scripts/trace.py todo <skill>      list the kept rows still untraced, with their directive
-  python3 scripts/trace.py add <skill>       trace reworded rows by hand; stdin lines are <id><TAB><anchor>
+  python3 scripts/trace.py add <skill>       trace reworded rows by hand; stdin lines are <id><TAB><anchor>, or
+                                             <id><TAB><anchor><TAB><file> for a row carried outside the skill
+                                             (routing text in another skill, or engine source under engine/)
 
 An entry is {"id", "file", "line", "anchor"}: `anchor` is text that starts on `line` (compared after
 check.normalize). Rows reworded in the merge are traced with `add`, using an anchor from the new wording.
@@ -106,9 +108,15 @@ def matrix():
 def update(skill):
     rows = matrix()
     files = plugin_files(skill)
+    entries = load(skill)
+    # Entries traced outside the skill re-anchor in their own file; new rows still auto-trace inside the skill.
+    cited = dict(files)
+    for e in entries:
+        if e.file not in cited and (ROOT / e.file).is_file():
+            cited[e.file] = check.index((ROOT / e.file).read_text())
     stale, out = [], []
-    for e in load(skill):
-        found = find_anchor(files, e.anchor, (e.file, e.line))
+    for e in entries:
+        found = find_anchor(cited, e.anchor, (e.file, e.line))
         if found:
             anchor, (file, line) = found
             e = dataclasses.replace(e, anchor=anchor, file=file, line=line)
@@ -144,8 +152,16 @@ def add(skill, pairs):
     entries = {e.id: e for e in load(skill)}
     files = plugin_files(skill)
     failed = 0
-    for rid, anchor in pairs:
-        hit = find(files, anchor)
+    for rid, anchor, file in pairs:
+        if file:
+            path = ROOT / file
+            if not file.startswith(("plugin/", "engine/")) or not path.is_file():
+                print(f"  not found: {rid} file {file!r} is not a file under plugin/ or engine/; nothing written for it")
+                failed = 1
+                continue
+            hit = find({file: check.index(path.read_text())}, anchor)
+        else:
+            hit = find(files, anchor)
         if not hit:
             print(f"  not found: {rid} anchor {anchor!r}; nothing written for it")
             failed = 1
@@ -165,15 +181,16 @@ def todo(skill):
 
 
 def parse_pairs(text):
-    """(id, anchor) pairs from `<id><TAB><anchor>` lines, or exit naming the first line without a tab."""
+    """(id, anchor, file or None) from `<id><TAB><anchor>[<TAB><file>]` lines, or exit naming the first line
+    without a tab."""
     pairs = []
     for n, line in enumerate(text.splitlines(), 1):
         if not line.strip():
             continue
         if "\t" not in line:
             sys.exit(f"stdin line {n} has no tab: {line!r}. Each line is <id><TAB><anchor>; nothing was written.")
-        rid, anchor = line.split("\t", 1)
-        pairs.append((rid.strip(), anchor.strip()))
+        rid, anchor, *file = line.split("\t", 2)
+        pairs.append((rid.strip(), anchor.strip(), file[0].strip() if file else None))
     return pairs
 
 

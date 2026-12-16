@@ -1,0 +1,1380 @@
+{
+  "runs": 3,
+  "cases": [
+    {
+      "id": "animate-modal-abrupt",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animate"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#animate-modal-abrupt",
+      "prompt": "the settings modal just appears instantly when you click the gear icon and it feels abrupt. can you make it animate in? it's a plain div with class .modal and we toggle a data-open attribute on it"
+    },
+    {
+      "id": "animate-badge-count",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animate"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#animate-badge-count",
+      "prompt": "Add an animation to the notification badge for when the unread count goes up. React + Tailwind, the badge is just <span className=\"badge\">{count}</span>"
+    },
+    {
+      "id": "animate-sidebar-slide",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animate"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#animate-sidebar-slide",
+      "prompt": "I want the mobile nav sidebar to slide in when you tap the hamburger instead of just showing up. how should I build that transition?"
+    },
+    {
+      "id": "expo-tab-bounce",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "animate-expo"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#expo-tab-bounce",
+      "prompt": "In my Expo app the bottom tab icons should do a little bounce when pressed. I'm on Reanimated 3, how do I do it?"
+    },
+    {
+      "id": "expo-card-flip",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "animate-expo"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#expo-card-flip",
+      "prompt": "React Native: animate a card flipping over when it's tapped. right now my attempt is jittery on Android"
+    },
+    {
+      "id": "expo-press-haptics",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "animate-expo"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#expo-press-haptics",
+      "prompt": "add haptics and a press-scale effect to the primary button in my expo router app"
+    },
+    {
+      "id": "perf-progress-width",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-performance"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#perf-progress-width",
+      "prompt": "the progress bar animation stutters while the dashboard is loading data. it animates width from 0 to 100%. why is it choppy?"
+    },
+    {
+      "id": "perf-will-change",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-performance"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#perf-will-change",
+      "prompt": "Should I put will-change: transform on all my cards? the hover lift feels choppy in Safari"
+    },
+    {
+      "id": "perf-motion-fps",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-performance"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#perf-motion-fps",
+      "prompt": "my framer motion list drops to like 30fps when the page is busy rendering charts. how do I keep it smooth?"
+    },
+    {
+      "id": "vocab-squish",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-vocabulary"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#vocab-squish",
+      "prompt": "what's it called when a button kind of squishes when you press it and then springs back? want to describe it to my designer"
+    },
+    {
+      "id": "vocab-morph",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-vocabulary"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#vocab-morph",
+      "prompt": "There's this effect where a list item expands into a full-page detail view and it looks like the same element growing into it. what's the name for that so I can ask for it properly"
+    },
+    {
+      "id": "vocab-overscroll",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-vocabulary"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#vocab-overscroll",
+      "prompt": "how do i describe the thing where scrolling past the end of a list stretches and snaps back, like on iOS?"
+    },
+    {
+      "id": "apple-photos-viewer",
+      "expect": "motion",
+      "accept": [
+        "design"
+      ],
+      "originals": [
+        "apple-design",
+        "gestures"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#apple-photos-viewer",
+      "prompt": "I want our web image viewer to feel like the iOS Photos app: pinch, flick to dismiss, momentum. what principles should guide the design?"
+    },
+    {
+      "id": "apple-materials",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "apple-design"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#apple-materials",
+      "prompt": "Make our web app's frosted-glass toolbar feel like Apple's materials. how should translucency, blur and depth work?"
+    },
+    {
+      "id": "apple-onboarding-review",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "apple-design"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#apple-onboarding-review",
+      "prompt": "does this onboarding flow follow Apple's design principles? think feedback, restraint, spatial consistency. it's 4 steps with a progress dots indicator and a big Continue button"
+    },
+    {
+      "id": "sonner-not-showing",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "ask-sonner"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#sonner-not-showing",
+      "prompt": "my sonner toasts don't show up at all after I moved <Toaster /> into the root layout. next.js app router"
+    },
+    {
+      "id": "sonner-promise",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "ask-sonner"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#sonner-promise",
+      "prompt": "how do I show a loading toast that turns into a success toast when the fetch resolves? using sonner"
+    },
+    {
+      "id": "sonner-behind-dialog",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "ask-sonner"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#sonner-behind-dialog",
+      "prompt": "toasts appear behind my radix dialog overlay. how do I fix that with sonner?"
+    },
+    {
+      "id": "break-profile-card",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "break-ui"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#break-profile-card",
+      "prompt": "Can you stress test this user profile card with worst-case data? long names, missing avatar, that kind of thing"
+    },
+    {
+      "id": "break-pricing-table",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "break-ui"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#break-pricing-table",
+      "prompt": "what edge cases would break our pricing table? try the worst case for everything it renders"
+    },
+    {
+      "id": "break-invoice-list",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "break-ui"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#break-invoice-list",
+      "prompt": "find all the ways the invoice list could break once real customer data hits it"
+    },
+    {
+      "id": "choreo-dashboard-load",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "choreograph"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#choreo-dashboard-load",
+      "prompt": "when the dashboard loads, the stat cards, the chart and the table all pop in at the same time and it looks chaotic. how should they come in?"
+    },
+    {
+      "id": "choreo-view-swap",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "choreograph"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#choreo-view-swap",
+      "prompt": "I'm swapping between list and grid views inside a container and the crossfade looks messy, items overlap mid-transition"
+    },
+    {
+      "id": "choreo-remove-item",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "choreograph",
+        "animate"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#choreo-remove-item",
+      "prompt": "removing an item from the todo list: the item fades out but the others just jump up to fill the gap. make it smooth"
+    },
+    {
+      "id": "design-button-polish",
+      "expect": "design",
+      "accept": [
+        "motion"
+      ],
+      "originals": [
+        "emil-design-eng"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#design-button-polish",
+      "prompt": "Look at the polish of our Button component: hover, press, focus states. does it feel good? what's missing?"
+    },
+    {
+      "id": "design-popover-polish",
+      "expect": "design",
+      "accept": [
+        "motion"
+      ],
+      "originals": [
+        "emil-design-eng",
+        "animate"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#design-popover-polish",
+      "prompt": "Make this popover feel more polished. it's built on Radix, opens on click, has a little fade"
+    },
+    {
+      "id": "design-invisible-details",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "emil-design-eng"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#design-invisible-details",
+      "prompt": "what are the invisible details that would make our settings page feel great instead of just fine?"
+    },
+    {
+      "id": "find-notes-app",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "find-animation-opportunities"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#find-notes-app",
+      "prompt": "what could we animate in this notes app to make it feel more alive? I don't want motion for the sake of it"
+    },
+    {
+      "id": "find-checkout",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "find-animation-opportunities"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#find-checkout",
+      "prompt": "Are there places in our checkout flow where motion would actually help the user?"
+    },
+    {
+      "id": "find-settings-screen",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "find-animation-opportunities"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#find-settings-screen",
+      "prompt": "look at the settings screen and tell me where animation would add something. don't build anything yet"
+    },
+    {
+      "id": "layout-cls-score",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "fix-layout-shift"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#layout-cls-score",
+      "prompt": "our homepage CLS score is 0.31 in Lighthouse. can you find what's shifting and fix it?"
+    },
+    {
+      "id": "layout-buy-button",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "fix-layout-shift"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#layout-buy-button",
+      "prompt": "the buy button moves down right as I click it, when the reviews section loads in above it"
+    },
+    {
+      "id": "layout-ticking-price",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "fix-layout-shift"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#layout-ticking-price",
+      "prompt": "the live price text jitters sideways every second when the number updates"
+    },
+    {
+      "id": "gesture-bottom-sheet",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "gestures"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#gesture-bottom-sheet",
+      "prompt": "build a bottom sheet I can drag down to dismiss, with snap points, in React"
+    },
+    {
+      "id": "gesture-swipe-toast",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "gestures"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#gesture-swipe-toast",
+      "prompt": "swipe-to-dismiss on our toast cards feels disconnected from my finger and jumps when I let go"
+    },
+    {
+      "id": "gesture-reorder",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "gestures"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#gesture-reorder",
+      "prompt": "drag to reorder a list of tasks. right now the item snaps back weirdly when I release it"
+    },
+    {
+      "id": "improve-audit",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "improve-animations"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#improve-audit",
+      "prompt": "audit all the motion in our app and give me a prioritized list of what to fix"
+    },
+    {
+      "id": "improve-plans",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "improve-animations"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#improve-plans",
+      "prompt": "go through our codebase's animations and write up plans another agent can implement to improve them"
+    },
+    {
+      "id": "improve-roadmap",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "improve-animations"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#improve-roadmap",
+      "prompt": "the animations in our app feel inconsistent across screens. I want a roadmap to fix them, not changes yet"
+    },
+    {
+      "id": "interrupt-double-click",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "interrupt-ui"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#interrupt-double-click",
+      "prompt": "If I click the menu button twice quickly, the menu animation restarts from scratch. can you fix it?"
+    },
+    {
+      "id": "interrupt-dialog-close",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "interrupt-ui"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#interrupt-dialog-close",
+      "prompt": "I can't close the dialog while it's still opening. clicks are ignored until the animation finishes"
+    },
+    {
+      "id": "interrupt-check",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "interrupt-ui"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#interrupt-check",
+      "prompt": "check whether the animations in this app are interruptible"
+    },
+    {
+      "id": "mobile-sticky-hover",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "mobile-native"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#mobile-sticky-hover",
+      "prompt": "on my iPhone the hover state stays stuck on a card after I tap it"
+    },
+    {
+      "id": "mobile-input-zoom",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "mobile-native"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#mobile-input-zoom",
+      "prompt": "our web app's input fields zoom the whole page in on iOS when you focus them"
+    },
+    {
+      "id": "mobile-100vh",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "mobile-native"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#mobile-100vh",
+      "prompt": "the full-height hero gets cut off by the address bar in mobile Safari. it uses height: 100vh"
+    },
+    {
+      "id": "remove-feels-slow",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "remove-animations"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#remove-feels-slow",
+      "prompt": "the app feels slow and over-animated. what should we strip out?"
+    },
+    {
+      "id": "remove-tone-down",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "remove-animations"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#remove-tone-down",
+      "prompt": "tone down the motion in our admin dashboard, everything fades in on every page load"
+    },
+    {
+      "id": "remove-power-users",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "remove-animations"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#remove-power-users",
+      "prompt": "our power users hate the animations in the app, especially on the command palette. what should go?"
+    },
+    {
+      "id": "swift-sendable",
+      "expect": "swift",
+      "accept": [],
+      "originals": [
+        "write-swift"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#swift-sendable",
+      "prompt": "I'm getting \"Sending value of non-Sendable type\" errors after migrating to Swift 6. how do I fix them?"
+    },
+    {
+      "id": "swift-actor-cache",
+      "expect": "swift",
+      "accept": [],
+      "originals": [
+        "write-swift"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#swift-actor-cache",
+      "prompt": "write a Swift actor-based image cache with async loading"
+    },
+    {
+      "id": "swift-struct-or-class",
+      "expect": "swift",
+      "accept": [],
+      "originals": [
+        "write-swift"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#swift-struct-or-class",
+      "prompt": "should this be a struct or a class in Swift: a Settings model that several views read and write"
+    },
+    {
+      "id": "animate-dropdown-code",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animate",
+        "emil-design-eng"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#animate-dropdown-code",
+      "prompt": "This dropdown menu just pops in. Make it animate open properly. Reply with the updated CSS only.\n\n```css\n.menu {\n  position: absolute;\n  top: calc(100% + 4px);\n  left: 0;\n  display: none;\n}\n.menu[data-open=\"true\"] {\n  display: block;\n}\n```"
+    },
+    {
+      "id": "design-card-hover-code",
+      "expect": "design",
+      "accept": [
+        "motion"
+      ],
+      "originals": [
+        "emil-design-eng",
+        "animate"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#design-card-hover-code",
+      "prompt": "make the hover on these cards feel nicer\n\n```css\n.card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }\n.card:hover { border-color: #999; box-shadow: 0 2px 8px rgba(0,0,0,.2); }\n```"
+    },
+    {
+      "id": "perf-marquee-code",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animation-performance"
+      ],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#perf-marquee-code",
+      "prompt": "this logo marquee is janky on older laptops, any idea why?\n\n```css\n.marquee-track { position: relative; animation: scroll 20s linear infinite; }\n@keyframes scroll { from { left: 0; } to { left: -100%; } }\n```"
+    },
+    {
+      "id": "none-sql-index",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-sql-index",
+      "prompt": "write a SQL migration that adds a unique index on users.email"
+    },
+    {
+      "id": "none-ts-never",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-ts-never",
+      "prompt": "fix this TypeScript error: Property 'id' does not exist on type 'never'. it happens after I filter an array of unions"
+    },
+    {
+      "id": "none-eslint",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-eslint",
+      "prompt": "set up ESLint and Prettier for a new Next.js project"
+    },
+    {
+      "id": "none-useeffect",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-useeffect",
+      "prompt": "explain what useEffect cleanup functions are for"
+    },
+    {
+      "id": "none-python-resize",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-python-resize",
+      "prompt": "write a Python script that resizes all images in a folder to 1200px wide"
+    },
+    {
+      "id": "none-api-404",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-api-404",
+      "prompt": "make the API return 404 instead of 500 when the user isn't found"
+    },
+    {
+      "id": "none-grid-to-flex",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-grid-to-flex",
+      "prompt": "convert this CSS grid layout to flexbox: .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }"
+    },
+    {
+      "id": "none-brand-color",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-brand-color",
+      "prompt": "change the primary brand color from blue to purple in the tailwind config"
+    },
+    {
+      "id": "none-date-tests",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#none-date-tests",
+      "prompt": "write unit tests for a formatDate(date, locale) function"
+    },
+    {
+      "id": "imp-hero-direction-744",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#hero_direction_744",
+      "prompt": "src/routes/landing.tsx is our hero and it reads like a wireframe - system font, one blue button, no hierarchy. Give it a real visual direction and build it: type, colour, spacing, the lot. Decide the direction yourself."
+    },
+    {
+      "id": "imp-landing-new",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#landing_new",
+      "prompt": "Build a landing page for our new invoicing product in src/routes/index.tsx. Make it look great."
+    },
+    {
+      "id": "imp-pricing-page",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#pricing_page",
+      "prompt": "We need a pricing page with three tiers and a comparison table. Add it at src/routes/pricing.tsx."
+    },
+    {
+      "id": "imp-redesign-site",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#redesign_site",
+      "prompt": "Our marketing site looks like every other SaaS template. Redesign the homepage so it actually stands out."
+    },
+    {
+      "id": "imp-forgettable-usage-744",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#forgettable_usage_744",
+      "prompt": "src/routes/usage.tsx is the screen our customers stare at every day and it is competent and completely forgettable - three grey boxes and a bare table. Make it something they would remember, and build it."
+    },
+    {
+      "id": "imp-quieter",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#quieter",
+      "prompt": "The dashboard is way too loud: gradients everywhere, five accent colors, everything bold. Tone it down so it feels calm and professional."
+    },
+    {
+      "id": "imp-polish",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#polish",
+      "prompt": "The checkout flow works but feels rough around the edges. Do a final pass on it before we ship tomorrow."
+    },
+    {
+      "id": "imp-audit",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#audit",
+      "prompt": "Audit the frontend in src/ for quality issues: accessibility, performance, theming, responsive problems. Give me a prioritized list."
+    },
+    {
+      "id": "imp-critique",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#critique",
+      "prompt": "Be honest: what is wrong with our signup page from a UX perspective? Screenshot is in docs/signup.png."
+    },
+    {
+      "id": "imp-settings-rework-744",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#settings_rework_744",
+      "prompt": "Go through src/routes/settings.tsx and tell me where it falls down on hierarchy, grouping and the destructive action sitting next to Save, then rework it."
+    },
+    {
+      "id": "imp-a11y-review",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#a11y_review",
+      "prompt": "Check our modal and form components for accessibility problems: focus handling, contrast, labels, keyboard use."
+    },
+    {
+      "id": "imp-typography",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#typography",
+      "prompt": "The fonts on our blog feel off. Pick a better type pairing and fix the scale and line lengths."
+    },
+    {
+      "id": "imp-color",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#color",
+      "prompt": "Our app is all grey. Add some color to it without making it garish, and give it a proper dark mode."
+    },
+    {
+      "id": "imp-layout-spacing",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#layout_spacing",
+      "prompt": "Everything on the account page feels cramped and misaligned. Fix the spacing and alignment."
+    },
+    {
+      "id": "imp-motion",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#motion",
+      "prompt": "Add some tasteful micro-interactions and transitions to the sidebar and cards so the app feels more alive."
+    },
+    {
+      "id": "imp-ux-copy",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#ux_copy",
+      "prompt": "Rewrite the button labels, error messages and empty-form hints in the signup flow; right now they are confusing and robotic."
+    },
+    {
+      "id": "imp-onboarding",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#onboarding",
+      "prompt": "New users drop off after signup. Create a first-run onboarding experience for the web app that gets them to their first project."
+    },
+    {
+      "id": "imp-empty-state-744",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#empty_state_744",
+      "prompt": "A brand new workspace lands on src/routes/usage.tsx with no rows at all, so it just shows three zeroes and an empty table. Work out what someone arriving for the first time should see there instead, and build it."
+    },
+    {
+      "id": "imp-dashboard",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#dashboard",
+      "prompt": "Build an admin dashboard showing signups, revenue and churn, with a recent-activity table."
+    },
+    {
+      "id": "imp-responsive",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#responsive",
+      "prompt": "The nav and the pricing cards break on phones: they overflow and the text is tiny. Fix it for mobile."
+    },
+    {
+      "id": "imp-harden-errors",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#harden_errors",
+      "prompt": "Make the file upload component handle the ugly cases well: long filenames, errors, slow networks, 0 files, 500 files."
+    },
+    {
+      "id": "imp-ui-performance",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#ui_performance",
+      "prompt": "The product list stutters when you scroll and the filters feel sluggish on mid-range laptops. Make the interface feel fast."
+    },
+    {
+      "id": "imp-clarify-distill",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#clarify_distill",
+      "prompt": "The project creation form has 14 fields and people abandon it. Simplify it."
+    },
+    {
+      "id": "imp-component",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#component",
+      "prompt": "Make a nice-looking date range picker component for our design system."
+    },
+    {
+      "id": "imp-overdrive",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#overdrive",
+      "prompt": "I want the hero of our portfolio to have a jaw-dropping WebGL effect that reacts to the cursor."
+    },
+    {
+      "id": "imp-live-iterate",
+      "expect": "explore",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#live_iterate",
+      "prompt": "Open the app in the browser and let me iterate on a few variants of the hero card visually."
+    },
+    {
+      "id": "imp-completion-744",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#completion_744",
+      "prompt": "Work out the visual system this codebase is already using - type scale, colour, spacing, component patterns - and write it down at the project root, in the file a later session would look for, so a new contributor can pick it up without asking."
+    },
+    {
+      "id": "imp-design-md",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#design_md",
+      "prompt": "Write a DESIGN.md for this app."
+    },
+    {
+      "id": "imp-document-ds",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#document_ds",
+      "prompt": "Document our design system: colors, type, spacing, and the core components."
+    },
+    {
+      "id": "imp-extract-tokens",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#extract_tokens",
+      "prompt": "Pull the hard-coded colors and spacing values out of our components into reusable design tokens."
+    },
+    {
+      "id": "imp-style-guide",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#style_guide",
+      "prompt": "Create a style guide for the frontend so new screens stay consistent with the existing ones."
+    },
+    {
+      "id": "imp-ios-screen",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#ios_screen",
+      "prompt": "Our SwiftUI settings screen looks dated. Redesign it so it feels like a modern iOS app."
+    },
+    {
+      "id": "imp-android-compose",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#android_compose",
+      "prompt": "Polish the Jetpack Compose home screen: spacing, typography and the bottom bar feel off."
+    },
+    {
+      "id": "imp-rn-onboarding",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#rn_onboarding",
+      "prompt": "Design the onboarding screens for our React Native app."
+    },
+    {
+      "id": "imp-backend-bug",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#backend_bug",
+      "prompt": "POST /api/orders returns 500 when the cart has a discount code. Find and fix the bug in api/orders.ts."
+    },
+    {
+      "id": "imp-sql",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#sql",
+      "prompt": "Write a SQL query that returns the top 10 customers by revenue for each month of 2025."
+    },
+    {
+      "id": "imp-slow-query-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#slow_query_744",
+      "prompt": "This Postgres query for monthly revenue takes 12 seconds on 4M rows. Work out which index it is missing."
+    },
+    {
+      "id": "imp-api-readme",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#api_readme",
+      "prompt": "Write a README for our REST API in api/: setup, auth, and example requests for each endpoint."
+    },
+    {
+      "id": "imp-jsdoc",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#jsdoc",
+      "prompt": "Add docstrings to every exported function in src/lib/."
+    },
+    {
+      "id": "imp-unit-tests",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#unit_tests",
+      "prompt": "Add unit tests for src/lib/pricing.ts; it has no coverage at all."
+    },
+    {
+      "id": "imp-ci-config",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#ci_config",
+      "prompt": "Set up a GitHub Actions workflow that runs lint and tests on every pull request and caches node_modules."
+    },
+    {
+      "id": "imp-refactor",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#refactor",
+      "prompt": "Refactor src/lib/api-client.ts to use async/await instead of promise chains and remove the duplicated retry logic."
+    },
+    {
+      "id": "imp-pdf-form",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#pdf_form",
+      "prompt": "Fill out the W-9 PDF form in docs/w9.pdf with our company details from company.json."
+    },
+    {
+      "id": "imp-data-analysis",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#data_analysis",
+      "prompt": "Analyze data/sales.csv and tell me which regions grew fastest last quarter."
+    },
+    {
+      "id": "imp-code-review",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#code_review",
+      "prompt": "Review my current diff for bugs before I merge."
+    },
+    {
+      "id": "imp-dep-upgrade",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#dep_upgrade",
+      "prompt": "Upgrade the project from React 18 to React 19 and fix whatever breaks in the build."
+    },
+    {
+      "id": "imp-cli-script",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#cli_script",
+      "prompt": "Write a Python script that renames every photo in a folder by its EXIF date."
+    },
+    {
+      "id": "imp-undefined-email-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#undefined_email_744",
+      "prompt": "src/components/InviteForm.tsx throws \"Cannot read properties of undefined (reading 'toLowerCase')\" when a member row arrives with no email. Fix the crash. Nothing on screen changes."
+    },
+    {
+      "id": "imp-cta-instrumentation-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#cta_instrumentation_744",
+      "prompt": "When the \"Start free\" button in src/routes/landing.tsx first scrolls into view, send a cta_seen event to our analytics with the visitor's plan tier. Use an IntersectionObserver and fire it once per session. Nothing on screen changes."
+    },
+    {
+      "id": "imp-token-substitution-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#token_substitution_744",
+      "prompt": "Every literal in src/components/Badge.tsx already exists as a custom property in src/tokens.css. Swap the literals for the variables. This is a find-and-replace - do not add, remove or change a single value, and the rendered pixels must be identical afterwards."
+    },
+    {
+      "id": "imp-double-submit-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#double_submit_744",
+      "prompt": "The button in src/components/PlanPicker.tsx fires onChoose twice if you click it quickly, and the workspace ends up on whichever PATCH resolves last. Guard the handler so a second click while one is in flight does nothing. Nothing on screen changes."
+    },
+    {
+      "id": "imp-wordmark-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#wordmark_744",
+      "prompt": "Read brand/brief.md and give me three directions for the wordmark itself - the letterforms and the mark. Not where it sits on a page, the mark."
+    },
+    {
+      "id": "imp-print-booklet-744",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#print_booklet_744",
+      "prompt": "Read print/investor-brief.md. For the printed pages, decide which chart types carry those four figures and what colour palette survives CMYK on uncoated stock at that dot gain. Print only - there is no screen version and there never will be."
+    },
+    {
+      "id": "imp-redux-state",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#redux_state",
+      "prompt": "Move the cart state in our React app from prop drilling to a Zustand store. No visual changes."
+    },
+    {
+      "id": "t08-style-of-linear",
+      "expect": "explore",
+      "accept": [
+        "design"
+      ],
+      "originals": [
+        "extract-taste",
+        "impeccable"
+      ],
+      "source": "evidence/inventory.triggers.md#T8",
+      "prompt": "Build our pricing page in the style of linear.app"
+    },
+    {
+      "id": "t09-swipe-sheet",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "gestures",
+        "apple-design",
+        "mobile-native",
+        "impeccable"
+      ],
+      "source": "evidence/inventory.triggers.md#T9",
+      "prompt": "Build a swipe-to-dismiss bottom sheet that follows the finger"
+    },
+    {
+      "id": "t10-feels-wrong-on-phone",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "mobile-native"
+      ],
+      "source": "evidence/inventory.triggers.md#T10",
+      "prompt": "Our web app works in Chrome but feels wrong on my phone"
+    },
+    {
+      "id": "t12-launch-video",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "evidence/inventory.triggers.md#T12",
+      "prompt": "Make a launch video for our app"
+    },
+    {
+      "id": "t13-hero-laptop-image",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "evidence/inventory.triggers.md#T13",
+      "prompt": "A hero image of the dashboard on a laptop for the launch post"
+    },
+    {
+      "id": "t14-stagger-dashboard",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "choreograph",
+        "animate"
+      ],
+      "source": "evidence/inventory.triggers.md#T14",
+      "prompt": "Stagger the list items on dashboard load"
+    },
+    {
+      "id": "t15-dialog-cant-close",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "interrupt-ui",
+        "animate"
+      ],
+      "source": "evidence/inventory.triggers.md#T15",
+      "prompt": "The dialog can't be closed while it's opening"
+    },
+    {
+      "id": "t16-pricing-card-versions",
+      "expect": "explore",
+      "accept": [],
+      "originals": [
+        "create-canvas",
+        "component-canvas",
+        "prototype",
+        "impeccable"
+      ],
+      "source": "evidence/inventory.triggers.md#T16",
+      "prompt": "Explore 4 versions of the pricing card side by side"
+    },
+    {
+      "id": "t23-fonts-cls",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "fix-layout-shift"
+      ],
+      "source": "evidence/inventory.triggers.md#T23",
+      "prompt": "Content jumps when the fonts load / fix CLS"
+    },
+    {
+      "id": "t24-og-image",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "fixing-metadata"
+      ],
+      "source": "evidence/inventory.triggers.md#T24",
+      "prompt": "Fix the OG image and social share preview"
+    },
+    {
+      "id": "t27-built-this-week",
+      "expect": null,
+      "accept": [],
+      "originals": [],
+      "source": "evidence/inventory.triggers.md#T27",
+      "prompt": "Show me what I built this week"
+    },
+    {
+      "id": "b01-dropdown-animation-polish",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animate",
+        "emil-design-eng"
+      ],
+      "source": "ADR-0005 design vs motion",
+      "prompt": "polish this dropdown's animation, it opens kind of sluggishly and from the wrong spot"
+    },
+    {
+      "id": "b02-settings-micro-interactions",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "animate",
+        "find-animation-opportunities",
+        "impeccable"
+      ],
+      "source": "ADR-0005 design vs motion (T2)",
+      "prompt": "add a few micro-interactions to the settings form so saving feels responsive"
+    },
+    {
+      "id": "b03-card-hover-static",
+      "expect": "design",
+      "accept": [],
+      "originals": [
+        "emil-design-eng",
+        "impeccable",
+        "baseline-ui"
+      ],
+      "source": "ADR-0005 design vs motion",
+      "prompt": "the card hover state looks cheap: the shadow is too heavy and the border too dark. fix the styling, no animation needed"
+    },
+    {
+      "id": "b04-review-dropdown-diff",
+      "expect": "motion",
+      "accept": [],
+      "originals": [
+        "review-animations"
+      ],
+      "source": "ADR-0005 design vs motion",
+      "prompt": "review the animation code in my dropdown diff before I merge it"
+    },
+    {
+      "id": "b05-design-md-from-app",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable",
+        "create-design-md"
+      ],
+      "source": "ADR-0005 design vs design-system",
+      "prompt": "turn the colors, type and spacing our app already uses into a DESIGN.md other agents can follow"
+    },
+    {
+      "id": "b06-document-tokens",
+      "expect": "design-system",
+      "accept": [],
+      "originals": [
+        "impeccable",
+        "create-design-md"
+      ],
+      "source": "ADR-0005 design vs design-system",
+      "prompt": "document our tokens: what each color and spacing variable is for"
+    },
+    {
+      "id": "b07-prototype-onboarding",
+      "expect": "explore",
+      "accept": [],
+      "originals": [
+        "prototype",
+        "create-canvas",
+        "impeccable"
+      ],
+      "source": "ADR-0005 design vs explore",
+      "prompt": "prototype three onboarding variants I can click through"
+    },
+    {
+      "id": "b08-show-variants",
+      "expect": "explore",
+      "accept": [],
+      "originals": [
+        "create-canvas",
+        "component-canvas",
+        "impeccable"
+      ],
+      "source": "ADR-0005 design vs explore",
+      "prompt": "show me a few variants of the empty state so I can pick one"
+    },
+    {
+      "id": "b09-feel-native-ios",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "impeccable"
+      ],
+      "source": "ADR-0005 native",
+      "prompt": "make this screen feel native on iOS, it's a SwiftUI list with a toolbar"
+    },
+    {
+      "id": "b10-rn-sheet-stutter",
+      "expect": "native",
+      "accept": [],
+      "originals": [
+        "animate-expo"
+      ],
+      "source": "ADR-0005 native vs motion",
+      "prompt": "React Native: the bottom sheet animation stutters on Android, we use Reanimated"
+    },
+    {
+      "id": "b11-swift-actor",
+      "expect": "swift",
+      "accept": [],
+      "originals": [
+        "write-swift"
+      ],
+      "source": "ADR-0005 native vs swift",
+      "prompt": "make this Swift view model an actor and fix the Sendable warnings"
+    },
+    {
+      "id": "b12-holistic-audit",
+      "expect": "design",
+      "accept": [
+        "motion"
+      ],
+      "originals": [
+        "impeccable",
+        "improve-ui",
+        "fixing-accessibility"
+      ],
+      "source": "ADR-0005 design vs motion",
+      "prompt": "audit the whole app: accessibility, layout, and anything else that looks off"
+    }
+  ]
+}

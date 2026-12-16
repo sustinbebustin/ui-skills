@@ -1,6 +1,6 @@
 ---
-name: design--polish
-tags: [behavior, design, restraint]
+name: interface--polish
+tags: [behavior, interface, restraint]
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 

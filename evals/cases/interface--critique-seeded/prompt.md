@@ -1,6 +1,6 @@
 ---
-name: design--critique-seeded
-tags: [behavior, design, format]
+name: interface--critique-seeded
+tags: [behavior, interface, format]
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 

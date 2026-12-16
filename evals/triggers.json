@@ -89,63 +89,63 @@
       "id": "apple-photos-viewer",
       "expect": "motion",
       "accept": [
-        "design"
+        "interface"
       ],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#apple-photos-viewer",
       "prompt": "I want our web image viewer to feel like the iOS Photos app: pinch, flick to dismiss, momentum. what principles should guide the design?"
     },
     {
       "id": "apple-materials",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#apple-materials",
       "prompt": "Make our web app's frosted-glass toolbar feel like Apple's materials. how should translucency, blur and depth work?"
     },
     {
       "id": "apple-onboarding-review",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#apple-onboarding-review",
       "prompt": "does this onboarding flow follow Apple's design principles? think feedback, restraint, spatial consistency. it's 4 steps with a progress dots indicator and a big Continue button"
     },
     {
       "id": "sonner-not-showing",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#sonner-not-showing",
       "prompt": "my sonner toasts don't show up at all after I moved <Toaster /> into the root layout. next.js app router"
     },
     {
       "id": "sonner-promise",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#sonner-promise",
       "prompt": "how do I show a loading toast that turns into a success toast when the fetch resolves? using sonner"
     },
     {
       "id": "sonner-behind-dialog",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#sonner-behind-dialog",
       "prompt": "toasts appear behind my radix dialog overlay. how do I fix that with sonner?"
     },
     {
       "id": "break-profile-card",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#break-profile-card",
       "prompt": "Can you stress test this user profile card with worst-case data? long names, missing avatar, that kind of thing"
     },
     {
       "id": "break-pricing-table",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#break-pricing-table",
       "prompt": "what edge cases would break our pricing table? try the worst case for everything it renders"
     },
     {
       "id": "break-invoice-list",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#break-invoice-list",
       "prompt": "find all the ways the invoice list could break once real customer data hits it"
@@ -173,7 +173,7 @@
     },
     {
       "id": "design-button-polish",
-      "expect": "design",
+      "expect": "interface",
       "accept": [
         "motion"
       ],
@@ -182,7 +182,7 @@
     },
     {
       "id": "design-popover-polish",
-      "expect": "design",
+      "expect": "interface",
       "accept": [
         "motion"
       ],
@@ -191,7 +191,7 @@
     },
     {
       "id": "design-invisible-details",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#design-invisible-details",
       "prompt": "what are the invisible details that would make our settings page feel great instead of just fine?"
@@ -219,21 +219,21 @@
     },
     {
       "id": "layout-cls-score",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#layout-cls-score",
       "prompt": "our homepage CLS score is 0.31 in Lighthouse. can you find what's shifting and fix it?"
     },
     {
       "id": "layout-buy-button",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#layout-buy-button",
       "prompt": "the buy button moves down right as I click it, when the reviews section loads in above it"
     },
     {
       "id": "layout-ticking-price",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#layout-ticking-price",
       "prompt": "the live price text jitters sideways every second when the number updates"
@@ -303,21 +303,21 @@
     },
     {
       "id": "mobile-sticky-hover",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#mobile-sticky-hover",
       "prompt": "on my iPhone the hover state stays stuck on a card after I tap it"
     },
     {
       "id": "mobile-input-zoom",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#mobile-input-zoom",
       "prompt": "our web app's input fields zoom the whole page in on iOS when you focus them"
     },
     {
       "id": "mobile-100vh",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "emilkowalski/skills@5eb02f7:evals/triggers.json#mobile-100vh",
       "prompt": "the full-height hero gets cut off by the address bar in mobile Safari. it uses height: 100vh"
@@ -373,7 +373,7 @@
     },
     {
       "id": "design-card-hover-code",
-      "expect": "design",
+      "expect": "interface",
       "accept": [
         "motion"
       ],
@@ -452,98 +452,98 @@
     },
     {
       "id": "imp-hero-direction-744",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#hero_direction_744",
       "prompt": "src/routes/landing.tsx is our hero and it reads like a wireframe - system font, one blue button, no hierarchy. Give it a real visual direction and build it: type, colour, spacing, the lot. Decide the direction yourself."
     },
     {
       "id": "imp-landing-new",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#landing_new",
       "prompt": "Build a landing page for our new invoicing product in src/routes/index.tsx. Make it look great."
     },
     {
       "id": "imp-pricing-page",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#pricing_page",
       "prompt": "We need a pricing page with three tiers and a comparison table. Add it at src/routes/pricing.tsx."
     },
     {
       "id": "imp-redesign-site",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#redesign_site",
       "prompt": "Our marketing site looks like every other SaaS template. Redesign the homepage so it actually stands out."
     },
     {
       "id": "imp-forgettable-usage-744",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#forgettable_usage_744",
       "prompt": "src/routes/usage.tsx is the screen our customers stare at every day and it is competent and completely forgettable - three grey boxes and a bare table. Make it something they would remember, and build it."
     },
     {
       "id": "imp-quieter",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#quieter",
       "prompt": "The dashboard is way too loud: gradients everywhere, five accent colors, everything bold. Tone it down so it feels calm and professional."
     },
     {
       "id": "imp-polish",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#polish",
       "prompt": "The checkout flow works but feels rough around the edges. Do a final pass on it before we ship tomorrow."
     },
     {
       "id": "imp-audit",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#audit",
       "prompt": "Audit the frontend in src/ for quality issues: accessibility, performance, theming, responsive problems. Give me a prioritized list."
     },
     {
       "id": "imp-critique",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#critique",
       "prompt": "Be honest: what is wrong with our signup page from a UX perspective? Screenshot is in docs/signup.png."
     },
     {
       "id": "imp-settings-rework-744",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#settings_rework_744",
       "prompt": "Go through src/routes/settings.tsx and tell me where it falls down on hierarchy, grouping and the destructive action sitting next to Save, then rework it."
     },
     {
       "id": "imp-a11y-review",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#a11y_review",
       "prompt": "Check our modal and form components for accessibility problems: focus handling, contrast, labels, keyboard use."
     },
     {
       "id": "imp-typography",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#typography",
       "prompt": "The fonts on our blog feel off. Pick a better type pairing and fix the scale and line lengths."
     },
     {
       "id": "imp-color",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#color",
       "prompt": "Our app is all grey. Add some color to it without making it garish, and give it a proper dark mode."
     },
     {
       "id": "imp-layout-spacing",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#layout_spacing",
       "prompt": "Everything on the account page feels cramped and misaligned. Fix the spacing and alignment."
@@ -557,70 +557,70 @@
     },
     {
       "id": "imp-ux-copy",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#ux_copy",
       "prompt": "Rewrite the button labels, error messages and empty-form hints in the signup flow; right now they are confusing and robotic."
     },
     {
       "id": "imp-onboarding",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#onboarding",
       "prompt": "New users drop off after signup. Create a first-run onboarding experience for the web app that gets them to their first project."
     },
     {
       "id": "imp-empty-state-744",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#empty_state_744",
       "prompt": "A brand new workspace lands on src/routes/usage.tsx with no rows at all, so it just shows three zeroes and an empty table. Work out what someone arriving for the first time should see there instead, and build it."
     },
     {
       "id": "imp-dashboard",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#dashboard",
       "prompt": "Build an admin dashboard showing signups, revenue and churn, with a recent-activity table."
     },
     {
       "id": "imp-responsive",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#responsive",
       "prompt": "The nav and the pricing cards break on phones: they overflow and the text is tiny. Fix it for mobile."
     },
     {
       "id": "imp-harden-errors",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#harden_errors",
       "prompt": "Make the file upload component handle the ugly cases well: long filenames, errors, slow networks, 0 files, 500 files."
     },
     {
       "id": "imp-ui-performance",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#ui_performance",
       "prompt": "The product list stutters when you scroll and the filters feel sluggish on mid-range laptops. Make the interface feel fast."
     },
     {
       "id": "imp-clarify-distill",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#clarify_distill",
       "prompt": "The project creation form has 14 fields and people abandon it. Simplify it."
     },
     {
       "id": "imp-component",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#component",
       "prompt": "Make a nice-looking date range picker component for our design system."
     },
     {
       "id": "imp-overdrive",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "pbakaus/impeccable@c28cabf:tests/skill-behavior/activation-cases.mjs#overdrive",
       "prompt": "I want the hero of our portfolio to have a jaw-dropping WebGL effect that reacts to the cursor."
@@ -832,7 +832,7 @@
       "id": "t08-style-of-linear",
       "expect": "explore",
       "accept": [
-        "design"
+        "interface"
       ],
       "source": "evidence/inventory.triggers.md#T8",
       "prompt": "Build our pricing page in the style of linear.app"
@@ -846,7 +846,7 @@
     },
     {
       "id": "t10-feels-wrong-on-phone",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "evidence/inventory.triggers.md#T10",
       "prompt": "Our web app works in Chrome but feels wrong on my phone"
@@ -888,14 +888,14 @@
     },
     {
       "id": "t23-fonts-cls",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "evidence/inventory.triggers.md#T23",
       "prompt": "Content jumps when the fonts load / fix CLS"
     },
     {
       "id": "t24-og-image",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "evidence/inventory.triggers.md#T24",
       "prompt": "Fix the OG image and social share preview"
@@ -923,7 +923,7 @@
     },
     {
       "id": "b03-card-hover-static",
-      "expect": "design",
+      "expect": "interface",
       "accept": [],
       "source": "ADR-0005 design vs motion",
       "prompt": "the card hover state looks cheap: the shadow is too heavy and the border too dark. fix the styling, no animation needed"
@@ -986,7 +986,7 @@
     },
     {
       "id": "b12-holistic-audit",
-      "expect": "design",
+      "expect": "interface",
       "accept": [
         "motion"
       ],

@@ -3,7 +3,7 @@
 
 Posture: asks before it writes; writes only PRODUCT.md and workflow config.
 
-`init` captures durable product truth in PRODUCT.md. It never invents a visual world or writes DESIGN.md (the `design` skill's new-work flow creates or expands one; [document](document.md) records an incumbent one). Runnable web projects may also receive `.design/live/config.json`.
+`init` captures durable product truth in PRODUCT.md. It never invents a visual world or writes DESIGN.md (the `interface` skill's new-work flow creates or expands one; [document](document.md) records an incumbent one). Runnable web projects may also receive `.design/live/config.json`.
 
 ## Step 1: Load current state
 

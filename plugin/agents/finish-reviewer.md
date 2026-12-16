@@ -1,6 +1,6 @@
 ---
 name: finish-reviewer
-description: Reviews a finished design build against its direction contract, the approved comp, and the chosen world's quality bar, returning an ordered list of material fixes. Spawned by the design skill's new-work flow.
+description: Reviews a finished design build against its direction contract, the approved comp, and the chosen world's quality bar, returning an ordered list of material fixes. Spawned by the interface skill's new-work flow.
 disallowedTools: Write, Edit, NotebookEdit
 model: inherit
 effort: high

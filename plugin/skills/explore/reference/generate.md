@@ -3,7 +3,7 @@
 
 > **Additional context needed**: only the target element, when the request does not name one that resolves uniquely on the page.
 
-Generate is the fast lane into live mode: one command boots the helper, selects the element in the browser, and fires Go; one edit writes variants; one call replies and waits for the user's choice. This file owns the lane's plumbing; design planning, authoring, and accept cleanup belong to [live.md](live.md), so read it now if you have not this session. Setup still runs as usual (`uie context`, this file, and the `design` skill's craft floor before editing).
+Generate is the fast lane into live mode: one command boots the helper, selects the element in the browser, and fires Go; one edit writes variants; one call replies and waits for the user's choice. This file owns the lane's plumbing; design planning, authoring, and accept cleanup belong to [live.md](live.md), so read it now if you have not this session. Setup still runs as usual (`uie context`, this file, and the `interface` skill's craft floor before editing).
 
 **Web only.** Live mode has no native overlay; on `ios`, `android`, or `adaptive` projects, decline and offer `/ui:design bolder` or `/ui:design quieter` on source instead.
 

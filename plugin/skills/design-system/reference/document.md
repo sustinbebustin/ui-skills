@@ -104,7 +104,7 @@ If the specification supports `themes` and `default-theme`, use its theme-aware 
 
 ## When to run
 
-Run when the `design` skill's new-work flow found an undocumented incumbent system, when a new world's first build finishes, when `DESIGN.md` has drifted, or before a major redesign.
+Run when the `interface` skill's new-work flow found an undocumented incumbent system, when a new world's first build finishes, when `DESIGN.md` has drifted, or before a major redesign.
 
 If `DESIGN.md` already exists, **do not silently overwrite it**. Show the user the existing file first. Ask with AskUserQuestion: offer refresh, overwrite, or merge. The sole exception is the first build on a seeded world, which refreshes automatically without asking. Preserve accepted decisions from an existing `DESIGN.md` unless the user or current governing evidence replaces them.
 
@@ -114,9 +114,9 @@ A `DESIGN.md` seeded from a catalog world carries `world: "<id>"` in frontmatter
 
 - **Repository mode (default):** Extract tokens, components, and computed styles from existing code, then confirm qualitative language. Use when a local product repository is available. Create or update `DESIGN.md` at the root of the selected product. If the repository contains multiple deployable products, select the one named by the user. If the request does not identify one and ownership is ambiguous, ask before writing. Repository evidence may establish normative values, token names, component ownership, and documented rationale.
 - **URL mode:** Use when the user provides a public URL without its source repository. Create a reconstructed `DESIGN.md` draft in the current workspace.
-- **Seed mode:** For pre-implementation projects; ensure PRODUCT.md exists, run the `design` skill's visual-world workshop, and write a directional seed until code exists.
+- **Seed mode:** For pre-implementation projects; ensure PRODUCT.md exists, run the `interface` skill's visual-world workshop, and write a directional seed until code exists.
 
-Choose repository mode whenever source is available. A supplied URL may verify rendered presentation but does not replace repository evidence. Offer seed mode only if no tokens, components, or rendered site exist; never switch silently. `/ui:design-system document --seed` does not authorize replacing coherent incumbent code: offer repository mode or route an explicit redesign through the `design` skill.
+Choose repository mode whenever source is available. A supplied URL may verify rendered presentation but does not replace repository evidence. Offer seed mode only if no tokens, components, or rendered site exist; never switch silently. `/ui:design-system document --seed` does not authorize replacing coherent incumbent code: offer repository mode or route an explicit redesign through the `interface` skill.
 
 ### Shared evidence pipeline
 
@@ -343,7 +343,7 @@ Normalize URL frontmatter before writing any Markdown. The order is: collect evi
 
 For projects with no visual system yet, produce a user-chosen directional scaffold rather than fabricated tokens.
 
-1. Ensure `PRODUCT.md` exists (complete [init](init.md) first if missing). Run the `design` skill's new-work flow on the user's named first surface (or ask what they want to build first): **Create or replace the visual world** and **Commit the world** (skip asking again if new-work already completed the workshop this session). Stop before implementation.
+1. Ensure `PRODUCT.md` exists (complete [init](init.md) first if missing). Run the `interface` skill's new-work flow on the user's named first surface (or ask what they want to build first): **Create or replace the visual world** and **Commit the world** (skip asking again if new-work already completed the workshop this session). Stop before implementation.
 2. Write minimal frontmatter (`name` and `description` only; skip `.design/design.json`) and lead the body with:
    `<!-- SEED: established with the user before implementation; re-run /ui:design-system document once there's code to capture the actual tokens and components. -->`
 3. Use canonical sections: put the visual world thesis, material character, imagery stance, and motion grammar in **Overview** (keep first-surface composition in its surface brief); mark unresolved colors and fonts `[to be resolved during implementation]`; state **Layout**, **Elevation & Depth**, and **Shapes** as directional invariants; omit **Components**; record confirmed durable guardrails in **Do's and Don'ts**.

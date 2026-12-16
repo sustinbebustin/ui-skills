@@ -73,7 +73,7 @@ Two parts, in this order.
 
 ### Part 1 — Findings table
 
-The plugin's one finding format (the `design` skill's review procedure): one row per issue, `ID | P | Where | What`, the fix as `Before | After | Why`, then `Evidence | Confidence`. A single markdown table. Never a "Before:/After:" list.
+The plugin's one finding format (the `interface` skill's review procedure): one row per issue, `ID | P | Where | What`, the fix as `Before | After | Why`, then `Evidence | Confidence`. A single markdown table. Never a "Before:/After:" list.
 
 Severity: **P0** Blocking (feel-breaking: sluggish easing, comes-from-nowhere, motion on a keyboard or high-frequency action), **P1** Major, **P2** Minor, **P3** Polish. The impact tiers below are category tags on a finding, not a second scale.
 

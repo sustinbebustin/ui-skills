@@ -1,6 +1,6 @@
 ---
-name: design--critique-clean
-tags: [behavior, design, restraint]
+name: interface--critique-clean
+tags: [behavior, interface, restraint]
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 

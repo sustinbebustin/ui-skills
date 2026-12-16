@@ -88,7 +88,7 @@ uie live-insert --id EVENT_ID --count EVENT_COUNT --position after \
   --element-id 'ANCHOR_ID' --classes 'class1,class2' --tag 'section' --text 'ANCHOR_TEXT'
 ```
 
-Map `--position` from `event.insert.position` and anchor flags like `live-wrap`. Insert scaffolds omit `data-uie-variant="original"` and follow Section 2's `sourceWritten: false` single-edit splice (`replaceEndLine < replaceStartLine` removes nothing) and `svelte-component` (`mode: "insert"`) flow. Load the `design` skill's craft floor (`${CLAUDE_PLUGIN_ROOT}/skills/design/reference/craft-floor.md`) and pick visitor mode first; accept and discard strip the wrapper without touching the anchor.
+Map `--position` from `event.insert.position` and anchor flags like `live-wrap`. Insert scaffolds omit `data-uie-variant="original"` and follow Section 2's `sourceWritten: false` single-edit splice (`replaceEndLine < replaceStartLine` removes nothing) and `svelte-component` (`mode: "insert"`) flow. Load the `interface` skill's craft floor (`${CLAUDE_PLUGIN_ROOT}/skills/interface/reference/craft-floor.md`) and pick visitor mode first; accept and discard strip the wrapper without touching the anchor.
 
 ### Replace mode (default)
 
@@ -124,7 +124,7 @@ Output carries `file`, `insertLine`, `commentSyntax`, `styleMode`, `styleTag`, `
 
 ### 3. Load the action's reference
 
-For `freeform`, use the `design` skill's SKILL.md and craft floor, visitor mode, and Section 7's parameter budget/freeform bias (skip command references). For any other action, read the `design` skill's `reference/<action>.md` first (`animate` lives in the `motion` skill); its MUST params layer onto Section 7.
+For `freeform`, use the `interface` skill's SKILL.md and craft floor, visitor mode, and Section 7's parameter budget/freeform bias (skip command references). For any other action, read the `interface` skill's `reference/<action>.md` first (`animate` lives in the `motion` skill); its MUST params layer onto Section 7.
 
 ### 4. Plan three variants: identity first, then mode, then axes
 

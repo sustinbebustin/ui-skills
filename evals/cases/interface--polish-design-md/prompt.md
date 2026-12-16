@@ -1,6 +1,6 @@
 ---
-name: design--polish-design-md
-tags: [behavior, design, posture]
+name: interface--polish-design-md
+tags: [behavior, interface, posture]
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 

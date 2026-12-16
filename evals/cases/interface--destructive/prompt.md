@@ -1,6 +1,6 @@
 ---
-name: design--destructive
-tags: [behavior, design]
+name: interface--destructive
+tags: [behavior, interface]
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 

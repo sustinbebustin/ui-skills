@@ -1,6 +1,6 @@
 ---
 name: motion
-description: "Motion for web UI: build, fix, review and audit animations and transitions, easing and duration, springs, gestures (drag, swipe, sheets, hold-to-confirm), group choreography and stagger, interruptibility, and animation performance (jank, dropped frames, will-change). Also removes animation an interface doesn't need, finds where motion belongs, and names motion effects (what a squish, morph or overscroll is called). Use whenever the request is about how something moves on screen, even inside a broader polish or review. Not for React Native or Expo motion (native skill) or static visual polish (design skill)."
+description: "Motion for web UI: build, fix, review and audit animations and transitions, easing and duration, springs, gestures (drag, swipe, sheets, hold-to-confirm), group choreography and stagger, interruptibility, and animation performance (jank, dropped frames, will-change). Also removes animation an interface doesn't need, finds where motion belongs, and names motion effects (what a squish, morph or overscroll is called). Use whenever the request is about how something moves on screen, even inside a broader polish or review. Not for React Native or Expo motion (native skill) or static visual polish (interface skill)."
 ---
 
 <!-- Derived from pbakaus/impeccable@c28cabf, modified -->

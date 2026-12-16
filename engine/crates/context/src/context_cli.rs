@@ -532,12 +532,12 @@ fn append_seeded_world_directive(parts: &mut Parts, ctx: &Ctx) {
     let Some(id) = seeded_world(ctx.design.as_deref()) else { return };
     if ctx.has_visual_implementation {
         parts.push(format!(
-            "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (from `uie world`). It outranks existing styles such as starter CSS: build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
+            "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (seeded from a catalog). It outranks existing styles such as starter CSS: build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
         ));
         return;
     }
     parts.push(format!(
-        "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (from `uie world`), and no code carries it yet. Build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
+        "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (seeded from a catalog), and no code carries it yet. Build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
     ));
 }
 

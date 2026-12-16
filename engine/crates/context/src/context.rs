@@ -103,9 +103,8 @@ pub struct Ctx {
     pub is_monorepo: bool,
 }
 
-/// The catalog world id a DESIGN.md was seeded from: the `world:` line `uie world`
-/// writes into its frontmatter. `uie world` checks its own output with it, so the
-/// writer and every reader agree on one rule.
+/// The catalog world id a DESIGN.md was seeded from: the `world:` line in its
+/// frontmatter. Every reader goes through this, so they agree on one rule.
 pub fn seeded_world(design: Option<&str>) -> Option<String> {
     let mut lines = design?.lines();
     if lines.next()?.trim_end() != "---" {

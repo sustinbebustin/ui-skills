@@ -1,0 +1,358 @@
+{"id": "IMP-agent:documenter-001", "file": "plugin/agents/documenter.md", "line": 3, "anchor": "records design.md and its sidecar from a finished build"}
+{"id": "IMP-agent:documenter-002", "file": "plugin/agents/documenter.md", "line": 13, "anchor": "every token and rule you write must be evidenced by the built code, never by what was planned"}
+{"id": "IMP-agent:documenter-003", "file": "plugin/agents/documenter.md", "line": 15, "anchor": "batch reads, take"}
+{"id": "IMP-agent:documenter-004", "file": "plugin/agents/documenter.md", "line": 15, "anchor": "when the recorded system still matches, leave it untouched and report the evidence checked"}
+{"id": "IMP-agent:documenter-005", "file": "plugin/agents/documenter.md", "line": 15, "anchor": "when changes are needed, start writing by the midpoint"}
+{"id": "IMP-agent:documenter-007", "file": "plugin/agents/documenter.md", "line": 23, "anchor": "read document.md in full; it is the operating spec"}
+{"id": "IMP-agent:documenter-008", "file": "plugin/agents/documenter.md", "line": 24, "anchor": "scan the artifact: stylesheets, custom properties, computed values in the source, component patterns, spacing rhythm, type ramp as actually used."}
+{"id": "IMP-agent:documenter-009", "file": "plugin/agents/documenter.md", "line": 24, "anchor": "where they diverge, the build wins and the prose may note the divergence."}
+{"id": "IMP-agent:documenter-011", "file": "plugin/agents/documenter.md", "line": 25, "anchor": "when it exists and no choice arrived, write nothing and return that the choice is owed"}
+{"id": "IMP-agent:documenter-013", "file": "plugin/agents/documenter.md", "line": 25, "anchor": "do not write merely to prove this pass ran."}
+{"id": "IMP-agent:documenter-014", "file": "plugin/agents/documenter.md", "line": 26, "anchor": "check every prohibition against the world's own materials"}
+{"id": "IMP-agent:documenter-015", "file": "plugin/agents/documenter.md", "line": 26, "anchor": "a value earns its place by the build and by legibility, never by making a finding disappear"}
+{"id": "IMP-agent:documenter-016", "file": "plugin/agents/documenter.md", "line": 27, "anchor": "never canonize a craft-floor refusal into the system"}
+{"id": "IMP-agent:documenter-017", "file": "plugin/agents/documenter.md", "line": 27, "anchor": "is recorded in your not-canonized line as a defect the build carries"}
+{"id": "IMP-agent:documenter-018", "file": "plugin/agents/documenter.md", "line": 31, "anchor": "return: paths written, or"}
+{"id": "IMP-agent:documenter-019", "file": "plugin/agents/documenter.md", "line": 31, "anchor": "a five-line system summary (palette, type ramp, named rules)"}
+{"id": "IMP-agent:documenter-020", "file": "plugin/agents/documenter.md", "line": 31, "anchor": "one line naming defects or drift not canonized or repaired, and why. no other prose."}
+{"id": "IMP-polish-007", "file": "plugin/skills/design-system/SKILL.md", "line": 29, "anchor": "read design.md, representative tokens, shared components, patterns, and neighboring flows"}
+{"id": "IBE-improve-ui-048", "file": "plugin/skills/design-system/SKILL.md", "line": 30, "anchor": "do not invent values when the repository provides a token or component contract."}
+{"id": "IBE-baseline-ui-006", "file": "plugin/skills/design-system/SKILL.md", "line": 31, "anchor": "must use tailwind css defaults unless custom values already exist or are explicitly requested"}
+{"id": "IMP-layout-022", "file": "plugin/skills/design-system/SKILL.md", "line": 32, "anchor": "name reusable spacing and container roles semantically."}
+{"id": "IMP-typeset-025", "file": "plugin/skills/design-system/SKILL.md", "line": 32, "anchor": "role names and tokens should describe purpose rather than values."}
+{"id": "IMP-colorize-025", "file": "plugin/skills/design-system/SKILL.md", "line": 33, "anchor": "define primitive values and semantic tokens when the project has a token system."}
+{"id": "IMP-colorize-026", "file": "plugin/skills/design-system/SKILL.md", "line": 33, "anchor": "theme changes should normally remap semantic roles."}
+{"id": "IMP-distill-036", "file": "plugin/skills/design-system/SKILL.md", "line": 34, "anchor": "merge similar styles, use utilities consistently"}
+{"id": "IMP-clarify-042", "file": "plugin/skills/design-system/SKILL.md", "line": 35, "anchor": "maintain a short terminology glossary when inconsistency spans the product."}
+{"id": "IMP-new-work-004", "file": "plugin/skills/design-system/SKILL.md", "line": 36, "anchor": "missing design.md never erases coherent code identity;"}
+{"id": "IMP-polish-008", "file": "plugin/skills/design-system/SKILL.md", "line": 40, "anchor": "classify each drift before fixing it: a missing token"}
+{"id": "IMP-polish-009", "file": "plugin/skills/design-system/SKILL.md", "line": 40, "anchor": "fix the cause at the narrowest correct level, and ask whenever a binding system principle cannot be inferred."}
+{"id": "IMP-audit-023", "file": "plugin/skills/design-system/SKILL.md", "line": 42, "anchor": "colors not using design tokens"}
+{"id": "IMP-audit-025", "file": "plugin/skills/design-system/SKILL.md", "line": 42, "anchor": "using wrong tokens, mixing token types"}
+{"id": "IMP-audit-026", "file": "plugin/skills/design-system/SKILL.md", "line": 42, "anchor": "values that don't update on theme change"}
+{"id": "IMP-critique-rubric-072", "file": "plugin/skills/design-system/SKILL.md", "line": 42, "anchor": "visual consistency (colors, typography, spacing, components)"}
+{"id": "IMP-polish-043", "file": "plugin/skills/design-system/SKILL.md", "line": 44, "anchor": "remove debug code, dead styles, and polish-created duplication"}
+{"id": "IMP-polish-044", "file": "plugin/skills/design-system/SKILL.md", "line": 44, "anchor": "replace one-offs with shared components, and promote only genuinely reusable values to tokens"}
+{"id": "IBE-improve-ui-053", "file": "plugin/skills/design-system/SKILL.md", "line": 46, "anchor": "## reuse"}
+{"id": "IBE-improve-ui-054", "file": "plugin/skills/design-system/SKILL.md", "line": 48, "anchor": "if a new primitive is required, state why the existing system cannot express the decision"}
+{"id": "IMP-new-work-025", "file": "plugin/skills/design-system/SKILL.md", "line": 52, "anchor": "no concept tournament, and no design.md change unless the user approves a durable system change."}
+{"id": "IMP-new-work-082", "file": "plugin/skills/design-system/SKILL.md", "line": 52, "anchor": "ordinary extensions do not rewrite design.md."}
+{"id": "IMP-new-work-086", "file": "plugin/skills/design-system/SKILL.md", "line": 53, "anchor": "a surface brief stays small"}
+{"id": "IMP-new-work-145", "file": "plugin/skills/design-system/SKILL.md", "line": 54, "anchor": "show it first."}
+{"id": "IMP-new-work-146", "file": "plugin/skills/design-system/SKILL.md", "line": 54, "anchor": "then spawn the shipped documenter, ui:documenter, in parallel with the post-correction review"}
+{"id": "IMP-new-work-147", "file": "plugin/skills/design-system/SKILL.md", "line": 54, "anchor": "without subagents, follow [document](reference/document.md) yourself in a separate pass"}
+{"id": "IMP-new-work-148", "file": "plugin/skills/design-system/SKILL.md", "line": 55, "anchor": "new, replacement, seeded worlds, and approved system changes must write token-bearing design.md"}
+{"id": "IMP-new-work-149", "file": "plugin/skills/design-system/SKILL.md", "line": 55, "anchor": "extensions check against the incumbent system, preserve files, report evidence, and leave pre-existing drift alone."}
+{"id": "IMP-new-work-009", "file": "plugin/skills/design-system/SKILL.md", "line": 56, "anchor": "and uie world <id> writes nothing, ask, then replace design.md"}
+{"id": "IMP-new-work-world-015", "file": "plugin/skills/design-system/SKILL.md", "line": 57, "anchor": "tell the documenter at finish that this world replaced the seeded one."}
+{"id": "IMP-new-work-world-038", "file": "plugin/skills/design-system/SKILL.md", "line": 58, "anchor": "record a standing preference as a brand commitment in product.md."}
+{"id": "IBE-create-design-md-001", "file": "plugin/skills/design-system/reference/document.md", "line": 10, "anchor": "modify only design.md and its sidecar"}
+{"id": "IBE-create-design-md-002", "file": "plugin/skills/design-system/reference/document.md", "line": 11, "anchor": "use the design.md format contract below. do not invent a competing schema."}
+{"id": "IBE-create-design-md-003", "file": "plugin/skills/design-system/reference/document.md", "line": 12, "anchor": "do not copy every discovered token or component into the document."}
+{"id": "IBE-create-design-md-004", "file": "plugin/skills/design-system/reference/document.md", "line": 13, "anchor": "do not convert repetition, local styling, or visual preference into product intent."}
+{"id": "IMP-document-001", "file": "plugin/skills/design-system/reference/document.md", "line": 18, "anchor": "tokens in frontmatter are normative; prose explains how and where to apply them."}
+{"id": "IMP-document-002", "file": "plugin/skills/design-system/reference/document.md", "line": 18, "anchor": "omit irrelevant sections rather than inventing rules"}
+{"id": "IMP-document-003", "file": "plugin/skills/design-system/reference/document.md", "line": 18, "anchor": "keep exact header names for tooling"}
+{"id": "IMP-document-004", "file": "plugin/skills/design-system/reference/document.md", "line": 18, "anchor": "preserve unknown sections while putting new guidance in canonical sections"}
+{"id": "IBE-create-design-md-065", "file": "plugin/skills/design-system/reference/document.md", "line": 22, "anchor": "start with the smallest valid frontmatter:"}
+{"id": "IMP-document-005", "file": "plugin/skills/design-system/reference/document.md", "line": 32, "anchor": "keep the yaml frontmatter tight so every entry matches a token the project actually uses"}
+{"id": "IMP-document-006", "file": "plugin/skills/design-system/reference/document.md", "line": 66, "anchor": "allowed top-level token groups: only colors, typography, rounded, spacing, and components"}
+{"id": "IMP-document-007", "file": "plugin/skills/design-system/reference/document.md", "line": 66, "anchor": "those belong in the sidecar's extensions"}
+{"id": "IMP-document-008", "file": "plugin/skills/design-system/reference/document.md", "line": 67, "anchor": "components may reference primitives with {path.to.token}"}
+{"id": "IMP-document-009", "file": "plugin/skills/design-system/reference/document.md", "line": 67, "anchor": "primitives may not reference each other"}
+{"id": "IMP-document-010", "file": "plugin/skills/design-system/reference/document.md", "line": 68, "anchor": "use descriptive slugs (oxblood-deep, not blue-800)"}
+{"id": "IMP-document-011", "file": "plugin/skills/design-system/reference/document.md", "line": 68, "anchor": "keep an incumbent rgb(), hsl(), oklch(), or wide-gamut value when it is the project's canonical source"}
+{"id": "IMP-document-012", "file": "plugin/skills/design-system/reference/document.md", "line": 68, "anchor": "never contradict frontmatter values in prose"}
+{"id": "IMP-document-013", "file": "plugin/skills/design-system/reference/document.md", "line": 69, "anchor": "include only real props per role"}
+{"id": "IMP-document-014", "file": "plugin/skills/design-system/reference/document.md", "line": 70, "anchor": "limited to 8 props (backgroundcolor, textcolor, typography, rounded, padding, size, height, width)"}
+{"id": "IMP-document-015", "file": "plugin/skills/design-system/reference/document.md", "line": 70, "anchor": "with sibling variant keys (button-primary, button-primary-hover)"}
+{"id": "IMP-document-016", "file": "plugin/skills/design-system/reference/document.md", "line": 70, "anchor": "carry shadows, motion, focus rings, and backdrop-filter in the sidecar instead."}
+{"id": "IMP-document-017", "file": "plugin/skills/design-system/reference/document.md", "line": 71, "anchor": "keep the project's existing scale names instead of renaming to material defaults, and omit empty groups."}
+{"id": "IBE-create-design-md-039", "file": "plugin/skills/design-system/reference/document.md", "line": 73, "anchor": "treat frontmatter shape as a hard gate"}
+{"id": "IBE-create-design-md-040", "file": "plugin/skills/design-system/reference/document.md", "line": 73, "anchor": "never emit scalar typography entries"}
+{"id": "IBE-create-design-md-041", "file": "plugin/skills/design-system/reference/document.md", "line": 75, "anchor": "use mappings, never sequences, for token groups."}
+{"id": "IBE-create-design-md-058", "file": "plugin/skills/design-system/reference/document.md", "line": 77, "anchor": "colors is a flat mapping of valid token names to values."}
+{"id": "IBE-create-design-md-060", "file": "plugin/skills/design-system/reference/document.md", "line": 78, "anchor": "rounded and spacing are flat mappings"}
+{"id": "IBE-create-design-md-056", "file": "plugin/skills/design-system/reference/document.md", "line": 79, "anchor": "every emitted token name must match ^[a-za-z0-9][a-za-z0-9-]*$"}
+{"id": "IBE-create-design-md-067", "file": "plugin/skills/design-system/reference/document.md", "line": 80, "anchor": "if the source defines only --radius, write rounded.base"}
+{"id": "IBE-create-design-md-068", "file": "plugin/skills/design-system/reference/document.md", "line": 80, "anchor": "before saving, inspect the parsed frontmatter and reject it yourself"}
+{"id": "IBE-create-design-md-062", "file": "plugin/skills/design-system/reference/document.md", "line": 81, "anchor": "if normalization would require inventing a token name, field, scale, or semantic relationship, omit the candidate."}
+{"id": "IBE-create-design-md-043", "file": "plugin/skills/design-system/reference/document.md", "line": 83, "anchor": "resolve framework utilities through the active theme or configuration before writing exact values."}
+{"id": "IBE-create-design-md-044", "file": "plugin/skills/design-system/reference/document.md", "line": 85, "anchor": "identify the repository's export target before writing frontmatter"}
+{"id": "IBE-create-design-md-045", "file": "plugin/skills/design-system/reference/document.md", "line": 92, "anchor": "npx @google/design.md spec"}
+{"id": "IBE-create-design-md-046", "file": "plugin/skills/design-system/reference/document.md", "line": 95, "anchor": "if the specification supports themes and default-theme, use its theme-aware token syntax."}
+{"id": "IBE-create-design-md-047", "file": "plugin/skills/design-system/reference/document.md", "line": 95, "anchor": "do not create parallel -light and -dark token names"}
+{"id": "IBE-create-design-md-072", "file": "plugin/skills/design-system/reference/document.md", "line": 101, "anchor": "markdown records design intent and application guidance."}
+{"id": "IBE-create-design-md-063", "file": "plugin/skills/design-system/reference/document.md", "line": 102, "anchor": "outside the overview, every markdown sentence must change an implementation choice."}
+{"id": "IBE-create-design-md-064", "file": "plugin/skills/design-system/reference/document.md", "line": 103, "anchor": "preserve the scope and direction of every rule."}
+{"id": "IMP-document-018", "file": "plugin/skills/design-system/reference/document.md", "line": 107, "anchor": "run when the design skill's new-work flow found an undocumented incumbent system"}
+{"id": "IBE-create-design-md-075", "file": "plugin/skills/design-system/reference/document.md", "line": 109, "anchor": "preserve accepted decisions from an existing design.md"}
+{"id": "IMP-document-019", "file": "plugin/skills/design-system/reference/document.md", "line": 109, "anchor": "do not silently overwrite it"}
+{"id": "IMP-document-020", "file": "plugin/skills/design-system/reference/document.md", "line": 109, "anchor": "show the user the existing file first."}
+{"id": "IMP-document-021", "file": "plugin/skills/design-system/reference/document.md", "line": 109, "anchor": "offer refresh, overwrite, or merge."}
+{"id": "IMP-document-022", "file": "plugin/skills/design-system/reference/document.md", "line": 109, "anchor": "the sole exception is the first build on a seeded world, which refreshes automatically without asking."}
+{"id": "IMP-document-023", "file": "plugin/skills/design-system/reference/document.md", "line": 111, "anchor": "preserve both unchanged across refreshes, overwrites, and merges"}
+{"id": "IMP-document-024", "file": "plugin/skills/design-system/reference/document.md", "line": 111, "anchor": "drop them only when an explicit redesign replaced that world"}
+{"id": "IBE-create-design-md-005", "file": "plugin/skills/design-system/reference/document.md", "line": 115, "anchor": "create or update design.md at the root of the selected product."}
+{"id": "IBE-create-design-md-006", "file": "plugin/skills/design-system/reference/document.md", "line": 115, "anchor": "if the repository contains multiple deployable products, select the one named by the user."}
+{"id": "IBE-create-design-md-B002", "file": "plugin/skills/design-system/reference/document.md", "line": 115, "anchor": "repository evidence may establish normative values, token names, component ownership, and documented rationale."}
+{"id": "IBE-create-design-md-007", "file": "plugin/skills/design-system/reference/document.md", "line": 116, "anchor": "create a reconstructed design.md draft in the current workspace."}
+{"id": "IMP-document-B002", "file": "plugin/skills/design-system/reference/document.md", "line": 117, "anchor": "seed mode: for pre-implementation projects;"}
+{"id": "IBE-create-design-md-013", "file": "plugin/skills/design-system/reference/document.md", "line": 119, "anchor": "choose repository mode whenever source is available."}
+{"id": "IMP-document-026", "file": "plugin/skills/design-system/reference/document.md", "line": 119, "anchor": "offer seed mode only if no tokens, components, or rendered site exist; never switch silently."}
+{"id": "IMP-document-027", "file": "plugin/skills/design-system/reference/document.md", "line": 119, "anchor": "does not authorize replacing coherent incumbent code"}
+{"id": "IBE-create-design-md-014", "file": "plugin/skills/design-system/reference/document.md", "line": 123, "anchor": "they must use the same record and output pipeline:"}
+{"id": "IBE-create-design-md-015", "file": "plugin/skills/design-system/reference/document.md", "line": 129, "anchor": "record the source, scope, and recurrence for each candidate."}
+{"id": "IBE-create-design-md-016", "file": "plugin/skills/design-system/reference/document.md", "line": 130, "anchor": "omit candidates that are uncertain, local without a contract, or not implementation-relevant."}
+{"id": "IBE-create-design-md-B005", "file": "plugin/skills/design-system/reference/document.md", "line": 131, "anchor": "validate frontmatter shape and export compatibility."}
+{"id": "IBE-create-design-md-017", "file": "plugin/skills/design-system/reference/document.md", "line": 132, "anchor": "write markdown only after the normalized frontmatter passes."}
+{"id": "IBE-create-design-md-018", "file": "plugin/skills/design-system/reference/document.md", "line": 134, "anchor": "never let repository or url evidence introduce a second token schema."}
+{"id": "IBE-create-design-md-019", "file": "plugin/skills/design-system/reference/document.md", "line": 136, "anchor": "never return, display, or summarize a design.md draft before lint and export succeed."}
+{"id": "IBE-create-design-md-020", "file": "plugin/skills/design-system/reference/document.md", "line": 136, "anchor": "rewrite the frontmatter and rerun; if the category cannot be repaired, remove it and report it as omitted."}
+{"id": "IBE-create-design-md-021", "file": "plugin/skills/design-system/reference/document.md", "line": 144, "anchor": "existing design.md and explicit repository guidance"}
+{"id": "IBE-create-design-md-022", "file": "plugin/skills/design-system/reference/document.md", "line": 145, "anchor": "tokens, themes, variables, and global styles"}
+{"id": "IBE-create-design-md-023", "file": "plugin/skills/design-system/reference/document.md", "line": 146, "anchor": "shared primitives and their variants"}
+{"id": "IBE-create-design-md-024", "file": "plugin/skills/design-system/reference/document.md", "line": 147, "anchor": "representative routes and rendered consumers"}
+{"id": "IBE-create-design-md-025", "file": "plugin/skills/design-system/reference/document.md", "line": 148, "anchor": "surface-local implementations"}
+{"id": "IMP-document-028", "file": "plugin/skills/design-system/reference/document.md", "line": 150, "anchor": "search in priority order: (1) css custom properties"}
+{"id": "IMP-document-029", "file": "plugin/skills/design-system/reference/document.md", "line": 150, "anchor": "(7) live computed styles via browser tools when available to catch values tokens miss"}
+{"id": "IBE-create-design-md-026", "file": "plugin/skills/design-system/reference/document.md", "line": 152, "anchor": "a source participates only when the selected product imports, references, inherits, or renders it."}
+{"id": "IBE-create-design-md-027", "file": "plugin/skills/design-system/reference/document.md", "line": 152, "anchor": "exclude proposals, migrations, examples, generated outputs, legacy implementations"}
+{"id": "IBE-create-design-md-036", "file": "plugin/skills/design-system/reference/document.md", "line": 156, "anchor": "in repository mode, find explicit product intent or a design reference before describing product character."}
+{"id": "IBE-create-design-md-038", "file": "plugin/skills/design-system/reference/document.md", "line": 158, "anchor": "write yaml only from named shared tokens and roles in governing sources."}
+{"id": "IMP-document-B003", "file": "plugin/skills/design-system/reference/document.md", "line": 160, "anchor": "draft the yaml frontmatter and section facts from discovered tokens:"}
+{"id": "IMP-document-030", "file": "plugin/skills/design-system/reference/document.md", "line": 161, "anchor": "group by role (primary, secondary, tertiary, neutral); omit secondary and tertiary if only one accent exists."}
+{"id": "IMP-document-031", "file": "plugin/skills/design-system/reference/document.md", "line": 162, "anchor": "map observed sizes and weights to display, headline, title, body, and label roles with families and scale ratio."}
+{"id": "IMP-document-033", "file": "plugin/skills/design-system/reference/document.md", "line": 163, "anchor": "catalogue shadows (or state explicitly if flat with tonal layering)"}
+{"id": "IBE-create-design-md-048", "file": "plugin/skills/design-system/reference/document.md", "line": 165, "anchor": "in repository mode, every prose rule must be supported by explicit guidance"}
+{"id": "IMP-document-034", "file": "plugin/skills/design-system/reference/document.md", "line": 169, "anchor": "in at most two structured rounds of up to three questions each"}
+{"id": "IMP-document-035", "file": "plugin/skills/design-system/reference/document.md", "line": 169, "anchor": "waiting between rounds"}
+{"id": "IMP-document-036", "file": "plugin/skills/design-system/reference/document.md", "line": 170, "anchor": "creative north star: one named metaphor"}
+{"id": "IMP-document-037", "file": "plugin/skills/design-system/reference/document.md", "line": 171, "anchor": "overview voice: mood adjectives, 2 to 3 sentences of aesthetic philosophy, and confirmed visual anti-references."}
+{"id": "IMP-document-038", "file": "plugin/skills/design-system/reference/document.md", "line": 172, "anchor": "color character: descriptive names for key colors (suggesting 2 to 3 options per color)."}
+{"id": "IMP-document-039", "file": "plugin/skills/design-system/reference/document.md", "line": 173, "anchor": "elevation and component philosophy: flat, layered, or lifted"}
+{"id": "IBE-create-design-md-076", "file": "plugin/skills/design-system/reference/document.md", "line": 175, "anchor": "do not invent brand personality, audience, or emotional rationale."}
+{"id": "IMP-document-040", "file": "plugin/skills/design-system/reference/document.md", "line": 175, "anchor": "carry lines from product.md only when they are durable visual constraints"}
+{"id": "IMP-document-041", "file": "plugin/skills/design-system/reference/document.md", "line": 175, "anchor": "keep page-level strategy in surface briefs"}
+{"id": "IBE-create-design-md-069", "file": "plugin/skills/design-system/reference/document.md", "line": 179, "anchor": "start with ## overview."}
+{"id": "IBE-create-design-md-070", "file": "plugin/skills/design-system/reference/document.md", "line": 179, "anchor": "add only supported sections"}
+{"id": "IMP-document-042", "file": "plugin/skills/design-system/reference/document.md", "line": 179, "anchor": "start with the staged yaml frontmatter, then write the markdown body using exact canonical headings"}
+{"id": "IMP-document-043", "file": "plugin/skills/design-system/reference/document.md", "line": 186, "anchor": "ending with a short key characteristics: bullet list."}
+{"id": "IMP-document-044", "file": "plugin/skills/design-system/reference/document.md", "line": 186, "anchor": "confirmed visual rejections only"}
+{"id": "IMP-document-045", "file": "plugin/skills/design-system/reference/document.md", "line": 193, "anchor": "aiming for 1 to 3 per section"}
+{"id": "IMP-document-048", "file": "plugin/skills/design-system/reference/document.md", "line": 216, "anchor": "grounded in the incumbent system or confirmed user choices (never task-local rules)"}
+{"id": "IMP-document-050", "file": "plugin/skills/design-system/reference/document.md", "line": 223, "anchor": "regenerate it whenever you regenerate design.md"}
+{"id": "IMP-document-051", "file": "plugin/skills/design-system/reference/document.md", "line": 263, "anchor": "key colormeta and typographymeta entries by the exact matching token name"}
+{"id": "IMP-document-052", "file": "plugin/skills/design-system/reference/document.md", "line": 264, "anchor": "component snippets (5 to 10 key components):"}
+{"id": "IMP-document-053", "file": "plugin/skills/design-system/reference/document.md", "line": 264, "anchor": "skip plain layout wrappers"}
+{"id": "IMP-document-054", "file": "plugin/skills/design-system/reference/document.md", "line": 264, "anchor": "synthesize canonical primitives from tokens so the panel renders something on day zero"}
+{"id": "IMP-document-055", "file": "plugin/skills/design-system/reference/document.md", "line": 265, "anchor": "expand all tailwind utilities to literal css"}
+{"id": "IMP-document-056", "file": "plugin/skills/design-system/reference/document.md", "line": 265, "anchor": "use var(--token) when exposed on :root"}
+{"id": "IMP-document-057", "file": "plugin/skills/design-system/reference/document.md", "line": 265, "anchor": "inline icons as svg paths (never icon packages or <img>)"}
+{"id": "IMP-document-058", "file": "plugin/skills/design-system/reference/document.md", "line": 265, "anchor": "include :hover, :focus-visible, and :active states"}
+{"id": "IMP-document-059", "file": "plugin/skills/design-system/reference/document.md", "line": 265, "anchor": "omit universal resets"}
+{"id": "IMP-document-060", "file": "plugin/skills/design-system/reference/document.md", "line": 265, "anchor": "prefix every class with ds-"}
+{"id": "IMP-document-061", "file": "plugin/skills/design-system/reference/document.md", "line": 266, "anchor": "give each color an 8-step tonalramp from dark (~15% lightness) to light (~95%)"}
+{"id": "IMP-document-062", "file": "plugin/skills/design-system/reference/document.md", "line": 267, "anchor": "copy northstar, overview, keycharacteristics, every the [name] rule."}
+{"id": "IBE-create-design-md-078", "file": "plugin/skills/design-system/reference/document.md", "line": 273, "anchor": "any yaml token not already named by a governing source"}
+{"id": "IBE-create-design-md-079", "file": "plugin/skills/design-system/reference/document.md", "line": 274, "anchor": "any page-local behavior presented as a product-wide rule"}
+{"id": "IBE-create-design-md-080", "file": "plugin/skills/design-system/reference/document.md", "line": 275, "anchor": "any implementation pattern that conflicts with explicit guidance"}
+{"id": "IBE-create-design-md-082", "file": "plugin/skills/design-system/reference/document.md", "line": 276, "anchor": "any exact implementation value outside yaml frontmatter or the fallback ## themes table"}
+{"id": "IBE-create-design-md-083", "file": "plugin/skills/design-system/reference/document.md", "line": 277, "anchor": "any component configuration or documentation methodology in markdown"}
+{"id": "IBE-create-design-md-084", "file": "plugin/skills/design-system/reference/document.md", "line": 278, "anchor": "any sentence that does not change the resulting design.md"}
+{"id": "IBE-create-design-md-085", "file": "plugin/skills/design-system/reference/document.md", "line": 280, "anchor": "run one final no-op pass: remove vague advice"}
+{"id": "IMP-document-063", "file": "plugin/skills/design-system/reference/document.md", "line": 282, "anchor": "show the full design.md, highlight creative naming and rules"}
+{"id": "IBE-create-design-md-008", "file": "plugin/skills/design-system/reference/document.md", "line": 286, "anchor": "url mode requires rendered browser access."}
+{"id": "IBE-create-design-md-009", "file": "plugin/skills/design-system/reference/document.md", "line": 286, "anchor": "screenshots may support interpretation but cannot establish exact values by themselves."}
+{"id": "IBE-create-design-md-010", "file": "plugin/skills/design-system/reference/document.md", "line": 288, "anchor": "for a site-wide request, sample up to three same-origin pages that represent distinct templates."}
+{"id": "IBE-create-design-md-011", "file": "plugin/skills/design-system/reference/document.md", "line": 290, "anchor": "url evidence may establish only observable visual patterns and computed values."}
+{"id": "IBE-create-design-md-012", "file": "plugin/skills/design-system/reference/document.md", "line": 292, "anchor": "if rendered inspection is unavailable, ask for screenshots or source files."}
+{"id": "IBE-create-design-md-028", "file": "plugin/skills/design-system/reference/document.md", "line": 294, "anchor": "sample representative elements for:"}
+{"id": "IBE-create-design-md-029", "file": "plugin/skills/design-system/reference/document.md", "line": 303, "anchor": "prefer computed values and loaded css declarations over visual estimation."}
+{"id": "IBE-create-design-md-030", "file": "plugin/skills/design-system/reference/document.md", "line": 305, "anchor": "build a private evidence ledger for each sampled page and viewport"}
+{"id": "IBE-create-design-md-031", "file": "plugin/skills/design-system/reference/document.md", "line": 307, "anchor": "promote a url value into design.md when either"}
+{"id": "IBE-create-design-md-032", "file": "plugin/skills/design-system/reference/document.md", "line": 307, "anchor": "you may preserve an exposed custom-property name only when"}
+{"id": "IBE-create-design-md-033", "file": "plugin/skills/design-system/reference/document.md", "line": 309, "anchor": "for every url-mode claim, require all three proofs before writing it:"}
+{"id": "IBE-create-design-md-034", "file": "plugin/skills/design-system/reference/document.md", "line": 315, "anchor": "if any proof is missing, omit the claim."}
+{"id": "IBE-create-design-md-035", "file": "plugin/skills/design-system/reference/document.md", "line": 315, "anchor": "exact values require computed styles or loaded css; otherwise describe the role without a value or omit it."}
+{"id": "IBE-create-design-md-037", "file": "plugin/skills/design-system/reference/document.md", "line": 317, "anchor": "in url mode, do not invent product character"}
+{"id": "IBE-create-design-md-049", "file": "plugin/skills/design-system/reference/document.md", "line": 319, "anchor": "every prose rule must be directly observable."}
+{"id": "IBE-create-design-md-050", "file": "plugin/skills/design-system/reference/document.md", "line": 321, "anchor": "url-mode yaml is intentionally sparse"}
+{"id": "IBE-create-design-md-051", "file": "plugin/skills/design-system/reference/document.md", "line": 321, "anchor": "a component section requires the same interaction or surface treatment to recur across at least two sampled pages"}
+{"id": "IBE-create-design-md-053", "file": "plugin/skills/design-system/reference/document.md", "line": 336, "anchor": "never emit url-specific aliases such as family, size, weight"}
+{"id": "IBE-create-design-md-054", "file": "plugin/skills/design-system/reference/document.md", "line": 338, "anchor": "use css-tailwind as the compatibility export target unless the user specifies another target."}
+{"id": "IBE-create-design-md-055", "file": "plugin/skills/design-system/reference/document.md", "line": 338, "anchor": "flatten reconstructed color roles into valid token names."}
+{"id": "IBE-create-design-md-057", "file": "plugin/skills/design-system/reference/document.md", "line": 340, "anchor": "normalize url frontmatter before writing any markdown."}
+{"id": "IMP-document-B004", "file": "plugin/skills/design-system/reference/document.md", "line": 344, "anchor": "produce a user-chosen directional scaffold rather than fabricated tokens."}
+{"id": "IMP-document-064", "file": "plugin/skills/design-system/reference/document.md", "line": 346, "anchor": "ensure product.md exists (complete [init](init.md) first if missing)"}
+{"id": "IMP-document-065", "file": "plugin/skills/design-system/reference/document.md", "line": 346, "anchor": "run the design skill's new-work flow on the user's named first surface"}
+{"id": "IMP-document-066", "file": "plugin/skills/design-system/reference/document.md", "line": 346, "anchor": "stop before implementation."}
+{"id": "IMP-document-067", "file": "plugin/skills/design-system/reference/document.md", "line": 347, "anchor": "write minimal frontmatter (name and description only;"}
+{"id": "IMP-document-068", "file": "plugin/skills/design-system/reference/document.md", "line": 348, "anchor": "<!-- seed: established with the user before implementation;"}
+{"id": "IMP-document-069", "file": "plugin/skills/design-system/reference/document.md", "line": 349, "anchor": "put the visual world thesis, material character, imagery stance, and motion grammar in overview"}
+{"id": "IMP-document-070", "file": "plugin/skills/design-system/reference/document.md", "line": 349, "anchor": "mark unresolved colors and fonts [to be resolved during implementation]"}
+{"id": "IMP-document-071", "file": "plugin/skills/design-system/reference/document.md", "line": 349, "anchor": "state layout, elevation & depth, and shapes as directional invariants; omit components"}
+{"id": "IMP-document-072", "file": "plugin/skills/design-system/reference/document.md", "line": 349, "anchor": "record confirmed durable guardrails in do's and don'ts"}
+{"id": "IMP-document-073", "file": "plugin/skills/design-system/reference/document.md", "line": 350, "anchor": "show the seed design.md, note it is a seed"}
+{"id": "IBE-create-design-md-086", "file": "plugin/skills/design-system/reference/document.md", "line": 357, "anchor": "npx @google/design.md lint design.md"}
+{"id": "IBE-create-design-md-087", "file": "plugin/skills/design-system/reference/document.md", "line": 363, "anchor": "npx @google/design.md export --format <format> design.md"}
+{"id": "IBE-create-design-md-088", "file": "plugin/skills/design-system/reference/document.md", "line": 366, "anchor": "every populated frontmatter category supported by the target must emit its corresponding token category"}
+{"id": "IBE-create-design-md-089", "file": "plugin/skills/design-system/reference/document.md", "line": 366, "anchor": "do not report success while any populated category is missing from the export."}
+{"id": "IBE-create-design-md-090", "file": "plugin/skills/design-system/reference/document.md", "line": 366, "anchor": "do not remove supported design information solely to satisfy an exporter limitation; report that limitation instead."}
+{"id": "IBE-create-design-md-091", "file": "plugin/skills/design-system/reference/document.md", "line": 366, "anchor": "do not create or retain exported files."}
+{"id": "IBE-create-design-md-092", "file": "plugin/skills/design-system/reference/document.md", "line": 368, "anchor": "for css-tailwind, verify these output families:"}
+{"id": "IBE-create-design-md-093", "file": "plugin/skills/design-system/reference/document.md", "line": 368, "anchor": "if typography is populated but the export contains neither --font-* nor --text-*, the document is invalid"}
+{"id": "IBE-create-design-md-B009", "file": "plugin/skills/design-system/reference/document.md", "line": 370, "anchor": "when updating an existing document, preserve its original contents temporarily"}
+{"id": "IBE-create-design-md-094", "file": "plugin/skills/design-system/reference/document.md", "line": 373, "anchor": "npx @google/design.md diff <previous-file> design.md"}
+{"id": "IBE-create-design-md-095", "file": "plugin/skills/design-system/reference/document.md", "line": 376, "anchor": "restore any removed accepted decision unless current governing evidence or the user explicitly replaces it."}
+{"id": "IBE-create-design-md-096", "file": "plugin/skills/design-system/reference/document.md", "line": 382, "anchor": "mode and audited product or url"}
+{"id": "IBE-create-design-md-097", "file": "plugin/skills/design-system/reference/document.md", "line": 383, "anchor": "created or updated design.md"}
+{"id": "IBE-create-design-md-098", "file": "plugin/skills/design-system/reference/document.md", "line": 384, "anchor": "governing sources used"}
+{"id": "IBE-create-design-md-099", "file": "plugin/skills/design-system/reference/document.md", "line": 385, "anchor": "conflicts or unsupported areas omitted from the document"}
+{"id": "IBE-create-design-md-100", "file": "plugin/skills/design-system/reference/document.md", "line": 386, "anchor": "final lint and export results"}
+{"id": "IBE-create-design-md-101", "file": "plugin/skills/design-system/reference/document.md", "line": 388, "anchor": "in url mode, label the output as a reconstructed draft."}
+{"id": "IMP-document-075", "file": "plugin/skills/design-system/reference/document.md", "line": 393, "anchor": "use named rules (the [name] rule.) for memorable visual doctrines"}
+{"id": "IMP-document-076", "file": "plugin/skills/design-system/reference/document.md", "line": 394, "anchor": "never duplicate product.md content or redefine frontmatter token values in prose."}
+{"id": "IMP-extract-B001", "file": "plugin/skills/design-system/reference/extract.md", "line": 6, "anchor": "identify reusable patterns, components, and design tokens, then extract and consolidate them into the design system for systematic reuse."}
+{"id": "IMP-extract-001", "file": "plugin/skills/design-system/reference/extract.md", "line": 10, "anchor": "find the design system, component library, or shared ui directory."}
+{"id": "IMP-extract-002", "file": "plugin/skills/design-system/reference/extract.md", "line": 12, "anchor": "if no design system exists, do not create one yet."}
+{"id": "IMP-extract-004", "file": "plugin/skills/design-system/reference/extract.md", "line": 19, "anchor": "colors, spacing, typography, shadows that should be tokens"}
+{"id": "IMP-extract-005", "file": "plugin/skills/design-system/reference/extract.md", "line": 20, "anchor": "multiple implementations of the same concept"}
+{"id": "IMP-extract-B002", "file": "plugin/skills/design-system/reference/extract.md", "line": 21, "anchor": "composition patterns: layout or interaction patterns that repeat"}
+{"id": "IMP-extract-006", "file": "plugin/skills/design-system/reference/extract.md", "line": 23, "anchor": "repeated easing, duration, or keyframe combinations"}
+{"id": "IMP-extract-007", "file": "plugin/skills/design-system/reference/extract.md", "line": 25, "anchor": "only extract things used 3+ times with the same intent. premature abstraction is worse than duplication."}
+{"id": "IMP-extract-B003", "file": "plugin/skills/design-system/reference/extract.md", "line": 31, "anchor": "components to extract: which ui elements become reusable components?"}
+{"id": "IMP-extract-008", "file": "plugin/skills/design-system/reference/extract.md", "line": 34, "anchor": "component names, token names, prop names that match existing patterns"}
+{"id": "IMP-extract-009", "file": "plugin/skills/design-system/reference/extract.md", "line": 35, "anchor": "how to refactor existing uses to consume the new shared versions"}
+{"id": "IMP-extract-010", "file": "plugin/skills/design-system/reference/extract.md", "line": 37, "anchor": "extract what is clearly reusable now, not everything that might someday be reusable."}
+{"id": "IMP-extract-011", "file": "plugin/skills/design-system/reference/extract.md", "line": 43, "anchor": "clear props api with sensible defaults"}
+{"id": "IMP-extract-012", "file": "plugin/skills/design-system/reference/extract.md", "line": 43, "anchor": "accessibility built in (aria, keyboard navigation, focus management)"}
+{"id": "IMP-extract-014", "file": "plugin/skills/design-system/reference/extract.md", "line": 44, "anchor": "clear naming (primitive vs semantic)"}
+{"id": "IMP-extract-B004", "file": "plugin/skills/design-system/reference/extract.md", "line": 45, "anchor": "patterns: when to use this pattern, code examples, variations and combinations"}
+{"id": "IMP-extract-015", "file": "plugin/skills/design-system/reference/extract.md", "line": 51, "anchor": "search for the patterns you extracted"}
+{"id": "IMP-extract-016", "file": "plugin/skills/design-system/reference/extract.md", "line": 52, "anchor": "update each use to consume the shared version"}
+{"id": "IMP-extract-017", "file": "plugin/skills/design-system/reference/extract.md", "line": 53, "anchor": "ensure visual and functional parity"}
+{"id": "IMP-extract-018", "file": "plugin/skills/design-system/reference/extract.md", "line": 54, "anchor": "remove the old implementations"}
+{"id": "IMP-extract-020", "file": "plugin/skills/design-system/reference/extract.md", "line": 62, "anchor": "update any storybook or component catalog"}
+{"id": "IMP-extract-021", "file": "plugin/skills/design-system/reference/extract.md", "line": 65, "anchor": "extract one-off, context-specific implementations without generalization"}
+{"id": "IMP-extract-022", "file": "plugin/skills/design-system/reference/extract.md", "line": 66, "anchor": "create components so generic they are useless"}
+{"id": "IMP-extract-023", "file": "plugin/skills/design-system/reference/extract.md", "line": 67, "anchor": "extract without considering existing design system conventions"}
+{"id": "IMP-extract-024", "file": "plugin/skills/design-system/reference/extract.md", "line": 68, "anchor": "skip proper typescript types or prop documentation"}
+{"id": "IMP-extract-025", "file": "plugin/skills/design-system/reference/extract.md", "line": 69, "anchor": "create tokens for every single value"}
+{"id": "IMP-extract-026", "file": "plugin/skills/design-system/reference/extract.md", "line": 70, "anchor": "two buttons that look similar but serve different purposes should stay separate"}
+{"id": "IMP-init-001", "file": "plugin/skills/design-system/reference/init.md", "line": 6, "anchor": "it never invents a visual world or writes design.md"}
+{"id": "IMP-init-002", "file": "plugin/skills/design-system/reference/init.md", "line": 10, "anchor": "use the product.md path resolved by uie context"}
+{"id": "IMP-init-003", "file": "plugin/skills/design-system/reference/init.md", "line": 10, "anchor": "confirm shared versus app-specific scope before writing"}
+{"id": "IMP-init-004", "file": "plugin/skills/design-system/reference/init.md", "line": 12, "anchor": "no product.md: explore, interview, and write it."}
+{"id": "IMP-init-005", "file": "plugin/skills/design-system/reference/init.md", "line": 13, "anchor": "product.md exists: ask what is stale or missing; do not reopen confirmed fields without reason."}
+{"id": "IMP-init-006", "file": "plugin/skills/design-system/reference/init.md", "line": 14, "anchor": "add only durable missing facts; absent ## platform means web unless evidence says otherwise."}
+{"id": "IMP-doctor-011", "file": "plugin/skills/design-system/reference/init.md", "line": 15, "anchor": "treat the field as absent for all decisions regardless of its value and offer to delete the section."}
+{"id": "IMP-init-007", "file": "plugin/skills/design-system/reference/init.md", "line": 16, "anchor": "leave design.md untouched and create product.md"}
+{"id": "IMP-init-008", "file": "plugin/skills/design-system/reference/init.md", "line": 17, "anchor": "preserve confirmed product truth unless the user changes it"}
+{"id": "IMP-init-009", "file": "plugin/skills/design-system/reference/init.md", "line": 19, "anchor": "never silently overwrite an existing file or offer design.md during init."}
+{"id": "IMP-init-010", "file": "plugin/skills/design-system/reference/init.md", "line": 19, "anchor": "finish product.md and resume it"}
+{"id": "IMP-init-011", "file": "plugin/skills/design-system/reference/init.md", "line": 23, "anchor": "scan the repo first so the user never repeats known facts"}
+{"id": "IMP-init-012", "file": "plugin/skills/design-system/reference/init.md", "line": 23, "anchor": "treat repository evidence as a hypothesis, not approval"}
+{"id": "IMP-init-013", "file": "plugin/skills/design-system/reference/init.md", "line": 23, "anchor": "note visual maturity without documenting or extending the design system"}
+{"id": "IMP-init-014", "file": "plugin/skills/design-system/reference/init.md", "line": 25, "anchor": "form a platform hypothesis: web, ios, android, or adaptive"}
+{"id": "IMP-init-015", "file": "plugin/skills/design-system/reference/init.md", "line": 25, "anchor": "mobile web and web-wrapped native shells remain web."}
+{"id": "IMP-init-016", "file": "plugin/skills/design-system/reference/init.md", "line": 29, "anchor": "ask only about material gaps that the repository and request do not answer with strong evidence."}
+{"id": "IMP-init-017", "file": "plugin/skills/design-system/reference/init.md", "line": 29, "anchor": "ask with askuserquestion. ask only about material gaps"}
+{"id": "IMP-init-018", "file": "plugin/skills/design-system/reference/init.md", "line": 31, "anchor": "cap rounds at three focused questions"}
+{"id": "IMP-init-019", "file": "plugin/skills/design-system/reference/init.md", "line": 31, "anchor": "require at least one real answer or approval round before writing a new product.md"}
+{"id": "IMP-init-020", "file": "plugin/skills/design-system/reference/init.md", "line": 31, "anchor": "confirm inferences"}
+{"id": "IMP-init-021", "file": "plugin/skills/design-system/reference/init.md", "line": 33, "anchor": "infer from the explicit brief, label every inferred fact in product.md, and disclose the substitution in your first reply"}
+{"id": "IMP-init-B001", "file": "plugin/skills/design-system/reference/init.md", "line": 35, "anchor": "lead with the highest-impact unknowns:"}
+{"id": "IMP-init-022", "file": "plugin/skills/design-system/reference/init.md", "line": 36, "anchor": "1. who is the primary user, in what situation, and what job are they doing?"}
+{"id": "IMP-init-023", "file": "plugin/skills/design-system/reference/init.md", "line": 37, "anchor": "2. what does the product make possible, and what is its meaningfully different mechanism or position?"}
+{"id": "IMP-init-024", "file": "plugin/skills/design-system/reference/init.md", "line": 38, "anchor": "3. what durable constraints, assets, evidence, or product facts must future work preserve?"}
+{"id": "IMP-init-025", "file": "plugin/skills/design-system/reference/init.md", "line": 40, "anchor": "confirm ambiguous platform separately."}
+{"id": "IMP-init-026", "file": "plugin/skills/design-system/reference/init.md", "line": 40, "anchor": "treat stack as a user decision"}
+{"id": "IMP-init-027", "file": "plugin/skills/design-system/reference/init.md", "line": 40, "anchor": "asking stack and host outright only when the user signals technical preferences"}
+{"id": "IMP-init-028", "file": "plugin/skills/design-system/reference/init.md", "line": 40, "anchor": "record their answer under ## stack"}
+{"id": "IMP-init-029", "file": "plugin/skills/design-system/reference/init.md", "line": 40, "anchor": "record undecided facts rather than inventing them"}
+{"id": "IMP-init-030", "file": "plugin/skills/design-system/reference/init.md", "line": 42, "anchor": "do not ask for aesthetic direction, feel, visual references, colors, typography, or style during init"}
+{"id": "IMP-init-031", "file": "plugin/skills/design-system/reference/init.md", "line": 42, "anchor": "if volunteered as a binding constraint, record it without expanding it"}
+{"id": "IMP-init-032", "file": "plugin/skills/design-system/reference/init.md", "line": 44, "anchor": "belongs here: users, jobs, workflows, purpose, success, positioning"}
+{"id": "IMP-init-033", "file": "plugin/skills/design-system/reference/init.md", "line": 45, "anchor": "does not belong here: visual worlds, palettes, typography, components, page concepts, visitor mode"}
+{"id": "IMP-init-034", "file": "plugin/skills/design-system/reference/init.md", "line": 49, "anchor": "write only confirmed facts and explicitly marked open decisions"}
+{"id": "IMP-init-035", "file": "plugin/skills/design-system/reference/init.md", "line": 49, "anchor": "omit irrelevant sections instead of adding filler"}
+{"id": "IMP-init-036", "file": "plugin/skills/design-system/reference/init.md", "line": 91, "anchor": "## platform is the bare value web, ios, android, or adaptive."}
+{"id": "IMP-init-037", "file": "plugin/skills/design-system/reference/init.md", "line": 91, "anchor": "write new files at project_root/product.md"}
+{"id": "IMP-init-038", "file": "plugin/skills/design-system/reference/init.md", "line": 91, "anchor": "copy <!-- uie:product-schema 1 --> verbatim on writes"}
+{"id": "IMP-init-039", "file": "plugin/skills/design-system/reference/init.md", "line": 91, "anchor": "delete them once the user agrees"}
+{"id": "IMP-init-040", "file": "plugin/skills/design-system/reference/init.md", "line": 93, "anchor": "when the recorded platform is ios, android, or adaptive, load the native skill's"}
+{"id": "IMP-init-041", "file": "plugin/skills/design-system/reference/init.md", "line": 97, "anchor": "verify product.md exists at the resolved path with the confirmed record"}
+{"id": "IMP-init-042", "file": "plugin/skills/design-system/reference/init.md", "line": 97, "anchor": "never substitute interview notes, planning packets, or design prose."}
+{"id": "IMP-init-043", "file": "plugin/skills/design-system/reference/init.md", "line": 101, "anchor": "ask once as its own separate question (never inside the stack round)"}
+{"id": "IMP-init-044", "file": "plugin/skills/design-system/reference/init.md", "line": 101, "anchor": "state the tradeoff plainly"}
+{"id": "IMP-init-045", "file": "plugin/skills/design-system/reference/init.md", "line": 103, "anchor": "merge only the user's explicit answer (\"buildpath\":"}
+{"id": "IMP-init-046", "file": "plugin/skills/design-system/reference/init.md", "line": 103, "anchor": "never write buildpath into product.md or ## stack, and never store an unanswered recommendation."}
+{"id": "IMP-init-047", "file": "plugin/skills/design-system/reference/init.md", "line": 103, "anchor": "if unanswered, record nothing and state in one line which path this session is using"}
+{"id": "IMP-init-048", "file": "plugin/skills/design-system/reference/init.md", "line": 103, "anchor": "honor any existing buildpath"}
+{"id": "IMP-init-050", "file": "plugin/skills/design-system/reference/init.md", "line": 105, "anchor": "skip native or non-runnable projects, leave existing config untouched"}
+{"id": "IMP-init-051", "file": "plugin/skills/design-system/reference/init.md", "line": 105, "anchor": "csp edits still require consent"}
+{"id": "IMP-init-052", "file": "plugin/skills/design-system/reference/init.md", "line": 109, "anchor": "tell the user once which files to commit"}
+{"id": "IMP-init-053", "file": "plugin/skills/design-system/reference/init.md", "line": 109, "anchor": "summarize captured and undecided facts without offering design.md merely because it is missing."}
+{"id": "IMP-init-054", "file": "plugin/skills/design-system/reference/init.md", "line": 111, "anchor": "recommend the next step from actual state:"}
+{"id": "IMP-init-B002", "file": "plugin/skills/design-system/reference/init.md", "line": 112, "anchor": "empty/early project: ask for the first surface to build"}
+{"id": "IMP-init-B003", "file": "plugin/skills/design-system/reference/init.md", "line": 113, "anchor": "coherent existing ui without design.md:"}
+{"id": "IMP-init-B004", "file": "plugin/skills/design-system/reference/init.md", "line": 114, "anchor": "existing surface needing work: name the best scoped command."}
+{"id": "IMP-init-B005", "file": "plugin/skills/design-system/reference/init.md", "line": 115, "anchor": "runnable web project ready for iteration:"}
+{"id": "IMP-init-055", "file": "plugin/skills/design-system/reference/init.md", "line": 117, "anchor": "if another command invoked init, resume without rerunning uie context"}
+{"id": "EMIL-learn-taste-001", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 7, "anchor": "it never changes component code, and it never adds a rule the user didn't express."}
+{"id": "EMIL-learn-taste-002", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 11, "anchor": "every rule traces back to something the user said, edited, or confirmed."}
+{"id": "EMIL-learn-taste-003", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 11, "anchor": "never add a rule because it seems like good practice."}
+{"id": "EMIL-learn-taste-004", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 12, "anchor": "never invent a why."}
+{"id": "EMIL-learn-taste-005", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 12, "anchor": "if the user gave no reason, propose one marked *inferred* and get it confirmed before writing."}
+{"id": "EMIL-learn-taste-006", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 13, "anchor": "present every candidate and write only what the user approves."}
+{"id": "EMIL-learn-taste-008", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 15, "anchor": "no \"like we discussed\" or \"the card from earlier\". name the class of component, the value, the token, the file."}
+{"id": "EMIL-learn-taste-009", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 21, "anchor": "read the current conversation from the first turn."}
+{"id": "EMIL-learn-taste-010", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 21, "anchor": "if the user names earlier sessions and you can read their transcripts"}
+{"id": "EMIL-learn-taste-011", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 23, "anchor": "explicit corrections are the minority. look for all five signals:"}
+{"id": "EMIL-learn-taste-012", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 23, "anchor": "explicit correction"}
+{"id": "EMIL-learn-taste-013", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 28, "anchor": "your default was wrong and their value is the rule."}
+{"id": "EMIL-learn-taste-014", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 29, "anchor": "record where they landed, not the steps"}
+{"id": "EMIL-learn-taste-015", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 30, "anchor": "the why is usually missing, so it goes to phase 3's questions"}
+{"id": "EMIL-learn-taste-016", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 31, "anchor": "record it only if a fresh agent would plausibly do otherwise"}
+{"id": "EMIL-learn-taste-017", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 33, "anchor": "capture the user's exact words (or the diff), what you had done, what they wanted instead, and any reason they gave."}
+{"id": "EMIL-learn-taste-018", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 35, "anchor": "skip what isn't taste: functional bugs, content specific to one screen"}
+{"id": "EMIL-learn-taste-019", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 37, "anchor": "every turn has been read, and every correction is listed with its source quote or diff."}
+{"id": "EMIL-learn-taste-B001", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 41, "anchor": "walk every correction through this tree:"}
+{"id": "EMIL-learn-taste-020", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 44, "anchor": "would a fresh agent building a different component in this repo make the same mistake?"}
+{"id": "EMIL-learn-taste-021", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 47, "anchor": "does an existing rule cover it? check design.md, claude.md / agents.md, project skills."}
+{"id": "EMIL-learn-taste-022", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 48, "anchor": "the rule failed. rewrite it stricter"}
+{"id": "EMIL-learn-taste-023", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 50, "anchor": "conflict. show both; the user picks."}
+{"id": "EMIL-learn-taste-025", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 54, "anchor": "did the user say it applies everywhere, not just here? \u2192 ask where their global rules live."}
+{"id": "EMIL-learn-taste-026", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 58, "anchor": "every phase 1 correction ends as skipped, rewrite, conflict, check candidate, or a rule to generalize."}
+{"id": "EMIL-learn-taste-027", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 62, "anchor": "pick the narrowest level that would have prevented the mistake on the next, different component:"}
+{"id": "EMIL-learn-taste-B002", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 66, "anchor": "instance | \"the pricing card gets a shadow, not a border\" | too narrow: it only protects this card"}
+{"id": "EMIL-learn-taste-028", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 67, "anchor": "raised surfaces (cards, popovers, menus) separate from the background with shadow-raised, never a solid border"}
+{"id": "EMIL-learn-taste-B003", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 67, "anchor": "class | \"raised surfaces (cards, popovers, menus) separate from the background with shadow-raised, never a solid border\" | write this"}
+{"id": "EMIL-learn-taste-B004", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 68, "anchor": "universal | \"never use borders\" | too broad: breaks inputs, dividers, tables"}
+{"id": "EMIL-learn-taste-029", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 70, "anchor": "if the same correction came up on two or more different components, that's evidence for the class level."}
+{"id": "EMIL-learn-taste-030", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 72, "anchor": "write the rule strictly: values and token names from this codebase, \"always\" or \"never\", no \"prefer\" or \"try to\"."}
+{"id": "EMIL-learn-taste-031", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 72, "anchor": "use softer wording only when the user framed it as a preference."}
+{"id": "EMIL-learn-taste-032", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 74, "anchor": "use the user's reason, in their words, when they gave one."}
+{"id": "EMIL-learn-taste-033", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 76, "anchor": "self-test before proposing: read only the rule and its why, then picture the original task."}
+{"id": "EMIL-learn-taste-034", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 78, "anchor": "every kept rule has a level and a why marked as the user's or *inferred*."}
+{"id": "EMIL-learn-taste-035", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 84, "anchor": "lint rule, token restriction, or test, plus a one-line rule in design.md"}
+{"id": "EMIL-learn-taste-036", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 86, "anchor": "is design.md's section for this aspect over ~40 lines, and relevant to only some tasks"}
+{"id": "EMIL-learn-taste-039", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 94, "anchor": "if neither claude.md nor agents.md points to it, propose adding this line to whichever one the project uses: before building or changing ui, read design.md."}
+{"id": "EMIL-learn-taste-040", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 96, "anchor": "entry format:"}
+{"id": "EMIL-learn-taste-041", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 106, "anchor": "the comment holds the date and the user's words."}
+{"id": "EMIL-learn-taste-042", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 110, "anchor": "present the report below, then stop."}
+{"id": "EMIL-learn-taste-043", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 114, "anchor": "write only the approved items. show the resulting diff of design.md (and any skill or config file)."}
+{"id": "EMIL-learn-taste-044", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 114, "anchor": "for a check, implement it and run it across the codebase."}
+{"id": "EMIL-learn-taste-045", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 114, "anchor": "never fix them without asking, because that changes component code."}
+{"id": "EMIL-learn-taste-046", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 118, "anchor": "### rules to add"}
+{"id": "EMIL-learn-taste-047", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 127, "anchor": "each *inferred* why, each ambiguous generalization level, and each global-or-project question. one line each, with your recommendation."}
+{"id": "EMIL-learn-taste-048", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 131, "anchor": "the existing rule, the new correction, and which one you'd keep."}
+{"id": "EMIL-learn-taste-049", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 135, "anchor": "each check candidate with its exact implementation (the rule config or test), and what it would flag in the current codebase."}
+{"id": "EMIL-learn-taste-050", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 139, "anchor": "one line per skipped correction and why, so the user can override."}
+{"id": "EMIL-learn-taste-051", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 141, "anchor": "close with: \"say write all or write 1, 3, and answer the questions above.\""}
+{"id": "EMIL-learn-taste-052", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 143, "anchor": "if the session had no taste corrections, say so in one line."}
+{"id": "EMIL-learn-taste-053", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 149, "anchor": "current session, full workflow, stop at the report"}
+{"id": "EMIL-learn-taste-054", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 150, "anchor": "also read the named or most recent n session transcripts"}
+{"id": "EMIL-learn-taste-055", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 151, "anchor": "write the approved items from the last report"}
+{"id": "EMIL-learn-taste-056", "file": "plugin/skills/design-system/reference/learn-taste.md", "line": 152, "anchor": "read design.md and propose merges for duplicates, fixes for contradictions, and stricter wording for vague rules."}

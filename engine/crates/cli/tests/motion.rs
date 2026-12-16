@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use std::{io::Write, path::PathBuf, process::Command};
 
 // Keep fixture findings in CI logs even when the assertions pass.
@@ -12,13 +13,13 @@ fn motion_fixture(name: &str, expected: Option<&str>) {
     let _lock = CAPTURE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let output =
-        std::env::temp_dir().join(format!("impeccable-motion-test-{}", std::process::id()));
+        std::env::temp_dir().join(format!("uie-motion-test-{}", std::process::id()));
     let file = root
         .join(format!("tests/fixtures/motion/{name}.html"))
         .canonicalize()
         .unwrap();
     let url = url::Url::from_file_path(&file).unwrap().to_string();
-    let result = Command::new(env!("CARGO_BIN_EXE_impeccable"))
+    let result = Command::new(env!("CARGO_BIN_EXE_uie"))
         .args([
             "motion-capture",
             &url,
@@ -104,7 +105,7 @@ fn motion_fixture(name: &str, expected: Option<&str>) {
         || name == "grid-gap"
     {
         let reduced = output.join(format!("{name}-reduced"));
-        let result = Command::new(env!("CARGO_BIN_EXE_impeccable"))
+        let result = Command::new(env!("CARGO_BIN_EXE_uie"))
             .args([
                 "motion-capture",
                 &url,
@@ -214,13 +215,13 @@ fixture!(motion_web_component, "web-component", Some("end-jump"));
 fn motion_setup_reaches_the_open_state_before_an_exit() {
     let _lock = CAPTURE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let output = std::env::temp_dir().join(format!("impeccable-motion-setup-{}", std::process::id()));
+    let output = std::env::temp_dir().join(format!("uie-motion-setup-{}", std::process::id()));
     std::fs::create_dir_all(&output).unwrap();
     let setup = output.join("setup.json");
     std::fs::write(&setup, r##"[{"click":"#go"}]"##).unwrap();
     let file = root.join("tests/fixtures/motion/exit-panel.html").canonicalize().unwrap();
     let url = url::Url::from_file_path(&file).unwrap().to_string();
-    let result = Command::new(env!("CARGO_BIN_EXE_impeccable"))
+    let result = Command::new(env!("CARGO_BIN_EXE_uie"))
         .args(["motion-capture", &url, "--click", "#go", "--region", "#region", "--setup"])
         .arg(&setup)
         .arg("--out-dir")

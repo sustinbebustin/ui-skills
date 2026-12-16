@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A table-driven in-memory [`Dom`] for unit tests. Not a browser: it holds
 //! exactly the facts a test declares (tags, attributes, computed-style
 //! values, rects, text nodes) and answers selector queries from a per-element

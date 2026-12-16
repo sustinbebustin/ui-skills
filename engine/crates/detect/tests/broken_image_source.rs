@@ -1,7 +1,8 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The source scan's `broken-image` rule: an `<img>` with no source is
 //! markup, not Svelte/Astro/Vue attribute shorthand or a binding, and `<img`
 //! inside a JS/TS string, template or regex literal is not markup at all.
-use impeccable_detect::detect_text::{detect_text, TextOptions};
+use uie_detect::detect_text::{detect_text, TextOptions};
 
 #[test]
 fn source_images_distinguish_markup_from_bindings_and_code_literals() {
@@ -17,10 +18,10 @@ fn source_images_distinguish_markup_from_bindings_and_code_literals() {
         // Elements nested in an expression, with apostrophes in their text.
         ("List.astro", include_str!("fixtures/broken-image/expressions.astro"), &[4, 5]),
         // An unclosed attribute quote does not hide the rest of the file.
-        ("oops.html", include_str!("fixtures/broken-image/unclosed-quote.html"), &[3]),
+        ("oops.html", include_str!("fixtures/broken-image/unclosed-quote.html"), &[4]),
         ("View.vue", include_str!("fixtures/broken-image/bindings.vue"), &[7, 8]),
-        ("index.html", include_str!("fixtures/broken-image/missing.html"), &[1, 2, 3, 4, 5, 7, 9, 11, 18, 24, 30]),
-        ("dialog.html", include_str!("fixtures/broken-image/dialog-template.html"), &[4, 8, 11, 16, 31]),
+        ("index.html", include_str!("fixtures/broken-image/missing.html"), &[2, 3, 4, 5, 6, 8, 10, 12, 19, 25, 31]),
+        ("dialog.html", include_str!("fixtures/broken-image/dialog-template.html"), &[5, 9, 12, 17, 32]),
         ("dialog.vue", "<template>\n  <dialog><img alt=\"closed\"></dialog>\n  <dialog :open=\"shown\"><img alt=\"open\"></dialog>\n  <img alt=\"visible\">\n</template>\n", &[3, 4]),
         ("dialog.tsx", "export function Lightbox(props) {\n  return <>\n    <dialog id=\"open\" className=\"open\"><img alt=\"closed\" /></dialog>\n    <dialog open={props.shown}><img alt=\"bound\" /></dialog>\n    <dialog {...props}><img alt=\"spread\" /></dialog>\n    <Dialog><img alt=\"component-dialog\" /></Dialog>\n    <Template><img alt=\"component-template\" /></Template>\n  </>;\n}\n", &[4, 5, 6, 7]),
         ("markers.ts", include_str!("fixtures/broken-image/literals.js"), &[]),

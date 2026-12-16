@@ -1,3 +1,4 @@
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->
 # Source-pixel regression fixtures
 
 `reference.png` is synthetic RGB artwork with smoothly varying color, shapes,

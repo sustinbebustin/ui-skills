@@ -1,6 +1,7 @@
-use impeccable::asset_capture::CdpAssetRenderer;
-use impeccable_comp::{png_io, raster};
-use impeccable_comp_verbs::asset_capture::{
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie::asset_capture::CdpAssetRenderer;
+use uie_comp::{png_io, raster};
+use uie_comp_verbs::asset_capture::{
     AssetCapture, AssetCaptureRequest, AssetRenderer, CaptureBox,
 };
 use std::{
@@ -18,7 +19,7 @@ struct CaptureFixture {
 
 fn capture_fixture() -> Option<&'static CaptureFixture> {
     let env = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no browser installed");
         return None;
     }
@@ -123,7 +124,7 @@ fn start_fixture() -> CaptureFixture {
                             "<script>const real=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){const r=real.call(this);return this.id==='art'?new DOMRect(r.x+100,r.y,r.width,r.height):r;};</script>"
                         }
                         "state-probe" => {
-                            "<style>body[data-inspector] #art{display:none}</style><script>setInterval(()=>{if(Object.getOwnPropertyNames(window).some(k=>k.startsWith('__impeccable_capture_')))document.body.dataset.inspector='found';},0);</script>"
+                            "<style>body[data-inspector] #art{display:none}</style><script>setInterval(()=>{if(Object.getOwnPropertyNames(window).some(k=>k.startsWith('__uie_capture_')))document.body.dataset.inspector='found';},0);</script>"
                         }
                         "lazy" => {
                             "<img loading=lazy src=/lazy.png style='position:absolute;top:10000px;width:80px;height:80px'>"
@@ -201,7 +202,7 @@ fn capture_mode(
             },
         })
         .unwrap();
-    if let Ok(root) = std::env::var("IMPECCABLE_CAPTURE_TEST_OUTPUT") {
+    if let Ok(root) = std::env::var("UIE_CAPTURE_TEST_OUTPUT") {
         let out = std::path::Path::new(&root).join(mode);
         std::fs::create_dir_all(&out).unwrap();
         std::fs::write(

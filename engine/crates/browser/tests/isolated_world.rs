@@ -1,4 +1,5 @@
-use impeccable_browser::{cdp::Browser, discovery};
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie_browser::{cdp::Browser, discovery};
 use std::time::Duration;
 
 #[test]

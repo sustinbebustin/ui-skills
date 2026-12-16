@@ -1,17 +1,18 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! fs / os helpers with the Node semantics the JS relied on. Paths are plain
-//! strings joined with `/` (`impeccable_detect::jsp`), like the rest of the
+//! strings joined with `/` (`uie_detect::jsp`), like the rest of the
 //! engine.
 
 use std::collections::HashMap;
 use std::path::Path;
 
-pub use impeccable_detect::jsp;
+pub use uie_detect::jsp;
 
 pub type Env = HashMap<String, String>;
 
 /// `os.homedir()` (posix: `$HOME` first).
 pub fn homedir(env: &Env) -> String {
-    impeccable_context::util::homedir(env)
+    uie_context::util::homedir(env)
 }
 
 /// `os.tmpdir()`: `$TMPDIR || $TMP || $TEMP || '/tmp'`, one trailing slash
@@ -309,7 +310,7 @@ pub fn json_pretty(v: &serde_json::Value) -> String {
     serde_json::to_string_pretty(v).unwrap_or_else(|_| "null".into())
 }
 
-pub use impeccable_common::text::utf16_len;
+pub use uie_common::text::utf16_len;
 
 /// `str.substring(0, n)` in UTF-16 code units.
 pub fn utf16_prefix(s: &str, n: usize) -> String {

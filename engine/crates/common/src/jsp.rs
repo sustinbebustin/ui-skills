@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Node `path` semantics on plain strings. The JS scripts lean on
 //! `path.resolve` / `path.relative` normalization everywhere their output is
 //! built, so every path that reaches stdout goes through these instead of

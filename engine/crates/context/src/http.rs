@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! One TLS trust configuration for every HTTPS request the engine makes.
 //!
 //! `ureq`'s default rustls config trusts only the Mozilla roots compiled in

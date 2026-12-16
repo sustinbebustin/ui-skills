@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The browser engines' [`ContextNode`]: how the context predicates of
 //! [`crate::checks::text_context`] read a `Dom` probe. It only measures; the
 //! decisions are made there.

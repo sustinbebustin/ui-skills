@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Byte-range fallback for elements that share source lines with markup.
 use super::*;
 
@@ -189,7 +190,7 @@ pub(super) fn resolve(files: Vec<SourceFile>, queries: &[String], tag: Option<&s
                 && matches_query(&source[n.start..n.end], q, tag)));
             for (ti, t) in ts.iter().enumerate().filter(|(_, t)| !t.close) {
                 if !accepts(t) { continue; }
-                if source[t.start..t.end].contains("data-impeccable-variant") { continue; }
+                if source[t.start..t.end].contains("data-uie-variant") { continue; }
                 let Some(end) = ends[ti] else { continue };
                 let rank = if let Some(rank) = opener_query {
                     matches_query(&source[t.start..t.end], &queries[rank], tag).then_some(rank)

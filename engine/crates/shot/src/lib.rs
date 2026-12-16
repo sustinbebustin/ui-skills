@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The shot's layout views: `boxes` (wireframe), `guides` (alignment
 //! hairlines with verified `measure align` callouts) and `gaps` (sibling gap
 //! bars labelled in px). They draw the CLI's `shot --view` boxes, guides and
@@ -6,15 +7,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use impeccable_comp::raster::{self, Image};
-use impeccable_comp::views;
-use impeccable_core::browser::dom::{tag_lower, Dom, ElId, Rect};
-use impeccable_core::instrument::layout::{
+use uie_comp::raster::{self, Image};
+use uie_comp::views;
+use uie_core::browser::dom::{tag_lower, Dom, ElId, Rect};
+use uie_core::instrument::layout::{
     border_radius_px, guide_lines, has_ancestor_in, has_ancestor_tag, has_visible_border, has_visible_fill, has_visible_shadow,
     is_control, is_element_drawn, is_media_tag, rect_in_frame, skip_subtree_tag, walk_elements,
 };
-use impeccable_core::instrument::{align, Options};
-use impeccable_core::instruments::{InstrumentFinding, Target};
+use uie_core::instrument::{align, Options};
+use uie_core::instruments::{InstrumentFinding, Target};
 
 // ── 1. `boxes` (black-box wireframe on pure white) ─────────────────────────
 
@@ -800,7 +801,7 @@ mod tests {
 
     #[test]
     fn draw_verified_align_highlights_paints_red_callout_and_label() {
-        use impeccable_core::instruments::{Crop, DocRect, Fix, Measure, Severity, Subject};
+        use uie_core::instruments::{Crop, DocRect, Fix, Measure, Severity, Subject};
 
         let mut img = raster::create_image(640, 480, [255, 255, 255, 255]);
         let f = InstrumentFinding {

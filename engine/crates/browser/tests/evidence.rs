@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The validity gate, evidence scans, and replay, against an installed
 //! browser. Skips cleanly when there is none.
 //!
@@ -14,10 +15,10 @@ use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use impeccable_browser::{
+use uie_browser::{
     BrowserEngine, EvidenceRequest, detect_url_evidence, origin, replay_url_scan,
 };
-use impeccable_detect::engines::{ScanOptions, UrlEngine};
+use uie_detect::engines::{ScanOptions, UrlEngine};
 
 const CHALLENGE: &str = "<!doctype html><html><head><title>Human Verification</title></head><body><div id=\"captcha-container\">Please verify you are human.</div></body></html>";
 const NOT_FOUND: &str = "<!doctype html><html><head><title>Not found</title></head><body><h1>Nothing here</h1></body></html>";
@@ -113,7 +114,7 @@ fn handle(mut stream: TcpStream) {
 
 fn engine() -> Option<BrowserEngine> {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return None;
     }
@@ -372,10 +373,10 @@ fn assert_evidence_matches_cli_and_replay(name: &str) {
     .expect("evidence scan");
     browser.close();
 
-    let strip = |f: &impeccable_core::findings::Finding| (f.antipattern.clone(), f.snippet.clone());
+    let strip = |f: &uie_core::findings::Finding| (f.antipattern.clone(), f.snippet.clone());
     // The visual-contrast pass samples pixels, so compare the passes that
     // do not: everything but visual-contrast must match the CLI path.
-    let non_visual = |fs: &[impeccable_core::findings::Finding],
+    let non_visual = |fs: &[uie_core::findings::Finding],
                       origins: Option<&[&str]>|
      -> Vec<(String, String)> {
         fs.iter()
@@ -431,13 +432,13 @@ fn assert_evidence_matches_cli_and_replay(name: &str) {
         &options,
     )
     .expect("replay");
-    let replayable: Vec<&impeccable_core::findings::Finding> = live
+    let replayable: Vec<&uie_core::findings::Finding> = live
         .iter()
         .zip(&evidence.origins)
         .filter(|(_, o)| **o == origin::SCAN || **o == origin::CONTENT_HIDDEN)
         .map(|(f, _)| f)
         .collect();
-    let replayed: Vec<&impeccable_core::findings::Finding> = replay.findings.iter().collect();
+    let replayed: Vec<&uie_core::findings::Finding> = replay.findings.iter().collect();
     assert_eq!(
         replayed, replayable,
         "{name}: replay differs from the live scan"

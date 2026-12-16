@@ -1,3 +1,4 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
 name = "xtask"
 edition.workspace = true
@@ -10,4 +11,4 @@ name = "xtask"
 path = "src/main.rs"
 
 [dependencies]
-impeccable-bundle = { workspace = true }
+uie-bundle = { workspace = true }

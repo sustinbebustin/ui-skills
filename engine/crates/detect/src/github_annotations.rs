@@ -1,4 +1,5 @@
-//! GitHub Actions workflow commands for `impeccable detect --github`.
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! GitHub Actions workflow commands for `uie detect --github`.
 //!
 //! One annotation per finding, on stdout. Encoding follows
 //! https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions
@@ -6,8 +7,8 @@
 
 use std::path::{Path, PathBuf};
 
-use impeccable_core::findings::Finding;
-use impeccable_core::js::number_to_string;
+use uie_core::findings::Finding;
+use uie_core::js::number_to_string;
 
 pub const GITHUB_JSON_CONFLICT: &str = "Error: --github cannot be used with --json\n";
 pub const GITHUB_LIST_RULES_CONFLICT: &str =
@@ -140,7 +141,7 @@ pub fn format_github_annotations(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use impeccable_core::findings::finding;
+    use uie_core::findings::finding;
 
     #[test]
     fn data_encodes_percent_and_newlines_but_keeps_colon_comma() {

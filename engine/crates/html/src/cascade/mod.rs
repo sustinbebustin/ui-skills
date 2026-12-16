@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/engines/static-html/css-cascade.mjs`, the plain-data
 //! half: value/color/token helpers, shorthand expansion, cascade priority,
 //! specificity, the specified-declaration store, and the stylesheet rule

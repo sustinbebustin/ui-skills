@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Rule packs: how a crate that depends on the engine adds rules of its own
 //! without forking it.
 //!
@@ -17,7 +18,7 @@
 //!    category, and severity) resolve the pack's ids.
 //! 3. Pass the pack into the engine being run: `TextOptions.rule_pack` /
 //!    `ScanOptions.rule_pack` (text engine), `DetectHtmlOptions`
-//!    (`rule_pack` plus `impeccable_html::StaticRulePack`), or
+//!    (`rule_pack` plus `uie_html::StaticRulePack`), or
 //!    `BrowserConfig.rule_pack` (the in-page / snapshot driver).
 //!
 //! The trait is object-safe and every hook has a default that answers empty,

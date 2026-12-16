@@ -1,4 +1,4 @@
-// impeccable-disable *
+// uie-disable *
 export function Quiet() {
   return <p>Hello</p>;
 }

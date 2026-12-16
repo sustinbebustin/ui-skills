@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Where a block's lines break: `straggler` (one word alone on a
 //! paragraph's last line) and `unbalanced-heading` (a short heading whose
 //! last line is far shorter than the line above it).

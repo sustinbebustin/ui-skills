@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::Spec;
 use serde::de::{DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde_json::{json, Value};
@@ -9,9 +10,9 @@ pub(super) fn hooks_file(s: &Spec) -> PathBuf {
     s.root.join(match s.harness.as_str() {
         "claude" => "settings.json",
         "codex" | "cursor" => "hooks.json",
-        "copilot" => "hooks/impeccable-loop.json",
+        "copilot" => "hooks/uie-loop.json",
         "antigravity" => "config/hooks.json",
-        "opencode" => "plugin/impeccable-loop.ts",
+        "opencode" => "plugin/uie-loop.ts",
         _ => unreachable!(),
     })
 }
@@ -73,13 +74,13 @@ pub(super) fn jsonc_allowed(harness: &str) -> bool {
 }
 
 pub(super) fn parse_unique_json_for(bytes: &[u8], allow_jsonc: bool) -> Result<Value, String> {
-    if impeccable_common::jsonc::is_blank_bytes(bytes) {
+    if uie_common::jsonc::is_blank_bytes(bytes) {
         return Ok(json!({}));
     }
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     if allow_jsonc {
         let text = std::str::from_utf8(bytes).map_err(|e| e.to_string())?;
-        let (stripped, _) = impeccable_common::jsonc::strip_jsonc(text).map_err(str::to_string)?;
+        let (stripped, _) = uie_common::jsonc::strip_jsonc(text).map_err(str::to_string)?;
         if stripped.trim().is_empty() {
             return Ok(json!({}));
         }
@@ -93,7 +94,7 @@ pub(super) fn render(
     path: &Path,
     before: Option<&[u8]>,
 ) -> Result<Vec<u8>, (&'static str, String, i32)> {
-    if s.harness == "opencode" && path.ends_with("plugin/impeccable-loop.ts") {
+    if s.harness == "opencode" && path.ends_with("plugin/uie-loop.ts") {
         return Ok(s.wake_plugin.as_deref().unwrap_or_default().as_bytes().to_vec());
     }
     if json_entries_file(s, path) {
@@ -162,7 +163,7 @@ pub(super) fn render(
     if allow_jsonc
         && before
             .and_then(|b| std::str::from_utf8(b).ok())
-            .is_some_and(impeccable_common::jsonc::has_comments)
+            .is_some_and(uie_common::jsonc::has_comments)
     {
         return Err((
             "invalid_settings",
@@ -184,11 +185,11 @@ pub(super) fn remove_owned(
     current: &[u8],
     original: Option<&[u8]>,
 ) -> Result<Option<Vec<u8>>, (&'static str, String, i32)> {
-    if s.harness == "opencode" && path.ends_with("plugin/impeccable-loop.ts") {
+    if s.harness == "opencode" && path.ends_with("plugin/uie-loop.ts") {
         return Ok((s.wake_plugin.as_deref().map(str::as_bytes) == Some(current)).then(|| original.unwrap_or_default().to_vec()));
     }
     if (s.instruction.is_some() || is_rule_file(path))
-        && String::from_utf8_lossy(current).contains(&format!("impeccable:{}", s.owner))
+        && String::from_utf8_lossy(current).contains(&format!("uie:{}", s.owner))
     {
         return remove_rule_block(s, current, original).map(Some);
     }
@@ -227,7 +228,7 @@ pub(super) fn instruction_drift(
     old: Option<&Spec>,
     new: &Spec,
 ) -> Result<Option<PathBuf>, (&'static str, String, i32)> {
-    let marker = format!("impeccable:{}", new.owner);
+    let marker = format!("uie:{}", new.owner);
     let start = format!("<!-- {marker} start -->");
     let end = format!("<!-- {marker} end -->");
     let body_of = |spec: &Spec| -> Result<Option<String>, (&'static str, String, i32)> {
@@ -260,7 +261,7 @@ pub(super) fn rule_file(s: &Spec) -> PathBuf {
 pub(super) fn installed_on_disk(s: &Spec) -> Option<PathBuf> {
     if s.wake_plugin.as_ref().is_some_and(|p| fs::read(hooks_file(s)).is_ok_and(|b| b == p.as_bytes())) { return Some(hooks_file(s)); }
     let rules = rule_file(s);
-    if fs::read_to_string(&rules).is_ok_and(|t| t.contains(&format!("<!-- impeccable:{} start -->", s.owner))) {
+    if fs::read_to_string(&rules).is_ok_and(|t| t.contains(&format!("<!-- uie:{} start -->", s.owner))) {
         return Some(rules);
     }
     let hooks = hooks_file(s);
@@ -330,7 +331,7 @@ fn remove_rule_block(
             4,
         )
     })?;
-    let marker = format!("impeccable:{}", s.owner);
+    let marker = format!("uie:{}", s.owner);
     let start = format!("<!-- {marker} start -->");
     let end = format!("<!-- {marker} end -->");
     let Some(a) = text.find(&start) else {
@@ -425,7 +426,7 @@ fn remove_json_hooks(
         return Ok(None);
     }
     if allow_jsonc
-        && std::str::from_utf8(current).is_ok_and(impeccable_common::jsonc::has_comments)
+        && std::str::from_utf8(current).is_ok_and(uie_common::jsonc::has_comments)
     {
         return Err((
             "invalid_settings",
@@ -880,7 +881,7 @@ pub(super) fn render_rule(
     s: &Spec,
     before: Option<&[u8]>,
 ) -> Result<Vec<u8>, (&'static str, String, i32)> {
-    let marker = format!("impeccable:{}", s.owner);
+    let marker = format!("uie:{}", s.owner);
     let start = format!("<!-- {marker} start -->");
     let end = format!("<!-- {marker} end -->");
     let mut text = match before {
@@ -983,7 +984,7 @@ pub(super) fn render_json_entries(
     let before_has_comments = allow_jsonc
         && before
             .and_then(|b| std::str::from_utf8(b).ok())
-            .is_some_and(impeccable_common::jsonc::has_comments);
+            .is_some_and(uie_common::jsonc::has_comments);
     let mut doc = before
         .map(|b| parse_unique_json_for(b, allow_jsonc))
         .transpose()
@@ -1082,7 +1083,7 @@ pub(super) fn render_json_entries(
                 .and_then(|v| v.get(name))
                 .map(|v| serde_json::to_string_pretty(v).map_err(|_| invalid_toml("Could not serialize MCP JSON")))
                 .transpose()?;
-            text = impeccable_common::jsonc::splice_nested_object_entry(
+            text = uie_common::jsonc::splice_nested_object_entry(
                 &text,
                 section,
                 name,

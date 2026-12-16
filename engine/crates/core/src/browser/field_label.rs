@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Whether a form field has a visible label of its own, so its placeholder
 //! is a hint and not the field's name (taste call r5-p30: "Report a
 //! placeholder as advisory when its field has a visible label (a label

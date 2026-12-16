@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/sveltekit-adapter.mjs + live/frameworks/sveltekit.mjs. Mounts a
 //! dev-only shadow host from `+layout.svelte` via a generated
-//! `src/lib/impeccable/ImpeccableLiveRoot.svelte`; `src/app.html` stays
+//! `src/lib/uie/UieLiveRoot.svelte`; `src/app.html` stays
 //! untouched.
 
 use crate::config::LiveConfig;
@@ -12,20 +13,20 @@ use once_cell::sync::Lazy;
 use regex::{Regex, RegexBuilder};
 use serde_json::{json, Value};
 
-pub const SVELTE_LIVE_ROOT_COMPONENT: &str = "src/lib/impeccable/ImpeccableLiveRoot.svelte";
-pub const SVELTE_LAYOUT_MARKER_OPEN: &str = "<!-- impeccable-live-svelte-start -->";
-pub const SVELTE_LAYOUT_MARKER_CLOSE: &str = "<!-- impeccable-live-svelte-end -->";
+pub const SVELTE_LIVE_ROOT_COMPONENT: &str = "src/lib/uie/UieLiveRoot.svelte";
+pub const SVELTE_LAYOUT_MARKER_OPEN: &str = "<!-- uie-live-svelte-start -->";
+pub const SVELTE_LAYOUT_MARKER_CLOSE: &str = "<!-- uie-live-svelte-end -->";
 /// Matches the import in every form a project can hold: the `$lib` alias
 /// (SvelteKit 2 only; Kit 3 removed it), the `#lib` spelling Kit 3's
 /// migrator rewrites `$lib` into, and the relative path used now.
 static SVELTE_ROOT_IMPORT_LINE_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?m)^[ \t]*import ImpeccableLiveRoot from '(?:[$#]lib|(?:\.\.?/)+lib)/impeccable/ImpeccableLiveRoot\.svelte(?:\?[^']*)?';[ \t]*\r?\n?").unwrap()
+    Regex::new(r"(?m)^[ \t]*import UieLiveRoot from '(?:[$#]lib|(?:\.\.?/)+lib)/uie/UieLiveRoot\.svelte(?:\?[^']*)?';[ \t]*\r?\n?").unwrap()
 });
 
 /// The import of the live root from `layout_rel`, relative to the layout
 /// file. SvelteKit 3 removed the `$lib` alias, and a relative path resolves
 /// on every version: `src/routes/+layout.svelte` imports
-/// `../lib/impeccable/ImpeccableLiveRoot.svelte`.
+/// `../lib/uie/UieLiveRoot.svelte`.
 pub fn svelte_root_import_spec(layout_rel: &str) -> String {
     let from = jsp::dirname(layout_rel);
     let depth = from.split('/').filter(|p| !p.is_empty() && *p != ".").count();
@@ -33,15 +34,15 @@ pub fn svelte_root_import_spec(layout_rel: &str) -> String {
     // to src/, then down into lib/.
     let up = depth.saturating_sub(1);
     let prefix = if up == 0 { "./".to_string() } else { "../".repeat(up) };
-    format!("{prefix}lib/impeccable/ImpeccableLiveRoot.svelte")
+    format!("{prefix}lib/uie/UieLiveRoot.svelte")
 }
 
 /// JS: svelteRootImportLine(rev), now relative to the layout file.
 pub fn svelte_root_import_line(rev: Option<&str>, layout_rel: &str) -> String {
     let spec = svelte_root_import_spec(layout_rel);
     match rev {
-        Some(r) if !r.is_empty() => format!("import ImpeccableLiveRoot from '{spec}?impeccable-live={r}';"),
-        _ => format!("import ImpeccableLiveRoot from '{spec}';"),
+        Some(r) if !r.is_empty() => format!("import UieLiveRoot from '{spec}?uie-live={r}';"),
+        _ => format!("import UieLiveRoot from '{spec}';"),
     }
 }
 
@@ -205,7 +206,7 @@ pub fn patch_svelte_layout(content: &str, rev: Option<&str>, layout_rel: &str) -
     }
     if !out.contains(SVELTE_LAYOUT_MARKER_OPEN) {
         let block = format!(
-            "{}\n<ImpeccableLiveRoot />\n{}\n",
+            "{}\n<UieLiveRoot />\n{}\n",
             SVELTE_LAYOUT_MARKER_OPEN, SVELTE_LAYOUT_MARKER_CLOSE
         );
         let m = RENDER_RE.find(&out).or_else(|| SLOT_RE.find(&out));
@@ -224,7 +225,7 @@ pub fn patch_svelte_layout(content: &str, rev: Option<&str>, layout_rel: &str) -
 /// JS: unpatchSvelteLayout(content)
 pub fn unpatch_svelte_layout(content: &str) -> String {
     let block_re = Regex::new(&format!(
-        "([ \\t]*){}\\n<ImpeccableLiveRoot\\s*/>\\n{}\\n?",
+        "([ \\t]*){}\\n<UieLiveRoot\\s*/>\\n{}\\n?",
         crate::util::escape_regex(SVELTE_LAYOUT_MARKER_OPEN),
         crate::util::escape_regex(SVELTE_LAYOUT_MARKER_CLOSE)
     ))
@@ -259,17 +260,17 @@ pub fn build_svelte_live_root_component(port: i64, token: Option<&str>) -> Strin
   import {{ onMount }} from 'svelte';
 
   const LIVE_URL = '{live_url}';
-  const HOST_ID = 'impeccable-live-root';
+  const HOST_ID = 'uie-live-root';
 
   onMount(() => {{
-    let host = document.querySelector('impeccable-live-root#' + HOST_ID) || document.getElementById(HOST_ID);
+    let host = document.querySelector('uie-live-root#' + HOST_ID) || document.getElementById(HOST_ID);
     if (!host) {{
-      host = document.createElement('impeccable-live-root');
+      host = document.createElement('uie-live-root');
       host.id = HOST_ID;
       document.body.appendChild(host);
     }}
 
-    host.dataset.impeccableLiveAdapter = 'sveltekit';
+    host.dataset.uieLiveAdapter = 'sveltekit';
     host.style.setProperty('all', 'initial', 'important');
     host.style.setProperty('display', 'block', 'important');
     host.style.setProperty('position', 'fixed', 'important');
@@ -282,16 +283,16 @@ pub fn build_svelte_live_root_component(port: i64, token: Option<&str>) -> Strin
     host.style.setProperty('pointer-events', 'none', 'important');
 
     const root = host.shadowRoot || host.attachShadow({{ mode: 'open' }});
-    if (!root.querySelector('style[data-impeccable-live-reset]')) {{
+    if (!root.querySelector('style[data-uie-live-reset]')) {{
       const reset = document.createElement('style');
-      reset.dataset.impeccableLiveReset = 'true';
+      reset.dataset.uieLiveReset = 'true';
       reset.textContent = ':host, :host *, * {{ box-sizing: border-box; }}';
       root.appendChild(reset);
     }}
 
-    window.__IMPECCABLE_LIVE_ADAPTER__ = 'sveltekit';
-    window.__IMPECCABLE_LIVE_UI_ROOT__ = root;
-    window.__IMPECCABLE_LIVE_CHROME_MOUNT__ = {{
+    window.__UIE_LIVE_ADAPTER__ = 'sveltekit';
+    window.__UIE_LIVE_UI_ROOT__ = root;
+    window.__UIE_LIVE_CHROME_MOUNT__ = {{
       adapter: 'sveltekit',
       version: 1,
       host,
@@ -301,9 +302,9 @@ pub fn build_svelte_live_root_component(port: i64, token: Option<&str>) -> Strin
     const script = document.createElement('script');
     script.src = LIVE_URL;
     script.async = true;
-    script.dataset.impeccableLiveScript = 'true';
+    script.dataset.uieLiveScript = 'true';
     script.onerror = () => console.error(
-      '[impeccable] live.js failed to load from ' + LIVE_URL
+      '[uie] live.js failed to load from ' + LIVE_URL
       + ' (helper down, or the token rotated while a stale adapter module was cached).'
       + ' Re-run the live boot, then reload this page.'
     );
@@ -311,9 +312,9 @@ pub fn build_svelte_live_root_component(port: i64, token: Option<&str>) -> Strin
 
     return () => {{
       script.remove();
-      if (window.__IMPECCABLE_LIVE_UI_ROOT__ === root) delete window.__IMPECCABLE_LIVE_UI_ROOT__;
-      if (window.__IMPECCABLE_LIVE_CHROME_MOUNT__?.root === root) delete window.__IMPECCABLE_LIVE_CHROME_MOUNT__;
-      if (window.__IMPECCABLE_LIVE_ADAPTER__ === 'sveltekit') delete window.__IMPECCABLE_LIVE_ADAPTER__;
+      if (window.__UIE_LIVE_UI_ROOT__ === root) delete window.__UIE_LIVE_UI_ROOT__;
+      if (window.__UIE_LIVE_CHROME_MOUNT__?.root === root) delete window.__UIE_LIVE_CHROME_MOUNT__;
+      if (window.__UIE_LIVE_ADAPTER__ === 'sveltekit') delete window.__UIE_LIVE_ADAPTER__;
     }};
   }});
 </script>
@@ -404,7 +405,7 @@ pub fn prune_empty_dir(dir: &str, stop_dir: &str) {
 /// JS: sveltekit.inject.artifacts({ project })
 pub fn sveltekit_artifacts(project: &SvelteKitProject) -> Vec<Value> {
     vec![
-        json!({ "kind": "created", "path": SVELTE_LIVE_ROOT_COMPONENT, "marker": "impeccable-live-root", "pruneTo": "src" }),
+        json!({ "kind": "created", "path": SVELTE_LIVE_ROOT_COMPONENT, "marker": "uie-live-root", "pruneTo": "src" }),
         json!({ "kind": "patched", "path": project.layout_file, "patch": "sveltekit-layout", "markers": [SVELTE_LAYOUT_MARKER_OPEN] }),
     ]
 }
@@ -416,31 +417,31 @@ mod kit3_import_tests {
     #[test]
     fn the_live_root_is_imported_relative_to_the_layout() {
         // SvelteKit 3 removed `$lib`; a relative path works on 2 and 3.
-        assert_eq!(svelte_root_import_spec("src/routes/+layout.svelte"), "../lib/impeccable/ImpeccableLiveRoot.svelte");
-        assert_eq!(svelte_root_import_spec("src/routes/(app)/+layout.svelte"), "../../lib/impeccable/ImpeccableLiveRoot.svelte");
+        assert_eq!(svelte_root_import_spec("src/routes/+layout.svelte"), "../lib/uie/UieLiveRoot.svelte");
+        assert_eq!(svelte_root_import_spec("src/routes/(app)/+layout.svelte"), "../../lib/uie/UieLiveRoot.svelte");
         assert_eq!(
             svelte_root_import_line(Some("ab12cd34"), "src/routes/+layout.svelte"),
-            "import ImpeccableLiveRoot from '../lib/impeccable/ImpeccableLiveRoot.svelte?impeccable-live=ab12cd34';"
+            "import UieLiveRoot from '../lib/uie/UieLiveRoot.svelte?uie-live=ab12cd34';"
         );
     }
 
     #[test]
     fn an_older_lib_alias_import_is_rewritten_and_removed() {
         let layout = "src/routes/+layout.svelte";
-        let old = "<script>\n  import ImpeccableLiveRoot from '$lib/impeccable/ImpeccableLiveRoot.svelte?impeccable-live=0000aaaa';\n  let { children } = $props();\n</script>\n\n<!-- impeccable-live-svelte-start -->\n<ImpeccableLiveRoot />\n<!-- impeccable-live-svelte-end -->\n{@render children?.()}\n";
+        let old = "<script>\n  import UieLiveRoot from '$lib/uie/UieLiveRoot.svelte?uie-live=0000aaaa';\n  let { children } = $props();\n</script>\n\n<!-- uie-live-svelte-start -->\n<UieLiveRoot />\n<!-- uie-live-svelte-end -->\n{@render children?.()}\n";
         let patched = patch_svelte_layout(old, Some("ab12cd34"), layout);
-        assert!(!patched.contains("$lib/impeccable"), "{patched}");
-        assert!(patched.contains("from '../lib/impeccable/ImpeccableLiveRoot.svelte?impeccable-live=ab12cd34'"), "{patched}");
-        assert_eq!(patched.matches("import ImpeccableLiveRoot").count(), 1, "{patched}");
+        assert!(!patched.contains("$lib/uie"), "{patched}");
+        assert!(patched.contains("from '../lib/uie/UieLiveRoot.svelte?uie-live=ab12cd34'"), "{patched}");
+        assert_eq!(patched.matches("import UieLiveRoot").count(), 1, "{patched}");
         // Kit 3's migrator turns `$lib` into `#lib`; that line is ours too.
         let migrated = old.replace("'$lib/", "'#lib/");
         let repatched = patch_svelte_layout(&migrated, Some("ab12cd34"), layout);
-        assert!(!repatched.contains("#lib/impeccable"), "{repatched}");
-        assert_eq!(repatched.matches("import ImpeccableLiveRoot").count(), 1, "{repatched}");
+        assert!(!repatched.contains("#lib/uie"), "{repatched}");
+        assert_eq!(repatched.matches("import UieLiveRoot").count(), 1, "{repatched}");
         // Every spelling comes out on removal.
         for content in [old.to_string(), patched, migrated] {
             let removed = unpatch_svelte_layout(&content);
-            assert!(!removed.contains("ImpeccableLiveRoot"), "{removed}");
+            assert!(!removed.contains("UieLiveRoot"), "{removed}");
         }
     }
 }

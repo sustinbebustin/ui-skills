@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/staleness-deep.mjs (Tier 2, doctor only)
 
 use crate::context::{extract_platform, TargetCandidate};
@@ -9,7 +10,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{Map, Value};
 
-const LEGACY_LIVE_PATHS: [&str; 2] = [".impeccable-live.json", ".impeccable-live"];
+const LEGACY_LIVE_PATHS: [&str; 2] = [".uie-live.json", ".uie-live"];
 
 /// Stylesheets a DESIGN.md can map; a script or JSON file counts only when its name says it holds tokens.
 const STYLE_EXTENSIONS: [&str; 4] = ["css", "scss", "sass", "less"];
@@ -165,7 +166,7 @@ fn has_coverage_value(v: Option<&Value>) -> bool {
     }
 }
 
-const SEED_MARKER_TAIL: &str = "impeccable document once there's code to capture the actual tokens and components. -->";
+const SEED_MARKER_TAIL: &str = "ui:design-system document once there's code to capture the actual tokens and components. -->";
 
 /// JS: checkDesignCoverage
 pub fn check_design_coverage(design: Option<&str>, design_path: Option<&str>) -> Vec<Finding> {
@@ -216,7 +217,7 @@ pub fn check_detector_ignores(project_root: &str, known_rule_ids: Option<&[Strin
         return out;
     }
     for name in ["config.json", "config.local.json"] {
-        let fp = jsp::join(&[project_root, ".impeccable", name]);
+        let fp = jsp::join(&[project_root, ".design", name]);
         let Some(raw) = read_json(&fp) else { continue };
         let Some(detector) = raw.get("detector") else { continue };
         if !js_truthy(detector) || !(detector.is_object() || detector.is_array()) {
@@ -378,7 +379,7 @@ pub fn check_hook_installation(
                     "{} still runs the design hook as Grok Build's `preToolUse` write gate, which is retired. Grok Build now runs it after each edit on `postToolUse` and hands the findings to the agent as context.",
                     ia
                 ),
-                "Move the entry to `postToolUse`: `impeccable doctor --fix`, `impeccable hooks on`, or the next `impeccable update` does it.".to_string(),
+                "Move the entry to `postToolUse`: `uie doctor --fix`, `uie hooks on`, or the next `uie update` does it.".to_string(),
             ));
         }
         if !broken.is_empty() {
@@ -397,11 +398,11 @@ pub fn check_hook_installation(
                 // providers get project hooks, and a launcher entry in their
                 // home file is never repointed.
                 if *is_user && matches!(provider_id, "claude-code" | "antigravity") {
-                    "Reinstall with `impeccable update --user`, which rewrites this user-level manifest against the skill's current location."
+                    "Reinstall with `uie update --user`, which rewrites this user-level manifest against the skill's current location."
                 } else if *is_user {
-                    "Edit this user-level manifest by hand: point the command at the installed skill's launcher, or remove the Impeccable entry. `impeccable update --user` installs project hooks and does not repoint this file."
+                    "Edit this user-level manifest by hand: point the command at the installed skill's launcher, or remove the uie entry. `uie update --user` installs project hooks and does not repoint this file."
                 } else {
-                    "Reinstall with `impeccable hooks on`, which rewrites the manifest against the skill's current location."
+                    "Reinstall with `uie hooks on`, which rewrites the manifest against the skill's current location."
                 }
                 .to_string(),
             ));
@@ -410,7 +411,7 @@ pub fn check_hook_installation(
     if let Some(ia) = installed_at {
         for root in &project_roots {
             for name in ["config.json", "config.local.json"] {
-                let cp = jsp::join(&[root, ".impeccable", name]);
+                let cp = jsp::join(&[root, ".design", name]);
                 let Some(raw) = read_json(&cp) else { continue };
                 let Some(hook) = raw.get("hook") else { continue };
                 if js_truthy(hook) && hook.get("enabled") == Some(&Value::Bool(false)) {
@@ -424,7 +425,7 @@ pub fn check_hook_installation(
                             "{} installs the design hook while this config sets `hook.enabled: false`, so the hook fires and then declines to scan.",
                             ia
                         ),
-                        "Ask which was intended: `impeccable hooks on` to enable, or `impeccable hooks off` to uninstall the manifest entry as well.".to_string(),
+                        "Ask which was intended: `uie hooks on` to enable, or `uie hooks off` to uninstall the manifest entry as well.".to_string(),
                     ));
                     return out;
                 }
@@ -449,7 +450,7 @@ pub fn check_legacy_live_state(project_root: &str) -> Vec<Finding> {
         Some(present.join(", ")),
         "auto",
         format!(
-            "Live-mode state sits in retired location(s): {}. Current live mode writes under `.impeccable/live/`.",
+            "Live-mode state sits in retired location(s): {}. Current live mode writes under `.design/live/`.",
             present.iter().map(|r| format!("`{}`", r)).collect::<Vec<_>>().join(", ")
         ),
         "These are read only through backward-compatible fallbacks and are safe to delete once no live session is running. No user decision is needed.".to_string(),
@@ -463,7 +464,7 @@ pub fn check_spent_build_artifacts(project_root: &str) -> Vec<Finding> {
     if project_root.is_empty() {
         return vec![];
     }
-    let Some(state) = read_json(&jsp::join(&[project_root, ".impeccable", "build", "state.json"])) else {
+    let Some(state) = read_json(&jsp::join(&[project_root, ".design", "build", "state.json"])) else {
         return vec![];
     };
     let spent: Vec<&str> = state
@@ -474,7 +475,7 @@ pub fn check_spent_build_artifacts(project_root: &str) -> Vec<Finding> {
             files
                 .iter()
                 .filter_map(Value::as_str)
-                .filter(|f| (f.starts_with(".impeccable/mocks/") || f.starts_with(".impeccable/review/")) && !f.split('/').any(|p| p == ".."))
+                .filter(|f| (f.starts_with(".design/mocks/") || f.starts_with(".design/review/")) && !f.split('/').any(|p| p == ".."))
                 .filter(|f| exists(&jsp::join(&[project_root, f])))
                 .collect()
         })
@@ -482,7 +483,7 @@ pub fn check_spent_build_artifacts(project_root: &str) -> Vec<Finding> {
     if spent.is_empty() {
         return vec![];
     }
-    let dirs: Vec<&str> = [".impeccable/mocks", ".impeccable/review"].into_iter().filter(|d| spent.iter().any(|f| f.starts_with(&format!("{d}/")))).collect();
+    let dirs: Vec<&str> = [".design/mocks", ".design/review"].into_iter().filter(|d| spent.iter().any(|f| f.starts_with(&format!("{d}/")))).collect();
     let named = spent.iter().take(5).map(|f| format!("`{}`", f)).collect::<Vec<_>>().join(", ");
     let more = if spent.len() > 5 { format!(" and {} more", spent.len() - 5) } else { String::new() };
     vec![finding(
@@ -594,7 +595,7 @@ pub fn check_workspaces(repo_root: &str, candidates: &[TargetCandidate]) -> (Vec
 
 /// JS: loadKnownRuleIds -> the bundled registry, lowercased ids.
 pub fn load_known_rule_ids() -> Option<Vec<String>> {
-    Some(impeccable_core::registry::ANTIPATTERNS.iter().map(|r| r.id.to_lowercase()).collect())
+    Some(uie_core::registry::ANTIPATTERNS.iter().map(|r| r.id.to_lowercase()).collect())
 }
 
 #[cfg(test)]
@@ -605,7 +606,7 @@ mod tests {
 
     fn tmp() -> String {
         let base = std::env::temp_dir().join(format!(
-            "impeccable-doctor-hook-{}-{}-{}",
+            "uie-doctor-hook-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
             // A per-process counter: Windows' clock is coarse enough that two
@@ -686,11 +687,11 @@ mod tests {
     fn hook_script_missing_resolves_launcher_and_legacy_forms() {
         let root = tmp();
         // Launcher form pointing at a launcher that exists: no finding.
-        write(&root, ".claude/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
+        write(&root, ".claude/skills/uie/scripts/uie", "#!/bin/sh\n");
         write(
             &root,
             ".claude/settings.local.json",
-            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#,
+            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook"}]}]}}"#,
         );
         assert!(check_hook_installation(&root, None, "claude-code", None).is_empty());
 
@@ -698,7 +699,7 @@ mod tests {
         write(
             &root,
             ".claude/settings.local.json",
-            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.other/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#,
+            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.other/skills/uie/scripts/uie\" hook"}]}]}}"#,
         );
         let f = check_hook_installation(&root, None, "claude-code", None);
         assert_eq!(f.len(), 1, "{f:?}");
@@ -708,11 +709,11 @@ mod tests {
         write(
             &root,
             ".claude/settings.local.json",
-            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs\""}]}]}}"#,
+            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs\""}]}]}}"#,
         );
         let f = check_hook_installation(&root, None, "claude-code", None);
         assert_eq!(f.len(), 1, "{f:?}");
-        write(&root, ".claude/skills/impeccable/scripts/hook.mjs", "");
+        write(&root, ".claude/skills/uie/scripts/hook.mjs", "");
         assert!(check_hook_installation(&root, None, "claude-code", None).is_empty());
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -722,24 +723,24 @@ mod tests {
         let root = tmp();
         let rm = |rel: &str| std::fs::remove_file(std::path::Path::new(&root).join(rel)).unwrap();
         // A comp from a later round is on disk but was never recorded as spent.
-        for rel in [".impeccable/mocks/comp-2.png", ".impeccable/review/diff/hero/side-by-side.png", ".impeccable/mocks/decision/next.png"] {
+        for rel in [".design/mocks/comp-2.png", ".design/review/diff/hero/side-by-side.png", ".design/mocks/decision/next.png"] {
             write(&root, rel, "x");
         }
         assert!(check_spent_build_artifacts(&root).is_empty(), "no state");
-        write(&root, ".impeccable/build/state.json", r#"{"finish":{"disposition":"fix"}}"#);
+        write(&root, ".design/build/state.json", r#"{"finish":{"disposition":"fix"}}"#);
         assert!(check_spent_build_artifacts(&root).is_empty(), "no recorded ship");
         // Entries outside the two runtime directories are never named, even when they exist.
         write(&root, "src/app.css", "x");
-        write(&root, ".impeccable/build/state.json", r#"{"finish":{"disposition":"ship","spent":["src/app.css",".impeccable/mocks/../../src/app.css"]}}"#);
+        write(&root, ".design/build/state.json", r#"{"finish":{"disposition":"ship","spent":["src/app.css",".design/mocks/../../src/app.css"]}}"#);
         assert!(check_spent_build_artifacts(&root).is_empty(), "outside paths");
-        write(&root, ".impeccable/build/state.json", r#"{"finish":{"disposition":"ship","spent":[".impeccable/mocks/comp-2.png",".impeccable/mocks/comp-3.png",".impeccable/review/diff/hero/side-by-side.png"]}}"#);
+        write(&root, ".design/build/state.json", r#"{"finish":{"disposition":"ship","spent":[".design/mocks/comp-2.png",".design/mocks/comp-3.png",".design/review/diff/hero/side-by-side.png"]}}"#);
         let f = check_spent_build_artifacts(&root);
         assert_eq!(f.len(), 1, "{f:?}");
         assert_eq!((f[0].id.as_str(), f[0].severity), ("spent-build-artifacts", "mention"));
-        assert_eq!(f[0].path.as_deref(), Some(".impeccable/mocks, .impeccable/review"));
-        assert!(f[0].summary.ends_with(" 2 rejected comp, gate diff, or capture file(s) that nothing reads any more: `.impeccable/mocks/comp-2.png`, `.impeccable/review/diff/hero/side-by-side.png`."), "{}", f[0].summary);
-        rm(".impeccable/mocks/comp-2.png");
-        rm(".impeccable/review/diff/hero/side-by-side.png");
+        assert_eq!(f[0].path.as_deref(), Some(".design/mocks, .design/review"));
+        assert!(f[0].summary.ends_with(" 2 rejected comp, gate diff, or capture file(s) that nothing reads any more: `.design/mocks/comp-2.png`, `.design/review/diff/hero/side-by-side.png`."), "{}", f[0].summary);
+        rm(".design/mocks/comp-2.png");
+        rm(".design/review/diff/hero/side-by-side.png");
         assert!(check_spent_build_artifacts(&root).is_empty(), "all deleted");
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -747,13 +748,13 @@ mod tests {
     #[test]
     fn cursor_gate_is_an_auto_finding_and_the_post_edit_hook_is_not() {
         let root = tmp();
-        write(&root, ".cursor/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
-        write(&root, ".cursor/hooks.json", r#"{"version":1,"hooks":{"preToolUse":[{"command":"\".cursor/skills/impeccable/scripts/impeccable\" hook-before-edit","timeout":5}]}}"#);
+        write(&root, ".cursor/skills/uie/scripts/uie", "#!/bin/sh\n");
+        write(&root, ".cursor/hooks.json", r#"{"version":1,"hooks":{"preToolUse":[{"command":"\".cursor/skills/uie/scripts/uie\" hook-before-edit","timeout":5}]}}"#);
         let f = check_hook_installation(&root, None, "cursor", None);
         assert_eq!(f.len(), 1, "{:?}", f.iter().map(|x| &x.id).collect::<Vec<_>>());
         assert_eq!(f[0].id, "cursor-hook-pre-edit-gate");
         assert_eq!(f[0].severity, "auto");
-        write(&root, ".cursor/hooks.json", r#"{"version":1,"hooks":{"postToolUse":[{"command":"\".cursor/skills/impeccable/scripts/impeccable\" hook","matcher":"^Write$","timeout":5}]}}"#);
+        write(&root, ".cursor/hooks.json", r#"{"version":1,"hooks":{"postToolUse":[{"command":"\".cursor/skills/uie/scripts/uie\" hook","matcher":"^Write$","timeout":5}]}}"#);
         assert!(check_hook_installation(&root, None, "cursor", None).is_empty());
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -768,12 +769,12 @@ mod tests {
             &home,
             ".claude",
             "skills",
-            "impeccable",
+            "uie",
             "scripts",
-            "impeccable",
+            "uie",
         ]);
         let manifest = crate::jsp::join(&[&home, ".claude", "settings.json"]);
-        write(&home, ".claude/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
+        write(&home, ".claude/skills/uie/scripts/uie", "#!/bin/sh\n");
         write(
             &home,
             ".claude/settings.json",
@@ -792,7 +793,7 @@ mod tests {
         write(
             &home,
             ".claude/settings.local.json",
-            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"/missing/user-local/impeccable\" hook"}]}]}}"#,
+            r#"{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"/missing/user-local/uie\" hook"}]}]}}"#,
         );
         assert!(check_hook_installation(&project, None, "claude-code", Some(&manifest)).is_empty());
 
@@ -800,24 +801,24 @@ mod tests {
         let findings = check_hook_installation(&project, None, "claude-code", Some(&manifest));
         assert_eq!(findings.len(), 1, "{findings:?}");
         assert_eq!(findings[0].id, "hook-script-missing");
-        assert!(findings[0].fix.starts_with("Reinstall with `impeccable update --user`"), "{:?}", findings[0].fix);
+        assert!(findings[0].fix.starts_with("Reinstall with `uie update --user`"), "{:?}", findings[0].fix);
         let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
     fn antigravity_named_hook_resolves_relative_launcher_from_manifest_dir() {
         let root = tmp();
-        write(&root, ".agent/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
-        let cmd = "\"../.agent/skills/impeccable/scripts/impeccable\" hook";
+        write(&root, ".agent/skills/uie/scripts/uie", "#!/bin/sh\n");
+        let cmd = "\"../.agent/skills/uie/scripts/uie\" hook";
         write(
             &root,
             ".agents/hooks.json",
-            &serde_json::json!({"impeccable": {"Stop": [{"type": "command", "command": cmd}]}}).to_string(),
+            &serde_json::json!({"uie": {"Stop": [{"type": "command", "command": cmd}]}}).to_string(),
         );
         // The launcher exists one level up from `.agents/`, where Antigravity
         // runs the command; resolving it from the project root would miss it.
         assert!(check_hook_installation(&root, None, "antigravity", None).is_empty());
-        std::fs::remove_file(crate::jsp::join(&[&root, ".agent/skills/impeccable/scripts/impeccable"])).unwrap();
+        std::fs::remove_file(crate::jsp::join(&[&root, ".agent/skills/uie/scripts/uie"])).unwrap();
         let findings = check_hook_installation(&root, None, "antigravity", None);
         assert_eq!(findings.len(), 1, "{findings:?}");
         assert_eq!(findings[0].id, "hook-script-missing");
@@ -830,9 +831,9 @@ mod tests {
         let project = crate::jsp::join(&[&root, "project"]);
         let home = crate::jsp::join(&[&root, "home"]);
         std::fs::create_dir_all(&project).unwrap();
-        let launcher = crate::jsp::join(&[&home, ".agents", "skills", "impeccable", "scripts", "impeccable"]);
+        let launcher = crate::jsp::join(&[&home, ".agents", "skills", "uie", "scripts", "uie"]);
         let manifest = crate::jsp::join(&[&root, "codex-home", "hooks.json"]);
-        write(&home, ".agents/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
+        write(&home, ".agents/skills/uie/scripts/uie", "#!/bin/sh\n");
         write(
             &root,
             "codex-home/hooks.json",

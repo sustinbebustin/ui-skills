@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! List the selectors css-select-compatible parsing rejected while scanning
 //! the given HTML files (a parity aid; JS skips those rules the same way).
 use std::path::Path;
@@ -9,7 +10,7 @@ fn main() {
             continue;
         };
         let html = String::from_utf8_lossy(&bytes);
-        let list = impeccable_html::engine::unsupported_selectors(&html, path);
+        let list = uie_html::engine::unsupported_selectors(&html, path);
         if !list.is_empty() {
             println!("{}:", arg);
             for s in list {

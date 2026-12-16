@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::manifest::{digest, freeze, relative, string, valid_box};
 use serde_json::{json, Value};
 use std::{

@@ -1,8 +1,9 @@
-//! `views::weight`, the picture `impeccable shot --view weight` draws, byte for byte as it was before its scores were
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `views::weight`, the picture `uie shot --view weight` draws, byte for byte as it was before its scores were
 //! split out for the extension's Heat map (CRC32 of its RGBA, recorded from the code before the split), and those scores.
 
-use impeccable_comp::raster::{self, Image};
-use impeccable_comp::{crc32, png_io, views};
+use uie_comp::raster::{self, Image};
+use uie_comp::{crc32, png_io, views};
 use std::path::PathBuf;
 
 fn load(name: &str) -> Image {

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/frameworks/detect-utils.mjs. Cheap, failure-tolerant probes the
 //! framework detectors share.
 

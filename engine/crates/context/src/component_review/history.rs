@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Repair history is derived from stored packets, never supplied by the producer.
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};

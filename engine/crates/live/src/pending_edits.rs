@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/manual-edits-buffer.mjs, the read/write half wrap and accept
 //! use (`readBuffer`, `writeBuffer`). The staging/route half belongs to the
 //! manual-edit modules (part 3).

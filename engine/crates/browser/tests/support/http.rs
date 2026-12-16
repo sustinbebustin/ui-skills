@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A local HTTP/1.1 server for browser tests.
 //!
 //! Chrome does not open exactly one connection per request. A backup connect

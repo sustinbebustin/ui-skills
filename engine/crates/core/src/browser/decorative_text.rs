@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The browser engines' reading of [`DecorativeTextFacts`] off the `Dom`
 //! probe. The decision is [`classify_decorative_text`]; this only measures.
 

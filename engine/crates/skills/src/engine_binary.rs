@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The engine binary beside an installed skill: the platform tag the
 //! launchers compute, and the executable-bit repair run after a skill
 //! directory is written. This engine downloads no binary: a bundle either
@@ -29,14 +30,14 @@ pub fn platform_tag() -> Option<(&'static str, &'static str)> {
 }
 
 /// Belt and suspenders for the executable bit: chmod +x the launcher
-/// (`scripts/impeccable`) and every staged engine binary
-/// (`scripts/bin/**/impeccable*`) inside a skill dir. Zip extraction and the
+/// (`scripts/uie`) and every staged engine binary
+/// (`scripts/bin/**/uie*`) inside a skill dir. Zip extraction and the
 /// dir copy preserve modes themselves, but any channel that loses them (a
 /// zip with no unix modes, a mode-dropping copier) would otherwise turn every
 /// hook and Setup call into "Permission denied". No-op off unix and for
 /// missing paths.
 pub fn ensure_executable_scripts(skill_dir: &str) {
-    let launcher = jsp::join(&[skill_dir, "scripts", "impeccable"]);
+    let launcher = jsp::join(&[skill_dir, "scripts", "uie"]);
     if util::exists(&launcher) {
         let _ = util::set_executable(&launcher);
     }
@@ -47,7 +48,7 @@ pub fn ensure_executable_scripts(skill_dir: &str) {
             continue;
         }
         for name in util::read_dir_names(&dir).unwrap_or_default() {
-            if name.starts_with("impeccable") {
+            if name.starts_with("uie") {
                 let _ = util::set_executable(&jsp::join(&[&dir, &name]));
             }
         }

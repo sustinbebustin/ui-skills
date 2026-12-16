@@ -101,7 +101,7 @@ function __directTextRects(el) {
   return __collectTextRects(__el(el), false, []);
 }
 
-const __impeccableDom = {
+const __uieDom = {
   document_element() { return __intern(document.documentElement); },
   body() { return __intern(document.body); },
   query_all(root, selector) {
@@ -205,7 +205,7 @@ const __impeccableDom = {
   },
   document_html_for_patterns() {
     const docClone = document.documentElement.cloneNode(true);
-    for (const node of docClone.querySelectorAll('[id^="impeccable-live-"]')) node.remove();
+    for (const node of docClone.querySelectorAll('[id^="uie-live-"]')) node.remove();
     return docClone.outerHTML;
   },
   tag_name(el) { return __el(el).tagName; },

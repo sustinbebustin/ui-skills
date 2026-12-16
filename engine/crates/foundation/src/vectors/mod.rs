@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Replay codec and open dispatcher for the recorded JS call vectors
 //! (`tests/oracle/vectors/calls/<module>/<fn>.jsonl` in the public repo).
 //!
@@ -294,7 +295,7 @@ pub const INLINE_IGNORE_FNS: &[&str] = &[
 ];
 
 /// Every (module, fn) pair the open dispatcher knows, so a test can report
-/// which of them have no recorded vectors. `impeccable_core` re-exports this
+/// which of them have no recorded vectors. `uie_core` re-exports this
 /// and adds the detector's own tables.
 pub const KNOWN_FUNCTIONS: &[(&str, &[&str])] = &[
     ("shared.color", COLOR_FNS),

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Return true when any errored FontFace cannot be proven to come exclusively
 // from local()-only @font-face fallback rules (such as Astro Fonts API metric
 // fallbacks on hosts without the named system font).

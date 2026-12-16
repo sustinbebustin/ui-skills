@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live-inject.mjs `validateConfig`, `resolveFiles`, `globToRegex`, plus
 //! a walker that reproduces `fs.globSync` result order (Node's
 //! `internal/fs/glob`: per-directory readdir order for matches, then
@@ -10,7 +11,7 @@ use serde_json::Value;
 /// JS: HARD_EXCLUDES
 pub const HARD_EXCLUDES: [&str; 2] = ["**/node_modules/**", "**/.git/**"];
 
-/// The parsed `.impeccable/live/config.json` (kept as JSON so `--check` can
+/// The parsed `.design/live/config.json` (kept as JSON so `--check` can
 /// echo it verbatim), with typed accessors for the validated fields.
 #[derive(Debug, Clone)]
 pub struct LiveConfig {

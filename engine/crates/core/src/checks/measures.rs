@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of cli/engine/rules/checks.mjs (see checks/mod.rs for the split):
 //! the plain-data helpers and pure gates of Sections 4-6. Element / document
 //! adapters live in the `html` crate.
@@ -18,7 +19,7 @@ use regex::Regex;
 
 /// The CSS value helpers, style traits and plain-data types these checks are
 /// written against are shared; re-exported so `checks::measures` stays one path.
-pub use impeccable_foundation::css::measures::*;
+pub use uie_foundation::css::measures::*;
 
 /// JS `\d` is ASCII only.
 const D: &str = "[0-9]";

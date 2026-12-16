@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/lib/png.mjs
 //!
 //! PNG decode/encode plus `loadRaster`. The JS hand-rolled a decoder/encoder
@@ -201,7 +202,7 @@ mod review_image_tests {
     #[test]
     fn load_raster_reads_an_edited_non_png_source() {
         let unique = format!(
-            "impeccable-load-raster-{}-{}",
+            "uie-load-raster-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

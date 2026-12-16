@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A port of the css-tree 3.2.1 subset that `collectStaticCssRules` relies
 //! on: `csstree.parse(cssText, { positions: false, parseValue: true,
 //! parseCustomProperty: false })` for a stylesheet, and `csstree.generate`

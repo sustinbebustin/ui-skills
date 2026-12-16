@@ -1,3 +1,4 @@
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->
 # Live browser assets
 
 Two generated files, both tracked, both rewritten by `cargo xtask bundle`.

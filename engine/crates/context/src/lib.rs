@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Context and utility verbs: context, doctor, pin, surface-brief,
 //! critique-storage, palette, embed-prompt, signals, detect-csp, concept-seed,
 //! serve-question, generate-image. Each verb is `run(args, io) -> exit code`.

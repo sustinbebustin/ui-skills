@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/concept-catalog.mjs + lib/composition-catalog.mjs (the parts the
 //! seeder uses: read + merge, validate concept catalog, pool revision).
 

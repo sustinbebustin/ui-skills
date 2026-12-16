@@ -1,12 +1,13 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Native static-entry adapter. One immutable snapshot; batches share a browser per viewport.
 use crate::{
     asset_capture::CdpAssetRenderer,
     capture_snapshot::{HtmlSnapshot, SnapshotSelection},
     component_capture::render_page,
 };
-use impeccable_browser::{cdp::Browser, discovery, html_snapshot::HtmlSnapshot as PageSnapshot};
-use impeccable_comp_verbs::asset_capture::capture_sha256;
-use impeccable_comp_verbs::entry_capture::{
+use uie_browser::{cdp::Browser, discovery, html_snapshot::HtmlSnapshot as PageSnapshot};
+use uie_comp_verbs::asset_capture::capture_sha256;
+use uie_comp_verbs::entry_capture::{
     CapturedEntry, EntryEvidence, EntryRenderer, EntryRequest, EntryStage, FrameEvidence,
 };
 use serde_json::{Value, json};
@@ -40,7 +41,7 @@ impl CapturedEntry for FrozenEntry {
         self.snapshot.verify_current()?;
         if let Some((path, bytes)) = &self.manifest {
             if fs::read(path).ok().as_ref() != Some(bytes) {
-                return Err("capture input changed: .impeccable/review/hero.json".into());
+                return Err("capture input changed: .design/review/hero.json".into());
             }
         }
         Ok(())
@@ -124,7 +125,7 @@ impl CdpEntryRenderer {
         if width <= 0. || height <= 0. {
             return Err("invalid reference dimensions".into());
         }
-        let portrait = impeccable_comp_verbs::comp_spec::spec_is_portrait(Some(&spec));
+        let portrait = uie_comp_verbs::comp_spec::spec_is_portrait(Some(&spec));
         let (frames, reflow_frame) = match request.stage {
             EntryStage::Hero => (vec![("hero", None)], None),
             EntryStage::Responsive => {
@@ -340,7 +341,7 @@ fn capture_text_only(
         files.insert(name, bytes.to_vec());
     }
     let page = Arc::new(PageSnapshot::from_pinned(request.artifact.clone(), files)?);
-    let env = impeccable_common::process_env();
+    let env = uie_common::process_env();
     let exe = discovery::find_browser(&env).map_err(|e| format!("browser unavailable: {e:?}"))?;
     let mut browser = Browser::launch(&exe, &[], false).map_err(|e| e.message)?;
     let result = (|| -> Result<EntryEvidence, String> {
@@ -412,7 +413,7 @@ fn declared_dependencies(
     root: &Path,
     artifact: &str,
 ) -> Result<(Option<Vec<String>>, Option<(PathBuf, Vec<u8>)>), String> {
-    let path = root.join(".impeccable").join("review").join("hero.json");
+    let path = root.join(".design").join("review").join("hero.json");
     let Ok(bytes) = fs::read(&path) else {
         return Ok((None, None));
     };

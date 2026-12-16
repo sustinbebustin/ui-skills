@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Issue #1418: a URL scan ended by SIGTERM, SIGINT or SIGHUP must not leave
 //! Chrome or its temporary profile behind.
 #![cfg(unix)]
@@ -15,7 +16,7 @@ fn profiles(dir: &Path) -> Vec<std::path::PathBuf> {
                 .filter(|p| {
                     p.file_name()
                         .and_then(|n| n.to_str())
-                        .is_some_and(|n| n.starts_with("impeccable_dev_chrome_profile-"))
+                        .is_some_and(|n| n.starts_with("uie_dev_chrome_profile-"))
                 })
                 .collect()
         })
@@ -25,7 +26,7 @@ fn profiles(dir: &Path) -> Vec<std::path::PathBuf> {
 /// Skips (with a note) where there is no browser to launch or no `pgrep`
 /// to look for its leftovers, as the other browser tests do.
 fn can_run() -> bool {
-    if impeccable_browser::discovery::find_browser(&std::env::vars().collect()).is_err() {
+    if uie_browser::discovery::find_browser(&std::env::vars().collect()).is_err() {
         eprintln!("skip: browser unavailable");
         return false;
     }
@@ -51,9 +52,9 @@ fn scan_then_signal(sig: libc::c_int) {
     // A server that accepts and never answers keeps the scan mid-navigation.
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
-    let tmp = std::env::temp_dir().join(format!("impeccable-reap-{}-{sig}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("uie-reap-{}-{sig}", std::process::id()));
     std::fs::create_dir_all(&tmp).unwrap();
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_impeccable"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_uie"));
     // A suite run as a background job inherits SIGINT ignored, and the
     // engine rightly leaves an ignored signal alone; start from defaults.
     // SAFETY: signal(2) is async-signal-safe, as pre_exec requires.

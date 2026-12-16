@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JavaScript semantics helpers shared by the whole port.
 //!
 //! Everything here reproduces ECMAScript / V8 behavior bit for bit so that

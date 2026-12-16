@@ -1,10 +1,11 @@
+<!-- Derived from pbakaus/impeccable@c28cabf, modified -->
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <title>@@doc_title@@</title>
 <style>
-  /* Paper and ink from impeccable-site, system fonts, an outlined wordmark:
+  /* Paper and ink from uie-site, system fonts, an outlined wordmark:
      no font file and no request leaves the machine. */
   :root {
     color-scheme: light;
@@ -167,7 +168,7 @@
 @@theme_css@@
 </style>
 <header>
-  <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="82.5 82.5 476 87" role="img" aria-label="Impeccable" fill="none">
+  <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="82.5 82.5 476 87" role="img" aria-label="uie" fill="none">
     <g transform="translate(71.39999999999999 71.39999999999999) scale(4.533333333333333)" fill="currentColor">
       <path d="M5.621 2.5H13.357L6.164 21.5H5.621Q2.5 21.5 2.5 18.379V5.621Q2.5 2.5 5.621 2.5Z"/>
       <path d="M16.343 2.5H18.379Q21.5 2.5 21.5 5.621V18.379Q21.5 21.5 18.379 21.5H9.15Z"/>
@@ -382,7 +383,7 @@
   const sketchFit = 'ResizeObserver' in window ? new ResizeObserver((entries) => entries.forEach((en) => fitSketch(en.target))) : null;
   const revealSketch = drawn;
   addEventListener('message', (e) => {
-    if (!e.data || e.data.impeccableSketch !== 'ready') return;
+    if (!e.data || e.data.uieSketch !== 'ready') return;
     document.querySelectorAll('.pic.html iframe').forEach((f) => { if (f.contentWindow === e.source) revealSketch(f.closest('.pic')); });
   });
   const pollSketch = (m) => {

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Cascade-driven rewriter for HTML, Vue, and Svelte files.
 //!
 //! Parses with `StaticDocument::new_with_lines` + `build_static_style_map`,
@@ -18,22 +19,22 @@ use crate::rewrite_css::{
     rewrite_css_rules, rewrite_inline_css_rule, rule_selector_after_edits,
     shadow_is_sole_visible_edge_against_parent, strip_script_blocks, CssRewriteCtx,
 };
-use impeccable_core::checks::measures::resolve_length_px;
-use impeccable_core::checks::rules::{check_glow, resolve_hero_heading_size_px, GlowOpts};
-use impeccable_core::checks::text_rules::{
+use uie_core::checks::measures::resolve_length_px;
+use uie_core::checks::rules::{check_glow, resolve_hero_heading_size_px, GlowOpts};
+use uie_core::checks::text_rules::{
     check_em_dash_overuse, is_cjk_text, is_kicker_candidate, kicker_caps, KickerCandidateInput,
     CURSOR_GLYPH_RE, KICKER_CARD_CONTEXT_SELECTOR, KICKER_SKIP_SELECTOR,
 };
-use impeccable_core::color::{relative_luminance, split_top_level_commas, Rgba};
-use impeccable_core::js::parse_int;
-use impeccable_core::js_ext_a::num_truthy;
-use impeccable_html::adapters::{
+use uie_core::color::{relative_luminance, split_top_level_commas, Rgba};
+use uie_core::js::parse_int;
+use uie_core::js_ext_a::num_truthy;
+use uie_html::adapters::{
     check_element_hero_eyebrow, check_element_stripe_child, clean_inline_text, scoped_ignore_active,
 };
-use impeccable_html::background::{resolve_background, sv, sv_opt};
-use impeccable_html::cascade::{build_static_style_map, collect_static_css_text};
-use impeccable_html::dom::{StaticDocument, StaticElement};
-use impeccable_html::quality::{collapse_ws, pf0};
+use uie_html::background::{resolve_background, sv, sv_opt};
+use uie_html::cascade::{build_static_style_map, collect_static_css_text};
+use uie_html::dom::{StaticDocument, StaticElement};
+use uie_html::quality::{collapse_ws, pf0};
 use once_cell::sync::Lazy;
 use regex::Regex;
 use std::collections::{HashMap, HashSet};
@@ -86,7 +87,7 @@ pub fn rewrite_html_file(
 }
 
 /// Rewrite an HTML, Vue, or Svelte file with explicit control over whether inline
-/// `impeccable-disable*` comment waivers are honored (matching `detect --no-inline-ignores`).
+/// `uie-disable*` comment waivers are honored (matching `detect --no-inline-ignores`).
 pub fn rewrite_html_file_with_options(
     source: &str,
     file_path: &str,
@@ -161,9 +162,9 @@ pub fn rewrite_html_file_with_options(
     };
     let stripped_html_no_scripts = vec![strip_script_blocks(source)];
     let doc_ignores = [if inline_ignores_enabled
-        && source.to_ascii_lowercase().contains("impeccable-disable")
+        && source.to_ascii_lowercase().contains("uie-disable")
     {
-        Some(impeccable_core::inline_ignores::parse_inline_ignores(Some(
+        Some(uie_core::inline_ignores::parse_inline_ignores(Some(
             source,
         )))
     } else {
@@ -643,7 +644,7 @@ fn collapsed_text(el: &StaticElement<'_>) -> String {
     collapse_ws(&el.text_content()).trim().to_string()
 }
 
-fn font_size_px(style: &impeccable_html::cascade::StyleValues) -> f64 {
+fn font_size_px(style: &uie_html::cascade::StyleValues) -> f64 {
     let raw = sv(style, "fontSize");
     if let Some(n) = resolve_length_px(Some(raw), 16.0) {
         if num_truthy(n) {
@@ -873,7 +874,7 @@ fn rewrite_eyebrows_and_kickers(
                     rule: rule_id.to_string(),
                     line,
                     snippet: eyebrow_text,
-                    reason: "waived via data-impeccable-ignore".to_string(),
+                    reason: "waived via data-uie-ignore".to_string(),
                 }),
             ));
             continue;
@@ -1002,7 +1003,7 @@ fn rewrite_stripe_children(
                 rule: "side-tab".to_string(),
                 line,
                 snippet: hits[0].snippet.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -1108,7 +1109,7 @@ fn rewrite_blinking_cursors(
                 rule: "blinking-cursor".to_string(),
                 line,
                 snippet: format!("<{}>{trimmed}</{}>", el.tag_lower(), el.tag_lower()),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -1902,7 +1903,7 @@ pub fn rewrite_tailwind_class_attr(
                     rule: "gradient-text".to_string(),
                     line,
                     snippet: format!("<{tag_lower} class=\"{class_val}\">"),
-                    reason: "waived via data-impeccable-ignore".to_string(),
+                    reason: "waived via data-uie-ignore".to_string(),
                 });
             } else if is_brand || guards::selector_is_brand_mark(class_val) {
                 skipped.push(SkipRecord {
@@ -2007,7 +2008,7 @@ pub fn rewrite_tailwind_class_attr(
                         rule: primary_rule.to_string(),
                         line,
                         snippet: format!("<{tag_lower}>"),
-                        reason: "waived via data-impeccable-ignore".to_string(),
+                        reason: "waived via data-uie-ignore".to_string(),
                     });
                 } else if let Some(reason) = border_reason {
                     skipped.push(SkipRecord {
@@ -2070,7 +2071,7 @@ pub fn rewrite_tailwind_class_attr(
                     rule: "dark-glow".to_string(),
                     line,
                     snippet: format!("<{tag_lower}>"),
-                    reason: "waived via data-impeccable-ignore".to_string(),
+                    reason: "waived via data-uie-ignore".to_string(),
                 });
             } else if let Some(reason) = protected_glow
                 .or_else(|| is_brand.then_some("brand or logo mark treatment"))
@@ -2121,7 +2122,7 @@ pub fn rewrite_tailwind_class_attr(
                     rule: "pulsing-dot".to_string(),
                     line,
                     snippet: format!("<{tag_lower}>"),
-                    reason: "waived via data-impeccable-ignore".to_string(),
+                    reason: "waived via data-uie-ignore".to_string(),
                 });
             } else if is_live_dot || guards::selector_is_live_status_dot(class_val) {
                 skipped.push(SkipRecord {
@@ -2373,7 +2374,7 @@ fn rewrite_em_dashes_html(
             rule: "em-dash-overuse".to_string(),
             line: 1,
             snippet: "<body>".to_string(),
-            reason: "waived via data-impeccable-ignore".to_string(),
+            reason: "waived via data-uie-ignore".to_string(),
         });
         return;
     }
@@ -2418,7 +2419,7 @@ fn rewrite_em_dashes_html(
     }
 }
 
-/// Mirror `impeccable-core`'s `list_separator_dashes` shape: inside an `<li>`,
+/// Mirror `uie-core`'s `list_separator_dashes` shape: inside an `<li>`,
 /// a dash that separates a short leading term (`<= 6` words, `<= 60` chars, no
 /// sentence end) from a capitalized description (or starts right after a linked
 /// term element `<a>Term</a> — description`) acts as a structural colon, not

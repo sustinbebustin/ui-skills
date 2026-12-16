@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The documented Node exception: the Svelte scaffold and accept pipeline
 //! need the USER app's own `svelte/compiler` (JS: svelte-ast.mjs
 //! `loadSvelteCompiler`, which `createRequire(<appRoot>/package.json)`s it).
@@ -35,7 +36,7 @@ impl Drop for Bridge {
 
 impl Bridge {
     fn spawn(app_root: &str) -> Option<Bridge> {
-        let mut child = Command::new(impeccable_common::proc::node_exe())
+        let mut child = Command::new(uie_common::proc::node_exe())
             .args(["--input-type=module", "-e", HELPER_JS, "--", app_root])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

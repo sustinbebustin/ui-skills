@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Kicker / numbered-label / em-dash / repeated-text browser collectors from
 //! `checks.mjs` (`collectKickerCandidates`, `checkKickerAboveHeadingDOM`,
 //! `collectNumberedSectionLabelCandidates`, `checkNumberedSectionLabelsDOM`,

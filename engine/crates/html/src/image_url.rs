@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The urls behind image-backed text (#560), the part of the sampled
 //! path every build compiles: how a `url()` names its file and how a
 //! finding names the image. The decoders live in `image_sampling` behind
@@ -6,7 +7,7 @@
 use crate::background::ImageLayer;
 use crate::dom::StaticDocument;
 use ego_tree::NodeId;
-use impeccable_common::jsp;
+use uie_common::jsp;
 use std::borrow::Cow;
 
 /// A file url's path with its `%XX` escapes decoded, the way the browser

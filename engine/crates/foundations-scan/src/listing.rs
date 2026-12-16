@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The scan over a repository's tree listing and blobs, for hosts that
 //! fetch files themselves and can't hand the scan a callback.
 
@@ -364,20 +365,20 @@ impl Source for Listing<'_> {
         }
     }
 
-    fn unread_stylesheet(&self, page: &str, doc: &impeccable_html::dom::StaticDocument) -> bool {
+    fn unread_stylesheet(&self, page: &str, doc: &uie_html::dom::StaticDocument) -> bool {
         listing_unread_stylesheet_doc(|path| self.sizes.contains_key(path), page, doc)
     }
 }
 
 fn listing_unread_stylesheet(sizes: &BTreeMap<String, u64>, page: &str, text: &str) -> bool {
-    let doc = impeccable_html::dom::StaticDocument::parse(text);
+    let doc = uie_html::dom::StaticDocument::parse(text);
     listing_unread_stylesheet_doc(|path| sizes.contains_key(path), page, &doc)
 }
 
 fn listing_unread_stylesheet_doc(
     listed: impl Fn(&str) -> bool,
     page: &str,
-    doc: &impeccable_html::dom::StaticDocument,
+    doc: &uie_html::dom::StaticDocument,
 ) -> bool {
     let dir = match page.rfind('/') {
         Some(i) => format!("{VIRTUAL_ROOT}/{}", &page[..i]),
@@ -395,5 +396,5 @@ fn listing_unread_stylesheet_doc(
                 .strip_prefix(VIRTUAL_ROOT)
                 .is_some_and(|r| matches!(r, "/.git" | "\\.git"))
     };
-    impeccable_html::cascade::has_unread_stylesheet_in(doc, &dir, &is_file, &exists)
+    uie_html::cascade::has_unread_stylesheet_in(doc, &dir, &is_file, &exists)
 }

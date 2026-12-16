@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The css-tree AST subset the cascade needs (see `parser.rs`).
 
 /// `Declaration.important`: `false`, `true` for `!important`, or the raw

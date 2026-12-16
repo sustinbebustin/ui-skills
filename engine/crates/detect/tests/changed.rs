@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `detect --changed` scans the UI files git reports as changed: tracked
 //! files modified against HEAD and untracked files git does not ignore,
 //! under cwd, as if each had been passed as a file argument.
@@ -6,16 +7,16 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use impeccable_common::Io;
-use impeccable_detect::cli::run_detect;
-use impeccable_detect::{Engines, MissingHtmlEngine};
+use uie_common::Io;
+use uie_detect::cli::run_detect;
+use uie_detect::{Engines, MissingHtmlEngine};
 
 /// A CSS line every scan flags (overused-font), so the files a scan read
 /// show up in its findings.
 const FLAGGED: &str = ".a { font-family: Inter, sans-serif; }\n";
 
 fn tmp(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("impeccable-changed-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-changed-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -138,7 +139,7 @@ fn a_subdirectory_scans_only_its_own_changes() {
 #[test]
 fn honors_ignore_files_config() {
     let dir = repo("ignorefiles");
-    write(&dir, ".impeccable/config.json", r#"{ "detector": { "ignoreFiles": ["app/**"] } }"#);
+    write(&dir, ".design/config.json", r#"{ "detector": { "ignoreFiles": ["app/**"] } }"#);
     let (_, out, _) = run(&dir, &["--json", "--changed"]);
     let got = files(&dir, &out);
     assert!(!got.contains("app/web/page.css"), "{got:?}");
@@ -201,6 +202,6 @@ fn wiring_modes_reject_changed() {
         assert_eq!((code, out.as_str()), (1, ""), "{mode}");
         assert_eq!(err, format!("Error: {mode} works on local HTML files and cannot be used with --changed\n"));
     }
-    assert!(!dir.join(".impeccable/wiring").exists());
+    assert!(!dir.join(".design/wiring").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }

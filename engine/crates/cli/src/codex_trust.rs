@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Codex runs a hook from a person's `hooks.json` only once it is trusted: its
 //! `hooks.state."<key>".trusted_hash` in CODEX_HOME/config.toml must equal the hook's
-//! current hash (REN-2057). Impeccable trusts the user-scope skill hooks it wrote, and only
+//! current hash (REN-2057). uie trusts the user-scope skill hooks it wrote, and only
 //! those, the way Codex's own hook review does: Codex's app server names each hook's key and
 //! hash (`hooks/list`) and writes the trust (`config/batchWrite`).
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -16,7 +17,7 @@ const WAIT: Duration = Duration::from_secs(15);
 /// A hook the engine wrote, as it wrote it: its command and timeout.
 pub(crate) type Written = (String, Option<u64>);
 
-/// The timeouts written on Codex's two Impeccable design-hook entries (`PostToolUse`, `Stop`).
+/// The timeouts written on Codex's two uie design-hook entries (`PostToolUse`, `Stop`).
 const SKILL_HOOK_TIMEOUTS: &[u64] = &[5, 30];
 
 /// Trusts each hook in `home/hooks.json` that user-scope skill install/update wrote
@@ -25,7 +26,7 @@ pub(crate) fn trust(exe: &Path, home: &Path, written: &[Written]) -> Result<(), 
     let mut server = Server::start(exe, home)?;
     let hooks = server.ours(home, written)?;
     if hooks.is_empty() {
-        return Err("Codex doesn't list Impeccable's hooks".into());
+        return Err("Codex doesn't list uie's hooks".into());
     }
     let edits: Vec<Value> = hooks
         .iter()
@@ -49,13 +50,13 @@ pub(crate) fn trust(exe: &Path, home: &Path, written: &[Written]) -> Result<(), 
         .iter()
         .any(|h| h["trustStatus"] != "trusted")
     {
-        return Err("Codex still reads Impeccable's hooks as untrusted".into());
+        return Err("Codex still reads uie's hooks as untrusted".into());
     }
     Ok(())
 }
 
 /// Read-only check via `codex app-server` (`hooks/list` only; never writes
-/// `config.toml`): returns `Ok(true)` if any of Impeccable's `written` hooks
+/// `config.toml`): returns `Ok(true)` if any of uie's `written` hooks
 /// in `home/hooks.json` are not yet trusted by Codex.
 pub(crate) fn has_untrusted(exe: &Path, home: &Path, written: &[Written]) -> Result<bool, String> {
     if written.is_empty() {
@@ -69,16 +70,16 @@ pub(crate) fn has_untrusted(exe: &Path, home: &Path, written: &[Written]) -> Res
     Ok(hooks.iter().any(|h| h["trustStatus"] != "trusted"))
 }
 
-/// Impeccable's own user-scope skill hooks (`PostToolUse` + `Stop`) currently present in
+/// uie's own user-scope skill hooks (`PostToolUse` + `Stop`) currently present in
 /// `codex_home/hooks.json`, matched strictly against the exact absolute launcher command
-/// Impeccable writes into the user's home directory. Never matches project-scope or third-party
+/// uie writes into the user's home directory. Never matches project-scope or third-party
 /// hooks; returns empty when none are present so callers never spawn Codex unnecessarily.
 pub(crate) fn user_skill_hooks(io: &Io, codex_home: &Path) -> Vec<Written> {
     let file = codex_home.join("hooks.json");
     if !file.is_file() {
         return vec![];
     }
-    let sys = impeccable_skills::providers::Sys::new(io.env.clone(), io.cwd.to_string_lossy().into_owned());
+    let sys = uie_skills::providers::Sys::new(io.env.clone(), io.cwd.to_string_lossy().into_owned());
     let mut homes = vec![sys.home.clone()];
     if let Ok(canon) = std::fs::canonicalize(&sys.home) {
         let s = canon.to_string_lossy().into_owned();
@@ -97,10 +98,10 @@ pub(crate) fn user_skill_hooks(io: &Io, codex_home: &Path) -> Vec<Written> {
 fn expected_user_skill_hooks(homes: &[String]) -> Vec<Written> {
     let mut out = Vec::new();
     for home in homes {
-        let Some(quoted) = impeccable_skills::hook_manifest::quoted_launcher_path(home, ".agents", true) else {
+        let Some(quoted) = uie_skills::hook_manifest::quoted_launcher_path(home, ".agents", true) else {
             continue;
         };
-        let cmd = impeccable_skills::hook_manifest::hook_command(&quoted, ".agents", cfg!(windows));
+        let cmd = uie_skills::hook_manifest::hook_command(&quoted, ".agents", cfg!(windows));
         for &timeout in SKILL_HOOK_TIMEOUTS {
             let entry = (cmd.clone(), Some(timeout));
             if !out.contains(&entry) {
@@ -112,9 +113,9 @@ fn expected_user_skill_hooks(homes: &[String]) -> Vec<Written> {
 }
 
 /// True when the caller opted out of touching Codex's hook trust store via
-/// `IMPECCABLE_NO_CODEX_TRUST` (any non-empty value other than `0` or `false`).
+/// `UIE_NO_CODEX_TRUST` (any non-empty value other than `0` or `false`).
 pub(crate) fn opted_out(io: &Io) -> bool {
-    io.env("IMPECCABLE_NO_CODEX_TRUST")
+    io.env("UIE_NO_CODEX_TRUST")
         .map(str::trim)
         .is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
 }
@@ -127,13 +128,13 @@ pub(crate) fn codex_home_dir(io: &Io) -> Option<PathBuf> {
     }
 }
 
-/// Codex's CLI and its config folder ([`codex_home_dir`]). The CLI is `IMPECCABLE_CODEX_BIN`
+/// Codex's CLI and its config folder ([`codex_home_dir`]). The CLI is `UIE_CODEX_BIN`
 /// when set, else the first executable `codex` in an absolute `PATH` entry; `None` when none
-/// is found. Under an `IMPECCABLE_HOME` of its own, only a `CODEX_HOME` away from `~/.codex`
+/// is found. Under an `UIE_HOME` of its own, only a `CODEX_HOME` away from `~/.codex`
 /// is seen, so an isolated run never touches the person's own Codex configuration.
 pub(crate) fn codex(io: &Io) -> Option<(PathBuf, PathBuf)> {
     let root = codex_home_dir(io)?;
-    if io.own_impeccable_home() {
+    if io.own_uie_home() {
         let custom = io.env("CODEX_HOME").is_some_and(|v| !v.is_empty());
         let default = io.home().map(|h| h.join(".codex"));
         let canonical = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
@@ -141,7 +142,7 @@ pub(crate) fn codex(io: &Io) -> Option<(PathBuf, PathBuf)> {
             return None;
         }
     }
-    let exe = match io.env("IMPECCABLE_CODEX_BIN").filter(|v| !v.is_empty()) {
+    let exe = match io.env("UIE_CODEX_BIN").filter(|v| !v.is_empty()) {
         Some(path) => Some(PathBuf::from(path)).filter(|p| runnable(p))?,
         None => {
             // Windows finds a CLI by its extension (npm installs `codex.cmd`).
@@ -170,11 +171,11 @@ fn runnable(p: &Path) -> bool {
         })
 }
 
-/// Trust Impeccable's user-scope Codex skill hooks (`$CODEX_HOME/hooks.json`)
+/// Trust uie's user-scope Codex skill hooks (`$CODEX_HOME/hooks.json`)
 /// after explicit user consent (`--trust-hooks`, interactive confirmation, or
-/// `impeccable hooks trust`). Strictly user-scope only: never trusts repository
+/// `uie hooks trust`). Strictly user-scope only: never trusts repository
 /// `.codex/hooks.json` or third-party hooks, and skips when
-/// `IMPECCABLE_NO_CODEX_TRUST` opts out.
+/// `UIE_NO_CODEX_TRUST` opts out.
 #[cfg(test)]
 pub(crate) fn trust_user_skill_hooks(args: &[String], io: &Io) {
     if !cfg!(unix)
@@ -281,7 +282,7 @@ impl Server {
         };
         server.call(
             "initialize",
-            json!({ "clientInfo": { "name": "impeccable", "version": env!("CARGO_PKG_VERSION") } }),
+            json!({ "clientInfo": { "name": "uie", "version": env!("CARGO_PKG_VERSION") } }),
         )?;
         server.send(&json!({ "jsonrpc": "2.0", "method": "initialized" }))?;
         Ok(server)
@@ -401,8 +402,8 @@ mod tests {
         let codex = dir.join(".codex");
         std::fs::create_dir_all(&codex).unwrap();
         let home_str = dir.to_string_lossy().into_owned();
-        let quoted = impeccable_skills::hook_manifest::quoted_launcher_path(&home_str, ".agents", true).unwrap();
-        let exact = impeccable_skills::hook_manifest::hook_command(&quoted, ".agents", cfg!(windows));
+        let quoted = uie_skills::hook_manifest::quoted_launcher_path(&home_str, ".agents", true).unwrap();
+        let exact = uie_skills::hook_manifest::hook_command(&quoted, ".agents", cfg!(windows));
         let spoofed = format!("evil && {exact}");
         std::fs::write(
             codex.join("hooks.json"),
@@ -435,12 +436,12 @@ mod tests {
     fn opted_out_reads_truthy_values() {
         let dir = std::env::temp_dir();
         for on in ["1", "true", "TRUE", "yes", " 1 "] {
-            let env = [("IMPECCABLE_NO_CODEX_TRUST".to_string(), on.to_string())].into();
+            let env = [("UIE_NO_CODEX_TRUST".to_string(), on.to_string())].into();
             let (io, _) = Io::captured("", dir.clone(), env);
             assert!(opted_out(&io), "expected opt-out for {on:?}");
         }
         for off in ["", "   ", "0", " 0 ", "false", "FALSE", "False"] {
-            let env = [("IMPECCABLE_NO_CODEX_TRUST".to_string(), off.to_string())].into();
+            let env = [("UIE_NO_CODEX_TRUST".to_string(), off.to_string())].into();
             let (io, _) = Io::captured("", dir.clone(), env);
             assert!(!opted_out(&io), "expected default trust for {off:?}");
         }
@@ -470,8 +471,8 @@ mod tests {
         std::fs::set_permissions(&fake_codex, std::fs::Permissions::from_mode(0o755)).unwrap();
 
         let home_str = dir.to_string_lossy().into_owned();
-        let quoted = impeccable_skills::hook_manifest::quoted_launcher_path(&home_str, ".agents", true).unwrap();
-        let exact = impeccable_skills::hook_manifest::hook_command(&quoted, ".agents", false);
+        let quoted = uie_skills::hook_manifest::quoted_launcher_path(&home_str, ".agents", true).unwrap();
+        let exact = uie_skills::hook_manifest::hook_command(&quoted, ".agents", false);
         std::fs::write(
             codex.join("hooks.json"),
             json!({ "hooks": {
@@ -491,14 +492,14 @@ mod tests {
             ]
             .into();
             if let Some(v) = opt_out {
-                env.insert("IMPECCABLE_NO_CODEX_TRUST".to_string(), v.to_string());
+                env.insert("UIE_NO_CODEX_TRUST".to_string(), v.to_string());
             }
             env
         };
 
         let (io_off, _) = Io::captured("", dir.clone(), base_env(Some("1")));
         trust_user_skill_hooks(&[], &io_off);
-        assert!(!marker.exists(), "IMPECCABLE_NO_CODEX_TRUST=1 must never invoke codex");
+        assert!(!marker.exists(), "UIE_NO_CODEX_TRUST=1 must never invoke codex");
 
         let _ = std::fs::remove_dir_all(&dir);
     }

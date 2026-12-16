@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 const markers = ['<img', '<a', '<button'];
 const pattern = /<img [^>]*badges[^>]*>/gi;
 const single = '<img alt="">';

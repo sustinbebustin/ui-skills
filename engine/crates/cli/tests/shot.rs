@@ -1,4 +1,5 @@
-//! `impeccable shot`: a page is required, and `--out` takes a folder, not a
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie shot`: a page is required, and `--out` takes a folder, not a
 //! flag; with a browser it writes one PNG per viewport at that viewport's size
 //! and prints each path.
 
@@ -6,29 +7,29 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("impeccable-shot-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-shot-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir.canonicalize().unwrap()
 }
 
 fn run(cwd: &Path, args: &[&str]) -> Output {
-    let home = cwd.join(".impeccable-test-home");
+    let home = cwd.join(".uie-test-home");
     let _ = std::fs::create_dir_all(&home);
-    Command::new(env!("CARGO_BIN_EXE_impeccable"))
+    Command::new(env!("CARGO_BIN_EXE_uie"))
         .arg("shot")
         .args(args)
         .current_dir(cwd)
-        .env("IMPECCABLE_NO_UPDATE_CHECK", "1")
-        .env("IMPECCABLE_CREDENTIAL_STORE", "file")
-        .env("IMPECCABLE_HOME", &home)
+        .env("UIE_NO_UPDATE_CHECK", "1")
+        .env("UIE_CREDENTIAL_STORE", "file")
+        .env("UIE_HOME", &home)
         .output()
         .unwrap()
 }
 
 fn has_browser() -> bool {
     let env = std::env::vars().collect();
-    impeccable_browser::discovery::find_browser(&env).is_ok()
+    uie_browser::discovery::find_browser(&env).is_ok()
 }
 
 /// A PNG's width and height, from its IHDR chunk.
@@ -64,11 +65,11 @@ fn each_viewport_is_one_png_at_its_size() {
     let out = run(&dir, &["index.html"]);
     let text = String::from_utf8_lossy(&out.stdout);
     assert_eq!(out.status.code(), Some(0), "{text}{}", String::from_utf8_lossy(&out.stderr));
-    let shots = Path::new(".impeccable").join("shots");
+    let shots = Path::new(".design").join("shots");
     let expected = format!("{}\n{}\n", shots.join("1440x900.png").display(), shots.join("390x844.png").display());
     assert_eq!(text, expected);
-    assert_eq!(png_size(&std::fs::read(dir.join(".impeccable/shots/390x844.png")).unwrap()), (390, 844));
-    assert!(std::fs::read_to_string(dir.join(".impeccable/shots/.gitignore")).unwrap().ends_with("\n*\n"));
+    assert_eq!(png_size(&std::fs::read(dir.join(".design/shots/390x844.png")).unwrap()), (390, 844));
+    assert!(std::fs::read_to_string(dir.join(".design/shots/.gitignore")).unwrap().ends_with("\n*\n"));
 
     let out = run(&dir, &["index.html", "--viewport", "800x600", "--full", "--out", "looks"]);
     assert_eq!(String::from_utf8_lossy(&out.stdout), format!("{}\n", Path::new("looks").join("800x600-full.png").display()));

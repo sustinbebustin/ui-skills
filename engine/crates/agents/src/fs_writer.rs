@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::ioerr;
 use std::{
     fs,
@@ -37,7 +38,7 @@ pub(super) fn safe_write(
         .ok_or_else(|| ("unsafe_target", "Target has no parent directory".into(), 4))?;
     let temp = loop {
         let n = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-        let candidate = parent.join(format!(".impeccable-agents-{}-{n}.tmp", std::process::id()));
+        let candidate = parent.join(format!(".uie-agents-{}-{n}.tmp", std::process::id()));
         let mut options = fs::OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]
@@ -173,7 +174,7 @@ pub(super) fn failpoint(name: &str) -> Result<(), (&'static str, String, i32)> {
     #[cfg(test)]
     let injected = TEST_FAILPOINT.with(|v| v.get() == Some(name));
     #[cfg(not(test))]
-    let injected = std::env::var("IMPECCABLE_AGENTS_FAIL_AT").ok().as_deref() == Some(name);
+    let injected = std::env::var("UIE_AGENTS_FAIL_AT").ok().as_deref() == Some(name);
     if injected {
         Err(("injected_failure", format!("Injected failure at {name}"), 5))
     } else {

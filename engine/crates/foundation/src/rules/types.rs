@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The shapes the element rules are written against: the `{ id, snippet }`
 //! hit, the per-check option structs the callers fill in, and the small
 //! DOM-semantics helpers (heading tags, emoji-only text, shadow-layer

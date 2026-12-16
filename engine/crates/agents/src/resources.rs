@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::*;
 
 pub(super) fn apply(
@@ -443,7 +444,7 @@ pub(super) fn build_resource_records(
                 }
             }
             if render::is_rule_file(&path) {
-                let marker = format!("impeccable:{}", s.owner);
+                let marker = format!("uie:{}", s.owner);
                 let start = format!("<!-- {marker} start -->");
                 let end = format!("<!-- {marker} end -->");
                 let extract = |bytes: &[u8]| {
@@ -765,9 +766,9 @@ pub(super) fn hex(b: &[u8]) -> String {
     b.iter().map(|v| format!("{v:02x}")).collect()
 }
 
-/// Whether `current` differs from what the journal last wrote only in what another Impeccable install
+/// Whether `current` differs from what the journal last wrote only in what another uie install
 /// sets in a managed entry: which `mcp` binary runs (still run as `mcp`) and the values of the same env
-/// keys, as an earlier `--mcp-only` connect or another Impeccable home writes (REN-3139, Paul's walk).
+/// keys, as an earlier `--mcp-only` connect or another uie home writes (REN-3139, Paul's walk).
 /// Anything else a person changed (`disabled`, an env key of their own, other fields) is still drift.
 fn adopted(spec: &Spec, rendered: &Value, mut current: Value) -> bool {
     let section = if spec.harness == "opencode" { "mcp" } else { "mcpServers" };

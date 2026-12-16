@@ -1,4 +1,5 @@
-//! JS: concept-seed.mjs -> `impeccable concept-seed`
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: concept-seed.mjs -> `uie concept-seed`
 
 use crate::catalog::*;
 use crate::context::load_context;
@@ -8,7 +9,7 @@ use crate::seed_text as t;
 use crate::seed_ledger::Ledger;
 use crate::target_args::TargetOptions;
 use crate::util::Env;
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -221,7 +222,7 @@ pub struct SeedArgs {
     /// The recorded build-path default and its file (`recorded_build_path`).
     pub build_path: Option<(String, String)>,
     /// The engine generated `key` itself this run (no `--from`, no
-    /// `IMPECCABLE_CONCEPT_SEED`), so it has no ledger to look for.
+    /// `UIE_CONCEPT_SEED`), so it has no ledger to look for.
     pub fresh_key: bool,
     /// `--replace-world`: the user asked to replace a seeded world, so this
     /// direction roll deals catalog worlds instead of settling on it.
@@ -338,10 +339,10 @@ fn render_roll(env: &Env, cwd: &str, a: &SeedArgs) -> Result<(&'static str, usiz
     // round runs as a plain re-roll of structures and says so.
     let settled_bolder = settled_world.is_some() && register == Some("bolder");
     let round_register = if settled_bolder { None } else { register };
-    let compositions_enabled = env.get("IMPECCABLE_COMPOSITIONS").map(|v| v == "1").unwrap_or(false);
+    let compositions_enabled = env.get("UIE_COMPOSITIONS").map(|v| v == "1").unwrap_or(false);
 
     // data resolution
-    let catalog_dir = env.get("IMPECCABLE_CATALOG_DIR").filter(|v| !v.is_empty()).cloned().unwrap_or_else(|| {
+    let catalog_dir = env.get("UIE_CATALOG_DIR").filter(|v| !v.is_empty()).cloned().unwrap_or_else(|| {
         crate::provider::detect(env, cwd).skill_dir.map(|d| jsp::join(&[&d, "scripts"])).unwrap_or_else(|| ".".to_string())
     });
     let data: Option<RollData> = if let Some(local) = load_local(&catalog_dir) {
@@ -517,7 +518,7 @@ fn render_roll(env: &Env, cwd: &str, a: &SeedArgs) -> Result<(&'static str, usiz
 
 pub fn run(args: &[String], io: &mut Io) -> i32 {
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        io.out("Usage: impeccable concept-seed [--scope surface|direction] [--mode <mode>] [--register safer|bolder] [--from <seed>] [--reroll <n>] [--replace-world]\nRolls the visual worlds a new design starts from. The skill's new-work reference says when to run it and how to read what it prints.\n");
+        io.out("Usage: uie concept-seed [--scope surface|direction] [--mode <mode>] [--register safer|bolder] [--from <seed>] [--reroll <n>] [--replace-world]\nRolls the visual worlds a new design starts from. The skill's new-work reference says when to run it and how to read what it prints.\n");
         return 0;
     }
     let cwd = io.cwd.to_string_lossy().into_owned();
@@ -534,7 +535,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
             io.out(if available { "SEED NONE: this machine can make seed references, so a brief written here records one; `none` means the roll was skipped.\n" } else { "SEED NONE ACCEPTED: this machine has no seed salt, so no reference can exist and the brief rightly records none.\n" });
             return if available { 1 } else { 0 };
         }
-        if impeccable_common::seed::parse_reference(&v).is_none() {
+        if uie_common::seed::parse_reference(&v).is_none() {
             io.out("SEED UNKNOWN: not a seed reference (`seed:` and 16 hex). A raw key never belongs in a brief.\n");
             return 1;
         }
@@ -558,17 +559,17 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
     let supplied = match val("--from") {
         Some(Some(k)) => Some(k),
         Some(None) => Some("undefined".to_string()),
-        None => env.get("IMPECCABLE_CONCEPT_SEED").filter(|v| !v.is_empty()).cloned(),
+        None => env.get("UIE_CONCEPT_SEED").filter(|v| !v.is_empty()).cloned(),
     };
     let fresh_key = supplied.is_none();
-    let given = supplied.unwrap_or_else(impeccable_common::seed::new_key);
+    let given = supplied.unwrap_or_else(uie_common::seed::new_key);
     // A seed reference (what the surface brief records) stands for the key
     // this machine rolled it from; resolving it never touches or creates
-    // `~/.impeccable/seed-salt`.
+    // `~/.uie/seed-salt`.
     let key = match Ledger::resolve_key(&cwd, &given) {
         Ok(k) => k,
         Err(r) => {
-            io.err(&format!("concept-seed: {} is a seed reference this machine has no record of. A reference resolves only where its roll was made (in .impeccable/questions/seeds/, which is never committed). To reproduce that deal here, pass the original key with --from; otherwise roll anew without --from.\n", r));
+            io.err(&format!("concept-seed: {} is a seed reference this machine has no record of. A reference resolves only where its roll was made (in .design/questions/seeds/, which is never committed). To reproduce that deal here, pass the original key with --from; otherwise roll anew without --from.\n", r));
             return 1;
         }
     };
@@ -619,11 +620,11 @@ mod tests {
 
     /// The ledger the test runs see: the same pinned salt.
     fn tl(p: &std::path::Path) -> Ledger {
-        Ledger::new(&Env::from([("IMPECCABLE_SEED_SALT".into(), "test-salt".into())]), &p.to_string_lossy())
+        Ledger::new(&Env::from([("UIE_SEED_SALT".into(), "test-salt".into())]), &p.to_string_lossy())
     }
 
     fn temp_dir(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("impeccable-seed-{}-{}", name, std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-seed-{}-{}", name, std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -650,11 +651,11 @@ mod tests {
             proj.join("no-such-catalog")
         };
         let env = Env::from([
-            ("IMPECCABLE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
-            ("IMPECCABLE_CATALOG_DIR".into(), catalog_dir.to_string_lossy().into_owned()),
-            ("IMPECCABLE_SEED_SALT".into(), "test-salt".into()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".into(), "1".into()),
-            ("IMPECCABLE_SELF".into(), "impeccable".into()),
+            ("UIE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
+            ("UIE_CATALOG_DIR".into(), catalog_dir.to_string_lossy().into_owned()),
+            ("UIE_SEED_SALT".into(), "test-salt".into()),
+            ("UIE_NO_STALENESS_CHECK".into(), "1".into()),
+            ("UIE_SELF".into(), "uie".into()),
         ]);
         let (mut io, cap) = Io::captured("", proj.to_path_buf(), env);
         let argv: Vec<String> = args.iter().map(|s| s.to_string()).collect();
@@ -696,7 +697,7 @@ mod tests {
             for forbidden in ["CHALLENGERS:\n", "QUALITY BAR:", "SOURCE ID:", "/worlds/cards/"] {
                 assert!(!out.contains(forbidden), "{out}");
             }
-            let record: Value = serde_json::from_str(&std::fs::read_to_string(proj.join(".impeccable/questions/roll.json")).unwrap()).unwrap();
+            let record: Value = serde_json::from_str(&std::fs::read_to_string(proj.join(".design/questions/roll.json")).unwrap()).unwrap();
             assert!(record.get("worlds").is_none());
             let (code, direction) = seed(&proj, &skill, true, &["--scope", "direction", "--from", "k1"]);
             assert_eq!(code, 0);
@@ -847,7 +848,7 @@ mod tests {
 
     const ASK_FIRST_LINE: &str = "- Ask first: unless the user already answered this surface's questions in this session, ask them two or three product questions before you present this hand, through the structured question tool in one call (in chat, then wait for the answers, when there is none); new-work.md step 2 names them per mode. PRODUCT.md does not answer them.";
 
-    const PRESENT_FIRST_LINE: &str = "- Present this hand on the decision page: write the options payload (`impeccable serve-question --schema` prints its shape), run `impeccable serve-question --start --payload <file>`, and open the URL it prints for the user.";
+    const PRESENT_FIRST_LINE: &str = "- Present this hand on the decision page: write the options payload (`uie serve-question --schema` prints its shape), run `uie serve-question --start --payload <file>`, and open the URL it prints for the user.";
 
     #[test]
     fn direction_roll_ends_with_the_presentation_block() {
@@ -864,10 +865,10 @@ mod tests {
         assert!(!lines[1].contains("confirm"), "{block}");
         let lines: Vec<&str> = [&lines[..1], &lines[2..]].concat();
         assert_eq!(lines[1], PRESENT_FIRST_LINE);
-        assert!(lines[2].starts_with("- With image generation, every card declares a comp under .impeccable/mocks/decision/, canon included, declined challengers excepted. Serve first"), "{block}");
+        assert!(lines[2].starts_with("- With image generation, every card declares a comp under .design/mocks/decision/, canon included, declined challengers excepted. Serve first"), "{block}");
         assert!(lines[2].contains("(a.png gets a.png.json)"), "{block}");
         // The wait follows comp generation, never precedes it.
-        assert!(lines[3].starts_with("- After the last comp or sketch lands (at once when this round makes none), hold `impeccable serve-question --wait --key <key>`. If your shell hands back a session before --wait exits, keep polling that session until it exits; rerun --wait only after it exits 3"), "{block}");
+        assert!(lines[3].starts_with("- After the last comp or sketch lands (at once when this round makes none), hold `uie serve-question --wait --key <key>`. If your shell hands back a session before --wait exits, keep polling that session until it exits; rerun --wait only after it exits 3"), "{block}");
         assert!(lines[4].starts_with("- Build path: none recorded"), "{block}");
         assert!(lines[4].contains("\"buildPath\": {\"value\": \"comp\", \"toggle\": true}"), "{block}");
         assert!(lines[5].starts_with("- The structured question tool is the fallback, never the first channel: take it when --start exits 2, when --wait exits 4"), "{block}");
@@ -887,7 +888,7 @@ mod tests {
         let block = presentation(&out);
         assert!(block.contains(PRESENT_FIRST_LINE), "{block}");
         assert!(block.contains(ASK_FIRST_LINE), "a surface round asks too: {block}");
-        assert!(block.contains("- With image generation, each dealt card declares a comp under .impeccable/mocks/decision/; serve first"), "{block}");
+        assert!(block.contains("- With image generation, each dealt card declares a comp under .design/mocks/decision/; serve first"), "{block}");
         assert!(block.contains("Without image generation, each card carries an HTML sketch: one self-contained file of the first viewport only"), "{block}");
         assert!(block.contains("any pictures must be inline data: URLs or inline SVG"), "{block}");
         assert!(out.contains("declare each card's html path and write\n  its HTML sketch after serving, lead first"), "{out}");
@@ -906,7 +907,7 @@ mod tests {
             let (code, out) = seed(&proj, &skill, true, args);
             assert_eq!(code, 0, "{out}");
             let block = presentation(&out);
-            assert!(block.contains("- Re-roll round: while the page is open on a key, deliver this hand to it with `impeccable serve-question --update --key <same key> --payload <file>` and never --start a second server. A re-roll made before any page opened starts one with `impeccable serve-question --start --payload <file>`;"), "{args:?}: {block}");
+            assert!(block.contains("- Re-roll round: while the page is open on a key, deliver this hand to it with `uie serve-question --update --key <same key> --payload <file>` and never --start a second server. A re-roll made before any page opened starts one with `uie serve-question --start --payload <file>`;"), "{args:?}: {block}");
             assert!(!block.contains("- Present this hand"), "{args:?}: {block}");
         }
     }
@@ -920,7 +921,7 @@ mod tests {
         assert!(block.contains(PRESENT_FIRST_LINE), "{block}");
         assert!(block.contains(ASK_FIRST_LINE), "a degraded first roll asks too: {block}");
         assert!(block.contains("- This degraded hand goes on the page as a single text-only card with re-roll; it declares no comp."), "{block}");
-        assert!(block.contains("- Right after serving, with no comp to generate first, hold `impeccable serve-question --wait --key <key>`."), "{block}");
+        assert!(block.contains("- Right after serving, with no comp to generate first, hold `uie serve-question --wait --key <key>`."), "{block}");
         // Degraded safer keeps its lineup: the full-hand comp line, not one card.
         let (_, out) = seed(&proj, &skill, false, &["--scope", "direction", "--from", "k1", "--reroll", "1", "--register", "safer"]);
         let block = presentation(&out);
@@ -938,7 +939,7 @@ mod tests {
     #[test]
     fn operate_and_read_surfaces_are_code_led_whatever_is_recorded() {
         let (proj, skill) = fixture("present-mode-code-led", &[("mode-operate", MODE_FILE), ("mode-read", MODE_FILE), ("mode-persuade", MODE_FILE)]);
-        let dir = proj.join(".impeccable");
+        let dir = proj.join(".design");
         std::fs::create_dir_all(&dir).unwrap();
         let roll = |scope: &str, mode: &str| seed(&proj, &skill, true, &["--scope", scope, "--mode", mode, "--from", "k1"]).1;
 
@@ -949,7 +950,7 @@ mod tests {
             assert!(block.contains(&format!("- Build path: code-led. A surface in {mode} mode builds in code whatever the project records. With image generation, put \"buildPath\": {{\"value\": \"code\", \"toggle\": true}} in the payload")), "{block}");
             assert!(block.contains("never offer to record a flip made on this surface"), "{block}");
             assert!(block.contains("- Code-led round: every card but the declined challengers carries an HTML sketch"), "{block}");
-            assert!(block.contains("- After the last sketch lands, hold `impeccable serve-question --wait --key <key>`."), "{block}");
+            assert!(block.contains("- After the last sketch lands, hold `uie serve-question --wait --key <key>`."), "{block}");
             assert!(presentation(&roll("surface", mode)).contains("- Code-led round: each dealt card carries an HTML sketch"), "{mode}");
         }
         for mode in ["persuade", "experience"] {
@@ -960,10 +961,10 @@ mod tests {
         std::fs::write(dir.join("config.json"), r#"{"buildPath": "comp"}"#).unwrap();
         let out = roll("direction", "operate");
         let block = presentation(&out);
-        assert!(block.contains("- Build path: code-led. A surface in operate mode builds in code whatever the project records (the recorded default comp from .impeccable/config.json governs Persuade and Experience surfaces)."), "{block}");
+        assert!(block.contains("- Build path: code-led. A surface in operate mode builds in code whatever the project records (the recorded default comp from .design/config.json governs Persuade and Experience surfaces)."), "{block}");
         assert!(block.contains("\"buildPath\": {\"value\": \"code\", \"toggle\": true}"), "{block}");
         assert!(!block.contains("Serve first, then generate each comp in reading order"), "{block}");
-        assert!(presentation(&roll("direction", "persuade")).contains("- Build path: recorded default comp (from .impeccable/config.json)."));
+        assert!(presentation(&roll("direction", "persuade")).contains("- Build path: recorded default comp (from .design/config.json)."));
 
         // A recorded code default reads the same on Operate, with nothing extra to name.
         std::fs::write(dir.join("config.json"), r#"{"buildPath": "code"}"#).unwrap();
@@ -973,17 +974,17 @@ mod tests {
     #[test]
     fn build_path_line_names_the_recorded_default() {
         let (proj, skill) = fixture("present-build-path", &[("mode-persuade", MODE_FILE)]);
-        let dir = proj.join(".impeccable");
+        let dir = proj.join(".design");
         std::fs::create_dir_all(&dir).unwrap();
         let roll = |scope: &str| seed(&proj, &skill, true, &["--scope", scope, "--mode", "persuade", "--from", "k1"]).1;
 
         std::fs::write(dir.join("config.json"), r#"{"buildPath": "code"}"#).unwrap();
         let out = roll("direction");
         let block = presentation(&out);
-        assert!(block.contains("- Build path: recorded default code (from .impeccable/config.json). With image generation, put \"buildPath\": {\"value\": \"code\", \"toggle\": true} in the payload; without it there is no toggle and the build is code-led. Never ask the user about the build path."), "{block}");
+        assert!(block.contains("- Build path: recorded default code (from .design/config.json). With image generation, put \"buildPath\": {\"value\": \"code\", \"toggle\": true} in the payload; without it there is no toggle and the build is code-led. Never ask the user about the build path."), "{block}");
         assert!(block.contains("- Code-led round: every card but the declined challengers carries an HTML sketch"), "{block}");
         assert!(block.contains("only when --wait prints BUILD PATH FLIPPED"), "{block}");
-        assert!(block.contains("- After the last sketch lands, hold `impeccable serve-question --wait --key <key>`."), "{block}");
+        assert!(block.contains("- After the last sketch lands, hold `uie serve-question --wait --key <key>`."), "{block}");
         let out = roll("surface");
         assert!(presentation(&out).contains("- Code-led round: each dealt card carries an HTML sketch"), "{out}");
 
@@ -991,7 +992,7 @@ mod tests {
         std::fs::write(dir.join("config.local.json"), r#"{"buildPath": "comp"}"#).unwrap();
         let out = roll("direction");
         let block = presentation(&out);
-        assert!(block.contains("- Build path: recorded default comp (from .impeccable/config.local.json)."), "{block}");
+        assert!(block.contains("- Build path: recorded default comp (from .design/config.local.json)."), "{block}");
         assert!(block.contains("\"buildPath\": {\"value\": \"comp\", \"toggle\": true}"), "{block}");
         assert!(block.contains("Serve first, then generate each comp in reading order"), "{block}");
 
@@ -1005,7 +1006,7 @@ mod tests {
     #[test]
     fn every_roll_records_its_scope_for_serve_question() {
         let (proj, skill) = fixture("roll-record", &[]);
-        let record = proj.join(".impeccable/questions/roll.json");
+        let record = proj.join(".design/questions/roll.json");
         let read = || serde_json::from_str::<Value>(&std::fs::read_to_string(&record).unwrap()).unwrap();
         // Invalid arguments are not rolls.
         let (code, _) = seed(&proj, &skill, true, &["--scope", "world", "--from", "k1"]);
@@ -1084,9 +1085,9 @@ mod tests {
         assert_eq!((code, again), (0, first));
         // A reference rolled elsewhere is refused with the way out, never rolled as a key.
         let env = Env::from([
-            ("IMPECCABLE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".into(), "1".into()),
-            ("IMPECCABLE_SEED_SALT".into(), "test-salt".into()),
+            ("UIE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
+            ("UIE_NO_STALENESS_CHECK".into(), "1".into()),
+            ("UIE_SEED_SALT".into(), "test-salt".into()),
             ("HOME".into(), proj.join("home").to_string_lossy().into_owned()),
         ]);
         let (mut io, cap) = Io::captured("", proj.clone(), env);
@@ -1103,8 +1104,8 @@ mod tests {
         let home = proj.join("home");
         let run_as = |args: &[&str]| {
             let env = Env::from([
-                ("IMPECCABLE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
-                ("IMPECCABLE_NO_STALENESS_CHECK".into(), "1".into()),
+                ("UIE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
+                ("UIE_NO_STALENESS_CHECK".into(), "1".into()),
                 ("HOME".into(), home.to_string_lossy().into_owned()),
                 ("USERPROFILE".into(), home.to_string_lossy().into_owned()),
             ]);
@@ -1115,7 +1116,7 @@ mod tests {
             (code, out, err)
         };
         assert_eq!(run_as(&["--check-seed", "none"]).0, 1);
-        assert!(!home.join(".impeccable/seed-salt").exists(), "--check-seed none writes no seed-salt");
+        assert!(!home.join(".uie/seed-salt").exists(), "--check-seed none writes no seed-salt");
         assert_eq!(run_as(&["--scope", "nowhere"]), (1, String::new(), "concept-seed: --scope must be direction or surface\n".to_string()));
     }
 
@@ -1123,12 +1124,12 @@ mod tests {
     fn without_a_salt_the_roll_offers_no_reference_and_records_no_seed() {
         let (proj, skill) = fixture("no-salt", &[("mode-persuade", MODE_FILE)]);
         let home = proj.join("home");
-        std::fs::create_dir_all(home.join(".impeccable")).unwrap();
-        std::fs::write(home.join(".impeccable/seed-salt"), "corrupt\n").unwrap();
+        std::fs::create_dir_all(home.join(".uie")).unwrap();
+        std::fs::write(home.join(".uie/seed-salt"), "corrupt\n").unwrap();
         let env = Env::from([
-            ("IMPECCABLE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
-            ("IMPECCABLE_CATALOG_DIR".into(), std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/concept-catalog").to_string_lossy().into_owned()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".into(), "1".into()),
+            ("UIE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
+            ("UIE_CATALOG_DIR".into(), std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/concept-catalog").to_string_lossy().into_owned()),
+            ("UIE_NO_STALENESS_CHECK".into(), "1".into()),
             ("HOME".into(), home.to_string_lossy().into_owned()),
             ("USERPROFILE".into(), home.to_string_lossy().into_owned()),
         ]);
@@ -1137,7 +1138,7 @@ mod tests {
         assert_eq!(run(&argv, &mut io), 0);
         let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
         assert!(out.contains("SEED REFERENCE: unavailable on this machine") && out.contains("`seed: none (unavailable)`") && !out.contains("SEED REFERENCE: seed:"), "{out}");
-        let record: Value = serde_json::from_str(&std::fs::read_to_string(proj.join(".impeccable/questions/roll.json")).unwrap()).unwrap();
+        let record: Value = serde_json::from_str(&std::fs::read_to_string(proj.join(".design/questions/roll.json")).unwrap()).unwrap();
         assert!(record.get("seed").is_none() && record.get("key").is_none(), "{record}");
     }
 
@@ -1145,7 +1146,7 @@ mod tests {
     fn check_seed_corroborates_a_reference_against_this_machine() {
         let (proj, skill) = fixture("check-seed", &[("mode-persuade", MODE_FILE)]);
         let check = |v: &str| {
-            let env = Env::from([("IMPECCABLE_SEED_SALT".into(), "test-salt".into()), ("HOME".into(), proj.join("home").to_string_lossy().into_owned())]);
+            let env = Env::from([("UIE_SEED_SALT".into(), "test-salt".into()), ("HOME".into(), proj.join("home").to_string_lossy().into_owned())]);
             let (mut io, cap) = Io::captured("", proj.clone(), env);
             let code = run(&["--check-seed".to_string(), v.to_string()], &mut io);
             let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
@@ -1187,7 +1188,7 @@ mod tests {
             let blocked = proj.join("blocked-home");
             std::fs::write(&blocked, "").unwrap();
             let writable = proj.join("home");
-            std::fs::create_dir_all(writable.join(".impeccable")).unwrap();
+            std::fs::create_dir_all(writable.join(".uie")).unwrap();
             let home_of = |h: Home| match h {
                 Home::Writable => writable.clone(),
                 Home::Blocked => blocked.clone(),
@@ -1195,10 +1196,10 @@ mod tests {
             let env_for = |h: Home| {
                 let h = home_of(h).to_string_lossy().into_owned();
                 Env::from([
-                    ("IMPECCABLE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
-                    ("IMPECCABLE_CATALOG_DIR".into(), proj.join("no-such-catalog").to_string_lossy().into_owned()),
-                    ("IMPECCABLE_NO_STALENESS_CHECK".into(), "1".into()),
-                    ("IMPECCABLE_SELF".into(), "impeccable".into()),
+                    ("UIE_SKILL_DIR".into(), skill.to_string_lossy().into_owned()),
+                    ("UIE_CATALOG_DIR".into(), proj.join("no-such-catalog").to_string_lossy().into_owned()),
+                    ("UIE_NO_STALENESS_CHECK".into(), "1".into()),
+                    ("UIE_SELF".into(), "uie".into()),
                     ("HOME".into(), h.clone()),
                     ("USERPROFILE".into(), h),
                 ])
@@ -1221,17 +1222,17 @@ mod tests {
             match switch {
                 Switch::Nothing => {}
                 Switch::HomeSaltAppears => {
-                    std::fs::create_dir_all(writable.join(".impeccable")).unwrap();
-                    std::fs::write(writable.join(".impeccable/seed-salt"), "0123456789abcdef0123456789abcdef\n").unwrap();
+                    std::fs::create_dir_all(writable.join(".uie")).unwrap();
+                    std::fs::write(writable.join(".uie/seed-salt"), "0123456789abcdef0123456789abcdef\n").unwrap();
                 }
                 Switch::StrayProjectSalt => {
-                    std::fs::write(proj.join(".impeccable/questions/seed-salt"), "fedcba9876543210fedcba9876543210\n").unwrap();
+                    std::fs::write(proj.join(".design/questions/seed-salt"), "fedcba9876543210fedcba9876543210\n").unwrap();
                 }
             }
             let (code, out1) = call(after, &["--scope", "direction", "--from", "k1", "--reroll", "1"]);
             assert_eq!(code, 0, "{name}");
             assert_eq!(reference_in(&out1), ref0, "{name}: one reference per key");
-            let ledgers: Vec<String> = std::fs::read_dir(proj.join(".impeccable/questions/seeds")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".json")).collect();
+            let ledgers: Vec<String> = std::fs::read_dir(proj.join(".design/questions/seeds")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".json")).collect();
             assert_eq!(ledgers, vec![format!("{}.json", ref0.trim_start_matches("seed:"))], "{name}: one ledger, named by the reference");
             // The reference resolves: --check-seed, and --from reproduces round 1.
             let (code, out) = call(after, &["--check-seed", &ref0]);
@@ -1249,7 +1250,7 @@ mod tests {
         let (code, out) = seed(&proj, &skill, true, &["--scope", "direction"]);
         assert_eq!(code, 0, "{out}");
         let reference = out.lines().find_map(|l| l.strip_prefix("SEED REFERENCE: ")).unwrap().split('.').next().unwrap().to_string();
-        let ledgers: Vec<String> = std::fs::read_dir(proj.join(".impeccable/questions/seeds")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".json")).collect();
+        let ledgers: Vec<String> = std::fs::read_dir(proj.join(".design/questions/seeds")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".json")).collect();
         assert_eq!(ledgers, vec![format!("{}.json", reference.trim_start_matches("seed:"))]);
         let key = tl(&proj).resolve(&reference).unwrap();
         assert!(key.len() == 32 && key.bytes().all(|b| b.is_ascii_hexdigit()), "{key}");
@@ -1258,7 +1259,7 @@ mod tests {
 
     #[test]
     fn presentation_emits_image_gen_fallback_when_openai_key_set() {
-        let mut env = Env::from([("IMPECCABLE_SELF".to_string(), "impeccable".to_string())]);
+        let mut env = Env::from([("UIE_SELF".to_string(), "uie".to_string())]);
         let no_key = super::presentation_block(&env, ".", "direction", 0, false, None, Some("persuade"), None);
         assert!(!no_key.contains("IMAGE_GEN_AVAILABLE:"), "{no_key}");
 

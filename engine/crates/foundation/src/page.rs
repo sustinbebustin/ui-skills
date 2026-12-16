@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/shared/page.mjs`.
 
 use crate::js::{ci, WS};

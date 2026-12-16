@@ -1,10 +1,11 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The static cascade's tables: which properties inherit, the default
 //! computed style, the CSS-name to camelCase map, and the extra named colors.
 //!
 //! JS: css-cascade.mjs#STATIC_INHERITED_PROPS, #STATIC_DEFAULT_STYLE,
 //! #STATIC_PROP_MAP, #STATIC_NAMED_COLORS, #NAMED_COLORS, #BORDER_SHORTHAND_RE
 
-use impeccable_core::color::Rgba;
+use uie_core::color::Rgba;
 use once_cell::sync::Lazy;
 use regex::Regex;
 
@@ -13,7 +14,7 @@ use regex::Regex;
 pub static BORDER_SHORTHAND_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(&format!(
         r"(?is)^([0-9]+(?:\.[0-9]+)?)px{ws}+(solid|dashed|dotted|double|groove|ridge|inset|outset){ws}+(.+)$",
-        ws = impeccable_core::js::WS
+        ws = uie_core::js::WS
     ))
     .expect("BORDER_SHORTHAND_RE")
 });

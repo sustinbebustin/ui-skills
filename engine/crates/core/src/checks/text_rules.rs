@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of cli/engine/rules/checks.mjs (see checks/mod.rs for the split):
 //! the pure parts of the kicker / numbered-label / em-dash / repeated-text
 //! rules, plus the tag sets and selectors their element adapters (in the
@@ -14,7 +15,7 @@ use regex::Regex;
 
 /// The selector lists, thresholds and text parsers these checks share are
 /// open; re-exported so `checks::text_rules` stays one path.
-pub use impeccable_foundation::rules::text::*;
+pub use uie_foundation::rules::text::*;
 
 macro_rules! re {
     ($name:ident, $pat:expr) => {

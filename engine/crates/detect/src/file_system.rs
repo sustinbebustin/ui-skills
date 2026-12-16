@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/node/file-system.mjs`: the directory walker, the
 //! import graph, framework dev-server config detection, and the port probe.
 
@@ -45,7 +46,7 @@ pub fn has_scannable_extension(filename: &str) -> bool {
 
 /// Built-in scannable extensions plus configured suffix matches (#822).
 pub fn has_scannable_extension_with(filename: &str, extra_exts: &[ExtensionEntry]) -> bool {
-    let lower = impeccable_core::js::to_lower_case(filename);
+    let lower = uie_core::js::to_lower_case(filename);
     if SCANNABLE_EXTENSIONS.contains(&jsp::extname(&lower).as_str()) {
         return true;
     }
@@ -58,11 +59,11 @@ pub fn has_scannable_extension_with(filename: &str, extra_exts: &[ExtensionEntry
 }
 
 // JS: GENERATED_PATH (case-insensitive). Build output, declaration files,
-// minified bundles, lockfiles and Impeccable's own throwaway files under
-// .impeccable/ (comps, snapshots): the hook and `detect --changed` skip them.
+// minified bundles, lockfiles and uie's own throwaway files under
+// .design/ (comps, snapshots): the hook and `detect --changed` skip them.
 re!(
     GENERATED_PATH_RE,
-    r"(?i)(?:\.generated\.[a-z]+$|\.d\.ts$|\.min\.[a-z]+$|[/\\]node_modules[/\\]|[/\\]generated[/\\]|[/\\](?:dist|build|out|\.next|\.cache|coverage|\.impeccable)[/\\]|[/\\]?[^/\\]+\.lock(?:\.json)?$)"
+    r"(?i)(?:\.generated\.[a-z]+$|\.d\.ts$|\.min\.[a-z]+$|[/\\]node_modules[/\\]|[/\\]generated[/\\]|[/\\](?:dist|build|out|\.next|\.cache|coverage|\.design)[/\\]|[/\\]?[^/\\]+\.lock(?:\.json)?$)"
 );
 
 pub fn is_generated_path(p: &str) -> bool {
@@ -71,7 +72,7 @@ pub fn is_generated_path(p: &str) -> bool {
 
 /// `HTML_EXTENSIONS.has(path.extname(filePath).toLowerCase())`.
 pub fn is_html_path(file_path: &str) -> bool {
-    HTML_EXTENSIONS.contains(&impeccable_core::js::to_lower_case(&jsp::extname(file_path)).as_str())
+    HTML_EXTENSIONS.contains(&uie_core::js::to_lower_case(&jsp::extname(file_path)).as_str())
 }
 
 /// Engine routing shared by `detect` and the hook: a configured
@@ -100,7 +101,7 @@ pub fn walk_dir_reporting(
 }
 
 /// Like [`walk_dir_reporting`], but when a subdirectory holds its own
-/// `.impeccable` or `.git` boundary, calls `resolve_dir_exts` so custom
+/// `.design` or `.git` boundary, calls `resolve_dir_exts` so custom
 /// `detector.extensions` declared in nested projects are honored during the walk.
 pub fn walk_dir_reporting_with_exts(
     dir: &str,
@@ -124,7 +125,7 @@ pub fn walk_dir_reporting_with_exts(
         // directory nor a file, so Node skips it in the directory branch and
         // treats it as a candidate file when its name has a scannable ext.
         let is_dir = entry.file_type().map(|t| t.is_dir()).unwrap_or(false);
-        if name == ".impeccable" || name == ".git" {
+        if name == ".design" || name == ".git" {
             has_boundary = true;
         }
         entries.push((name, is_dir));
@@ -170,7 +171,7 @@ static IMPORT_SPECIFIER_PATTERNS: Lazy<Vec<Regex>> = Lazy::new(|| {
         .unwrap(),
         Regex::new(&format!(
             r#"@import{WS}+(?:url\({WS}*)?['"]?([^'");{WS_CHARS}]+)['"]?{WS}*\)?"#,
-            WS_CHARS = impeccable_core::js::WS_CHARS
+            WS_CHARS = uie_core::js::WS_CHARS
         ))
         .unwrap(),
         Regex::new(&format!(r#"@(?:use|forward){WS}+['"]([^'"]+)['"]"#)).unwrap(),
@@ -526,7 +527,7 @@ fn http_get_once(
     let _ = stream.set_read_timeout(Some(remaining));
     let _ = stream.set_write_timeout(Some(remaining));
     let req = format!(
-        "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nUser-Agent: impeccable\r\nAccept: */*\r\nConnection: close\r\n\r\n"
+        "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nUser-Agent: uie\r\nAccept: */*\r\nConnection: close\r\n\r\n"
     );
     stream.write_all(req.as_bytes()).ok()?;
     let mut buf = Vec::new();

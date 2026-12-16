@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Product mockups the page itself declares are not content (decision 1 of
 //! round 13: skip a mockup only when we are really sure it is one).
 //!
@@ -922,8 +923,8 @@ mod tests {
         assert_eq!(m.signal(runs[0]), Some(MockupSignal::Labelled));
         assert!(!m.declared(runs[0]));
         // A verb is not a picture: a product site's tab strip
-        // "Preview Impeccable commands".
-        d.set_attr(w, "aria-label", "Preview Impeccable commands");
+        // "Preview uie commands".
+        d.set_attr(w, "aria-label", "Preview uie commands");
         assert_eq!(HiddenMockups::scan(&d).signal(runs[0]), None);
         // A labelled control, or a box too small for a frame, is not one.
         d.set_attr(w, "aria-label", "Screenshot gallery");
@@ -955,7 +956,7 @@ mod tests {
         d.set_attr(host, "aria-label", "A screenshot of the Linear app showing an issue");
         assert_eq!(HiddenMockups::scan(&d).signal(runs[0]), Some(MockupSignal::Labelled));
         // A mockup declared inside the shadow tree is found.
-        d.set_attr(host, "aria-label", "Preview Impeccable commands");
+        d.set_attr(host, "aria-label", "Preview uie commands");
         d.set_attr(w, "aria-hidden", "true");
         assert!(HiddenMockups::scan(&d).declared(runs[1]));
     }

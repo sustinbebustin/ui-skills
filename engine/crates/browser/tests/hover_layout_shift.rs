@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `hover-layout-shift` in an installed browser: forced `:hover`
 //! and `:focus` on every control of `tests/fixtures/hover-layout-shift/`.
 //! Each `#flag-*` control moves layout in a state and is reported once; each
@@ -11,9 +12,9 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::time::Duration;
 
-use impeccable_browser::acquire::launch;
-use impeccable_browser::{hover_shift, snapshot_engine, BrowserEngine};
-use impeccable_detect::engines::{ScanOptions, UrlEngine};
+use uie_browser::acquire::launch;
+use uie_browser::{hover_shift, snapshot_engine, BrowserEngine};
+use uie_detect::engines::{ScanOptions, UrlEngine};
 
 fn fixture(name: &str) -> Vec<u8> {
     std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/hover-layout-shift").join(name))
@@ -31,24 +32,24 @@ fn many(n: usize) -> Vec<u8> {
 
 fn browser_env() -> Option<HashMap<String, String>> {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return None;
     }
     Some(env)
 }
 
-/// A page whose shifting controls carry `data-impeccable-ignore` waivers (direct
+/// A page whose shifting controls carry `data-uie-ignore` waivers (direct
 /// rule id, ancestor `*`, and an unrelated rule that must still report).
 fn waived() -> Vec<u8> {
     concat!(
         "<!doctype html><html lang=en><head><meta charset=utf-8><title>Waived</title>",
         "<style>body{display:flex;gap:8px;padding:16px}button{border:0;padding:8px 12px}",
         "button:hover{border:3px solid #111}</style></head><body>",
-        "<button id=\"waived-direct\" data-impeccable-ignore=\"hover-layout-shift\">Direct</button>",
-        "<div data-impeccable-ignore=\"*\"><button id=\"waived-ancestor\">Ancestor</button></div>",
-        "<button id=\"waived-empty\" data-impeccable-ignore=\"\">Empty</button>",
-        "<button id=\"other-rule\" data-impeccable-ignore=\"low-contrast\">Other</button>",
+        "<button id=\"waived-direct\" data-uie-ignore=\"hover-layout-shift\">Direct</button>",
+        "<div data-uie-ignore=\"*\"><button id=\"waived-ancestor\">Ancestor</button></div>",
+        "<button id=\"waived-empty\" data-uie-ignore=\"\">Empty</button>",
+        "<button id=\"other-rule\" data-uie-ignore=\"low-contrast\">Other</button>",
         "</body></html>",
     )
     .as_bytes()
@@ -119,7 +120,7 @@ fn the_page_is_put_back_and_a_second_pass_reads_the_same() {
     let first = hover_shift::run(&mut page, &base).expect("first pass");
     let rest = page
         .evaluate_value(
-            "(() => { const b = getComputedStyle(document.querySelector('#flag-border-hover')); const p = getComputedStyle(document.querySelector('#pass-paint')); return [b.borderTopWidth, p.backgroundColor, b.transitionDuration, typeof globalThis.__impeccableHoverShift]; })()",
+            "(() => { const b = getComputedStyle(document.querySelector('#flag-border-hover')); const p = getComputedStyle(document.querySelector('#pass-paint')); return [b.borderTopWidth, p.backgroundColor, b.transitionDuration, typeof globalThis.__uieHoverShift]; })()",
         )
         .expect("read");
     let second = hover_shift::run(&mut page, &base).expect("second pass");
@@ -159,7 +160,7 @@ fn a_page_with_more_controls_than_the_cap_says_what_it_left_out() {
 }
 
 #[test]
-fn data_impeccable_ignore_waives_controls_and_subtrees() {
+fn data_uie_ignore_waives_controls_and_subtrees() {
     let Some(env) = browser_env() else { return };
     let url = format!("{}/waived.html", origin());
     let scan = BrowserEngine::new(env).detect_url_scan(&url, &ScanOptions::default()).expect("scan");

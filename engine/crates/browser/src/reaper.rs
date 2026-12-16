@@ -1,14 +1,15 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Reaps the browsers this process launched when it is ended by SIGINT,
 //! SIGTERM, SIGHUP or SIGQUIT (issue #1418).
 //!
 //! [`crate::cdp::Browser`]'s `Drop` kills Chrome and removes its profile, but
 //! a signal's default action ends the process before any `Drop` runs, so an
 //! interrupted URL scan left Chrome running under PID 1 with its
-//! `impeccable_dev_chrome_profile-*` directory. Chrome runs in its own process
+//! `uie_dev_chrome_profile-*` directory. Chrome runs in its own process
 //! group, so a terminal's signals no longer reach it directly either. Every
 //! launched browser is recorded here; on the first launch a handler is
 //! installed for each of those signals that still has its default action (a
-//! verb that called `impeccable_common::proc::on_interrupt` unwinds through
+//! verb that called `uie_common::proc::on_interrupt` unwinds through
 //! `Drop` on its own). The handler only records the signal and writes its
 //! number to a pipe, both async-signal-safe; a thread reading that pipe kills
 //! each browser's process group, removes its profile, restores the default
@@ -119,7 +120,7 @@ mod unix {
             }
             WRITE_FD.store(write_fd, Ordering::SeqCst);
             let spawned = std::thread::Builder::new()
-                .name("impeccable-browser-reaper".into())
+                .name("uie-browser-reaper".into())
                 .spawn(move || {
                     let mut byte = 0u8;
                     loop {

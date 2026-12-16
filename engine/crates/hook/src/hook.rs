@@ -1,10 +1,11 @@
-//! JS: skill/scripts/hook.mjs (`impeccable hook`) and hook-lib.mjs
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: skill/scripts/hook.mjs (`uie hook`) and hook-lib.mjs
 //! `runHook` / `runStopHook`: the PostToolUse per-edit pass and the Stop deep
 //! pass. Always exits 0; stdout is one JSON document or nothing.
 
-use impeccable_core::findings::Finding;
-use impeccable_core::js;
-use impeccable_detect::file_system::uses_html_engine;
+use uie_core::findings::Finding;
+use uie_core::js;
+use uie_detect::file_system::uses_html_engine;
 use serde_json::{Map, Value};
 use std::collections::{HashMap, HashSet};
 
@@ -84,7 +85,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
     audit.insert("ts".into(), Value::String(iso_now()));
     audit.insert("event".into(), Value::String("PostToolUse".into()));
 
-    if depth_is_set(rt.env("IMPECCABLE_HOOK_DEPTH")) || depth_is_set(rt.env("CLAUDE_HOOK_DEPTH")) {
+    if depth_is_set(rt.env("UIE_HOOK_DEPTH")) || depth_is_set(rt.env("CLAUDE_HOOK_DEPTH")) {
         return result(
             &audit,
             vec![
@@ -93,7 +94,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
             ],
         );
     }
-    if truthy(rt.env("IMPECCABLE_HOOK_DISABLED")) {
+    if truthy(rt.env("UIE_HOOK_DISABLED")) {
         return result(
             &audit,
             vec![
@@ -169,7 +170,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
     if !config.enabled {
         let any_nested_enabled = primary_files.iter().any(|f| {
             let root =
-                impeccable_detect::config::find_config_root(f, &project_cwd, &rt.homedir());
+                uie_detect::config::find_config_root(f, &project_cwd, &rt.homedir());
             root != project_cwd && read_config(&root).enabled
         });
         if !any_nested_enabled {
@@ -184,7 +185,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
     }
 
     // Fast exit for non-UI files (docs, migrations, configs, backend code, or
-    // plain scripts outside Impeccable projects) BEFORE expanding targets,
+    // plain scripts outside uie projects) BEFORE expanding targets,
     // resolving platform, creating a hook claim file, or touching any cache (#2003).
     let mut eligible_primaries: Vec<String> = Vec::with_capacity(primary_files.len());
     let mut pre_skip = "no-scannable-file";
@@ -200,7 +201,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
             continue;
         }
         let file_root =
-            impeccable_detect::config::find_config_root(file_path, &project_cwd, &rt.homedir());
+            uie_detect::config::find_config_root(file_path, &project_cwd, &rt.homedir());
         let file_cfg = if file_root != project_cwd {
             Some(read_config(&file_root))
         } else {
@@ -274,7 +275,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
         );
     }
 
-    // Several Impeccable hooks can fire for one edit (home and project
+    // Several uie hooks can fire for one edit (home and project
     // manifests, a plugin and a project hook): only the first scans.
     if crate::hook_claim::claim_event(rt, &raw_event, &project_cwd, &eligible_primaries) == crate::hook_claim::Claim::Duplicate {
         return result(
@@ -308,7 +309,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
     let mut fresh_groups: Vec<Group> = Vec::new();
     let mut suppression_winner: Option<String> = None;
     let mut skipped_bytes: u64 = 0;
-    let quiet_mode = truthy(rt.env("IMPECCABLE_HOOK_QUIET")) || config.quiet;
+    let quiet_mode = truthy(rt.env("UIE_HOOK_QUIET")) || config.quiet;
     let mut detector_threw_any = false;
     let mut last_skip = "no-scannable-file";
     let mut live_preview_edit: Option<String> = None;
@@ -349,7 +350,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
             continue;
         }
         let file_cfg_root =
-            impeccable_detect::config::find_config_root(file_path, &project_cwd, &rt.homedir());
+            uie_detect::config::find_config_root(file_path, &project_cwd, &rt.homedir());
         let file_config = if file_cfg_root == project_cwd {
             config.clone()
         } else {
@@ -713,7 +714,7 @@ pub fn run_hook(rt: &Runtime, stdin: &str) -> RunResult {
         || has_unbaselined_deferred
         || (harness == "antigravity" && !fresh_groups.is_empty())
         || (cache_dirty
-            && (exists(&jsp::join(&[&project_cwd, ".impeccable"])) || exists(&get_cache_path(&project_cwd))));
+            && (exists(&jsp::join(&[&project_cwd, ".design"])) || exists(&get_cache_path(&project_cwd))));
     if wants_persist && persist_cache(rt, &project_cwd, &cache) {
         record_session_root(rt, harness, &session_value, &project_cwd);
     }
@@ -815,7 +816,7 @@ pub fn run_stop_hook(rt: &Runtime, stdin: &str) -> RunResult {
     audit.insert("ts".into(), Value::String(iso_now()));
     audit.insert("event".into(), Value::String("Stop".into()));
 
-    if depth_is_set(rt.env("IMPECCABLE_HOOK_DEPTH")) || depth_is_set(rt.env("CLAUDE_HOOK_DEPTH")) {
+    if depth_is_set(rt.env("UIE_HOOK_DEPTH")) || depth_is_set(rt.env("CLAUDE_HOOK_DEPTH")) {
         return result(
             &audit,
             vec![
@@ -824,7 +825,7 @@ pub fn run_stop_hook(rt: &Runtime, stdin: &str) -> RunResult {
             ],
         );
     }
-    if truthy(rt.env("IMPECCABLE_HOOK_DISABLED")) {
+    if truthy(rt.env("UIE_HOOK_DISABLED")) {
         return result(
             &audit,
             vec![
@@ -900,7 +901,7 @@ pub fn run_stop_hook(rt: &Runtime, stdin: &str) -> RunResult {
     let config = read_config(&session_cwd);
     // Native projects skip the build-completion reminder. Resolving the
     // platform reads PRODUCT.md, so it is paid only when a build state exists.
-    let has_build_state = std::path::Path::new(&session_cwd).join(".impeccable/build/state.json").is_file();
+    let has_build_state = std::path::Path::new(&session_cwd).join(".design/build/state.json").is_file();
     let native_build = has_build_state && resolve_project_platform(rt, &session_cwd).is_native();
     let session_has_cache = exists(&get_cache_path(&session_cwd));
     let mut cache = if has_build_state || session_has_cache {
@@ -923,7 +924,7 @@ pub fn run_stop_hook(rt: &Runtime, stdin: &str) -> RunResult {
     if stop_hook_active {
         return result(&audit, vec![("skipped", Value::from("stop-hook-active")), ("durationMs", ms_since(started))]);
     }
-    if truthy(rt.env("IMPECCABLE_HOOK_COMPLETION_ONLY")) {
+    if truthy(rt.env("UIE_HOOK_COMPLETION_ONLY")) {
         return result(&audit, vec![("skipped", Value::from("no-build-continuation")), ("durationMs", ms_since(started))]);
     }
     // The roots to scan: the nearest one from the session cwd up whose cache
@@ -999,7 +1000,7 @@ pub fn run_stop_hook(rt: &Runtime, stdin: &str) -> RunResult {
         let mut stop_file_configs: HashMap<String, HookConfig> = HashMap::new();
         let mut resolve_stop_file_cfg = |file_path: &str| -> (String, HookConfig) {
             let cfg_root =
-                impeccable_detect::config::find_config_root(file_path, root, &rt.homedir());
+                uie_detect::config::find_config_root(file_path, root, &rt.homedir());
             let cfg = if cfg_root == *root {
                 root_config.clone()
             } else {
@@ -1155,7 +1156,7 @@ pub fn run_stop_hook(rt: &Runtime, stdin: &str) -> RunResult {
     if emitting.is_empty() {
         for pass in passes.iter().filter(|p| {
             p.dirty
-                && (exists(&jsp::join(&[&p.cwd, ".impeccable"])) || exists(&get_cache_path(&p.cwd)))
+                && (exists(&jsp::join(&[&p.cwd, ".design"])) || exists(&get_cache_path(&p.cwd)))
         }) {
             persist_cache(rt, &pass.cwd, &pass.cache);
         }
@@ -1289,18 +1290,18 @@ fn is_stop_event(stdin: &str) -> bool {
 fn antigravity_stdin(rt: &Runtime, stdin: &str) -> bool {
     match serde_json::from_str::<Value>(stdin) {
         Ok(Value::Object(o)) => resolve_harness(rt, Some(&o)) == "antigravity",
-        _ => rt.env("IMPECCABLE_HOOK_HARNESS") == Some("antigravity"),
+        _ => rt.env("UIE_HOOK_HARNESS") == Some("antigravity"),
     }
 }
 
-/// `impeccable hook` (hook.mjs main). Returns the exit code (always 0).
-pub fn run(rt: &Runtime, stdin: &str, io: &mut impeccable_common::Io) -> i32 {
+/// `uie hook` (hook.mjs main). Returns the exit code (always 0).
+pub fn run(rt: &Runtime, stdin: &str, io: &mut uie_common::Io) -> i32 {
     if let Ok(Value::Object(event)) = serde_json::from_str::<Value>(stdin) {
         if event.get("hook_event_name").and_then(Value::as_str) == Some("BeforeTool")
             && resolve_harness(rt, Some(&event)) == "gemini" {
             // String checks first: this fires before every Gemini shell call.
             if let Some(output) = crate::build_completion::gemini_shell_identity(rt, &event) {
-                if !truthy(rt.env("IMPECCABLE_HOOK_DISABLED")) && read_config(&rt.proc_cwd).enabled {
+                if !truthy(rt.env("UIE_HOOK_DISABLED")) && read_config(&rt.proc_cwd).enabled {
                     io.out(&format!("{output}\n"));
                 }
             }
@@ -1308,7 +1309,7 @@ pub fn run(rt: &Runtime, stdin: &str, io: &mut impeccable_common::Io) -> i32 {
         }
         if event.get("hook_event_name").and_then(Value::as_str) == Some("SessionStart") {
             let cwd = rt.resolve(&[event.get("cwd").and_then(Value::as_str).unwrap_or(&rt.proc_cwd)]);
-            if !truthy(rt.env("IMPECCABLE_HOOK_DISABLED"))
+            if !truthy(rt.env("UIE_HOOK_DISABLED"))
                 && resolve_harness(rt, Some(&event)) == "claude"
                 && read_config(&cwd).enabled
             {
@@ -1319,7 +1320,7 @@ pub fn run(rt: &Runtime, stdin: &str, io: &mut impeccable_common::Io) -> i32 {
             return 0;
         }
     }
-    // JS: process.env.IMPECCABLE_HOOK_DEPTH = process.env.IMPECCABLE_HOOK_DEPTH || '1'
+    // JS: process.env.UIE_HOOK_DEPTH = process.env.UIE_HOOK_DEPTH || '1'
     // is exported for child processes; this binary spawns none, so the
     // pre-mutation snapshot in `rt.env` is the only value that matters.
     let result = if is_stop_event(stdin) {
@@ -1333,8 +1334,8 @@ pub fn run(rt: &Runtime, stdin: &str, io: &mut impeccable_common::Io) -> i32 {
     );
     let audit_cwd = str_field(&result.audit, "cwd").unwrap_or(&rt.proc_cwd);
     if !fast_non_ui_skip
-        || rt.env("IMPECCABLE_HOOK_LOG").is_some_and(|v| !v.is_empty())
-        || exists(&jsp::join(&[audit_cwd, ".impeccable"]))
+        || rt.env("UIE_HOOK_LOG").is_some_and(|v| !v.is_empty())
+        || exists(&jsp::join(&[audit_cwd, ".design"]))
     {
         write_audit_log(rt, &result.audit, &rt.proc_cwd);
     }

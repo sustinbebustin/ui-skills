@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Offline HTTP client without filesystem/TLS configuration dependencies.
 use std::{io::{Read,Write},net::TcpStream,time::Duration};
 fn main()->Result<(),Box<dyn std::error::Error>>{

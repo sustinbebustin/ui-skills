@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS-semantics helpers needed by the group-A checks port (`checks::rules`,
 //! `checks::css_scan`, `checks::html_patterns`) that `js.rs` does not carry.
 //! Kept in its own file so parallel porting work does not collide.

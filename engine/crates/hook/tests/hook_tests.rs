@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Rust counterparts of the edge cases in the public repo's
 //! `tests/hook.test.mjs` that the oracle corpus does not exercise: path
 //! classifiers, config merging, cache GC, git exclude, rendering and quoting,
@@ -10,11 +11,11 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use impeccable_common::{jsp, Io};
-use impeccable_core::findings::{finding, Finding};
-use impeccable_detect::MissingHtmlEngine;
-use impeccable_hook::hook_lib::*;
-use impeccable_hook::{admin, before_edit, hook};
+use uie_common::{jsp, Io};
+use uie_core::findings::{finding, Finding};
+use uie_detect::MissingHtmlEngine;
+use uie_hook::hook_lib::*;
+use uie_hook::{admin, before_edit, hook};
 use serde_json::{json, Map, Value};
 
 static HTML: MissingHtmlEngine = MissingHtmlEngine;
@@ -23,14 +24,14 @@ static HTML: MissingHtmlEngine = MissingHtmlEngine;
 #[cfg(unix)]
 fn gemini_before_tool_preserves_command_body_and_only_carries_literal_identity() {
     let t = Tmp::new();
-    let command = "printf '%s\\n' \"$IMPECCABLE_SESSION_ID\" # impeccable build-phase completion\nexit 7";
+    let command = "printf '%s\\n' \"$UIE_SESSION_ID\" # uie build-phase completion\nexit 7";
     for (name, session, disabled, expected) in [
         ("run_shell_command", "owner-123", false, true),
         ("read_file", "owner-123", false, false),
         ("run_shell_command", "bad'$(touch unsafe)", false, false),
         ("run_shell_command", "owner-123", true, false),
     ] {
-        let r = rt_with(&t.path(), env(&[("IMPECCABLE_HOOK_DISABLED", if disabled { "1" } else { "" })]));
+        let r = rt_with(&t.path(), env(&[("UIE_HOOK_DISABLED", if disabled { "1" } else { "" })]));
         let event = json!({"hook_event_name":"BeforeTool", "session_id":session,
             "cwd":t.path(), "tool_name":name, "tool_input":{"command":command, "timeout":12}});
         let (mut io, capture) = Io::captured("", t.0.clone(), HashMap::new());
@@ -39,7 +40,7 @@ fn gemini_before_tool_preserves_command_body_and_only_carries_literal_identity()
         if expected {
             let output: Value = serde_json::from_str(&stdout).unwrap();
             let rewritten = output["hookSpecificOutput"]["tool_input"]["command"].as_str().unwrap();
-            assert_eq!(rewritten, format!("export IMPECCABLE_SESSION_ID='owner-123'\n{command}"));
+            assert_eq!(rewritten, format!("export UIE_SESSION_ID='owner-123'\n{command}"));
             assert!(output["hookSpecificOutput"].get("additionalContext").is_none());
             #[cfg(unix)] {
                 let execution = std::process::Command::new("sh").args(["-c", rewritten]).output().unwrap();
@@ -52,12 +53,12 @@ fn gemini_before_tool_preserves_command_body_and_only_carries_literal_identity()
 
 #[test]
 fn gemini_before_tool_leaves_unrelated_shell_commands_untouched() {
-    // Only build-phase reads IMPECCABLE_SESSION_ID. Every other shell command
+    // Only build-phase reads UIE_SESSION_ID. Every other shell command
     // must reach Gemini's allowlist / coreTools policy exactly as the model
     // wrote it, so its first word is unchanged.
     let t = Tmp::new();
     let r = rt(&t.path());
-    for command in ["npm test", "git status && ls", "impeccable build-phase completion --session-id x"] {
+    for command in ["npm test", "git status && ls", "uie build-phase completion --session-id x"] {
         let event = json!({"hook_event_name":"BeforeTool", "session_id":"owner-123",
             "cwd":t.path(), "tool_name":"run_shell_command", "tool_input":{"command":command}});
         let (mut io, capture) = Io::captured("", t.0.clone(), HashMap::new());
@@ -71,7 +72,7 @@ fn build_completion_reminder_skips_native_projects() {
     let t = Tmp::new();
     t.write("PRODUCT.md", "# P\n\n## Platform\nios\n");
     t.write("index.html", "<main>In progress</main>");
-    t.write(".impeccable/build/state.json", &json!({
+    t.write(".design/build/state.json", &json!({
         "sessionId":"owner", "artifact":"index.html", "startedAt":"native-build",
         "phases":{"hero":{"status":"open"}}, "finish":null
     }).to_string());
@@ -85,7 +86,7 @@ fn build_completion_reminder_skips_native_projects() {
 fn session_start_respects_disabled_hook_config() {
     let t = Tmp::new();
     let env_path = t.write("session.env", "");
-    t.write(".impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+    t.write(".design/config.json", r#"{"hook":{"enabled":false}}"#);
     let r = rt_with(&t.path(), env(&[("CLAUDE_ENV_FILE", &env_path)]));
     let mut io = Io::captured("", t.0.clone(), HashMap::new()).0;
     let event = json!({"hook_event_name":"SessionStart", "session_id":"owner-123", "cwd":t.path()}).to_string();
@@ -98,7 +99,7 @@ fn admin_on_and_reset_manage_gemini_without_losing_user_settings() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    std::fs::create_dir_all(t.0.join(".gemini/skills/impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".gemini/skills/uie")).unwrap();
     t.write(".gemini/settings.json", "{\n  // user model\n  \"model\": {\"name\": \"gemini-3-pro\"}, /* auth */\n  \"security\": {\"auth\": {\"selectedType\": \"oauth-personal\"}}\n}\n");
     let (out, _, code) = admin_run(&r, &["on"]);
     assert_eq!(code, 0);
@@ -129,7 +130,7 @@ fn admin_on_status_and_reset_manage_antigravity_named_hooks() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    t.write(".agent/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
+    t.write(".agent/skills/uie/scripts/uie", "#!/bin/sh\n");
     t.write(".agents/hooks.json", &json!({
         "lint": { "PostToolUse": [{ "matcher": "write_to_file", "hooks": [{ "type": "command", "command": "./lint.sh" }] }] }
     }).to_string());
@@ -138,51 +139,51 @@ fn admin_on_status_and_reset_manage_antigravity_named_hooks() {
     assert!(out.contains(".agent"), "{out}");
     let manifest: Value = serde_json::from_str(&t.read(".agents/hooks.json")).unwrap();
     assert_eq!(manifest["lint"]["PostToolUse"][0]["hooks"][0]["command"], "./lint.sh");
-    let cmd = manifest["impeccable"]["Stop"][0]["command"].as_str().unwrap();
-    assert_eq!(cmd, impeccable_context::hook_wiring::antigravity_hook_command(cfg!(windows)));
+    let cmd = manifest["uie"]["Stop"][0]["command"].as_str().unwrap();
+    assert_eq!(cmd, uie_context::hook_wiring::antigravity_hook_command(cfg!(windows)));
     let (status, _, _) = admin_run(&r, &["status"]);
     let line = status.lines().map(str::trim).find(|l| l.starts_with("wiring .agent:")).unwrap_or_else(|| panic!("{status}"));
     assert!(!line.contains("not wired"), "{line}");
 
     // A user's `enabled: false` switches the hook off: not wired.
     let mut off = manifest.clone();
-    off["impeccable"]["enabled"] = json!(false);
+    off["uie"]["enabled"] = json!(false);
     t.write(".agents/hooks.json", &off.to_string());
-    assert!(!impeccable_context::hook_wiring::manifest_is_wired(
+    assert!(!uie_context::hook_wiring::manifest_is_wired(
         &jsp::join(&[&cwd, ".agents/hooks.json"]),
-        &(impeccable_context::hook_wiring::HOOK_MANIFEST_TARGETS.iter().find(|t| t.provider == ".agent").unwrap().manifest)(),
+        &(uie_context::hook_wiring::HOOK_MANIFEST_TARGETS.iter().find(|t| t.provider == ".agent").unwrap().manifest)(),
     ));
     t.write(".agents/hooks.json", &manifest.to_string());
 
     let (out, _, _) = admin_run(&r, &["reset"]);
     assert!(out.contains("Removed hook entries from: .agent."), "{out}");
     let after: Value = serde_json::from_str(&t.read(".agents/hooks.json")).unwrap();
-    assert!(after.get("impeccable").is_none(), "{after}");
+    assert!(after.get("uie").is_none(), "{after}");
     assert_eq!(after["lint"]["PostToolUse"][0]["hooks"][0]["command"], "./lint.sh");
 }
 
 #[test]
 fn admin_on_writes_the_global_antigravity_hook_for_a_user_skill() {
-    // ZpM: with only the global skill (`~/.gemini/config/skills/impeccable`),
+    // ZpM: with only the global skill (`~/.gemini/config/skills/uie`),
     // `hooks on` writes `~/.gemini/config/hooks.json` with the install's
     // command, and `status` reads that file as wired.
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    let launcher = jsp::join(&[&cwd, ".test-home", ".gemini", "config", "skills", "impeccable", "scripts", "impeccable"]);
-    t.write(".test-home/.gemini/config/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
+    let launcher = jsp::join(&[&cwd, ".test-home", ".gemini", "config", "skills", "uie", "scripts", "uie"]);
+    t.write(".test-home/.gemini/config/skills/uie/scripts/uie", "#!/bin/sh\n");
     let (out, _, code) = admin_run(&r, &["on"]);
     assert_eq!(code, 0, "{out}");
     assert!(!t.exists(".agents/hooks.json"), "the shared workspace file is not written for a global skill");
     let global: Value = serde_json::from_str(&t.read(".test-home/.gemini/config/hooks.json")).unwrap();
-    let cmd = global["impeccable"]["Stop"][0]["command"].as_str().unwrap();
+    let cmd = global["uie"]["Stop"][0]["command"].as_str().unwrap();
     let expected = if cfg!(windows) {
-        impeccable_context::hook_markers::windows_launcher_hook_command(&launcher, "hook")
+        uie_context::hook_markers::windows_launcher_hook_command(&launcher, "hook")
     } else {
         format!("[ ! -f '{launcher}' ] || '{launcher}' hook")
     };
     assert_eq!(cmd, expected);
-    assert_eq!(global["impeccable"]["PostToolUse"][0]["hooks"][0]["command"], Value::String(expected));
+    assert_eq!(global["uie"]["PostToolUse"][0]["hooks"][0]["command"], Value::String(expected));
     let (status, _, _) = admin_run(&r, &["status"]);
     let line = status.lines().map(str::trim).find(|l| l.starts_with("wiring .agent:")).unwrap_or_else(|| panic!("{status}"));
     assert!(!line.contains("not wired"), "{line}");
@@ -192,7 +193,7 @@ fn admin_on_writes_the_global_antigravity_hook_for_a_user_skill() {
 fn gemini_after_agent_uses_native_retry_contract_and_session_scope() {
     let t = Tmp::new();
     t.write("index.html", "<main>In progress</main>");
-    t.write(".impeccable/build/state.json", &json!({
+    t.write(".design/build/state.json", &json!({
         "sessionId":"gemini-owner", "artifact":"index.html", "startedAt":"gemini-build",
         "phases":{"hero":{"status":"open"}}, "finish":null
     }).to_string());
@@ -222,7 +223,7 @@ fn session_start_persists_only_a_literal_session_identity() {
         let event = json!({"hook_event_name":"SessionStart", "session_id":session, "cwd":t.path()}).to_string();
         assert_eq!(hook::run(&r, &event, &mut io), 0);
     }
-    assert_eq!(t.read("session.env"), "export EXISTING=kept\nexport IMPECCABLE_SESSION_ID='owner-123'\n");
+    assert_eq!(t.read("session.env"), "export EXISTING=kept\nexport UIE_SESSION_ID='owner-123'\n");
 }
 
 #[test]
@@ -237,7 +238,7 @@ fn session_start_writes_the_session_identity_once_across_resumes() {
     }
     assert_eq!(
         t.read("session.env"),
-        "export EXISTING=kept\nexport IMPECCABLE_SESSION_ID='owner-123'\nexport IMPECCABLE_SESSION_ID='other-456'\nexport IMPECCABLE_SESSION_ID='owner-123'\n"
+        "export EXISTING=kept\nexport UIE_SESSION_ID='owner-123'\nexport UIE_SESSION_ID='other-456'\nexport UIE_SESSION_ID='owner-123'\n"
     );
 }
 
@@ -245,7 +246,7 @@ fn session_start_writes_the_session_identity_once_across_resumes() {
 fn unfinished_comp_stop_is_owned_bounded_and_does_not_reopen_on_unrelated_turn() {
     let t = Tmp::new();
     t.write("index.html", "<main>In progress</main>");
-    t.write(".impeccable/build/state.json", &json!({
+    t.write(".design/build/state.json", &json!({
         "tool":"build-phase", "version":2, "startedAt":"build-one",
         "sessionId":"owner", "artifact":"index.html", "finish":null,
         "phases":{"hero":{"status":"open"}}
@@ -277,10 +278,10 @@ fn shipped_build_in(t: &Tmp, dir: &str) {
     for phase in ["comps", "spec", "plates", "hero", "sections", "motion", "responsive", "review"] {
         state["phases"][phase] = json!({"status":"closed"});
     }
-    let hash = impeccable_comp_verbs::completion::artifact_hash(&t.0.join(dir), &state).unwrap();
+    let hash = uie_comp_verbs::completion::artifact_hash(&t.0.join(dir), &state).unwrap();
     state["finish"] = json!({"disposition":"ship", "phaseAtFinish":"review", "artifactSha256":hash,
         "captureInputs":[{"path":"index.html","sha256":hash}]});
-    t.write(&format!("{dir}.impeccable/build/state.json"), &state.to_string());
+    t.write(&format!("{dir}.design/build/state.json"), &state.to_string());
 }
 
 #[test]
@@ -295,7 +296,7 @@ fn findings_over_a_shipped_build_say_a_fix_voids_the_finish_and_the_follow_up_as
     let first = hook::run_stop_hook(&r, &stop_event(&t.path(), "owner"));
     assert!(first.stdout.contains("side-tab") || first.stdout.contains("Side-tab"), "{}", first.stdout);
     assert!(first.stdout.contains("The comp build for index.html has finish --disposition ship recorded. A fix after it voids that finish"), "{}", first.stdout);
-    assert!(first.stdout.contains("/opt/bin/impeccable") && first.stdout.contains(" build-phase finish --disposition ship again"), "{}", first.stdout);
+    assert!(first.stdout.contains("/opt/bin/uie") && first.stdout.contains(" build-phase finish --disposition ship again"), "{}", first.stdout);
     // The agent fixes the page in the continuation those findings started.
     t.write("index.html", "<main>Shipped, then fixed</main>");
     let active = json!({"session_id":"owner","cwd":t.path(),"hook_event_name":"Stop","stop_hook_active":true}).to_string();
@@ -341,7 +342,7 @@ fn a_bound_stylesheet_edit_after_a_reminder_earns_another() {
     let t = Tmp::new();
     t.write("site.css", "body{}");
     shipped_build(&t);
-    let path = t.0.join(".impeccable/build/state.json");
+    let path = t.0.join(".design/build/state.json");
     let mut state: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     let css_hash = format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(b"body{}"));
     state["finish"]["captureInputs"].as_array_mut().unwrap().push(json!({"path":"site.css","sha256":css_hash}));
@@ -372,7 +373,7 @@ fn findings_with_no_shipped_build_carry_no_finish_note() {
 fn legacy_comp_state_never_implicitly_claims_the_current_session() {
     let t = Tmp::new();
     t.write("index.html", "<main>Old work</main>");
-    t.write(".impeccable/build/state.json", &json!({"artifact":"index.html","startedAt":"old","phases":{}}).to_string());
+    t.write(".design/build/state.json", &json!({"artifact":"index.html","startedAt":"old","phases":{}}).to_string());
     assert!(hook::run_stop_hook(&rt(&t.path()), &stop_event(&t.path(), "new")).stdout.is_empty());
 }
 
@@ -381,7 +382,7 @@ fn completion_only_transport_does_not_duplicate_detector_feedback() {
     let t = Tmp::new();
     t.write("package.json", "{}");
     let file = t.write("card.css", SIDE_TAB_CSS);
-    let r = rt_with(&t.path(), env(&[("IMPECCABLE_HOOK_COMPLETION_ONLY", "1")]));
+    let r = rt_with(&t.path(), env(&[("UIE_HOOK_COMPLETION_ONLY", "1")]));
     hook::run_hook(&r, &edit_with_original(&t.path(), &file, "owner", ".card {}\n", ".card {}\n", SIDE_TAB_CSS));
     let stop = hook::run_stop_hook(&r, &stop_event(&t.path(), "owner"));
     assert!(stop.stdout.is_empty());
@@ -396,7 +397,7 @@ impl Tmp {
         // workspace load); the per-process counter makes each dir unique.
         static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let base = std::env::temp_dir().join(format!(
-            "impeccable-hook-rs-{}-{}-{}",
+            "uie-hook-rs-{}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -442,12 +443,12 @@ impl Drop for Tmp {
 /// project, in the host's path form (backslashes on Windows, as `path.relative`
 /// renders it there).
 fn shared_config_rel() -> String {
-    jsp::join(&[".impeccable", "config.json"])
+    jsp::join(&[".design", "config.json"])
 }
 
 /// The local config path as the admin verbs print it, in the same host form.
 fn local_config_rel() -> String {
-    jsp::join(&[".impeccable", "config.local.json"])
+    jsp::join(&[".design", "config.local.json"])
 }
 
 fn rt_with(cwd: &str, mut env: HashMap<String, String>) -> Runtime<'static> {
@@ -458,8 +459,8 @@ fn rt_with(cwd: &str, mut env: HashMap<String, String>) -> Runtime<'static> {
     Runtime::new(
         cwd.to_string(),
         env,
-        "/impeccable".to_string(),
-        "/opt/bin/impeccable",
+        "/ui:design".to_string(),
+        "/opt/bin/uie",
         &HTML,
     )
 }
@@ -506,7 +507,7 @@ fn monorepo_design_fixture(root_design: bool) -> Tmp {
     if root_design {
         t.write("DESIGN.md", "---\ncolors:\n  primary: '#224466'\n---\n");
     }
-    t.write(".impeccable/config.json", r#"{"hook":{"perEditRules":"all"},"detector":{"advisoryRules":"include"}}"#);
+    t.write(".design/config.json", r#"{"hook":{"perEditRules":"all"},"detector":{"advisoryRules":"include"}}"#);
     t
 }
 
@@ -544,7 +545,7 @@ fn check_monorepo_design_hook(mode: &str) {
         };
         assert_eq!(out.contains("design-system-color"), expected,
             "{mode}: root_design={root_design}, app={app}, color={color}: {out}");
-        assert!(!t.exists(&format!("apps/{app}/.impeccable/hook.cache.json")),
+        assert!(!t.exists(&format!("apps/{app}/.design/hook.cache.json")),
             "design resolution must not relocate hook state");
     }
 }
@@ -586,7 +587,7 @@ fn cursor_post_tool_use_feeds_findings_back_as_additional_context() {
 fn cursor_additional_context_stays_under_cursors_cap() {
     let t = Tmp::new();
     let cwd = t.path();
-    t.write(".impeccable/config.json", r#"{"hook":{"perEditRules":"all","limits":{"maxChars":50000,"maxFindings":1000}}}"#);
+    t.write(".design/config.json", r#"{"hook":{"perEditRules":"all","limits":{"maxChars":50000,"maxFindings":1000}}}"#);
     let css: String = (0..400)
         .map(|i| format!(".c{i} {{ border-left: 4px solid #{:06x}; border-radius: 8px; background: linear-gradient(90deg, #f472b6, #a78bfa); -webkit-background-clip: text; color: transparent; }}\n", 0x630000 + i))
         .collect();
@@ -621,7 +622,7 @@ fn monorepo_design_document_locations_and_sidecars() {
         let file = t.write("apps/b/src/probe.css", ".probe {}\n");
         let md = t.write(&format!("apps/b/{location}"),
             "---\ntypography:\n  body:\n    fontFamily: Georgia\nrounded:\n  md: 8px\ncolors:\n  primary: '#abcdef'\n---\n");
-        let sidecar = t.write("apps/b/.impeccable/design.json", "{}");
+        let sidecar = t.write("apps/b/.design/design.json", "{}");
         let scan = design_system_options_for_file(&rt(&cwd), &read_config(&cwd), &cwd, &file);
         let ds = scan.design_system.as_ref().unwrap();
         assert_eq!(ds.source_path.as_deref(), Some(md.as_str()));
@@ -662,8 +663,8 @@ fn monorepo_design_batch_notes_follow_the_displayed_file() {
             let a = t.write("apps/a/src/probe.css", source);
             let b = t.write("apps/b/src/probe.css", ".probe { color: #224466; }");
             let r = rt(&cwd);
-            let sidecar = t.write(if stale_app == "a" { "apps/a/.impeccable/design.json" }
-                else { ".impeccable/design.json" }, "{}");
+            let sidecar = t.write(if stale_app == "a" { "apps/a/.design/design.json" }
+                else { ".design/design.json" }, "{}");
             std::fs::File::options().write(true).open(sidecar).unwrap()
                 .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_600_000_000)).unwrap();
             let out = if mode == "stop" {
@@ -702,7 +703,7 @@ fn stop_baseline_import_only_edit_does_not_blame_existing_font() {
     let t = Tmp::new();
     let cwd = t.path();
     t.write("package.json", "{}");
-    // A plain .ts scans only in a project that uses Impeccable (#1237).
+    // A plain .ts scans only in a project that uses uie (#1237).
     t.write("PRODUCT.md", "# Product\n");
     // This is the actual working-tree preimage, not HEAD (which might differ).
     let before = "import dead from 'dead';\nconst report = `<style>body { font-family: Fraunces; }</style>`;\n";
@@ -714,8 +715,8 @@ fn stop_baseline_import_only_edit_does_not_blame_existing_font() {
     let stop = hook::run_stop_hook(&r, &stop_event(&cwd, "s1"));
     assert!(stop.stdout.is_empty(), "{}", stop.stdout);
     assert_eq!(stop.audit["preExistingFindings"], json!(1));
-    assert!(!t.read(".impeccable/hook.cache.json").contains("const report"), "do not persist source contents");
-    assert!(!t.exists(".impeccable/config.local.json"), "baseline is not an ignore");
+    assert!(!t.read(".design/hook.cache.json").contains("const report"), "do not persist source contents");
+    assert!(!t.exists(".design/config.local.json"), "baseline is not an ignore");
     assert!(detector_detect_text(&after, &file, &HookScanOptions::default()).iter().any(|f| f.antipattern == "overused-font"), "explicit scans stay unchanged");
 }
 
@@ -869,13 +870,13 @@ fn stop_output_respects_small_budget_and_stale_sidecar_notice() {
         let t = Tmp::new();
         let cwd = t.path();
         t.write("package.json", "{}");
-        t.write(".impeccable/config.json", &json!({"hook":{"limits":{"maxChars":budget}}}).to_string());
+        t.write(".design/config.json", &json!({"hook":{"limits":{"maxChars":budget}}}).to_string());
         let file = t.write("card.css", SIDE_TAB_CSS);
         let r = rt(&cwd);
         hook::run_hook(&r, &edit_event(&cwd, &file, "s1"));
         if stale {
             t.write("DESIGN.md", "---\nname: Test\n---\n");
-            let sidecar = t.write(".impeccable/design.json", "{}");
+            let sidecar = t.write(".design/design.json", "{}");
             std::fs::File::options().write(true).open(sidecar).unwrap()
                 .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_600_000_000)).unwrap();
             assert!(design_system_options(&read_config(&cwd), &cwd).md_newer_than_json());
@@ -890,7 +891,7 @@ fn stop_output_respects_small_budget_and_stale_sidecar_notice() {
         assert!(text.contains("card.css"), "{text}");
         if stale {
             assert_eq!(text.contains("DESIGN.md is newer"), true, "{text}");
-            let cache: Value = serde_json::from_str(&t.read(".impeccable/hook.cache.json")).unwrap();
+            let cache: Value = serde_json::from_str(&t.read(".design/hook.cache.json")).unwrap();
             assert_eq!(cache["sessions"]["s1"]["designNoteShown"], json!(true));
         }
     }
@@ -901,7 +902,7 @@ fn stop_small_grouped_output_keeps_finding_without_attribution_banner() {
     let t = Tmp::new();
     let cwd = t.path();
     t.write("package.json", "{}");
-    t.write(".impeccable/config.json", r#"{"hook":{"limits":{"maxChars":500}}}"#);
+    t.write(".design/config.json", r#"{"hook":{"limits":{"maxChars":500}}}"#);
     let r = rt(&cwd);
     for path in ["one/card.css", "two/card.css"] {
         let file = t.write(path, SIDE_TAB_CSS);
@@ -964,7 +965,7 @@ fn stop_baseline_untrusted_shapes_do_not_suppress_findings() {
             }
             _ => {},
         }
-        let r = if variant == "other-provider" { rt_with(&cwd, env(&[("IMPECCABLE_HOOK_HARNESS", "codex")])) } else { rt(&cwd) };
+        let r = if variant == "other-provider" { rt_with(&cwd, env(&[("UIE_HOOK_HARNESS", "codex")])) } else { rt(&cwd) };
         hook::run_hook(&r, &event.to_string());
         let session = if variant == "no-session" { "unknown" } else { "s1" };
         let stop = hook::run_stop_hook(&r, &stop_event(&cwd, session));
@@ -1052,7 +1053,7 @@ fn sensitive_and_generated_paths() {
         "/x/coverage/report.html",
         "/x/site/public/js/generated/counts.js",
         "/x/src/generated/schema.ts",
-        "/x/.impeccable/mocks/decision/option-a.html",
+        "/x/.design/mocks/decision/option-a.html",
     ] {
         assert!(is_generated_path(p), "expected generated: {p}");
     }
@@ -1061,7 +1062,7 @@ fn sensitive_and_generated_paths() {
         "/x/src/generated-utils.ts",
         "/x/src/components/CodeGenerator.tsx",
         "/x/src/ui/regenerate-button.jsx",
-        "/x/node_modules-free/.impeccable-live/v1.html",
+        "/x/node_modules-free/.uie-live/v1.html",
     ] {
         assert!(!is_generated_path(p), "unexpected generated: {p}");
     }
@@ -1111,11 +1112,11 @@ fn read_config_merges_shared_then_local_and_legacy_keys() {
     let cwd = t.path();
     assert_eq!(read_config(&cwd), HookConfig::default());
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"hook":{"enabled":true,"quiet":true,"auditLog":" log.ndjson ","perEditRules":"all","ignoreRules":["a"],"limits":{"maxFindings":2,"maxChars":100,"maxFileBytes":-1}},"detector":{"ignoreRules":["b"],"ignoreFiles":["x/**"],"extensions":[".blade.php",{"ext":"heex","engine":"text"}],"advisoryRules":"include","designSystem":{"enabled":false}}}"#,
     );
     t.write(
-        ".impeccable/config.local.json",
+        ".design/config.local.json",
         r#"{"hook":{"enabled":false},"detector":{"ignoreRules":["a","c"],"extensions":[{"ext":".heex","engine":"html"}],"ignoreValues":[{"rule":"Overused-Font","value":"\"Inter\"","file":"a.css","files":["b.css","a.css"],"createdAt":"2026","reason":" r "}]}}"#,
     );
     let c = read_config(&cwd);
@@ -1153,7 +1154,7 @@ fn read_config_merges_shared_then_local_and_legacy_keys() {
     );
     assert_eq!(e.reason.as_deref(), Some("r"));
     // malformed local config is ignored, shared survives
-    t.write(".impeccable/config.local.json", "{ nope");
+    t.write(".design/config.local.json", "{ nope");
     let c = read_config(&cwd);
     assert!(c.enabled);
     assert_eq!(c.ignore_rules, vec!["a", "b"]);
@@ -1263,7 +1264,7 @@ fn git_excludes_land_in_info_exclude_not_gitignore() {
     let ex = t.read(".git/info/exclude");
     assert_eq!(
         ex,
-        "# impeccable-hook-ignore-start .\n.impeccable/hook.cache.json\n.impeccable/hook.pending.json\n.impeccable/config.local.json\n# impeccable-hook-ignore-end .\n"
+        "# uie-hook-ignore-start .\n.design/hook.cache.json\n.design/hook.pending.json\n.design/config.local.json\n# uie-hook-ignore-end .\n"
     );
     assert_eq!(t.read(".gitignore"), "node_modules\n");
     let again = ensure_hook_git_excludes(&r, &root);
@@ -1272,10 +1273,10 @@ fn git_excludes_land_in_info_exclude_not_gitignore() {
     std::fs::create_dir_all(t.0.join("apps/web")).unwrap();
     let nested = format!("{root}/apps/web");
     let res = ensure_hook_git_excludes(&r, &nested);
-    assert_eq!(res.patterns[0], "apps/web/.impeccable/hook.cache.json");
+    assert_eq!(res.patterns[0], "apps/web/.design/hook.cache.json");
     let ex = t.read(".git/info/exclude");
     assert!(
-        ex.contains("# impeccable-hook-ignore-end .\n\n# impeccable-hook-ignore-start apps/web\n")
+        ex.contains("# uie-hook-ignore-end .\n\n# uie-hook-ignore-start apps/web\n")
     );
     // no repo at all
     let t2 = Tmp::new();
@@ -1309,10 +1310,10 @@ fn git_excludes_in_a_linked_worktree_reach_the_exclude_file_git_reads() {
     }
     // A linked worktree's `.git` is a file; git reads `info/exclude` from the
     // common dir, never from the per-worktree gitdir the file points at.
-    assert!(impeccable_detect::config::ensure_config_git_exclude(&wt));
-    assert!(git(&wt, &["check-ignore", "-q", ".impeccable/config.local.json"]).status.success());
+    assert!(uie_detect::config::ensure_config_git_exclude(&wt));
+    assert!(git(&wt, &["check-ignore", "-q", ".design/config.local.json"]).status.success());
     ensure_hook_git_excludes(&rt(&wt), &wt);
-    assert!(git(&wt, &["check-ignore", "-q", ".impeccable/hook.cache.json"]).status.success());
+    assert!(git(&wt, &["check-ignore", "-q", ".design/hook.cache.json"]).status.success());
 }
 
 // ── filtering ─────────────────────────────────────────────────────────────
@@ -1343,18 +1344,18 @@ fn filter_findings_rules_advisory_and_values() {
         1
     );
     c.ignore_rules.clear();
-    c.ignore_values = impeccable_detect::config::normalize_ignore_value_entries(&[
+    c.ignore_values = uie_detect::config::normalize_ignore_value_entries(&[
         json!({"rule": "overused-font", "value": "inter"}),
     ]);
     assert!(filter_findings(vec![font.clone()], &c).is_empty());
-    c.ignore_values = impeccable_detect::config::normalize_ignore_value_entries(&[
+    c.ignore_values = uie_detect::config::normalize_ignore_value_entries(&[
         json!({"rule": "overused-font", "value": "*", "files": ["src/*.css"]}),
     ]);
     assert!(
         filter_findings(vec![font.clone()], &c).is_empty(),
         "wildcard scoped to a suffix glob"
     );
-    c.ignore_values = impeccable_detect::config::normalize_ignore_value_entries(&[
+    c.ignore_values = uie_detect::config::normalize_ignore_value_entries(&[
         json!({"rule": "overused-font", "value": "*"}),
     ]);
     assert_eq!(
@@ -1393,13 +1394,13 @@ fn render_template_caps_and_footers() {
         .collect();
     let text = render_template(&r, &many, "/x/Card.tsx", &c, &opts("/x"));
     assert!(text.starts_with(
-        "[impeccable@1] Design hook findings requiring review in Card.tsx (12 issue(s)):"
+        "[uie@1] Design hook findings requiring review in Card.tsx (12 issue(s)):"
     ));
-    assert!(text.contains("... and 7 more (see /impeccable audit)."));
+    assert!(text.contains("... and 7 more (see /ui:design audit)."));
     assert_eq!(text.lines().filter(|l| l.starts_with("- L")).count(), 5);
     // The self-command is quoted in the host's shell form (#476 / #533):
     // single quotes under sh, double quotes on Windows.
-    let self_cmd = quote_command_arg("/opt/bin/impeccable", cfg!(windows));
+    let self_cmd = quote_command_arg("/opt/bin/uie", cfg!(windows));
     assert!(text.contains(&format!(
         "run `{self_cmd} hooks ignore-value <rule> '<value>' --reason '<why>'`"
     )));
@@ -1498,12 +1499,12 @@ fn render_template_dedupes_descriptions_and_quotes_hints() {
     // The Windows .cmd launcher is quoted, so PowerShell needs `&` (#744);
     // the sh launcher and bare names keep their spelling.
     assert_eq!(
-        self_command_spelling(r"C:\Users\A B\impeccable.cmd", true),
-        r"& 'C:\Users\A B\impeccable.cmd'"
+        self_command_spelling(r"C:\Users\A B\uie.cmd", true),
+        r"& 'C:\Users\A B\uie.cmd'"
     );
-    assert_eq!(self_command_spelling("/opt/a b/impeccable", false), "'/opt/a b/impeccable'");
-    assert_eq!(self_command_spelling("/opt/a b/impeccable", true), "\"/opt/a b/impeccable\"");
-    assert_eq!(self_command_spelling("impeccable", true), "impeccable");
+    assert_eq!(self_command_spelling("/opt/a b/uie", false), "'/opt/a b/uie'");
+    assert_eq!(self_command_spelling("/opt/a b/uie", true), "\"/opt/a b/uie\"");
+    assert_eq!(self_command_spelling("uie", true), "uie");
     assert_eq!(
         quote_command_arg("Space Grotesk Var", false),
         "'Space Grotesk Var'"
@@ -1580,8 +1581,8 @@ fn render_template_clamps_inside_budget_and_keeps_policy() {
         },
     ];
     let text = render_grouped_template(&r, &groups, &HookConfig::default(), &opts("/x"));
-    assert!(text.starts_with("[impeccable@1] Design hook findings requiring review across 2 files (7 issue(s)):\na.css (4 issue(s)):\n"));
-    assert!(text.contains("b.css (3 issue(s)):\n- L1 [gradient-text] G. d\n- ... 2 more in b.css (see /impeccable audit)."));
+    assert!(text.starts_with("[uie@1] Design hook findings requiring review across 2 files (7 issue(s)):\na.css (4 issue(s)):\n"));
+    assert!(text.contains("b.css (3 issue(s)):\n- L1 [gradient-text] G. d\n- ... 2 more in b.css (see /ui:design audit)."));
     let pending = render_pending_ack(
         &r,
         "/x/a.css",
@@ -1591,7 +1592,7 @@ fn render_template_clamps_inside_budget_and_keeps_policy() {
     assert!(pending
         .contains("Still has 4 finding(s) flagged earlier this session (a:1, b:2, c:3, +1 more)."));
     assert!(render_clean_ack(&r, "/x/a.css", "/x")
-        .ends_with("keep following the project design system and the impeccable skill guidance."));
+        .ends_with("keep following the project design system and the uie skill guidance."));
 }
 
 // ── events / targets ──────────────────────────────────────────────────────
@@ -1633,7 +1634,7 @@ fn harness_detection_and_github_normalization() {
     assert_eq!(ev["tool_input"]["file_path"], json!("src/App.jsx"));
     // c9e7cd8a: an explicit codex harness now keeps its own identity so the
     // Stop pass can emit the Codex decision/block contract.
-    let forced = rt_with("/p", env(&[("IMPECCABLE_HOOK_HARNESS", "codex")]));
+    let forced = rt_with("/p", env(&[("UIE_HOOK_HARNESS", "codex")]));
     assert_eq!(resolve_harness(&forced, Some(&gh)), "codex");
     assert_eq!(
         parse_apply_patch_paths(&r, "*** Begin Patch\n*** Update File: a.css\r\n*** Add File: /abs/b.css\n*** Delete File: c.css\n", "/p"),
@@ -1650,7 +1651,7 @@ fn harness_detection_and_github_normalization() {
         payload("t", "PostToolUse", "vscode"),
         r#"{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"t"},"additionalContext":"t"}"#
     );
-    let vscode = rt_with("/p", env(&[("IMPECCABLE_HOOK_HARNESS", "vscode")]));
+    let vscode = rt_with("/p", env(&[("UIE_HOOK_HARNESS", "vscode")]));
     assert_eq!(resolve_harness(&vscode, None), "vscode");
     assert_eq!(
         payload("t", "PostToolUse", "cursor"),
@@ -1726,7 +1727,7 @@ fn run_hook_fresh_then_pending_then_stop() {
     assert!(!one.stdout.contains("[side-tab]"));
     assert_eq!(one.audit["deferred"], json!(1));
     assert_eq!(one.audit["freshFindings"], json!(1));
-    assert!(t.exists(".impeccable/hook.cache.json"));
+    assert!(t.exists(".design/hook.cache.json"));
     let two = hook::run_hook(&r, &ev);
     assert_eq!(two.stdout, "", "already-reported finding stays silent on repeat edit");
     assert_eq!(audit_str(&two.audit, "skipped"), Some("already-reported"));
@@ -1790,10 +1791,10 @@ fn run_hook_acks_and_quiet_modes() {
     assert_eq!(audit_str(&one.audit, "kind"), Some("clean"));
     assert_eq!(one.audit["emitted"], json!(false));
     assert!(
-        !t.exists(".impeccable"),
+        !t.exists(".design"),
         "clean edit in a project without a footprint writes nothing"
     );
-    std::fs::create_dir_all(t.0.join(".impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".design")).unwrap();
     let one = hook::run_hook(&r, &ev);
     assert_eq!(audit_str(&one.audit, "kind"), Some("clean"));
     assert!(one.stdout.is_empty());
@@ -1810,13 +1811,13 @@ fn run_hook_acks_and_quiet_modes() {
         four.stdout.contains("[gradient-text]"),
         "findings still surface for .ts"
     );
-    let quiet = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_QUIET", "1")]));
+    let quiet = rt_with(&cwd, env(&[("UIE_HOOK_QUIET", "1")]));
     let q = hook::run_hook(&quiet, &edit_event(&cwd, &clean, "s2"));
     assert_eq!(q.audit["quiet"], json!(true));
     assert!(q.stdout.is_empty());
     let re = rt_with(&cwd, env(&[("CLAUDE_HOOK_DEPTH", "2")]));
     assert_eq!(hook::run_hook(&re, &ev).audit["reentrant"], json!(true));
-    let off = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_DISABLED", "yes")]));
+    let off = rt_with(&cwd, env(&[("UIE_HOOK_DISABLED", "yes")]));
     assert_eq!(
         audit_str(&hook::run_hook(&off, &ev).audit, "skipped"),
         Some("env-disabled")
@@ -1864,13 +1865,13 @@ fn run_hook_skips_unsafe_and_foreign_targets() {
         audit_str(&go(&outside).audit, "skipped"),
         Some("outside-project")
     );
-    assert!(!t.exists(".impeccable"));
+    assert!(!t.exists(".design"));
     // template extensions (#316): .blade.php is skipped without config,
     // routed through the text engine with `engine: text`
     let blade = t.write("views/a.blade.php", "<style>.t{background: linear-gradient(90deg,#f00,#00f); -webkit-background-clip: text; color: transparent;}</style>");
     assert_eq!(audit_str(&go(&blade).audit, "skipped"), Some("extension"));
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"detector":{"extensions":[{"ext":".blade.php","engine":"text"}]}}"#,
     );
     let res = go(&blade);
@@ -1904,8 +1905,8 @@ fn run_hook_symlinked_cwd_and_umbrella_launch() {
         audit_str(&res.audit, "cwd"),
         Some(format!("{root}/app").as_str())
     );
-    assert!(t.exists("app/.impeccable/hook.cache.json"));
-    assert!(!t.exists(".impeccable"));
+    assert!(t.exists("app/.design/hook.cache.json"));
+    assert!(!t.exists(".design"));
 }
 
 /// VS Code reports edits in its tools' own shapes, and keeps every rule per edit (#1249).
@@ -1913,8 +1914,8 @@ fn run_hook_symlinked_cwd_and_umbrella_launch() {
 fn run_hook_scans_files_named_by_vscode_tool_inputs() {
     let t = Tmp::new();
     let cwd = t.path();
-    std::fs::create_dir_all(t.0.join(".impeccable")).unwrap();
-    let r = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_HARNESS", "vscode")]));
+    std::fs::create_dir_all(t.0.join(".design")).unwrap();
+    let r = rt_with(&cwd, env(&[("UIE_HOOK_HARNESS", "vscode")]));
     let main = t.write("main.css", GRADIENT_CSS);
     let patch = format!("*** Begin Patch\n*** Update File: {main}\n@@\n-a\n+b\n*** End Patch\n");
     let inputs = [
@@ -1939,7 +1940,7 @@ fn run_hook_scans_files_named_by_vscode_tool_inputs() {
 fn run_hook_oversized_files_and_suppression() {
     let t = Tmp::new();
     let cwd = t.path();
-    std::fs::create_dir_all(t.0.join(".impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".design")).unwrap();
     let r = rt(&cwd);
     let big = t.write("bundle.js", &format!("/* {} */", "x".repeat(200 * 1024)));
     let res = hook::run_hook(&r, &edit_event(&cwd, &big, "s1"));
@@ -1959,7 +1960,7 @@ fn run_hook_oversized_files_and_suppression() {
     let res = hook::run_hook(&r, &patch);
     assert!(res.audit.get("bytes").is_none(), "{:?}", res.audit);
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"hook":{"limits":{"maxFileBytes":1024}}}"#,
     );
     let res = hook::run_hook(&r, &edit_event(&cwd, &main, "s3"));
@@ -1969,13 +1970,13 @@ fn run_hook_oversized_files_and_suppression() {
         "configured maxFileBytes is honored"
     );
     // suppression: the 7th edit emits the notice once, later edits stay silent
-    t.write(".impeccable/config.json", "{}");
+    t.write(".design/config.json", "{}");
     let css = t.write("src/b.css", GRADIENT_CSS);
     let mut outputs = Vec::new();
     for _ in 0..9 {
         outputs.push(hook::run_hook(&r, &edit_event(&cwd, &css, "sup")));
     }
-    assert!(outputs[6].stdout.contains("Suppressing further design hints on src/b.css. More than 6 edits in this session reached. Run /impeccable audit to revisit."));
+    assert!(outputs[6].stdout.contains("Suppressing further design hints on src/b.css. More than 6 edits in this session reached. Run /ui:design audit to revisit."));
     assert_eq!(outputs[6].audit["suppressed"], json!(true));
     assert!(outputs[7].stdout.is_empty());
     assert_eq!(outputs[8].audit["emitted"], json!(false));
@@ -2012,27 +2013,27 @@ fn run_hook_co_located_styles_and_tiering_config() {
     );
     // perEditRules: all restores the deferred tier per edit
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"hook":{"perEditRules":"all"}}"#,
     );
     let res = hook::run_hook(&r, &edit_event(&cwd, &app, "s2"));
     assert!(res.stdout.contains("[side-tab]"), "{}", res.stdout);
     assert!(res.stdout.contains("(2 issue(s))"));
     // github harness keeps the full set too
-    t.write(".impeccable/config.json", "{}");
-    let gh = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_HARNESS", "github")]));
+    t.write(".design/config.json", "{}");
+    let gh = rt_with(&cwd, env(&[("UIE_HOOK_HARNESS", "github")]));
     let res = hook::run_hook(&gh, &edit_event(&cwd, &app, "s3"));
     assert!(res.stdout.starts_with("{\"additionalContext\":"));
     assert!(res.stdout.contains("[side-tab]"));
     // ignoreFiles glob and ignoreRules
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"detector":{"ignoreFiles":["src/**"]}}"#,
     );
     let res = hook::run_hook(&r, &edit_event(&cwd, &app, "s4"));
     assert_eq!(audit_str(&res.audit, "skipped"), Some("config-ignore-file"));
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"detector":{"ignoreRules":["gradient-text"]}}"#,
     );
     let res = hook::run_hook(&r, &edit_event(&cwd, &app, "s5"));
@@ -2054,7 +2055,7 @@ fn write_audit_log_targets() {
     entry.insert("cwd".into(), json!(cwd));
     let r = rt_with(
         "/elsewhere",
-        env(&[("IMPECCABLE_HOOK_LOG", "logs/a.ndjson")]),
+        env(&[("UIE_HOOK_LOG", "logs/a.ndjson")]),
     );
     assert!(write_audit_log(&r, &entry, "/elsewhere"));
     let line = t.read("logs/a.ndjson");
@@ -2069,7 +2070,7 @@ fn write_audit_log_targets() {
         "no target, no-op"
     );
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"hook":{"auditLog":"~/h.ndjson"}}"#,
     );
     let r3 = rt_with("/elsewhere", env(&[("HOME", &cwd)]));
@@ -2128,7 +2129,7 @@ fn before_edit_denies_shell_and_edit_shapes() {
     let deny = |stdin: &str, label: &str| {
         let (out, code) = hbe(&r, stdin);
         assert_eq!(code, 0);
-        assert!(out.starts_with("{\"permission\":\"deny\",\"user_message\":\"[impeccable@1] Impeccable design hook blocked this write before it landed. Design hook findings requiring review in"), "{label}: {out}");
+        assert!(out.starts_with("{\"permission\":\"deny\",\"user_message\":\"[uie@1] uie design hook blocked this write before it landed. Design hook findings requiring review in"), "{label}: {out}");
         out
     };
     let allow = |stdin: &str, label: &str| {
@@ -2216,7 +2217,7 @@ fn before_edit_denies_shell_and_edit_shapes() {
     allow(&cursor(&cwd, "Shell", json!({"command": "ls"})), "no file");
     allow("", "empty stdin");
     allow("{", "malformed stdin");
-    let off = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_DISABLED", "true")]));
+    let off = rt_with(&cwd, env(&[("UIE_HOOK_DISABLED", "true")]));
     let (out, _) = hbe(&off, "{");
     assert_eq!(out, "{\"permission\":\"allow\"}");
     // repeated identical denials downgrade to allow-with-warning after the threshold
@@ -2233,7 +2234,7 @@ fn before_edit_denies_shell_and_edit_shapes() {
         last.starts_with("{\"permission\":\"allow\",\"user_message\":\""),
         "{last}"
     );
-    assert!(last.contains("This is the 7th repeated denial for the same file and finding signature, so Impeccable is allowing this write to avoid a loop."));
+    assert!(last.contains("This is the 7th repeated denial for the same file and finding signature, so uie is allowing this write to avoid a loop."));
     let cache = read_cache(&cwd);
     assert_eq!(
         cache["sessions"]["cv1"]["files"][jsp::join(&[&cwd, "src/new.css"])]["cursorDenials"]
@@ -2267,8 +2268,8 @@ fn admin_ignore_value_scoping_and_idempotency() {
         out,
         format!("Added overused-font=inter to shared detector.ignoreValues ({}).\n", shared_config_rel())
     );
-    assert!(!t.exists(".impeccable/config.local.json"));
-    let cfg: Value = serde_json::from_str(&t.read(".impeccable/config.json")).unwrap();
+    assert!(!t.exists(".design/config.local.json"));
+    let cfg: Value = serde_json::from_str(&t.read(".design/config.json")).unwrap();
     let entry = &cfg["detector"]["ignoreValues"][0];
     assert_eq!(
         entry
@@ -2279,10 +2280,10 @@ fn admin_ignore_value_scoping_and_idempotency() {
             .collect::<Vec<_>>(),
         vec!["rule", "value", "createdAt"]
     );
-    let before = t.read(".impeccable/config.json");
+    let before = t.read(".design/config.json");
     // an unrelated edit keeps the entry byte-identical
     admin_run(&r, &["ignore-rule", "side-tab"]);
-    let after = t.read(".impeccable/config.json");
+    let after = t.read(".design/config.json");
     assert!(after.contains(
         &before[before.find("\"ignoreValues\"").unwrap()..before.find("\n  }").unwrap()]
     ));
@@ -2308,7 +2309,7 @@ fn admin_ignore_value_scoping_and_idempotency() {
     assert!(out.contains("ignoreRules:  side-tab\n"));
     let (_, err, code) = admin_run(&r, &["ignore-value", "overused-font", "*"]);
     assert_eq!(code, 1);
-    assert_eq!(err, "Error: Wildcard value ignores must be scoped with --file <glob>, e.g. /impeccable hooks ignore-value design-system-font-size \"*\" --file \"src/widget.js\". To suppress the rule project-wide use /impeccable hooks ignore-rule overused-font --all-values.\n");
+    assert_eq!(err, "Error: Wildcard value ignores must be scoped with --file <glob>, e.g. /ui:design hooks ignore-value design-system-font-size \"*\" --file \"src/widget.js\". To suppress the rule project-wide use /ui:design hooks ignore-rule overused-font --all-values.\n");
     let (_, err, _) = admin_run(&r, &["ignore-value", "overused-font", "Inter", "--file="]);
     assert_eq!(err, "Error: --file requires a non-empty glob\n");
     let (_, err, _) = admin_run(&r, &["ignore-value", "overused-font", "Inter", "--shard"]);
@@ -2318,7 +2319,7 @@ fn admin_ignore_value_scoping_and_idempotency() {
     assert_eq!(err, "Unknown action: bogus\nValid: status, on, off, ignore-rule, ignore-file, ignore-value, reset\n");
     let (out, _, _) = admin_run(&r, &["reset"]);
     assert_eq!(out, format!("Reset design hook config and cache (removed: {}, {}).\n", shared_config_rel(), local_config_rel()));
-    assert!(!t.exists(".impeccable/config.json"));
+    assert!(!t.exists(".design/config.json"));
 }
 
 /// Upstream be87f5eb (#662), the `hooks ignore-value` twin of the detect-side
@@ -2332,11 +2333,11 @@ fn admin_ignore_value_refuses_inert_exact_values() {
     let r = rt(&cwd);
     let (_, err, code) = admin_run(&r, &["ignore-value", "cramped-padding", "padding: 4px 8px"]);
     assert_eq!(code, 1);
-    assert_eq!(err, "Error: cramped-padding has no extractable ignore value. Use /impeccable hooks ignore-value cramped-padding \"*\" --file <glob> to suppress it in matching files.\n");
+    assert_eq!(err, "Error: cramped-padding has no extractable ignore value. Use /ui:design hooks ignore-value cramped-padding \"*\" --file <glob> to suppress it in matching files.\n");
     let (_, err, code) = admin_run(&r, &["ignore-value", "side-tab", "Inter", "--file", "a.css"]);
     assert_eq!(code, 1);
-    assert_eq!(err, "Error: side-tab has no extractable ignore value. Use /impeccable hooks ignore-value side-tab \"*\" --file <glob> to suppress it in matching files.\n");
-    assert!(!t.exists(".impeccable/config.json"), "a refused ignore must not write config");
+    assert_eq!(err, "Error: side-tab has no extractable ignore value. Use /ui:design hooks ignore-value side-tab \"*\" --file <glob> to suppress it in matching files.\n");
+    assert!(!t.exists(".design/config.json"), "a refused ignore must not write config");
 
     let (out, _, code) = admin_run(&r, &["ignore-value", "overused-font", "Inter"]);
     assert_eq!(code, 0);
@@ -2344,7 +2345,7 @@ fn admin_ignore_value_refuses_inert_exact_values() {
 
     let (_, _, code) = admin_run(&r, &["ignore-value", "cramped-padding", "*", "--file", "index.html"]);
     assert_eq!(code, 0);
-    let cfg: Value = serde_json::from_str(&t.read(".impeccable/config.json")).unwrap();
+    let cfg: Value = serde_json::from_str(&t.read(".design/config.json")).unwrap();
     let entries: Vec<&Value> = cfg["detector"]["ignoreValues"]
         .as_array()
         .unwrap()
@@ -2361,15 +2362,14 @@ fn admin_on_off_preserve_sibling_hook_fields() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    t.write(".impeccable/config.json", "{\n  \"hook\": {\n    \"quiet\": true,\n    \"consent\": \"accepted\",\n    \"advisoryRules\": \"include\"\n  },\n  \"updateCheck\": false\n}\n");
+    t.write(".design/config.json", "{\n  \"hook\": {\n    \"quiet\": true,\n    \"advisoryRules\": \"include\"\n  },\n  \"updateCheck\": false\n}\n");
     let (out, _, _) = admin_run(&r, &["off"]);
     assert_eq!(
         out,
         format!("Design hook disabled for this project (wrote {}).\n", shared_config_rel())
     );
-    let cfg: Value = serde_json::from_str(&t.read(".impeccable/config.json")).unwrap();
+    let cfg: Value = serde_json::from_str(&t.read(".design/config.json")).unwrap();
     assert_eq!(cfg["hook"]["quiet"], json!(true));
-    assert_eq!(cfg["hook"]["consent"], json!("accepted"));
     assert_eq!(cfg["hook"]["enabled"], json!(false));
     assert_eq!(
         cfg["hook"]["limits"],
@@ -2386,21 +2386,20 @@ fn admin_on_off_preserve_sibling_hook_fields() {
         cfg.as_object().unwrap().keys().cloned().collect::<Vec<_>>(),
         vec!["hook", "updateCheck", "detector"]
     );
-    std::fs::create_dir_all(t.0.join(".github/skills/impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".github/skills/uie")).unwrap();
     let (out, _, _) = admin_run(&r, &["on"]);
     assert_eq!(out, format!(
-        "Design hook enabled for this project (wrote {}). Recorded local hook consent in {}. Installed or repaired hook manifests for: .github.\n",
-        shared_config_rel(),
-        local_config_rel()
+        "Design hook enabled for this project (wrote {}). Installed or repaired hook manifests for: .github.\n",
+        shared_config_rel()
     ));
     assert!(t
-        .read(".github/hooks/impeccable.json")
+        .read(".github/hooks/uie.json")
         .contains("\"matcher\": \"edit|create|apply_patch\""));
     let (out, _, _) = admin_run(&r, &["on"]);
     assert!(out.ends_with("Hook manifests already installed for: .github.\n"));
     let (out, _, _) = admin_run(&r, &["status"]);
     assert!(out.contains("state:        enabled\n"));
-    assert!(out.contains(&format!("local file:   {}\n", local_config_rel())));
+    assert!(out.contains(&format!("local file:   {} (not present)\n", local_config_rel())));
 }
 
 #[test]
@@ -2408,12 +2407,12 @@ fn admin_on_prunes_local_manifest_when_shared_settings_carry_the_hook() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".claude/skills/uie")).unwrap();
     admin_run(&r, &["on"]);
     t.write(".claude/settings.json", &t.read(".claude/settings.local.json"));
     t.write(
         ".claude/settings.local.json",
-        "{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(ls)\"\n    ]\n  },\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node old/skills/impeccable/scripts/hook.mjs\"\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+        "{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(ls)\"\n    ]\n  },\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node old/skills/uie/scripts/hook.mjs\"\n          }\n        ]\n      }\n    ]\n  }\n}\n",
     );
     let (out, _, _) = admin_run(&r, &["on"]);
     assert!(
@@ -2423,13 +2422,13 @@ fn admin_on_prunes_local_manifest_when_shared_settings_carry_the_hook() {
     let local: Value = serde_json::from_str(&t.read(".claude/settings.local.json")).unwrap();
     assert!(
         local.get("hooks").is_none(),
-        "impeccable entries pruned, empty hooks dropped: {local}"
+        "uie entries pruned, empty hooks dropped: {local}"
     );
     assert_eq!(local["permissions"]["allow"], json!(["Bash(ls)"]));
-    // a local manifest holding only impeccable entries is deleted outright
+    // a local manifest holding only uie entries is deleted outright
     t.write(
         ".claude/settings.local.json",
-        r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node x/skills/impeccable/scripts/hook.mjs"}]}]}}"#,
+        r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node x/skills/uie/scripts/hook.mjs"}]}]}}"#,
     );
     admin_run(&r, &["on"]);
     assert!(!t.exists(".claude/settings.local.json"));
@@ -2441,10 +2440,10 @@ fn admin_on_writes_launcher_manifests_for_every_harness() {
     let cwd = t.path();
     let r = rt(&cwd);
     for skill in [
-        ".claude/skills/impeccable",
-        ".agents/skills/impeccable",
-        ".cursor/skills/impeccable",
-        ".github/skills/impeccable",
+        ".claude/skills/uie",
+        ".agents/skills/uie",
+        ".cursor/skills/uie",
+        ".github/skills/uie",
     ] {
         std::fs::create_dir_all(t.0.join(skill)).unwrap();
     }
@@ -2453,7 +2452,7 @@ fn admin_on_writes_launcher_manifests_for_every_harness() {
     assert!(out.ends_with("Installed or repaired hook manifests for: .claude, .agents, .cursor, .github.\n"), "{out}");
 
     let claude: Value = serde_json::from_str(&t.read(".claude/settings.local.json")).unwrap();
-    let cmd = "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook";
+    let cmd = "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook";
     assert_eq!(claude["hooks"]["SessionStart"][0]["hooks"][0]["command"], json!(cmd));
     assert_eq!(claude["hooks"]["PostToolUse"][0]["hooks"][0]["command"], json!(cmd));
     assert_eq!(claude["hooks"]["Stop"][0]["hooks"][0]["command"], json!(cmd));
@@ -2462,30 +2461,30 @@ fn admin_on_writes_launcher_manifests_for_every_harness() {
 
     let codex: Value = serde_json::from_str(&t.read(".codex/hooks.json")).unwrap();
     let entry = &codex["hooks"]["PostToolUse"][0]["hooks"][0];
-    assert_eq!(entry["command"], json!("[ ! -f \".agents/skills/impeccable/scripts/impeccable\" ] || \".agents/skills/impeccable/scripts/impeccable\" hook"));
-    assert_eq!(entry["commandWindows"], json!(r#"cmd /c if exist ".agents\skills\impeccable\scripts\impeccable.cmd" ".agents\skills\impeccable\scripts\impeccable.cmd" hook"#));
+    assert_eq!(entry["command"], json!("[ ! -f \".agents/skills/uie/scripts/uie\" ] || \".agents/skills/uie/scripts/uie\" hook"));
+    assert_eq!(entry["commandWindows"], json!(r#"cmd /c if exist ".agents\skills\uie\scripts\uie.cmd" ".agents\skills\uie\scripts\uie.cmd" hook"#));
     assert_eq!(
         entry.as_object().unwrap().keys().cloned().collect::<Vec<_>>(),
         vec!["type", "command", "commandWindows", "timeout", "statusMessage"]
     );
     let stop = &codex["hooks"]["Stop"][0]["hooks"][0];
-    assert_eq!(stop["command"], json!("[ ! -f \".agents/skills/impeccable/scripts/impeccable\" ] || \".agents/skills/impeccable/scripts/impeccable\" hook"));
-    assert_eq!(stop["commandWindows"], json!(r#"cmd /c if exist ".agents\skills\impeccable\scripts\impeccable.cmd" ".agents\skills\impeccable\scripts\impeccable.cmd" hook"#));
+    assert_eq!(stop["command"], json!("[ ! -f \".agents/skills/uie/scripts/uie\" ] || \".agents/skills/uie/scripts/uie\" hook"));
+    assert_eq!(stop["commandWindows"], json!(r#"cmd /c if exist ".agents\skills\uie\scripts\uie.cmd" ".agents\skills\uie\scripts\uie.cmd" hook"#));
     assert_eq!(stop["timeout"], json!(30));
 
     let cursor: Value = serde_json::from_str(&t.read(".cursor/hooks.json")).unwrap();
     assert_eq!(
         cursor,
         json!({"version": 1, "hooks": {"postToolUse": [{
-            "command": "[ ! -f \".cursor/skills/impeccable/scripts/impeccable\" ] || \".cursor/skills/impeccable/scripts/impeccable\" hook",
+            "command": "[ ! -f \".cursor/skills/uie/scripts/uie\" ] || \".cursor/skills/uie/scripts/uie\" hook",
             "matcher": "^Write$",
             "timeout": 5,
         }]}})
     );
-    let github: Value = serde_json::from_str(&t.read(".github/hooks/impeccable.json")).unwrap();
+    let github: Value = serde_json::from_str(&t.read(".github/hooks/uie.json")).unwrap();
     assert_eq!(
         github["hooks"]["postToolUse"][0]["bash"],
-        json!("[ ! -f \"$(git rev-parse --show-toplevel)/.github/skills/impeccable/scripts/impeccable\" ] || \"$(git rev-parse --show-toplevel)/.github/skills/impeccable/scripts/impeccable\" hook")
+        json!("[ ! -f \"$(git rev-parse --show-toplevel)/.github/skills/uie/scripts/uie\" ] || \"$(git rev-parse --show-toplevel)/.github/skills/uie/scripts/uie\" hook")
     );
 
     // A second `on` is a no-op against the manifests it just wrote.
@@ -2494,7 +2493,7 @@ fn admin_on_writes_launcher_manifests_for_every_harness() {
 }
 
 fn expected_user_claude_hook_command(home: &str) -> String {
-    let launcher = jsp::join(&[home, ".claude", "skills", "impeccable", "scripts", "impeccable"]);
+    let launcher = jsp::join(&[home, ".claude", "skills", "uie", "scripts", "uie"]);
     let q = if cfg!(windows) {
         serde_json::to_string(&launcher.replace('\\', "/")).unwrap()
     } else {
@@ -2508,12 +2507,12 @@ fn admin_on_repairs_project_manifest_from_user_scope_claude_skill() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
+    std::fs::create_dir_all(home.join(".claude/skills/uie/scripts")).unwrap();
+    std::fs::write(home.join(".claude/skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
     std::fs::write(home.join(".claude/settings.json"), r#"{"model":"claude-sonnet-5"}"#).unwrap();
     t.write(
         ".claude/settings.local.json",
-        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs\""}]}]}}"#,
+        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs\""}]}]}}"#,
     );
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2543,13 +2542,13 @@ fn admin_on_repairs_shared_project_manifest_from_user_scope_claude_skill() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
-    let shared_original = r#"{"model":"claude-sonnet-5","hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs\""}]}]}}"#;
+    std::fs::create_dir_all(home.join(".claude/skills/uie/scripts")).unwrap();
+    std::fs::write(home.join(".claude/skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
+    let shared_original = r#"{"model":"claude-sonnet-5","hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs\""}]}]}}"#;
     t.write(".claude/settings.json", shared_original);
     t.write(
         ".claude/settings.local.json",
-        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node old/skills/impeccable/scripts/hook.mjs"}]}]}}"#,
+        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node old/skills/uie/scripts/hook.mjs"}]}]}}"#,
     );
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2575,9 +2574,9 @@ fn admin_on_user_scope_repair_leaves_committed_settings_byte_unchanged() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
-    let shared_original = "{\n  \"hooks\": {\"PostToolUse\": [{\"matcher\": \"Edit\", \"hooks\": [{\"type\": \"command\", \"command\": \"\\\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\\\" hook\"}]}]}\n}\n";
+    std::fs::create_dir_all(home.join(".claude/skills/uie/scripts")).unwrap();
+    std::fs::write(home.join(".claude/skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
+    let shared_original = "{\n  \"hooks\": {\"PostToolUse\": [{\"matcher\": \"Edit\", \"hooks\": [{\"type\": \"command\", \"command\": \"\\\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\\\" hook\"}]}]}\n}\n";
     t.write(".claude/settings.json", shared_original);
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2588,7 +2587,7 @@ fn admin_on_user_scope_repair_leaves_committed_settings_byte_unchanged() {
     let shared = t.read(".claude/settings.json");
     assert_eq!(shared, shared_original);
     assert!(!shared.contains(&home_text), "home path leaked into the committed manifest: {shared}");
-    assert!(std::fs::read_to_string(home.join(".claude/settings.json")).unwrap().contains("impeccable"));
+    assert!(std::fs::read_to_string(home.join(".claude/settings.json")).unwrap().contains("uie"));
 }
 
 /// Regression: an unreadable `~/.claude/settings.json` is skipped, so the
@@ -2598,11 +2597,11 @@ fn admin_on_user_scope_keeps_project_hook_when_user_settings_are_invalid() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
+    std::fs::create_dir_all(home.join(".claude/skills/uie/scripts")).unwrap();
+    std::fs::write(home.join(".claude/skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
     let broken = "{ \"model\": \"claude-sonnet-5\",, }";
     std::fs::write(home.join(".claude/settings.json"), broken).unwrap();
-    let local_original = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#;
+    let local_original = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook"}]}]}}"#;
     t.write(".claude/settings.local.json", local_original);
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2624,8 +2623,8 @@ fn admin_on_user_scope_without_launcher_keeps_project_hook() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable")).unwrap();
-    let local_original = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#;
+    std::fs::create_dir_all(home.join(".claude/skills/uie")).unwrap();
+    let local_original = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook"}]}]}}"#;
     t.write(".claude/settings.local.json", local_original);
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2645,16 +2644,16 @@ fn admin_on_replaces_legacy_user_hook_before_pruning_project_hook() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
+    std::fs::create_dir_all(home.join(".claude/skills/uie/scripts")).unwrap();
+    std::fs::write(home.join(".claude/skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
     std::fs::write(
         home.join(".claude/settings.json"),
-        r#"{"model":"claude-sonnet-5","hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node \"~/.claude/skills/impeccable/scripts/hook.mjs\""}]}]}}"#,
+        r#"{"model":"claude-sonnet-5","hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node \"~/.claude/skills/uie/scripts/hook.mjs\""}]}]}}"#,
     )
     .unwrap();
     t.write(
         ".claude/settings.local.json",
-        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#,
+        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook"}]}]}}"#,
     );
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2677,12 +2676,12 @@ fn admin_on_moves_the_retired_cursor_gate_to_post_tool_use() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    std::fs::create_dir_all(t.0.join(".cursor/skills/impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".cursor/skills/uie")).unwrap();
     // A pre-migration manifest: the gate on preToolUse beside a foreign hook
     // on the same event and another on a different one.
     t.write(
         ".cursor/hooks.json",
-        r#"{"version":1,"hooks":{"preToolUse":[{"command":"./audit.sh","matcher":"Shell"},{"command":"\".cursor/skills/impeccable/scripts/impeccable\" hook-before-edit","timeout":5}],"stop":[{"command":"./notify.sh"}]}}"#,
+        r#"{"version":1,"hooks":{"preToolUse":[{"command":"./audit.sh","matcher":"Shell"},{"command":"\".cursor/skills/uie/scripts/uie\" hook-before-edit","timeout":5}],"stop":[{"command":"./notify.sh"}]}}"#,
     );
 
     let (out, _, code) = admin_run(&r, &["on"]);
@@ -2696,7 +2695,7 @@ fn admin_on_moves_the_retired_cursor_gate_to_post_tool_use() {
             "preToolUse": [{"command": "./audit.sh", "matcher": "Shell"}],
             "stop": [{"command": "./notify.sh"}],
             "postToolUse": [{
-                "command": "[ ! -f \".cursor/skills/impeccable/scripts/impeccable\" ] || \".cursor/skills/impeccable/scripts/impeccable\" hook",
+                "command": "[ ! -f \".cursor/skills/uie/scripts/uie\" ] || \".cursor/skills/uie/scripts/uie\" hook",
                 "matcher": "^Write$",
                 "timeout": 5,
             }],
@@ -2709,8 +2708,8 @@ fn admin_on_does_not_repair_project_manifests_from_other_user_scope_skills() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".cursor/skills/impeccable")).unwrap();
-    let original = r#"{"version":1,"hooks":{"preToolUse":[{"command":".cursor/skills/impeccable/scripts/impeccable hook-before-edit"}]}}"#;
+    std::fs::create_dir_all(home.join(".cursor/skills/uie")).unwrap();
+    let original = r#"{"version":1,"hooks":{"preToolUse":[{"command":".cursor/skills/uie/scripts/uie hook-before-edit"}]}}"#;
     t.write(".cursor/hooks.json", original);
     let home_text = home.to_string_lossy().to_string();
     let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
@@ -2727,17 +2726,17 @@ fn admin_on_repairs_legacy_mjs_manifests_to_the_launcher_form() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
-    std::fs::create_dir_all(t.0.join(".agents/skills/impeccable")).unwrap();
-    // JS-era Claude manifest with a foreign entry alongside the impeccable one.
+    std::fs::create_dir_all(t.0.join(".claude/skills/uie")).unwrap();
+    std::fs::create_dir_all(t.0.join(".agents/skills/uie")).unwrap();
+    // JS-era Claude manifest with a foreign entry alongside the uie one.
     t.write(
         ".claude/settings.local.json",
-        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"echo other"}]},{"matcher":"Edit|Write|MultiEdit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs\"","timeout":5}]}],"Stop":[{"hooks":[{"type":"command","command":"[ ! -f '/x/.claude/skills/impeccable/scripts/hook.mjs' ] || node '/x/.claude/skills/impeccable/scripts/hook.mjs'"}]}]}}"#,
+        r#"{"permissions":{"allow":["Bash(ls)"]},"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"echo other"}]},{"matcher":"Edit|Write|MultiEdit","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs\"","timeout":5}]}],"Stop":[{"hooks":[{"type":"command","command":"[ ! -f '/x/.claude/skills/uie/scripts/hook.mjs' ] || node '/x/.claude/skills/uie/scripts/hook.mjs'"}]}]}}"#,
     );
     // JS-era Codex manifest carrying the CLI installer's commandWindows sibling.
     t.write(
         ".codex/hooks.json",
-        r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write|apply_patch","hooks":[{"type":"command","command":"[ ! -f \".agents/skills/impeccable/scripts/hook.mjs\" ] || node \".agents/skills/impeccable/scripts/hook.mjs\"","commandWindows":"if exist \".agents/skills/impeccable/scripts/hook.mjs\" (node \".agents/skills/impeccable/scripts/hook.mjs\" & exit /b)","timeout":5}]}]}}"#,
+        r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write|apply_patch","hooks":[{"type":"command","command":"[ ! -f \".agents/skills/uie/scripts/hook.mjs\" ] || node \".agents/skills/uie/scripts/hook.mjs\"","commandWindows":"if exist \".agents/skills/uie/scripts/hook.mjs\" (node \".agents/skills/uie/scripts/hook.mjs\" & exit /b)","timeout":5}]}]}}"#,
     );
     let (out, _, code) = admin_run(&r, &["on"]);
     assert_eq!(code, 0, "{out}");
@@ -2748,11 +2747,11 @@ fn admin_on_repairs_legacy_mjs_manifests_to_the_launcher_form() {
     let claude: Value = serde_json::from_str(&claude).unwrap();
     assert_eq!(claude["permissions"]["allow"], json!(["Bash(ls)"]));
     let post = claude["hooks"]["PostToolUse"].as_array().unwrap();
-    assert_eq!(post.len(), 2, "foreign entry kept, impeccable entry replaced once: {post:?}");
+    assert_eq!(post.len(), 2, "foreign entry kept, uie entry replaced once: {post:?}");
     assert_eq!(post[0]["hooks"][0]["command"], json!("echo other"));
     assert_eq!(
         post[1]["hooks"][0]["command"],
-        json!("[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook")
+        json!("[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook")
     );
     // Upstream 611147a3: the repaired Claude group must exist and carry the
     // current Edit|Write matcher (MultiEdit is retired; see 55fb8e8).
@@ -2765,7 +2764,7 @@ fn admin_on_repairs_legacy_mjs_manifests_to_the_launcher_form() {
     assert_eq!(codex["hooks"]["PostToolUse"].as_array().unwrap().len(), 1);
     assert_eq!(
         codex["hooks"]["PostToolUse"][0]["hooks"][0]["commandWindows"],
-        json!(r#"cmd /c if exist ".agents\skills\impeccable\scripts\impeccable.cmd" ".agents\skills\impeccable\scripts\impeccable.cmd" hook"#)
+        json!(r#"cmd /c if exist ".agents\skills\uie\scripts\uie.cmd" ".agents\skills\uie\scripts\uie.cmd" hook"#)
     );
 
     // A complete launcher manifest in shared settings supersedes local hooks.
@@ -2773,21 +2772,21 @@ fn admin_on_repairs_legacy_mjs_manifests_to_the_launcher_form() {
     let (out, _, _) = admin_run(&r, &["on"]);
     assert!(out.contains("already installed for: .claude"), "{out}");
     let local = t.read(".claude/settings.local.json");
-    assert!(!local.contains("skills/impeccable"), "launcher-form entries pruned: {local}");
+    assert!(!local.contains("skills/uie"), "launcher-form entries pruned: {local}");
     let local: Value = serde_json::from_str(&local).unwrap();
     assert_eq!(local["hooks"]["PostToolUse"][0]["hooks"][0]["command"], json!("echo other"));
     assert!(local["hooks"].get("Stop").is_none());
     assert_eq!(local["permissions"]["allow"], json!(["Bash(ls)"]));
 }
 
-/// Retired `.grok` cleanup: `hooks reset` still removes a leftover Impeccable
-/// hook entry from `.grok/hooks/impeccable.json` without touching other hooks.
+/// Retired `.grok` cleanup: `hooks reset` still removes a leftover uie
+/// hook entry from `.grok/hooks/uie.json` without touching other hooks.
 #[test]
 fn admin_reset_prunes_retired_grok_manifest() {
     let t = Tmp::new();
     let r = rt(&t.path());
-    let cmd = "\".grok/skills/impeccable/scripts/impeccable\" hook";
-    t.write(".grok/hooks/impeccable.json", &json!({
+    let cmd = "\".grok/skills/uie/scripts/uie\" hook";
+    t.write(".grok/hooks/uie.json", &json!({
         "hooks": {
             "PostToolUse": [
                 { "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": cmd, "timeout": 5 }] },
@@ -2798,8 +2797,8 @@ fn admin_reset_prunes_retired_grok_manifest() {
     let (out, _, code) = admin_run(&r, &["reset"]);
     assert_eq!(code, 0, "{out}");
     assert!(out.contains(".grok"), "{out}");
-    let after = t.read(".grok/hooks/impeccable.json");
-    assert!(!after.contains("impeccable"), "{after}");
+    let after = t.read(".grok/hooks/uie.json");
+    assert!(!after.contains("uie"), "{after}");
     assert!(after.contains("echo keep"), "{after}");
 }
 
@@ -2899,14 +2898,14 @@ fn agy_post(cwd: &str, file: &str, call: Value) -> Value {
 #[test]
 fn antigravity_fresh_project_stop_reports_immediate_only_findings() {
     // Z_m: Antigravity ignores PostToolUse stdout, so its fresh findings are
-    // never emitted there. In a project with no `.impeccable/` and nothing
+    // never emitted there. In a project with no `.design/` and nothing
     // deferred the cache used to be dropped, and Stop saw no touched file.
     for css in [GRADIENT_CSS, SIDE_TAB_CSS] {
         let t = Tmp::new();
         let cwd = t.path();
         let r = rt(&cwd);
         let file = t.write("src/a.css", css);
-        assert!(!std::path::Path::new(&jsp::join(&[&cwd, ".impeccable"])).exists());
+        assert!(!std::path::Path::new(&jsp::join(&[&cwd, ".design"])).exists());
         let post = hook::run_hook(&r, &agy_post(&cwd, &file, json!("c1")).to_string());
         assert_eq!(post.stdout, "{}");
         // Documented Stop input: no event name, no toolCall.
@@ -2949,7 +2948,7 @@ fn antigravity_root_comes_from_workspace_paths_not_the_process_cwd() {
         });
         let res = hook::run_stop_hook(&r, &stop.to_string());
         assert!(res.stdout.contains("[side-tab]"), "{proc_dir}: {:?}", res.audit);
-        assert!(!std::path::Path::new(&jsp::join(&[&proc_dir, ".impeccable"])).exists(), "{proc_dir}");
+        assert!(!std::path::Path::new(&jsp::join(&[&proc_dir, ".design"])).exists(), "{proc_dir}");
     }
 }
 
@@ -2979,7 +2978,7 @@ fn antigravity_same_tool_call_scans_once() {
 fn antigravity_silent_skip_still_answers_json() {
     let t = Tmp::new();
     let cwd = t.path();
-    let r = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_DISABLED", "1")]));
+    let r = rt_with(&cwd, env(&[("UIE_HOOK_DISABLED", "1")]));
     let stdin = agy_post(&cwd, &jsp::join(&[&cwd, "src/a.css"]), json!("c1")).to_string();
     let (mut io, cap) = Io::captured("", std::path::PathBuf::from(&cwd), HashMap::new());
     hook::run(&r, &stdin, &mut io);
@@ -3013,7 +3012,7 @@ fn stop_reports_a_given_finding_at_most_once_per_session() {
 #[test]
 fn stop_from_a_subfolder_finds_the_root_cache() {
     // #1088: the per-edit pass keys the cache to the project root; Stop from a
-    // subfolder, even one with its own `.impeccable/`, must still find it.
+    // subfolder, even one with its own `.design/`, must still find it.
     let t = Tmp::new();
     t.write("package.json", "{}");
     let cwd = t.path();
@@ -3021,7 +3020,7 @@ fn stop_from_a_subfolder_finds_the_root_cache() {
     let docs = jsp::join(&[&cwd, "docs"]);
     t.write("docs/readme.txt", "x");
     let app = jsp::join(&[&cwd, "app"]);
-    t.write("app/.impeccable/live/roots.json", "{}");
+    t.write("app/.design/live/roots.json", "{}");
     for (session, sub) in [("s1", &docs), ("s2", &app)] {
         hook::run_hook(&rt(&cwd), &edit_event(&cwd, &css, session));
         let res = hook::run_stop_hook(&rt(sub), &stop_event(sub, session));
@@ -3039,7 +3038,7 @@ fn stop_from_a_subfolder_build_keeps_its_reminder_and_scans_the_root_cache() {
     let cwd = t.path();
     let css = t.write("src/a.css", SIDE_TAB_CSS);
     t.write("app/index.html", "<main>In progress</main>");
-    let build = |owner: &str| t.write("app/.impeccable/build/state.json", &json!({
+    let build = |owner: &str| t.write("app/.design/build/state.json", &json!({
         "tool":"build-phase", "version":2, "startedAt":"build-one",
         "sessionId":owner, "artifact":"index.html", "finish":null,
         "phases":{"hero":{"status":"open"}}
@@ -3052,13 +3051,13 @@ fn stop_from_a_subfolder_build_keeps_its_reminder_and_scans_the_root_cache() {
     build("owner");
     let res = hook::run_stop_hook(&rt(&app), &stop_event(&app, "owner"));
     assert!(res.stdout.contains("Comp build"), "{}", res.stdout);
-    t.write("app/.impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+    t.write("app/.design/config.json", r#"{"hook":{"enabled":false}}"#);
     let res = hook::run_stop_hook(&rt(&app), &stop_event(&app, "owner"));
     assert_eq!(audit_str(&res.audit, "skipped"), Some("config-disabled"));
     // The root's own config gates the scan of root edits.
-    t.write("app/.impeccable/config.json", "{}");
-    t.write("app/.impeccable/build/state.json", "{}");
-    t.write(".impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+    t.write("app/.design/config.json", "{}");
+    t.write("app/.design/build/state.json", "{}");
+    t.write(".design/config.json", r#"{"hook":{"enabled":false}}"#);
     let res = hook::run_stop_hook(&rt(&app), &stop_event(&app, "owner"));
     assert_eq!(audit_str(&res.audit, "skipped"), Some("config-disabled"));
     assert_eq!(audit_str(&res.audit, "cwd"), Some(cwd.as_str()));
@@ -3078,8 +3077,8 @@ fn stop_from_a_subfolder_shipped_build_marks_the_build_folder_cache() {
     let res = hook::run_stop_hook(&rt(&app), &stop_event(&app, "owner"));
     assert!(res.stdout.contains("[side-tab]"), "{}", res.stdout);
     assert!(res.stdout.contains("finish --disposition ship recorded"), "{}", res.stdout);
-    assert!(t.read("app/.impeccable/hook.cache.json").contains("findingsAfterFinish"));
-    assert!(!t.read(".impeccable/hook.cache.json").contains("findingsAfterFinish"));
+    assert!(t.read("app/.design/hook.cache.json").contains("findingsAfterFinish"));
+    assert!(!t.read(".design/hook.cache.json").contains("findingsAfterFinish"));
 }
 
 #[test]
@@ -3111,7 +3110,7 @@ fn codex_stop_emits_decision_block() {
 fn hermes_harness_shapes_each_pass() {
     // #1178: the Hermes plugin sets the harness explicitly and sends
     // Claude-shaped events; its pre_verify gate reads Codex's Stop shape.
-    let forced = rt_with("/p", env(&[("IMPECCABLE_HOOK_HARNESS", "hermes")]));
+    let forced = rt_with("/p", env(&[("UIE_HOOK_HARNESS", "hermes")]));
     let claude = json!({ "hook_event_name": "Stop", "session_id": "s" }).as_object().cloned().unwrap();
     assert_eq!(resolve_harness(&forced, Some(&claude)), "hermes");
     assert_eq!(payload("findings", "Stop", "hermes"), r#"{"decision":"block","reason":"findings"}"#);
@@ -3123,7 +3122,7 @@ fn hermes_harness_shapes_each_pass() {
 
     let t = Tmp::new();
     let cwd = t.path();
-    let r = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_HARNESS", "hermes")]));
+    let r = rt_with(&cwd, env(&[("UIE_HOOK_HARNESS", "hermes")]));
     let css = t.write("src/a.css", SIDE_TAB_CSS);
     let edit = json!({
         "session_id": "h1", "cwd": cwd, "hook_event_name": "PostToolUse",
@@ -3145,7 +3144,7 @@ fn hermes_harness_shapes_each_pass() {
 // ── live-preview stand-down ───────────────────────────────────────────────
 //
 // A live variant session owns files carrying preview scaffolding
-// (`data-impeccable-variants=` wrappers, `impeccable-carbonize-start`
+// (`data-uie-variants=` wrappers, `uie-carbonize-start`
 // blocks). Every hook entry stands down on them: findings there are noise
 // and acting on them derails the session; live-complete verifies the file
 // once the accepted variant is permanent.
@@ -3162,7 +3161,7 @@ fn run_hook_stands_down_on_live_preview_markers() {
     // A carbonize block in flight: skipped, nothing emitted.
     let carbonized = t.write(
         "src/carbonized.css",
-        &format!("/* impeccable-carbonize-start ab12cd34 */\n{GRADIENT_CSS}/* impeccable-carbonize-end ab12cd34 */\n"),
+        &format!("/* uie-carbonize-start ab12cd34 */\n{GRADIENT_CSS}/* uie-carbonize-end ab12cd34 */\n"),
     );
     let skipped = hook::run_hook(&r, &edit_event(&cwd, &carbonized, "s1"));
     assert_eq!(skipped.stdout, "", "no findings while live markers are in the file");
@@ -3170,7 +3169,7 @@ fn run_hook_stands_down_on_live_preview_markers() {
     // A published variants wrapper, same stand-down.
     let wrapped = t.write(
         "src/wrapped.html",
-        "<!-- impeccable-variants-start ab12cd34 --><div data-impeccable-variants=\"ab12cd34\" data-impeccable-variant-count=\"3\"></div>\n",
+        "<!-- uie-variants-start ab12cd34 --><div data-uie-variants=\"ab12cd34\" data-uie-variant-count=\"3\"></div>\n",
     );
     let skipped = hook::run_hook(&r, &edit_event(&cwd, &wrapped, "s1"));
     assert_eq!(skipped.stdout, "");
@@ -3189,13 +3188,13 @@ fn before_edit_stands_down_on_live_preview_markers() {
     assert!(out.starts_with("{\"permission\":\"deny\""), "{out}");
     // The very first variants write introduces the markers in the proposed
     // content itself.
-    let proposed = format!("/* impeccable-carbonize-start ab12cd34 */\n{slop}");
+    let proposed = format!("/* uie-carbonize-start ab12cd34 */\n{slop}");
     let (out, code) = hbe(&r, &cursor(&cwd, "Write", json!({"file_path": "src/x.css", "content": proposed})));
     assert_eq!(code, 0);
     assert_eq!(out, "{\"permission\":\"allow\"}");
     // Later fragment edits touch a file that already carries them on disk:
     // the proposed content alone looks like plain slop.
-    t.write("src/y.css", "/* impeccable-carbonize-start ab12cd34 */\n.v { color: red; }\n");
+    t.write("src/y.css", "/* uie-carbonize-start ab12cd34 */\n.v { color: red; }\n");
     let (out, code) = hbe(&r, &cursor(&cwd, "Write", json!({"file_path": "src/y.css", "content": slop})));
     assert_eq!(code, 0);
     assert_eq!(out, "{\"permission\":\"allow\"}");
@@ -3216,7 +3215,7 @@ fn run_hook_stands_down_for_the_whole_edit_when_the_primary_carries_live_markers
     assert!(reported.stdout.contains("[gradient-text]"), "co-scanned stylesheet is reported without markers: {}", reported.stdout);
     let wrapped = t.write(
         "src/App.jsx",
-        "import './styles.css';\n{/* impeccable-variants-start ab12cd34 */}<div data-impeccable-variants=\"ab12cd34\" data-impeccable-variant-count=\"3\"></div>\n",
+        "import './styles.css';\n{/* uie-variants-start ab12cd34 */}<div data-uie-variants=\"ab12cd34\" data-uie-variant-count=\"3\"></div>\n",
     );
     let skipped = hook::run_hook(&r, &edit_event(&cwd, &wrapped, "s2"));
     assert_eq!(skipped.stdout, "", "nothing is emitted while the edited file is in a live session");
@@ -3232,7 +3231,7 @@ fn run_hook_stands_down_before_the_edit_cap_can_suppress_a_live_file() {
     // wrap on such a file must stand down instead, every time.
     let t = Tmp::new();
     let cwd = t.path();
-    std::fs::create_dir_all(t.0.join(".impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".design")).unwrap();
     let r = rt(&cwd);
     // Seven plain edits cross the cap: the 7th carries the notice.
     let css = t.write("src/b.css", GRADIENT_CSS);
@@ -3246,7 +3245,7 @@ fn run_hook_stands_down_before_the_edit_cap_can_suppress_a_live_file() {
     // suppress.
     t.write(
         "src/b.css",
-        &format!("/* impeccable-carbonize-start ab12cd34 */\n{GRADIENT_CSS}/* impeccable-carbonize-end ab12cd34 */\n"),
+        &format!("/* uie-carbonize-start ab12cd34 */\n{GRADIENT_CSS}/* uie-carbonize-end ab12cd34 */\n"),
     );
     for i in 0..3 {
         let out = hook::run_hook(&r, &edit_event(&cwd, &css, "cap"));
@@ -3261,7 +3260,7 @@ fn run_hook_stands_down_before_the_edit_cap_can_suppress_a_live_file() {
 
 fn claim_env(t: &Tmp, extra: &[(&str, &str)]) -> HashMap<String, String> {
     let mut e = env(extra);
-    e.insert("IMPECCABLE_HOOK_CLAIM_DIR".into(), jsp::join(&[&t.path(), "claims"]));
+    e.insert("UIE_HOOK_CLAIM_DIR".into(), jsp::join(&[&t.path(), "claims"]));
     e
 }
 
@@ -3339,7 +3338,7 @@ fn plugin_and_project_hooks_for_one_codex_event_scan_once() {
     let cwd = t.path();
     let file = t.write("src/card.css", SIDE_TAB_CSS);
     let stdin = codex_post_tool_use(&cwd, &file, "call-7");
-    let plugin = hook::run_hook(&rt_with(&cwd, claim_env(&t, &[("IMPECCABLE_HOOK_HARNESS", "codex")])), &stdin);
+    let plugin = hook::run_hook(&rt_with(&cwd, claim_env(&t, &[("UIE_HOOK_HARNESS", "codex")])), &stdin);
     let project = hook::run_hook(&rt_with(&cwd, claim_env(&t, &[])), &stdin);
     assert!(scanned(&plugin) && plugin.audit.contains_key("findings"), "{:?}", plugin.audit);
     assert!(!scanned(&project) && project.stdout.is_empty(), "{:?}", project.audit);
@@ -3367,7 +3366,7 @@ fn an_unusable_claim_dir_still_scans() {
     let file = t.write("src/card.css", SIDE_TAB_CSS);
     let blocker = t.write("claims-file", "not a dir");
     let mut e = env(&[]);
-    e.insert("IMPECCABLE_HOOK_CLAIM_DIR".into(), jsp::join(&[&blocker, "nested"]));
+    e.insert("UIE_HOOK_CLAIM_DIR".into(), jsp::join(&[&blocker, "nested"]));
     let stdin = claude_post_tool_use(&cwd, &file, "toolu_9");
     for _ in 0..2 {
         let res = hook::run_hook(&rt_with(&cwd, e.clone()), &stdin);
@@ -3378,11 +3377,11 @@ fn an_unusable_claim_dir_still_scans() {
 #[test]
 fn claim_keys_are_path_safe_and_separator_independent_of_the_platform() {
     let ev: Map<String, Value> = serde_json::from_value(json!({ "session_id": "s", "tool_use_id": "t" })).unwrap();
-    let key = impeccable_hook::hook_claim::event_key(&ev, r"C:\Users\dev\proj", &[r"C:\Users\dev\proj\src\a.css".into()]).unwrap();
+    let key = uie_hook::hook_claim::event_key(&ev, r"C:\Users\dev\proj", &[r"C:\Users\dev\proj\src\a.css".into()]).unwrap();
     assert_eq!(key.len(), 64);
     assert!(key.chars().all(|c| c.is_ascii_hexdigit()));
     let ev_none: Map<String, Value> = serde_json::from_value(json!({ "session_id": "s" })).unwrap();
-    assert!(impeccable_hook::hook_claim::event_key(&ev_none, "/p", &[]).is_none());
+    assert!(uie_hook::hook_claim::event_key(&ev_none, "/p", &[]).is_none());
 }
 
 // ─── Claim storage safety (#1069 review: shared temp roots) ──────────────────
@@ -3403,7 +3402,7 @@ fn a_symlinked_claim_root_is_never_followed() {
     let link = jsp::join(&[&cwd, "claims-link"]);
     std::os::unix::fs::symlink(&victim, &link).unwrap();
     let mut e = env(&[]);
-    e.insert("IMPECCABLE_HOOK_CLAIM_DIR".into(), link.clone());
+    e.insert("UIE_HOOK_CLAIM_DIR".into(), link.clone());
     let stdin = claude_post_tool_use(&cwd, &file, "toolu_link");
     for _ in 0..2 {
         let res = hook::run_hook(&rt_with(&cwd, e.clone()), &stdin);
@@ -3483,11 +3482,11 @@ fn claims_default_to_the_users_home() {
     let first = hook::run_hook(&rt_with(&cwd, e.clone()), &stdin);
     let second = hook::run_hook(&rt_with(&cwd, e.clone()), &stdin);
     assert!(scanned(&first) && !scanned(&second));
-    assert!(t.exists("home/.impeccable/hook-claims"));
+    assert!(t.exists("home/.uie/hook-claims"));
 }
 
 /// The first edit in a fresh home: concurrent hooks race to create
-/// `~/.impeccable`, and the loser must still claim rather than scan.
+/// `~/.uie`, and the loser must still claim rather than scan.
 #[test]
 fn concurrent_first_edits_in_a_fresh_home_scan_once() {
     for round in 0..8 {
@@ -3519,7 +3518,7 @@ fn home_env(t: &Tmp) -> HashMap<String, String> {
 }
 
 fn index_dir(t: &Tmp) -> String {
-    jsp::join(&[&t.path(), "home", ".impeccable", "hook-sessions"])
+    jsp::join(&[&t.path(), "home", ".uie", "hook-sessions"])
 }
 
 fn names_in(dir: &str) -> Vec<String> {
@@ -3554,7 +3553,7 @@ fn stop_from_an_umbrella_cwd_finds_the_project_below_it() {
     assert_eq!(audit_str(&stop.audit, "cwd"), Some(site.as_str()));
     assert!(stop.audit.get("roots").is_none(), "{:?}", stop.audit);
     // Nothing lands in the umbrella folder itself (#346).
-    assert!(!t.exists("work/.impeccable"));
+    assert!(!t.exists("work/.design"));
     // The second Stop has nothing new to say. Nothing changed since the first,
     // so it is the same pass and the claim skips it (D5).
     let again = hook::run_stop_hook(&rt_with(&work, e.clone()), &stop_event(&work, "p1"));
@@ -3578,7 +3577,7 @@ fn stop_reports_every_project_the_session_edited_within_the_caps() {
     assert!(stop.stdout.contains("site/src/a.css"), "{}", stop.stdout);
     assert_eq!(stop.audit["roots"], 2);
     assert_eq!(stop.audit["freshFiles"], 2);
-    assert!(!t.exists("work/.impeccable"));
+    assert!(!t.exists("work/.design"));
     let again = hook::run_stop_hook(&rt_with(&work, e.clone()), &stop_event(&work, "p1"));
     assert_eq!(again.stdout, "", "{:?}", again.audit);
 
@@ -3586,7 +3585,7 @@ fn stop_reports_every_project_the_session_edited_within_the_caps() {
     let t = Tmp::new();
     let e = home_env(&t);
     let (work, files) = umbrella(&t, &[("app", SIDE_TAB_CSS), ("site", SIDE_TAB_CSS)]);
-    t.write("work/app/.impeccable/config.json", r#"{"hook":{"limits":{"maxFindings":1}}}"#);
+    t.write("work/app/.design/config.json", r#"{"hook":{"limits":{"maxFindings":1}}}"#);
     for file in &files {
         hook::run_hook(&rt_with(&work, e.clone()), &edit_event(&work, file, "p1"));
     }
@@ -3607,7 +3606,7 @@ fn a_disabled_or_native_project_drops_out_and_the_other_still_reports() {
     for file in &files {
         hook::run_hook(&rt_with(&work, e.clone()), &edit_event(&work, file, "p1"));
     }
-    t.write("work/app/.impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+    t.write("work/app/.design/config.json", r#"{"hook":{"enabled":false}}"#);
     let stop = hook::run_stop_hook(&rt_with(&work, e.clone()), &stop_event(&work, "p1"));
     assert!(stop.stdout.contains("[side-tab]"), "{}", stop.stdout);
     assert!(!stop.stdout.contains("app/src"), "{}", stop.stdout);
@@ -3652,7 +3651,7 @@ fn a_symlinked_index_root_is_never_followed() {
     let (work, files) = umbrella(&t, &[("site", SIDE_TAB_CSS)]);
     let victim = jsp::join(&[&t.path(), "victim"]);
     t.write(&format!("victim/{OLD_CLAIM}/{OLD_CLAIM}"), &work);
-    t.write("home/.impeccable/keep.txt", "");
+    t.write("home/.uie/keep.txt", "");
     std::os::unix::fs::symlink(&victim, index_dir(&t)).unwrap();
     hook::run_hook(&rt_with(&work, e.clone()), &edit_event(&work, &files[0], "p1"));
     let res = hook::run_stop_hook(&rt_with(&work, e), &stop_event(&work, "p1"));
@@ -3715,7 +3714,7 @@ fn parallel_first_edits_record_each_root_once() {
         for i in 0..16 {
             let (e, root) = (e.clone(), roots[i % 2].clone());
             let cwd = t.path();
-            s.spawn(move || impeccable_hook::hook_sessions::record_root(&rt_with(&cwd, e), "p1", &root));
+            s.spawn(move || uie_hook::hook_sessions::record_root(&rt_with(&cwd, e), "p1", &root));
         }
     });
     for root in &roots {
@@ -3726,7 +3725,7 @@ fn parallel_first_edits_record_each_root_once() {
     expected.sort();
     assert_eq!(names_in(&session_dir), expected);
     let r = rt_with(&t.path(), e);
-    let mut recorded = impeccable_hook::hook_sessions::recorded_roots(&r, "p1");
+    let mut recorded = uie_hook::hook_sessions::recorded_roots(&r, "p1");
     recorded.sort();
     assert_eq!(recorded, roots.to_vec());
     #[cfg(unix)]
@@ -3750,18 +3749,18 @@ fn index_names_are_safe_on_every_file_system() {
     let root = jsp::join(&[&t.path(), "proj"]);
     std::fs::create_dir_all(&root).unwrap();
     let session = r"a/b:c*?<>|\d";
-    impeccable_hook::hook_sessions::record_root(&r, session, &root);
+    uie_hook::hook_sessions::record_root(&r, session, &root);
     // A recorded root that no longer exists is not returned.
-    impeccable_hook::hook_sessions::record_root(&r, session, &jsp::join(&[&t.path(), "gone"]));
+    uie_hook::hook_sessions::record_root(&r, session, &jsp::join(&[&t.path(), "gone"]));
     let sessions = names_in(&index_dir(&t));
     assert_eq!(sessions.len(), 1);
     let records = names_in(&jsp::join(&[&index_dir(&t), &sessions[0]]));
     for name in sessions.iter().chain(&records) {
         assert!(name.len() == 64 && name.bytes().all(|b| b.is_ascii_hexdigit()), "{name}");
     }
-    assert_eq!(impeccable_hook::hook_sessions::recorded_roots(&r, session), vec![root]);
+    assert_eq!(uie_hook::hook_sessions::recorded_roots(&r, session), vec![root]);
     // A relative root is not recorded.
-    impeccable_hook::hook_sessions::record_root(&r, "p2", "relative/dir");
+    uie_hook::hook_sessions::record_root(&r, "p2", "relative/dir");
     assert_eq!(names_in(&index_dir(&t)).len(), 1);
 }
 
@@ -3779,22 +3778,22 @@ fn expiry_removes_only_old_session_dirs_of_ours() {
     let old_b = "b".repeat(64);
     let fresh = "c".repeat(64);
     let linked = "d".repeat(64);
-    t.write(&format!("home/.impeccable/hook-sessions/{old_a}/{OLD_CLAIM}"), "/x");
-    t.write(&format!("home/.impeccable/hook-sessions/{old_b}/{OLD_CLAIM}"), "/x");
-    t.write(&format!("home/.impeccable/hook-sessions/{old_b}/notes.txt"), "not ours");
-    t.write(&format!("home/.impeccable/hook-sessions/{fresh}/{OLD_CLAIM}"), "/x");
-    t.write("home/.impeccable/hook-sessions/keep-me/x", "not ours");
+    t.write(&format!("home/.uie/hook-sessions/{old_a}/{OLD_CLAIM}"), "/x");
+    t.write(&format!("home/.uie/hook-sessions/{old_b}/{OLD_CLAIM}"), "/x");
+    t.write(&format!("home/.uie/hook-sessions/{old_b}/notes.txt"), "not ours");
+    t.write(&format!("home/.uie/hook-sessions/{fresh}/{OLD_CLAIM}"), "/x");
+    t.write("home/.uie/hook-sessions/keep-me/x", "not ours");
     t.write(&format!("outside/{OLD_CLAIM}"), "/x");
     std::os::unix::fs::symlink(jsp::join(&[&t.path(), "outside"]), jsp::join(&[&root, &linked])).unwrap();
     for d in [root.clone(), jsp::join(&[&root, &old_a]), jsp::join(&[&root, &old_b]), jsp::join(&[&root, &fresh]), jsp::join(&[&root, "keep-me"])] {
         std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o700)).unwrap();
     }
     let long_ago = std::time::SystemTime::now()
-        - std::time::Duration::from_secs(impeccable_hook::hook_sessions::EXPIRE_SECONDS + 3600);
+        - std::time::Duration::from_secs(uie_hook::hook_sessions::EXPIRE_SECONDS + 3600);
     for d in [&old_a, &old_b, &"keep-me".to_string()] {
         std::fs::File::open(jsp::join(&[&root, d])).unwrap().set_modified(long_ago).unwrap();
     }
-    impeccable_hook::hook_sessions::record_root(&rt_with(&t.path(), e), "new-session", &jsp::join(&[&t.path(), "p"]));
+    uie_hook::hook_sessions::record_root(&rt_with(&t.path(), e), "new-session", &jsp::join(&[&t.path(), "p"]));
     let names = names_in(&root);
     assert!(!names.contains(&old_a), "{names:?}");
     assert!(names.contains(&old_b) && names.contains(&fresh) && names.contains(&linked), "{names:?}");
@@ -3802,74 +3801,29 @@ fn expiry_removes_only_old_session_dirs_of_ours() {
     assert_eq!(names_in(&jsp::join(&[&root, &old_b])), vec!["notes.txt".to_string()]);
     assert_eq!(names_in(&jsp::join(&[&root, &fresh])), vec![OLD_CLAIM.to_string()]);
     assert!(t.exists(&format!("outside/{OLD_CLAIM}")));
-    assert!(t.exists("home/.impeccable/hook-sessions/keep-me/x"));
+    assert!(t.exists("home/.uie/hook-sessions/keep-me/x"));
 }
 
 #[test]
 fn enabled_config_reports_missing_wiring() {
     let t = Tmp::new();
-    t.write(".impeccable/config.json", r#"{"hook":{"enabled":true}}"#);
+    t.write(".design/config.json", r#"{"hook":{"enabled":true}}"#);
     let (out, _, code) = admin_run(&rt(&t.path()), &["status"]);
     assert_eq!(code, 0);
     assert!(out.contains("enabled in config, not wired in any harness"), "{out}");
-    assert!(out.contains("impeccable hooks on"), "{out}");
-}
-
-#[test]
-fn context_repairs_only_with_local_consent() {
-    let t = Tmp::new();
-    let cwd = t.path();
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
-    t.write(".claude/settings.local.json", r#"{"permissions":{"allow":["Bash(ls)"]}}"#);
-    t.write(".impeccable/config.json", r#"{"hook":{"enabled":true,"consent":"accepted"}}"#);
-    let r = rt(&cwd);
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().is_none());
-    assert!(!t.read(".claude/settings.local.json").contains("hooks"));
-    t.write(".impeccable/config.local.json", r#"{"hook":{"consent":"accepted"}}"#);
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().unwrap().contains("Repaired"));
-    let manifest: Value = serde_json::from_str(&t.read(".claude/settings.local.json")).unwrap();
-    assert_eq!(manifest["permissions"]["allow"], json!(["Bash(ls)"]));
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().is_none());
+    assert!(out.contains("uie hooks on"), "{out}");
 }
 
 #[test]
 fn stale_shared_claude_hook_does_not_remove_working_local_entries() {
     let t = Tmp::new();
     let cwd = t.path();
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".claude/skills/uie")).unwrap();
     let r = rt(&cwd);
     admin_run(&r, &["on"]);
-    t.write(".claude/settings.json", r#"{"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node x/skills/impeccable/scripts/hook.mjs"}]}]}}"#);
+    t.write(".claude/settings.json", r#"{"hooks":{"PostToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"node x/skills/uie/scripts/hook.mjs"}]}]}}"#);
     admin_run(&r, &["on"]);
-    assert!(t.read(".claude/settings.local.json").contains("impeccable"));
-}
-
-#[test]
-fn context_command_repairs_with_consent_and_keeps_manual_fallback_without_it() {
-    for consent in [None, Some("declined"), Some("accepted")] {
-        let t = Tmp::new();
-        let cwd = t.path();
-        std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
-        t.write(".impeccable/config.json", r#"{"hook":{"enabled":true},"updateCheck":false}"#);
-        if let Some(consent) = consent {
-            t.write(".impeccable/config.local.json", &json!({"hook":{"consent":consent}}).to_string());
-        }
-        let r = rt(&cwd);
-        let mut env = r.env.clone();
-        env.insert("IMPECCABLE_PROVIDER_ID".into(), "claude-code".into());
-        let (mut io, cap) = Io::captured("", PathBuf::from(&cwd), env);
-        assert_eq!(impeccable_hook::run_context(&[], &mut io), 0);
-        let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-        if consent == Some("accepted") {
-            assert!(out.contains("Repaired Impeccable hook wiring"), "{out}");
-            assert!(!out.contains("MANUAL_DETECTOR_REQUIRED"), "{out}");
-            assert!(t.exists(".claude/settings.local.json"));
-        } else {
-            assert!(out.contains("MANUAL_DETECTOR_REQUIRED"), "{out}");
-            assert!(out.contains(".claude/settings.local.json"), "{out}");
-            assert!(!t.exists(".claude/settings.local.json"));
-        }
-    }
+    assert!(t.read(".claude/settings.local.json").contains("uie"));
 }
 
 #[test]
@@ -3877,12 +3831,12 @@ fn status_requires_complete_current_entries_for_each_harness() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    for target in impeccable_context::hook_wiring::HOOK_MANIFEST_TARGETS {
+    for target in uie_context::hook_wiring::HOOK_MANIFEST_TARGETS {
         std::fs::create_dir_all(t.0.join(target.skill_rel)).unwrap();
     }
     admin_run(&r, &["on"]);
     let (out, _, _) = admin_run(&r, &["status"]);
-    for target in impeccable_context::hook_wiring::HOOK_MANIFEST_TARGETS {
+    for target in uie_context::hook_wiring::HOOK_MANIFEST_TARGETS {
         assert!(out.contains(&format!("wiring {}: wired", target.provider)), "{out}");
     }
     let manifest: Value = serde_json::from_str(&t.read(".claude/settings.local.json")).unwrap();
@@ -3905,8 +3859,8 @@ fn hooks_on_upgrades_a_two_entry_claude_manifest() {
     let t = Tmp::new();
     let cwd = t.path();
     let r = rt(&cwd);
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
-    let bare = "\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook";
+    std::fs::create_dir_all(t.0.join(".claude/skills/uie")).unwrap();
+    let bare = "\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook";
     t.write(".claude/settings.local.json", &json!({
         "hooks": {
             "PostToolUse": [
@@ -3920,16 +3874,16 @@ fn hooks_on_upgrades_a_two_entry_claude_manifest() {
     assert!(out.contains("wiring .claude: not wired"), "{out}");
     admin_run(&r, &["on"]);
     let manifest: Value = serde_json::from_str(&t.read(".claude/settings.local.json")).unwrap();
-    let guarded = "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook";
+    let guarded = "[ ! -f \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" ] || \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook";
     let ours = |event: &str| manifest["hooks"][event].as_array().unwrap().iter()
-        .filter(|e| e["hooks"][0]["command"].as_str().is_some_and(|c| c.contains("skills/impeccable"))).count();
+        .filter(|e| e["hooks"][0]["command"].as_str().is_some_and(|c| c.contains("skills/uie"))).count();
     for event in ["SessionStart", "PostToolUse", "Stop"] {
         assert_eq!(ours(event), 1, "{event}: {manifest}");
     }
     assert!(manifest.to_string().contains("echo foreign"), "{manifest}");
     let commands: Vec<&str> = ["SessionStart", "PostToolUse", "Stop"].iter().flat_map(|event|
         manifest["hooks"][*event].as_array().unwrap().iter().filter_map(|e| e["hooks"][0]["command"].as_str())
-            .filter(|c| c.contains("skills/impeccable"))).collect();
+            .filter(|c| c.contains("skills/uie"))).collect();
     assert!(commands.iter().all(|c| *c == guarded), "{commands:?}");
     let (out, _, _) = admin_run(&r, &["status"]);
     assert!(out.contains("wiring .claude: wired"), "{out}");
@@ -3939,65 +3893,15 @@ fn hooks_on_upgrades_a_two_entry_claude_manifest() {
 }
 
 #[test]
-fn context_does_not_replace_malformed_settings_or_reenable_disabled_hooks() {
-    let t = Tmp::new();
-    let cwd = t.path();
-    let r = rt(&cwd);
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
-    t.write(".impeccable/config.local.json", r#"{"hook":{"consent":"accepted"}}"#);
-    t.write(".claude/settings.local.json", "{broken");
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().is_none());
-    assert_eq!(t.read(".claude/settings.local.json"), "{broken");
-    std::fs::remove_file(t.0.join(".claude/settings.local.json")).unwrap();
-    t.write(".impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().is_none());
-    assert!(!t.exists(".claude/settings.local.json"));
-}
-
-#[test]
-fn context_restores_a_missing_user_claude_manifest_with_local_consent() {
-    let t = Tmp::new();
-    let cwd = t.path();
-    let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
-    let home_text = home.to_string_lossy().to_string();
-    let r = rt_with(&cwd, env(&[("HOME", &home_text), ("USERPROFILE", &home_text)]));
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().is_none());
-    assert!(!home.join(".claude/settings.json").exists());
-    t.write(".impeccable/config.local.json", r#"{"hook":{"consent":"accepted"}}"#);
-    assert!(admin::repair_for_context(&r, &cwd).unwrap().is_some());
-    assert!(home.join(".claude/settings.json").exists());
-}
-
-#[test]
-fn context_repairs_consented_manifest_at_the_enclosing_repository_root() {
-    let t = Tmp::new();
-    let cwd = t.path();
-    std::fs::create_dir_all(t.0.join(".git/objects")).unwrap();
-    t.write(".git/HEAD", "ref: refs/heads/main\n");
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
-    t.write(".impeccable/config.local.json", r#"{"hook":{"consent":"accepted"},"updateCheck":false}"#);
-    t.write("app/PRODUCT.md", "# Product\n\n## Platform\nweb\n");
-    let mut env = rt(&cwd).env.clone();
-    env.insert("IMPECCABLE_PROVIDER_ID".into(), "claude-code".into());
-    let (mut io, cap) = Io::captured("", PathBuf::from(&cwd), env);
-    assert_eq!(impeccable_hook::run_context(&["--target".into(), "app".into()], &mut io), 0);
-    let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-    assert!(out.contains("Repaired Impeccable hook wiring"), "{out}");
-    assert!(!out.contains("MANUAL_DETECTOR_REQUIRED"), "{out}");
-}
-
-#[test]
 fn hooks_on_honors_claude_config_dir_for_user_only_installs() {
     for relative in [false, true] {
         let t = Tmp::new();
         let cwd = t.path();
-        t.write(".impeccable/config.json", r#"{"updateCheck":false}"#);
+        t.write(".design/config.json", r#"{"updateCheck":false}"#);
         let home = t.0.join("home");
         let account = t.0.join("alternate account");
-        std::fs::create_dir_all(account.join("skills/impeccable/scripts")).unwrap();
-        std::fs::write(account.join("skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
+        std::fs::create_dir_all(account.join("skills/uie/scripts")).unwrap();
+        std::fs::write(account.join("skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
         std::fs::write(account.join("settings.json"), r#"{"permissions":{"allow":["Bash(ls)"]}}"#).unwrap();
         let home_text = home.to_string_lossy().into_owned();
         let account_text = if relative { "alternate account".to_string() } else { account.to_string_lossy().into_owned() };
@@ -4012,12 +3916,6 @@ fn hooks_on_honors_claude_config_dir_for_user_only_installs() {
         assert!(!home.join(".claude/settings.json").exists());
         let (status, _, _) = admin_run(&r, &["status"]);
         assert!(status.contains("wiring .claude: wired"), "{status}");
-        let mut context_env = r.env.clone();
-        context_env.insert("IMPECCABLE_PROVIDER_ID".into(), "claude-code".into());
-        let (mut io, cap) = Io::captured("", PathBuf::from(&cwd), context_env);
-        impeccable_hook::run_context(&[], &mut io);
-        let output = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
-        assert!(!output.contains("MANUAL_DETECTOR_REQUIRED"), "{output}");
     }
 }
 
@@ -4026,8 +3924,8 @@ fn hooks_on_explains_unwired_account_and_never_uses_another_accounts_skill() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home");
-    std::fs::create_dir_all(home.join(".claude/skills/impeccable/scripts")).unwrap();
-    std::fs::write(home.join(".claude/skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
+    std::fs::create_dir_all(home.join(".claude/skills/uie/scripts")).unwrap();
+    std::fs::write(home.join(".claude/skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
     let account = t.0.join("other-account");
     let home_text = home.to_string_lossy().into_owned();
     let account_text = account.to_string_lossy().into_owned();
@@ -4045,9 +3943,9 @@ fn hooks_on_explains_missing_launcher_and_unwritable_account_settings() {
         let t = Tmp::new();
         let cwd = t.path();
         let account = t.0.join("claude-account");
-        std::fs::create_dir_all(account.join("skills/impeccable/scripts")).unwrap();
+        std::fs::create_dir_all(account.join("skills/uie/scripts")).unwrap();
         if malformed {
-            std::fs::write(account.join("skills/impeccable/scripts/impeccable"), "#!/bin/sh\n").unwrap();
+            std::fs::write(account.join("skills/uie/scripts/uie"), "#!/bin/sh\n").unwrap();
             std::fs::write(account.join("settings.json"), "{broken").unwrap();
         }
         let account_text = account.to_string_lossy().into_owned();
@@ -4059,7 +3957,7 @@ fn hooks_on_explains_missing_launcher_and_unwritable_account_settings() {
             assert!(!out.contains("No installed provider skill folders found"), "{out}");
             assert_eq!(std::fs::read_to_string(account.join("settings.json")).unwrap(), "{broken");
         } else {
-            assert!(out.contains(account.join("skills").join("impeccable").join("scripts").join("impeccable").to_str().unwrap()), "{out}");
+            assert!(out.contains(account.join("skills").join("uie").join("scripts").join("uie").to_str().unwrap()), "{out}");
         }
     }
 }
@@ -4071,10 +3969,10 @@ fn status_and_on_recognize_enabled_hermes_plugins() {
         let cwd = t.path();
         let home = t.0.join("home").to_string_lossy().into_owned();
         let hermes_home = t.0.join("home").join(name).to_string_lossy().into_owned();
-        t.write(&format!("home/{name}/plugins/impeccable-design-hook/plugin.yaml"), "name: impeccable-design-hook\n");
-        t.write(&format!("home/{name}/plugins/impeccable-design-hook/__init__.py"), "");
+        t.write(&format!("home/{name}/plugins/uie-design-hook/plugin.yaml"), "name: uie-design-hook\n");
+        t.write(&format!("home/{name}/plugins/uie-design-hook/__init__.py"), "");
         let config = format!("home/{name}/config.yaml");
-        t.write(&config, "plugins:\n  enabled: [impeccable-design-hook]\n  disabled: []\n");
+        t.write(&config, "plugins:\n  enabled: [uie-design-hook]\n  disabled: []\n");
         let mut environment = env(&[("HOME", &home), ("USERPROFILE", &home)]);
         if name != ".hermes" {
             environment.insert("HERMES_HOME".into(), hermes_home);
@@ -4086,7 +3984,7 @@ fn status_and_on_recognize_enabled_hermes_plugins() {
         assert!(!out.contains("No design harness is wired"), "{out}");
         assert!(out.contains("Hermes design hook plugin is already enabled"), "{out}");
         assert!(!out.contains("No installed provider skill folders"), "{out}");
-        let disabled = "plugins:\n  enabled: []\n  disabled: [impeccable-design-hook]\n";
+        let disabled = "plugins:\n  enabled: []\n  disabled: [uie-design-hook]\n";
         t.write(&config, disabled);
         let (status, _, _) = admin_run(&r, &["status"]);
         assert!(status.contains("not wired in any harness"), "{status}");
@@ -4101,11 +3999,11 @@ fn status_and_on_recognize_enabled_claude_plugin_and_recent_hook_cache() {
     let t = Tmp::new();
     let cwd = t.path();
     let home = t.0.join("home").to_string_lossy().into_owned();
-    let plugin_hooks = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"sh \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#;
-    t.write("home/.claude/plugins/cache/impeccable/impeccable/4.13.8/hooks/hooks.json", plugin_hooks);
-    t.write(".claude/settings.json", r#"{"enabledPlugins":{"impeccable@impeccable":true}}"#);
+    let plugin_hooks = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"sh \"${CLAUDE_PLUGIN_ROOT}/skills/uie/scripts/uie\" hook"}]}]}}"#;
+    t.write("home/.claude/plugins/cache/uie/uie/4.13.8/hooks/hooks.json", plugin_hooks);
+    t.write(".claude/settings.json", r#"{"enabledPlugins":{"uie@uie":true}}"#);
     // Even if a project skill dir exists, hooks on must not double-wire .claude/settings.local.json.
-    std::fs::create_dir_all(t.0.join(".claude/skills/impeccable")).unwrap();
+    std::fs::create_dir_all(t.0.join(".claude/skills/uie")).unwrap();
 
     let e = env(&[("HOME", &home), ("USERPROFILE", &home)]);
     let r = rt_with(&cwd, e.clone());
@@ -4113,12 +4011,12 @@ fn status_and_on_recognize_enabled_claude_plugin_and_recent_hook_cache() {
     let (missing_launcher_status, _, _) = admin_run(&r, &["status"]);
     assert!(missing_launcher_status.contains("not wired in any harness"), "{missing_launcher_status}");
 
-    t.write("home/.claude/plugins/cache/impeccable/impeccable/4.13.8/skills/impeccable/scripts/impeccable", "#!/bin/sh\n");
+    t.write("home/.claude/plugins/cache/uie/uie/4.13.8/skills/uie/scripts/uie", "#!/bin/sh\n");
     let (status, _, code) = admin_run(&r, &["status"]);
     assert_eq!(code, 0);
     assert!(status.contains("wiring .claude: wired (enabled plugin)"), "{status}");
     assert!(!status.contains("not wired in any harness"), "{status}");
-    assert!(!status.contains("impeccable hooks on"), "{status}");
+    assert!(!status.contains("uie hooks on"), "{status}");
 
     let (on_out, _, on_code) = admin_run(&r, &["on"]);
     assert_eq!(on_code, 0);
@@ -4127,21 +4025,21 @@ fn status_and_on_recognize_enabled_claude_plugin_and_recent_hook_cache() {
     assert!(!t.exists(".claude/settings.local.json"), "must not double-wire settings.local.json when plugin is active");
 
     // Disabling the plugin in settings.local.json makes status report not wired unless recent cache evidence exists.
-    t.write(".claude/settings.local.json", r#"{"enabledPlugins":{"impeccable@impeccable":false}}"#);
+    t.write(".claude/settings.local.json", r#"{"enabledPlugins":{"uie@uie":false}}"#);
     let (disabled_status, _, _) = admin_run(&r, &["status"]);
     assert!(disabled_status.contains("not wired in any harness"), "{disabled_status}");
 
     // Fresh hook.cache.json evidence suppresses the "not wired / hooks on" advice in hooks status (#2137).
     let fresh = now_ms();
-    t.write(".impeccable/hook.cache.json", &format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{fresh},"files":{{}}}}}}}}"#));
+    t.write(".design/hook.cache.json", &format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{fresh},"files":{{}}}}}}}}"#));
     let (cached_status, _, _) = admin_run(&r, &["status"]);
     assert!(cached_status.contains("wiring plugin: active (recent hook activity in hook.cache.json)"), "{cached_status}");
     assert!(!cached_status.contains("not wired in any harness"), "{cached_status}");
-    assert!(!cached_status.contains("impeccable hooks on"), "{cached_status}");
+    assert!(!cached_status.contains("uie hooks on"), "{cached_status}");
 
     // Stale (>7d) cache no longer suppresses the missing-wiring notice.
     let stale = fresh.saturating_sub(8 * 24 * 60 * 60 * 1000);
-    t.write(".impeccable/hook.cache.json", &format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{stale},"files":{{}}}}}}}}"#));
+    t.write(".design/hook.cache.json", &format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{stale},"files":{{}}}}}}}}"#));
     let (stale_status, _, _) = admin_run(&r, &["status"]);
     assert!(stale_status.contains("not wired in any harness"), "{stale_status}");
 }
@@ -4215,7 +4113,7 @@ fn ren_2921_stop_ignores_other_sessions_files_in_shared_checkout() {
 fn ren_2921_finding_reported_at_most_once_per_session_even_after_cache_eviction() {
     // REN-2921 (2): A given (file, rule, snippet) fires at most once per
     // session across PostToolUse, Stop, reintroductions, and even after 12
-    // other sessions evict this session from shared .impeccable/hook.cache.json.
+    // other sessions evict this session from shared .design/hook.cache.json.
     let t = Tmp::new();
     let cwd = t.path();
     let e = home_env(&t);
@@ -4233,12 +4131,12 @@ fn ren_2921_finding_reported_at_most_once_per_session_even_after_cache_eviction(
     assert!(!first_stop.stdout.contains("[gradient-text]"), "{}", first_stop.stdout);
 
     // 12 other sessions in the same shared checkout evict "captain" from
-    // .impeccable/hook.cache.json (CACHE_MAX_SESSIONS = 8).
+    // .design/hook.cache.json (CACHE_MAX_SESSIONS = 8).
     let other_css = t.write("src/other.css", GRADIENT_CSS);
     for i in 0..12 {
         hook::run_hook(&r, &edit_event(&cwd, &other_css, &format!("worker-{i}")));
     }
-    let cache: Value = serde_json::from_str(&t.read(".impeccable/hook.cache.json")).unwrap();
+    let cache: Value = serde_json::from_str(&t.read(".design/hook.cache.json")).unwrap();
     assert!(cache["sessions"].get("captain").is_none(), "evicted from shared cache");
 
     // Re-editing and stopping in "captain" must STILL not repeat either finding.
@@ -4305,7 +4203,7 @@ fn ren_2921_design_system_skips_non_ui_files_and_keeps_ui_files() {
 
     // End-to-end hook run on a styles-only .ts file with typed `css<Props>\`...\``
     // and on a plain `.js` React component using only custom uppercase JSX tags.
-    t.write(".impeccable/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
+    t.write(".design/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
     let typed_css_file = t.write(
         "src/components/Chip.styles.ts",
         "import { css } from 'styled-components';\nexport const chipCss = css<{ active: boolean }>`\n  color: #ff00aa;\n`;\n",
@@ -4368,9 +4266,9 @@ fn ren_2921_sidecar_stale_nag_and_full_footer_fire_at_most_once_per_session() {
     let e = home_env(&t);
     let r = rt_with(&cwd, e);
     t.write("package.json", r#"{"dependencies":{"react":"19.0.0"}}"#);
-    t.write(".impeccable/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
+    t.write(".design/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
     t.write("DESIGN.md", "---\ncolors:\n  primary: '#112233'\n---\n");
-    let sidecar = t.write(".impeccable/design.json", "{}");
+    let sidecar = t.write(".design/design.json", "{}");
     set_mtime(&sidecar, 1_600_000_000_000);
 
     let a = t.write("src/a.css", ".a { color: #ff00aa; }\n");
@@ -4406,9 +4304,9 @@ fn ren_2921_sidecar_stale_nag_and_full_footer_fire_at_most_once_per_session() {
     let cwd2 = t2.path();
     let r2 = rt_with(&cwd2, home_env(&t));
     t2.write("package.json", r#"{"dependencies":{"react":"19.0.0"}}"#);
-    t2.write(".impeccable/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
+    t2.write(".design/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
     t2.write("DESIGN.md", "---\ncolors:\n  primary: '#112233'\n---\n");
-    let sidecar2 = t2.write(".impeccable/design.json", "{}");
+    let sidecar2 = t2.write(".design/design.json", "{}");
     set_mtime(&sidecar2, 1_600_000_000_000);
     let d = t2.write("src/d.css", ".d { color: #ff00aa; }\n");
     let cross = hook::run_hook(&r2, &edit_event(&cwd2, &d, "captain"));
@@ -4430,7 +4328,7 @@ fn ren_2921_parallel_session_state_saves_do_not_lose_history() {
             let e = e.clone();
             s.spawn(move || {
                 let r = rt_with(&cwd, e);
-                let mut delta = impeccable_hook::hook_sessions::SessionState::default();
+                let mut delta = uie_hook::hook_sessions::SessionState::default();
                 delta.record_edited_file(&cwd, &format!("{cwd}/src/file-{i}.tsx"));
                 delta.record_reported(&cwd, &format!("{i:064x}"));
                 if i == 0 {
@@ -4439,11 +4337,11 @@ fn ren_2921_parallel_session_state_saves_do_not_lose_history() {
                 if i == 1 {
                     delta.footer_shown = true;
                 }
-                impeccable_hook::hook_sessions::save_session_state(&r, session, &delta);
+                uie_hook::hook_sessions::save_session_state(&r, session, &delta);
             });
         }
     });
-    let loaded = impeccable_hook::hook_sessions::load_session_state(&rt_with(&cwd, e), session, &[&cwd]);
+    let loaded = uie_hook::hook_sessions::load_session_state(&rt_with(&cwd, e), session, &[&cwd]);
     assert_eq!(loaded.edited_files_for(&cwd).len(), workers, "all parallel edited files preserved");
     assert_eq!(loaded.reported_for(&cwd).len(), workers, "all parallel finding keys preserved");
     assert!(loaded.design_note_shown, "design_note_shown preserved");
@@ -4459,9 +4357,9 @@ fn ren_2921_parallel_edits_do_not_repeat_full_footer_or_sidecar_notice() {
     let cwd = t.path();
     let e = home_env(&t);
     t.write("package.json", r#"{"dependencies":{"react":"19.0.0"}}"#);
-    t.write(".impeccable/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
+    t.write(".design/config.json", r#"{"detector":{"advisoryRules":"include"}}"#);
     t.write("DESIGN.md", "---\ncolors:\n  primary: '#112233'\n---\n");
-    let sidecar = t.write(".impeccable/design.json", "{}");
+    let sidecar = t.write(".design/design.json", "{}");
     set_mtime(&sidecar, 1_600_000_000_000);
 
     let workers = 4usize;
@@ -4513,21 +4411,21 @@ fn ren_2921_large_multi_root_session_state_stays_readable() {
     let r = rt_with(&cwd, e);
     let root_a = jsp::join(&[&cwd, "app-a"]);
     let root_b = jsp::join(&[&cwd, "app-b"]);
-    let mut delta = impeccable_hook::hook_sessions::SessionState::default();
-    for i in 0..impeccable_hook::hook_sessions::MAX_REPORTED_FINDINGS {
+    let mut delta = uie_hook::hook_sessions::SessionState::default();
+    for i in 0..uie_hook::hook_sessions::MAX_REPORTED_FINDINGS {
         delta.record_reported(&root_a, &format!("{i:064x}"));
         delta.record_reported(&root_b, &format!("{:064x}", i + 100_000));
     }
     // Also add 256 very long edited paths on root_a to force byte-budget trimming
     // well above MAX_STATE_BYTES if unbounded.
-    for i in 0..impeccable_hook::hook_sessions::MAX_EDITED_FILES_PER_ROOT {
+    for i in 0..uie_hook::hook_sessions::MAX_EDITED_FILES_PER_ROOT {
         delta.record_edited_file(&root_a, &format!("{root_a}/{}/file-{i}.tsx", "nested-segment/".repeat(45)));
     }
-    impeccable_hook::hook_sessions::save_session_state(&r, "large-sess", &delta);
-    let loaded = impeccable_hook::hook_sessions::load_session_state(&r, "large-sess", &[&root_a, &root_b]);
+    uie_hook::hook_sessions::save_session_state(&r, "large-sess", &delta);
+    let loaded = uie_hook::hook_sessions::load_session_state(&r, "large-sess", &[&root_a, &root_b]);
     assert_eq!(
         loaded.reported_for(&root_b).len(),
-        impeccable_hook::hook_sessions::MAX_REPORTED_FINDINGS,
+        uie_hook::hook_sessions::MAX_REPORTED_FINDINGS,
         "second root is stored independently and keeps all 2048 keys"
     );
     assert!(
@@ -4536,7 +4434,7 @@ fn ren_2921_large_multi_root_session_state_stays_readable() {
     );
     assert!(
         loaded.reported_for(&root_a).last().map(String::as_str)
-            == Some(&format!("{:064x}", impeccable_hook::hook_sessions::MAX_REPORTED_FINDINGS - 1)),
+            == Some(&format!("{:064x}", uie_hook::hook_sessions::MAX_REPORTED_FINDINGS - 1)),
         "most recent findings are retained when trimming to byte budget"
     );
 }
@@ -4597,7 +4495,7 @@ fn ren_2921_capped_findings_are_not_marked_reported_until_shown() {
     let e = home_env(&t);
     let r = rt_with(&cwd, e);
     t.write("package.json", r#"{"dependencies":{"react":"19.0.0"}}"#);
-    t.write(".impeccable/config.json", r#"{"hook":{"perEditRules":"all","limits":{"maxFindings":1}}}"#);
+    t.write(".design/config.json", r#"{"hook":{"perEditRules":"all","limits":{"maxFindings":1}}}"#);
     let grad = ".h { background: linear-gradient(90deg, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }\n";
     let both = format!("{grad}{SIDE_TAB_CSS}");
     let f = t.write("src/hero.css", &both);
@@ -4620,7 +4518,7 @@ fn ren_2921_capped_findings_are_not_marked_reported_until_shown() {
 
     // Stop pass with maxFindings: 1 across two deferred-finding files:
     // Stop #1 shows file 1 only; fixing file 1 and stopping again reveals file 2.
-    t.write(".impeccable/config.json", r#"{"hook":{"limits":{"maxFindings":1}}}"#);
+    t.write(".design/config.json", r#"{"hook":{"limits":{"maxFindings":1}}}"#);
     let d1 = t.write("src/d1.css", SIDE_TAB_CSS);
     let d2 = t.write("src/d2.css", ".card2 { border-left: 4px solid #3b82f6; border-radius: 10px; padding: 16px; }\n");
     hook::run_hook(&r, &edit_event(&cwd, &d1, "cap-stop"));
@@ -4637,7 +4535,7 @@ fn ren_2921_capped_findings_are_not_marked_reported_until_shown() {
 
     // Tight maxChars (500) with maxFindings allowing all: findings dropped by
     // budget clamp must NOT be marked reported either.
-    t.write(".impeccable/config.json", r#"{"hook":{"perEditRules":"all","limits":{"maxFindings":5,"maxChars":500}}}"#);
+    t.write(".design/config.json", r#"{"hook":{"perEditRules":"all","limits":{"maxFindings":5,"maxChars":500}}}"#);
     let font = ".b { font-family: 'Inter', sans-serif; }\n";
     let three = format!("{grad}{SIDE_TAB_CSS}{font}");
     let c = t.write("src/clamp.css", &three);
@@ -4716,9 +4614,9 @@ fn concurrent_cache_saves_leave_one_whole_cache_and_no_staging_files() {
             s.spawn(move || hook::run_hook(&rt(&cwd), &edit_event(&cwd, f, &format!("s{i}"))));
         }
     });
-    let text = t.read(".impeccable/hook.cache.json");
+    let text = t.read(".design/hook.cache.json");
     assert!(serde_json::from_str::<Value>(&text).is_ok(), "the cache parses: {text}");
-    let leftovers: Vec<String> = std::fs::read_dir(t.0.join(".impeccable")).unwrap()
+    let leftovers: Vec<String> = std::fs::read_dir(t.0.join(".design")).unwrap()
         .filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|n| n.ends_with(".tmp")).collect();
     assert!(leftovers.is_empty(), "{leftovers:?}");
@@ -4752,10 +4650,10 @@ fn a_cache_save_keeps_the_file_mode_and_a_symlinked_cache() {
     // A cache kept elsewhere, linked in, readable only by its owner.
     let real = t.write("elsewhere/cache.json", "{}");
     std::fs::set_permissions(&real, std::fs::Permissions::from_mode(0o600)).unwrap();
-    std::fs::create_dir_all(t.0.join(".impeccable")).unwrap();
-    std::os::unix::fs::symlink(&real, t.0.join(".impeccable/hook.cache.json")).unwrap();
+    std::fs::create_dir_all(t.0.join(".design")).unwrap();
+    std::os::unix::fs::symlink(&real, t.0.join(".design/hook.cache.json")).unwrap();
     hook::run_hook(&r, &edit_event(&cwd, &css, "s-mode"));
-    assert!(std::fs::symlink_metadata(t.0.join(".impeccable/hook.cache.json")).unwrap().file_type().is_symlink(), "the link stays");
+    assert!(std::fs::symlink_metadata(t.0.join(".design/hook.cache.json")).unwrap().file_type().is_symlink(), "the link stays");
     assert!(t.read("elsewhere/cache.json").contains("s-mode"), "the save went through the link");
     assert_eq!(std::fs::metadata(&real).unwrap().permissions().mode() & 0o777, 0o600);
 }
@@ -4782,11 +4680,11 @@ fn a_turn_that_only_changed_an_inherited_design_md_runs_a_new_deep_pass() {
 }
 
 // #1237: plain .ts/.js is mostly not UI (a server, a CLI, a config), so the
-// hook scans it only in a project that uses Impeccable.
+// hook scans it only in a project that uses uie.
 const TS_SLOP: &str = "const s = `.t{background: linear-gradient(90deg,#f00,#00f); -webkit-background-clip: text; color: transparent;}`;\n";
 
 #[test]
-fn plain_scripts_skip_in_a_project_without_impeccable_context() {
+fn plain_scripts_skip_in_a_project_without_uie_context() {
     let t = Tmp::new();
     let cwd = t.path();
     t.write("package.json", "{}");
@@ -4803,8 +4701,8 @@ fn plain_scripts_skip_in_a_project_without_impeccable_context() {
 }
 
 #[test]
-fn plain_scripts_scan_once_the_project_uses_impeccable() {
-    for marker in ["PRODUCT.md", "DESIGN.md", "docs/PRODUCT.md", ".agents/context/DESIGN.md", ".impeccable/config.json"] {
+fn plain_scripts_scan_once_the_project_uses_uie() {
+    for marker in ["PRODUCT.md", "DESIGN.md", "docs/PRODUCT.md", ".agents/context/DESIGN.md", ".design/config.json"] {
         let t = Tmp::new();
         let cwd = t.path();
         t.write("package.json", "{}");
@@ -4838,14 +4736,14 @@ fn a_configured_extension_is_not_a_plain_script() {
     let t = Tmp::new();
     let cwd = t.path();
     t.write("package.json", "{}");
-    t.write(".impeccable/config.json", r#"{"detector":{"extensions":[{"ext":".js","engine":"text"}]}}"#);
+    t.write(".design/config.json", r#"{"detector":{"extensions":[{"ext":".js","engine":"text"}]}}"#);
     let r = rt(&cwd);
     let js = t.write("src/a.js", TS_SLOP);
     assert!(hook::run_hook(&r, &edit_event(&cwd, &js, "s1")).stdout.contains("[gradient-text]"));
 }
 
 #[test]
-fn the_before_edit_gate_lets_a_plain_script_through_outside_impeccable_projects() {
+fn the_before_edit_gate_lets_a_plain_script_through_outside_uie_projects() {
     let t = Tmp::new();
     let cwd = t.path();
     t.write("package.json", "{}");
@@ -4853,7 +4751,7 @@ fn the_before_edit_gate_lets_a_plain_script_through_outside_impeccable_projects(
     let write = cursor(&cwd, "Write", json!({"file_path": "src/server.ts", "content": TS_SLOP}));
     assert_eq!(hbe(&r, &write).0, "{\"permission\":\"allow\"}");
     t.write("DESIGN.md", "# Design\n");
-    assert!(hbe(&r, &write).0.starts_with("{\"permission\":\"deny\""), "with Impeccable context the gate scans it");
+    assert!(hbe(&r, &write).0.starts_with("{\"permission\":\"deny\""), "with uie context the gate scans it");
 }
 
 // ── REN-3039: Design hook second climb ────────────────────────────────────
@@ -4930,13 +4828,13 @@ fn ren_3039_post_tool_use_suppresses_pre_existing_slop_and_reports_new_slop() {
 #[test]
 fn ren_3039_html_headline_edit_suppresses_old_slop_and_flags_new_and_whole_file_slop() {
     struct StubHtml;
-    impl impeccable_detect::engines::HtmlEngine for StubHtml {
+    impl uie_detect::engines::HtmlEngine for StubHtml {
         fn detect_html(
             &self,
             path: &str,
-            options: &impeccable_detect::engines::ScanOptions,
+            options: &uie_detect::engines::ScanOptions,
             stderr: &mut dyn std::io::Write,
-        ) -> Result<Vec<Finding>, impeccable_detect::engines::EngineError> {
+        ) -> Result<Vec<Finding>, uie_detect::engines::EngineError> {
             let content = std::fs::read_to_string(path).unwrap_or_default();
             self.detect_html_source(&content, path, options, stderr)
         }
@@ -4944,9 +4842,9 @@ fn ren_3039_html_headline_edit_suppresses_old_slop_and_flags_new_and_whole_file_
             &self,
             html: &str,
             path: &str,
-            _options: &impeccable_detect::engines::ScanOptions,
+            _options: &uie_detect::engines::ScanOptions,
             _stderr: &mut dyn std::io::Write,
-        ) -> Result<Vec<Finding>, impeccable_detect::engines::EngineError> {
+        ) -> Result<Vec<Finding>, uie_detect::engines::EngineError> {
             let mut out = Vec::new();
             if html.contains("-webkit-background-clip: text") {
                 out.push(finding("gradient-text", path, "background-clip: text + gradient", 11.0));
@@ -4972,8 +4870,8 @@ fn ren_3039_html_headline_edit_suppresses_old_slop_and_flags_new_and_whole_file_
     let r = Runtime::new(
         cwd.clone(),
         HashMap::new(),
-        "/impeccable".to_string(),
-        "/opt/bin/impeccable",
+        "/ui:design".to_string(),
+        "/opt/bin/uie",
         &STUB_HTML,
     );
     let before = "<!doctype html>\n<style>\nbody { font-family: Inter; }\nh1 { -webkit-background-clip: text; }\n</style>\n<body>\n<h1>Old headline</h1>\n</body>\n";
@@ -5053,7 +4951,7 @@ fn ren_3039_apply_patch_suppresses_old_slop_and_flags_new_slop() {
     let t = Tmp::new();
     let cwd = t.path();
     t.write("package.json", "{}");
-    let r = rt_with(&cwd, env(&[("IMPECCABLE_HOOK_HARNESS", "codex")]));
+    let r = rt_with(&cwd, env(&[("UIE_HOOK_HARNESS", "codex")]));
 
     let after_clean = format!("{SIDE_TAB_CSS}.box {{ padding: 12px; }}\n");
     t.write("src/panel.css", &after_clean);
@@ -5086,13 +4984,13 @@ fn ren_3039_apply_patch_suppresses_old_slop_and_flags_new_slop() {
 #[test]
 fn ren_3039_html_plus_stylesheet_in_one_patch_fails_open_and_reports_cross_file_finding() {
     struct LinkedCssHtml;
-    impl impeccable_detect::engines::HtmlEngine for LinkedCssHtml {
+    impl uie_detect::engines::HtmlEngine for LinkedCssHtml {
         fn detect_html(
             &self,
             path: &str,
-            options: &impeccable_detect::engines::ScanOptions,
+            options: &uie_detect::engines::ScanOptions,
             stderr: &mut dyn std::io::Write,
-        ) -> Result<Vec<Finding>, impeccable_detect::engines::EngineError> {
+        ) -> Result<Vec<Finding>, uie_detect::engines::EngineError> {
             let content = std::fs::read_to_string(path).unwrap_or_default();
             self.detect_html_source(&content, path, options, stderr)
         }
@@ -5100,9 +4998,9 @@ fn ren_3039_html_plus_stylesheet_in_one_patch_fails_open_and_reports_cross_file_
             &self,
             _html: &str,
             path: &str,
-            _options: &impeccable_detect::engines::ScanOptions,
+            _options: &uie_detect::engines::ScanOptions,
             _stderr: &mut dyn std::io::Write,
-        ) -> Result<Vec<Finding>, impeccable_detect::engines::EngineError> {
+        ) -> Result<Vec<Finding>, uie_detect::engines::EngineError> {
             // Simulates reading the linked stylesheet from disk (post-edit).
             let css_path = std::path::Path::new(path).parent().unwrap().join("styles.css");
             let css = std::fs::read_to_string(css_path).unwrap_or_default();
@@ -5127,9 +5025,9 @@ fn ren_3039_html_plus_stylesheet_in_one_patch_fails_open_and_reports_cross_file_
     t.write("src/page.html", "<!doctype html>\n<link rel=\"stylesheet\" href=\"styles.css\">\n<body>\n<h1>New</h1>\n<p>Hi</p>\n</body>\n");
     let r = Runtime::new(
         cwd.clone(),
-        env(&[("IMPECCABLE_HOOK_HARNESS", "codex")]),
-        "/impeccable".to_string(),
-        "/opt/bin/impeccable",
+        env(&[("UIE_HOOK_HARNESS", "codex")]),
+        "/ui:design".to_string(),
+        "/opt/bin/uie",
         &LINKED_HTML,
     );
     let patch = concat!(
@@ -5175,8 +5073,8 @@ fn non_ui_repo_hooks_are_silent_with_zero_disk_side_effects() {
     let e = env(&[
         ("HOME", &home.to_string_lossy()),
         ("USERPROFILE", &home.to_string_lossy()),
-        ("IMPECCABLE_HOOK_CLAIM_DIR", &claim_dir.to_string_lossy()),
-        ("IMPECCABLE_HOOK_SESSION_DIR", &session_dir.to_string_lossy()),
+        ("UIE_HOOK_CLAIM_DIR", &claim_dir.to_string_lossy()),
+        ("UIE_HOOK_SESSION_DIR", &session_dir.to_string_lossy()),
     ]);
     let r = rt_with(&cwd, e.clone());
 
@@ -5186,7 +5084,7 @@ fn non_ui_repo_hooks_are_silent_with_zero_disk_side_effects() {
     assert_eq!(hook::run(&r, &start_ev, &mut io), 0);
     assert!(cap.stdout.borrow().is_empty());
 
-    // 2. PostToolUse on non-UI files (docs, SQL, TOML, plain TS without Impeccable context)
+    // 2. PostToolUse on non-UI files (docs, SQL, TOML, plain TS without uie context)
     // skips immediately without creating claim files, caches, or git excludes.
     for (idx, (file, expected_skip)) in [
         (&readme, "extension"),
@@ -5224,7 +5122,7 @@ fn non_ui_repo_hooks_are_silent_with_zero_disk_side_effects() {
     assert!(cap.stdout.borrow().is_empty());
 
     // Zero disk side effects in the repo or anywhere under the temporary home directory.
-    assert!(!t.exists(".impeccable"), "must not create .impeccable/ in non-UI repo");
+    assert!(!t.exists(".design"), "must not create .design/ in non-UI repo");
     assert_eq!(t.read(".git/info/exclude"), "# original exclude\n*.log\n");
     assert!(!claim_dir.exists(), "must not write hook claims for non-UI files");
     assert!(!session_dir.exists(), "must not write hook session state for non-UI repos");
@@ -5241,17 +5139,17 @@ fn non_ui_repo_hooks_are_silent_with_zero_disk_side_effects() {
 fn hooks_and_stop_use_nearest_project_config_from_parent_folder() {
     let t = Tmp::new();
     let workspace = t.path();
-    // Parent workspace has its own .impeccable/config.json (which also makes
+    // Parent workspace has its own .design/config.json (which also makes
     // resolve_cache_cwd key the session cache at the parent folder) with an
     // ignore for overused-font only; repo-a has a closer config ignoring both
     // overused-font and side-tab, while repo-b has no config of its own.
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"hook":{"perEditRules":"all"},"detector":{"ignoreRules":["overused-font"]}}"#,
     );
     t.write("repo-a/.git/HEAD", "ref: refs/heads/main\n");
     t.write(
-        "repo-a/.impeccable/config.json",
+        "repo-a/.design/config.json",
         r#"{"detector":{"ignoreRules":["overused-font","side-tab"]}}"#,
     );
     t.write("repo-b/.git/HEAD", "ref: refs/heads/main\n");
@@ -5285,7 +5183,7 @@ fn hooks_and_stop_use_nearest_project_config_from_parent_folder() {
     // Stop hook from parent folder (using default tiering so side-tab is deferred to Stop)
     // also applies each file's nearest config.
     t.write(
-        ".impeccable/config.json",
+        ".design/config.json",
         r#"{"detector":{"ignoreRules":["overused-font"]}}"#,
     );
     let res_a2 = hook::run_hook(&r, &edit_event(&workspace, &file_a, "sess-stop"));
@@ -5324,11 +5222,11 @@ fn hooks_and_before_edit_from_bare_parent_folder_honor_nested_repo_config() {
     let t = Tmp::new();
     let e = home_env(&t);
     let workspace = jsp::join(&[&t.path(), "work"]);
-    // Exact #2143 shape: bare parent folder with no .git / package.json / .impeccable,
+    // Exact #2143 shape: bare parent folder with no .git / package.json / .design,
     // holding multiple git repos where repo-a ignores side-tab and overused-font.
     t.write("work/repo-a/.git/HEAD", "ref: refs/heads/main\n");
     t.write(
-        "work/repo-a/.impeccable/config.json",
+        "work/repo-a/.design/config.json",
         r#"{"detector":{"ignoreRules":["overused-font","side-tab"]}}"#,
     );
     t.write("work/repo-b/.git/HEAD", "ref: refs/heads/main\n");
@@ -5379,18 +5277,18 @@ fn nested_repo_hook_enabled_and_per_edit_rules_override_parent_config() {
     let t = Tmp::new();
     let workspace = t.path();
     // Parent workspace disables hooks and uses default tiering.
-    t.write(".impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+    t.write(".design/config.json", r#"{"hook":{"enabled":false}}"#);
 
     // repo-a enables hooks and requests perEditRules: "all".
     t.write("repo-a/.git/HEAD", "ref: refs/heads/main\n");
     t.write(
-        "repo-a/.impeccable/config.json",
+        "repo-a/.design/config.json",
         r#"{"hook":{"enabled":true,"perEditRules":"all"}}"#,
     );
 
     // repo-c enables hooks with default tiering (side-tab deferred to Stop).
     t.write("repo-c/.git/HEAD", "ref: refs/heads/main\n");
-    t.write("repo-c/.impeccable/config.json", r#"{"hook":{"enabled":true}}"#);
+    t.write("repo-c/.design/config.json", r#"{"hook":{"enabled":true}}"#);
 
     // repo-b has no config of its own, so it inherits parent's hook.enabled: false.
     t.write("repo-b/.git/HEAD", "ref: refs/heads/main\n");

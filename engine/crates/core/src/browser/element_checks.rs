@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Section 5 per-element browser adapters (`checkElement*DOM`) from
 //! `checks.mjs`, plus their DOM-facing helpers. See browser/mod.rs for the
 //! full list this module owns.
@@ -1422,7 +1423,7 @@ fn text_clipped_by_an_ancestor(dom: &dyn Dom, el: ElId) -> bool {
 /// actually failed, and before the colour pair is registered as this page's
 /// one report of itself.
 ///
-/// The first is an author's inline `data-impeccable-ignore`.
+/// The first is an author's inline `data-uie-ignore`.
 ///
 /// The second is the wrong-layer problem. A link or a span reading over a
 /// hero photo, a video, a raster section background or a dark section laid
@@ -3554,7 +3555,7 @@ pub fn dom_accent_dash_pseudo(dom: &dyn Dom, el: ElId) -> bool {
     false
 }
 
-const HERO_PILL_SKIP_SELECTOR: &str = "nav,form,table,thead,tbody,tfoot,figure,figcaption,ol,ul,li,header,footer,aside,a,button,[role=\"navigation\"],[role=\"button\"],[role=\"link\"],[role=\"listitem\"],[role=\"option\"],[aria-label*=\"breadcrumb\" i],[class*=\"breadcrumb\" i],[aria-hidden=\"true\"],[data-impeccable-allow-kickers]";
+const HERO_PILL_SKIP_SELECTOR: &str = "nav,form,table,thead,tbody,tfoot,figure,figcaption,ol,ul,li,header,footer,aside,a,button,[role=\"navigation\"],[role=\"button\"],[role=\"link\"],[role=\"listitem\"],[role=\"option\"],[aria-label*=\"breadcrumb\" i],[class*=\"breadcrumb\" i],[aria-hidden=\"true\"],[data-uie-allow-kickers]";
 const HERO_PILL_FORBIDDEN_DESCENDANTS: &str = "a,button,[role=\"button\"],[role=\"link\"],img,picture,video,canvas";
 
 fn dom_has_pill_chrome(dom: &dyn Dom, el: ElId) -> bool {
@@ -8444,7 +8445,7 @@ mod tests {
         // The waived link must not spend the page's one report of the pair:
         // an author silencing one link silences one link.
         let (mut d, _nav, links) = nav_of_links(3);
-        d.set_attr(links[0], "data-impeccable-ignore", "low-contrast");
+        d.set_attr(links[0], "data-uie-ignore", "low-contrast");
         let mut seen = SafeTagTextSeen::default();
         assert!(
             check_element_colors_dom(&d, links[0], &mut seen).is_empty(),

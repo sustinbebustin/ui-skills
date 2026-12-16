@@ -1,8 +1,9 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The decision page `serve-question` serves: one hand-edited file,
 //! `question_page.html`, with a named `@@slot@@` wherever serve_question.rs
 //! fills something in.
-//! Paper, ink and the dark theme follow impeccable-site; the inline logo
-//! outlines reuse its site/public/assets/brand/impeccable-logo-on-light.svg
+//! Paper, ink and the dark theme follow uie-site; the inline logo
+//! outlines reuse its site/public/assets/brand/uie-logo-on-light.svg
 //! (at eb5348e48fcd94d0d74895488b985988a401a2e2) with a tight viewBox and
 //! theme-aware fills. All type is system fonts.
 

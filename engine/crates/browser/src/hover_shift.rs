@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `hover-layout-shift`: layout that moves when a control is hovered or
 //! focused. URL scans only: it forces `:hover`, then `:focus` with
 //! `:focus-visible`, on each interactive element through
@@ -23,7 +24,7 @@
 //! stylesheet, the page global.
 
 use crate::cdp::{CdpError, Page};
-use impeccable_core::browser::{Dom, ElId};
+use uie_core::browser::{Dom, ElId};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
@@ -68,7 +69,7 @@ const CAUSE_PROPS: [&str; 15] = [
 
 const NO_TRANSITIONS: &str = "*,*::before,*::after{transition:none!important}";
 
-/// Lists the shown controls and installs `globalThis.__impeccableHoverShift`,
+/// Lists the shown controls and installs `globalThis.__uieHoverShift`,
 /// whose `measure(k)` reads the boxes of the `k`th one.
 fn setup_js() -> String {
     format!(
@@ -94,8 +95,8 @@ fn setup_js() -> String {
   }};
   const waived = el => {{
     for (let n = el; n; n = n.parentElement || (n.getRootNode && n.getRootNode().host) || null) {{
-      if (!n.hasAttribute || !n.hasAttribute('data-impeccable-ignore')) continue;
-      const raw = (n.getAttribute('data-impeccable-ignore') || '').trim().toLowerCase();
+      if (!n.hasAttribute || !n.hasAttribute('data-uie-ignore')) continue;
+      const raw = (n.getAttribute('data-uie-ignore') || '').trim().toLowerCase();
       const parts = raw ? raw.split(/[\s,]+/).filter(Boolean) : [];
       if (!parts.length || parts.includes('*') || parts.includes({rule})) return true;
     }}
@@ -122,7 +123,7 @@ fn setup_js() -> String {
     const r = n.getBoundingClientRect();
     return [r.left + scrollX, r.top + scrollY, r.width, r.height, sig];
   }};
-  globalThis.__impeccableHoverShift = {{
+  globalThis.__uieHoverShift = {{
     measure(k) {{
       const el = els[k];
       if (!el || !el.isConnected) return null;
@@ -148,7 +149,7 @@ fn setup_js() -> String {
       }};
     }},
   }};
-  return {{ all: all.length, shown, picked: picked.map((p, k) => ({{ ...p, rest: globalThis.__impeccableHoverShift.measure(k) }})) }};
+  return {{ all: all.length, shown, picked: picked.map((p, k) => ({{ ...p, rest: globalThis.__uieHoverShift.measure(k) }})) }};
 }})()"#,
         sel = serde_json::to_string(SELECTOR).unwrap(),
         rule = serde_json::to_string(RULE).unwrap(),
@@ -158,8 +159,8 @@ fn setup_js() -> String {
     )
 }
 
-const MEASURE_JS: &str = "globalThis.__impeccableHoverShift.measure";
-const TEARDOWN_JS: &str = "delete globalThis.__impeccableHoverShift";
+const MEASURE_JS: &str = "globalThis.__uieHoverShift.measure";
+const TEARDOWN_JS: &str = "delete globalThis.__uieHoverShift";
 
 /// One box: its document rect and the transforms that place it.
 #[derive(Debug, Clone, PartialEq)]
@@ -516,7 +517,7 @@ fn with_sheet(page: &mut Page<'_>, base: &dyn Dom, sheet: &str) -> Result<HoverS
             .map(|l| l[index])
             .filter(|&el| base.tag_name(el).eq_ignore_ascii_case(tag));
         let selector = match el {
-            Some(el) => impeccable_core::browser::driver::generate_selector(base, el),
+            Some(el) => uie_core::browser::driver::generate_selector(base, el),
             None => p["path"].as_str().unwrap_or("").to_string(),
         };
         report.findings.push(HoverShiftFinding {

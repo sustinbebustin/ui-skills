@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use std::path::Path;
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 
 #[test]
 fn unstyled_headings_get_browser_ua_sizes() {

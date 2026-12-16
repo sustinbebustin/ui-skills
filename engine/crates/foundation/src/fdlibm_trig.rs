@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `Math.sin` / `Math.cos` exactly as V8 computes them in Node: the fdlibm
 //! `sin`/`cos` from `src/base/ieee754.cc` (`__kernel_sin`, `__kernel_cos`,
 //! `__ieee754_rem_pio2`, `__kernel_rem_pio2`). Node's V8 is built without

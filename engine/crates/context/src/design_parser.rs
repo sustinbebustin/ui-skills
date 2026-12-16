@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/design-parser.mjs, the subset doctor's coverage check reads:
 //! frontmatter (YAML subset) and canonical H2 presence.
 

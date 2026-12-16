@@ -1,25 +1,26 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
-name = "impeccable"
+name = "uie"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-impeccable-common = { path = "../common" }
-impeccable-context = { path = "../context" }
-impeccable-browser = { path = "../browser" }
-impeccable-detect = { path = "../detect" }
-impeccable-html = { path = "../html" }
-impeccable-hook = { path = "../hook" }
-impeccable-live = { path = "../live" }
-impeccable-skills = { path = "../skills" }
-impeccable-core = { workspace = true }
-impeccable-comp = { workspace = true }
-impeccable-comp-verbs = { workspace = true }
-impeccable-shot = { workspace = true }
-impeccable-agents = { workspace = true }
-impeccable-distill = { workspace = true }
+uie-common = { path = "../common" }
+uie-context = { path = "../context" }
+uie-browser = { path = "../browser" }
+uie-detect = { path = "../detect" }
+uie-html = { path = "../html" }
+uie-hook = { path = "../hook" }
+uie-live = { path = "../live" }
+uie-skills = { path = "../skills" }
+uie-core = { workspace = true }
+uie-comp = { workspace = true }
+uie-comp-verbs = { workspace = true }
+uie-shot = { workspace = true }
+uie-agents = { workspace = true }
+uie-distill = { workspace = true }
 serde_json = { workspace = true }
 base64 = "0.22"
 sha2 = "0.10"

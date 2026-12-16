@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Layout geometry read from a [`Dom`]: which elements draw, what they
 //! paint, and the alignment lines the `guides` view shows. The CLI paints
-//! these onto a screenshot (`impeccable shot --view guides`); the extension
+//! these onto a screenshot (`uie shot --view guides`); the extension
 //! draws the same lines live over the page.
 
 use std::collections::BTreeSet;

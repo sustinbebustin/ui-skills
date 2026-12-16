@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Triage D2: the URL engine must scan passively — with `Page.setBypassCSP`
 //! removed, a strict-CSP page's CSP-blocked inline scripts must NOT run during
 //! a scan (they did under the old `setBypassCSP(true)` setup).
@@ -21,7 +22,7 @@ const PAGE: &str = r#"<!doctype html>
 <div id="marker">clean</div>
 <script>
   // Blocked by `script-src 'self'` (no nonce/hash). Ran only under setBypassCSP.
-  window.__impeccableSideEffect = true;
+  window.__uieSideEffect = true;
   document.getElementById('marker').textContent = 'SIDE-EFFECT-FIRED';
 </script>
 </body></html>
@@ -54,11 +55,11 @@ fn handle(mut stream: TcpStream) {
 #[test]
 fn strict_csp_inline_script_does_not_run_during_scan() {
     let env: HashMap<String, String> = std::env::vars().collect();
-    let Ok(exe) = impeccable_browser::discovery::find_browser(&env) else {
+    let Ok(exe) = uie_browser::discovery::find_browser(&env) else {
         eprintln!("skip: no installed browser found");
         return;
     };
-    let mut browser = match impeccable_browser::cdp::Browser::launch(&exe, &[], false) {
+    let mut browser = match uie_browser::cdp::Browser::launch(&exe, &[], false) {
         Ok(b) => b,
         Err(e) => {
             eprintln!("skip: could not launch browser: {}", e.message);
@@ -72,7 +73,7 @@ fn strict_csp_inline_script_does_not_run_during_scan() {
         .expect("goto");
 
     let fired = page
-        .evaluate_value("window.__impeccableSideEffect === true")
+        .evaluate_value("window.__uieSideEffect === true")
         .expect("eval side-effect flag");
     let marker = page
         .evaluate_value("document.getElementById('marker').textContent")

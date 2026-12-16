@@ -1,9 +1,10 @@
-//! `impeccable shot <page> [--viewport WxH[,WxH...]] [--full] [--out <dir>]`:
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie shot <page> [--viewport WxH[,WxH...]] [--full] [--out <dir>]`:
 //! a look at a local page or URL at the sizes it ships at.
 //!
 //! One PNG per viewport (1440x900 and 390x844 unless `--viewport` names
 //! others), named `<W>x<H>.png`, or `<W>x<H>-full.png` for the whole page with
-//! `--full`. They go to `--out`, else `.impeccable/shots/` (ignored by git),
+//! `--full`. They go to `--out`, else `.design/shots/` (ignored by git),
 //! and each run overwrites the last. It prints one path per line and exits 1
 //! when no browser is found or a viewport fails to load, 2 on bad arguments.
 //!
@@ -17,20 +18,20 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use base64::Engine;
-use impeccable_browser::acquire::{file_url, launch_for_target, parse_viewport, settle};
-use impeccable_browser::cdp::{Browser, Viewport};
-use impeccable_browser::fullpage;
-use impeccable_browser::instruments;
-use impeccable_common::Io;
-use impeccable_comp::png_io;
-use impeccable_comp::raster::Image;
-use impeccable_core::browser::dom::Dom;
-use impeccable_core::browser::snapshot::SnapshotDom;
+use uie_browser::acquire::{file_url, launch_for_target, parse_viewport, settle};
+use uie_browser::cdp::{Browser, Viewport};
+use uie_browser::fullpage;
+use uie_browser::instruments;
+use uie_common::Io;
+use uie_comp::png_io;
+use uie_comp::raster::Image;
+use uie_core::browser::dom::Dom;
+use uie_core::browser::snapshot::SnapshotDom;
 
 use crate::first_viewport::full_page_png;
 use crate::shot_views::{self, ViewKind, DEFAULT_SHEET_VIEWS};
 
-const USAGE: &str = "Usage: impeccable shot <page or url> [--viewport WxH[,WxH...]] [--full] [--out <dir>]\n";
+const USAGE: &str = "Usage: uie shot <page or url> [--viewport WxH[,WxH...]] [--full] [--out <dir>]\n";
 const NAV_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_CAPTURE_HEIGHT: f64 = 20000.0;
 
@@ -190,8 +191,8 @@ pub fn run(rest: &[String], io: &mut Io) -> i32 {
     let dir: PathBuf = match &out {
         Some(o) => io.cwd.join(o),
         None => {
-            let d = io.cwd.join(".impeccable").join("shots");
-            impeccable_common::git::ensure_dir_ignored(&d.to_string_lossy(), &["*"]);
+            let d = io.cwd.join(".design").join("shots");
+            uie_common::git::ensure_dir_ignored(&d.to_string_lossy(), &["*"]);
             d
         }
     };
@@ -255,7 +256,7 @@ pub fn run(rest: &[String], io: &mut Io) -> i32 {
             for (lbl, img) in &rendered {
                 items.push((*lbl, img));
             }
-            let sheet_img = impeccable_comp::views::contact_sheet(&items);
+            let sheet_img = uie_comp::views::contact_sheet(&items);
             let sheet_path = dir.join(format!("{stem}-sheet.png"));
             match png_io::encode_png(&sheet_img, &[]).and_then(|b| std::fs::write(&sheet_path, b).map_err(|e| e.to_string())) {
                 Ok(()) => io.out(&format!("{}\n", shown(&sheet_path, &io.cwd))),

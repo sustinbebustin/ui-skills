@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Corpus decision r6-t6-hidden-scroll-linked in the URL engine, over
 //! `tests/fixtures/antipatterns/`, rendered by an installed browser. Skips
 //! cleanly when there is none.
@@ -16,9 +17,9 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 
-use impeccable_browser::{detect_url_evidence, origin, replay_url_scan, BrowserEngine, EvidenceRequest};
-use impeccable_core::findings::Finding;
-use impeccable_detect::engines::{ScanOptions, UrlEngine};
+use uie_browser::{detect_url_evidence, origin, replay_url_scan, BrowserEngine, EvidenceRequest};
+use uie_core::findings::Finding;
+use uie_detect::engines::{ScanOptions, UrlEngine};
 
 fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/antipatterns")
@@ -61,7 +62,7 @@ fn handle(mut stream: TcpStream) {
 
 fn engine() -> Option<BrowserEngine> {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return None;
     }

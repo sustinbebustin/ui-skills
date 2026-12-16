@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/profile/profiler.mjs`. Library only: no CLI flag
 //! exposes it (the JS has no `--profile` either). Engines record one event
 //! per rule/phase when a profile is passed programmatically;
@@ -6,7 +7,7 @@
 use std::cell::RefCell;
 use std::time::Instant;
 
-use impeccable_core::js::to_fixed;
+use uie_core::js::to_fixed;
 use serde::Serialize;
 
 /// JS `recordProfileEvent` normalized event.
@@ -17,9 +18,9 @@ pub struct ProfileEvent {
     #[serde(rename = "ruleId")]
     pub rule_id: String,
     pub target: String,
-    #[serde(with = "impeccable_core::js::json_number")]
+    #[serde(with = "uie_core::js::json_number")]
     pub ms: f64,
-    #[serde(with = "impeccable_core::js::json_number")]
+    #[serde(with = "uie_core::js::json_number")]
     pub findings: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
@@ -129,17 +130,17 @@ pub struct ProfileSummary {
     #[serde(rename = "ruleId")]
     pub rule_id: String,
     pub target: String,
-    #[serde(with = "impeccable_core::js::json_number")]
+    #[serde(with = "uie_core::js::json_number")]
     pub calls: f64,
-    #[serde(rename = "totalMs", with = "impeccable_core::js::json_number")]
+    #[serde(rename = "totalMs", with = "uie_core::js::json_number")]
     pub total_ms: f64,
-    #[serde(rename = "avgMs", with = "impeccable_core::js::json_number")]
+    #[serde(rename = "avgMs", with = "uie_core::js::json_number")]
     pub avg_ms: f64,
-    #[serde(with = "impeccable_core::js::json_number")]
+    #[serde(with = "uie_core::js::json_number")]
     pub p50: f64,
-    #[serde(with = "impeccable_core::js::json_number")]
+    #[serde(with = "uie_core::js::json_number")]
     pub p95: f64,
-    #[serde(with = "impeccable_core::js::json_number")]
+    #[serde(with = "uie_core::js::json_number")]
     pub findings: f64,
 }
 
@@ -154,7 +155,7 @@ fn percentile(sorted: &[f64], pct: f64) -> f64 {
 }
 
 fn round3(v: f64) -> f64 {
-    impeccable_core::js::parse_float(&to_fixed(v, 3))
+    uie_core::js::parse_float(&to_fixed(v, 3))
 }
 
 /// JS `summarizeDetectorProfile(profile)`.

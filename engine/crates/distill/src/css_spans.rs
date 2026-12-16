@@ -1,10 +1,11 @@
-//! Spanned CSS parser built directly on `impeccable_html::cascade::csstree::tokenizer`.
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! Spanned CSS parser built directly on `uie_html::cascade::csstree::tokenizer`.
 //!
 //! Produces exact byte spans into the original source string for every style
 //! rule, selector prelude, block, and declaration (descending into `@media`,
 //! `@supports`, and `@layer` while skipping `@keyframes`, `@font-face`, etc.).
 
-use impeccable_html::cascade::csstree::tokenizer::{
+use uie_html::cascade::csstree::tokenizer::{
     TokenStream, AT_KEYWORD, CDC, CDO, COLON, COMMENT, FUNCTION, IDENT, LEFT_CURLY_BRACKET,
     LEFT_PARENTHESIS, LEFT_SQUARE_BRACKET, RIGHT_CURLY_BRACKET, RIGHT_PARENTHESIS,
     RIGHT_SQUARE_BRACKET, SEMICOLON, WHITESPACE,

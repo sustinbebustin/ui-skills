@@ -1,11 +1,12 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Unit tests for the cascade helpers without recorded vectors. Expected
 //! values were produced by running the JS `css-cascade.mjs` in Node.
 
-use impeccable_html::cascade::checks_shim::{resolve_length_px, resolve_var_refs, CustomProps};
-use impeccable_html::cascade::rules::{
+use uie_html::cascade::checks_shim::{resolve_length_px, resolve_var_refs, CustomProps};
+use uie_html::cascade::rules::{
     apply_static_declaration, parse_static_style_attribute, DeclMeta, SpecifiedStore,
 };
-use impeccable_html::cascade::values::{normalize_color_for_check, unwrap_css_at_layer};
+use uie_html::cascade::values::{normalize_color_for_check, unwrap_css_at_layer};
 
 #[test]
 fn normalize_color_for_check_matches_node() {
@@ -293,7 +294,7 @@ fn checks_shim_helpers() {
 
 #[test]
 fn background_longhands_ride_beside_the_expansion() {
-    use impeccable_html::cascade::shorthand::background_longhands;
+    use uie_html::cascade::shorthand::background_longhands;
     let pairs =
         |prop: &str, value: &str| -> Vec<(String, String)> { background_longhands(prop, value) };
     let own = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
@@ -734,7 +735,7 @@ fn background_longhands_ride_beside_the_expansion() {
     );
     // What the walk reads a resolved color slot as when the `var()` held
     // geometry instead.
-    use impeccable_html::cascade::shorthand::names_background_geometry;
+    use uie_html::cascade::shorthand::names_background_geometry;
     for geometry in [
         "no-repeat",
         "repeat-x",
@@ -841,7 +842,7 @@ fn background_longhands_ride_beside_the_expansion() {
 
 #[test]
 fn a_foreign_sheet_resolves_its_urls_against_itself() {
-    use impeccable_html::cascade::rules::{
+    use uie_html::cascade::rules::{
         collect_static_css_rules, collect_static_css_rules_from, UrlBase,
     };
 
@@ -918,7 +919,7 @@ fn a_foreign_sheet_resolves_its_urls_against_itself() {
 
 #[test]
 fn a_longhand_is_read_through_the_same_ungluing_as_the_shorthand() {
-    use impeccable_html::cascade::shorthand::background_longhands;
+    use uie_html::cascade::shorthand::background_longhands;
     let own = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
         pairs
             .iter()
@@ -955,7 +956,7 @@ fn a_longhand_is_read_through_the_same_ungluing_as_the_shorthand() {
 
 #[test]
 fn a_box_keyword_in_the_shorthand_is_the_origin_and_the_clip() {
-    use impeccable_html::cascade::shorthand::background_longhands;
+    use uie_html::cascade::shorthand::background_longhands;
     let own = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
         pairs
             .iter()
@@ -1071,7 +1072,7 @@ fn a_box_keyword_in_the_shorthand_is_the_origin_and_the_clip() {
 /// later resolution and the negative side keeps its sign.
 #[test]
 fn stylesheet_margin_shorthand_keeps_negative_and_var_sides() {
-    use impeccable_html::cascade::rules::collect_static_css_rules;
+    use uie_html::cascade::rules::collect_static_css_rules;
     let rules = collect_static_css_rules(".a{margin:0 var(--pull) 0 -8px}.b{margin:0 -8px 0 0}");
     let mut specified: SpecifiedStore<&str> = SpecifiedStore::new();
     for (i, (node, rule)) in ["a", "b"].iter().zip(&rules).enumerate() {

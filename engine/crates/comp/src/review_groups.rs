@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Structural constraints shared by map inspection and component review.
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};

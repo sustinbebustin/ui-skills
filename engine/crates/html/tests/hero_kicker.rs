@@ -1,14 +1,15 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! An eyebrow over a page's h1 is a kicker however it is dressed: in a
 //! small-caps face ("IM Fell English SC") rather than `font-variant`, with a
 //! middle dot, inside the `<article>` that holds the hero, over a fluid
 //! `clamp()` heading. A byline, a dated or path line, a Simplified Chinese
 //! face named "… SC" and untracked small caps are not.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn fixture() -> Option<PathBuf> {
-    let root = std::env::var("IMPECCABLE_PUBLIC_REPO")
+    let root = std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
     let p = root.join("tests/fixtures/antipatterns/kicker-over-hero.html");
@@ -36,7 +37,7 @@ fn an_eyebrow_over_the_page_h1_is_a_kicker() {
 
 #[test]
 fn sentence_case_icon_pill_above_hero_flags_and_passes_announcements() {
-    let root = std::env::var("IMPECCABLE_PUBLIC_REPO")
+    let root = std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
     let path = root.join("tests/fixtures/antipatterns/hero-eyebrow-sentence-pill.html");

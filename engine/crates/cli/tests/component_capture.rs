@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Offline native integration: actual browser pixels and declared dependency failures.
 use serde_json::{Value, json};
 use std::{
@@ -22,8 +23,8 @@ impl Fixture {
         let project = root.join("project");
         let store = root.join("store");
         fs::create_dir_all(&project).unwrap();
-        let png = impeccable_comp::png_io::encode_png(
-            &impeccable_comp::raster::create_image(100, 100, [25, 90, 65, 180]),
+        let png = uie_comp::png_io::encode_png(
+            &uie_comp::raster::create_image(100, 100, [25, 90, 65, 180]),
             &[],
         )
         .unwrap();
@@ -50,7 +51,7 @@ impl Fixture {
             serde_json::to_vec(input).unwrap(),
         )
         .unwrap();
-        Command::new(env!("CARGO_BIN_EXE_impeccable"))
+        Command::new(env!("CARGO_BIN_EXE_uie"))
             .current_dir(&self.project)
             .args([
                 "component-review",
@@ -165,7 +166,7 @@ fn local_only_font_face_fallbacks_pass_while_url_font_failures_still_fail() {
         f.project.join("fallback.css"),
         r#"@font-face {
   font-family: "Alegreya fallback: Missing Host Font";
-  src: local("ImpeccableNonexistentHostFont 99999"), local("ImpeccableNonexistentHostFont2");
+  src: local("UieNonexistentHostFont 99999"), local("UieNonexistentHostFont2");
   font-display: swap;
   font-weight: 400 500;
   font-style: normal;
@@ -207,7 +208,7 @@ body { margin: 0; font-family: "PrimaryWebFont", "Alegreya fallback: Missing Hos
 }
 @font-face {
   font-family: "MixedFallback";
-  src: local("ImpeccableNonexistentHostFont 99999"), url("broken.woff2") format("woff2");
+  src: local("UieNonexistentHostFont 99999"), url("broken.woff2") format("woff2");
 }
 body { margin: 0; font-family: "PrimaryWebFont", "MixedFallback", sans-serif; }
 </style>

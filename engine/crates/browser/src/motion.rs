@@ -1,18 +1,19 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Internal motion evidence capture. The skill reviewer supplies the craft verdict.
 use crate::{
     BrowserEngine,
     cdp::{CdpError, Page, Viewport},
 };
 use base64::Engine;
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::{Value, json};
 use std::{
     path::{Path, PathBuf},
     time::Duration,
 };
 
-const HELP: &str = "Usage: impeccable motion-capture <url> --click <selector> | --steps <json-file> --out-dir <dir> [--setup <json-file>] [--region <selector|[x,y,width,height]>] [--frames 7] [--reduced-motion]\nSteps: [{\"click\":\"#toggle\"},{\"hover\":\"#card\"},{\"press\":\"Enter\"},{\"wait\":100}]\nSetup takes the same steps and lets them settle before capture starts, e.g. opening a panel to capture its exit.\n";
-const STATE: &str = "globalThis.__impeccableMotion";
+const HELP: &str = "Usage: uie motion-capture <url> --click <selector> | --steps <json-file> --out-dir <dir> [--setup <json-file>] [--region <selector|[x,y,width,height]>] [--frames 7] [--reduced-motion]\nSteps: [{\"click\":\"#toggle\"},{\"hover\":\"#card\"},{\"press\":\"Enter\"},{\"wait\":100}]\nSetup takes the same steps and lets them settle before capture starts, e.g. opening a panel to capture its exit.\n";
+const STATE: &str = "globalThis.__uieMotion";
 fn err(e: impl std::fmt::Display) -> CdpError {
     CdpError::new(e.to_string())
 }

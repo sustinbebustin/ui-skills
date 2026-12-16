@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `crypto.randomUUID()` for the server token and the manual-apply event ids.
 
 /// A version-4 UUID from the OS CSPRNG (falls back to a time/pid hash only if

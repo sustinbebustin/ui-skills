@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Share of the viewport that raster images paint, measured from rendered boxes.
 // Counts <img> (any source, data URIs included), <video>, <input type=image>,
 // SVG <image>, and elements or ::before/::after pseudo-elements that paint a

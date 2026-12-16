@@ -1,5 +1,6 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
-name = "impeccable-common"
+name = "uie-common"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

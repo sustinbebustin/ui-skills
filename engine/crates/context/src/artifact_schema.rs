@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/artifact-schema.mjs
 
 use once_cell::sync::Lazy;
@@ -11,11 +12,15 @@ pub const PRODUCT_DEPRECATED_SECTIONS: [(&str, &str); 1] = [(
     "v4 replaced the brand/product register axis with the four visitor modes (Persuade, Operate, Read, Experience), which are chosen per surface and persisted in that surface's brief. Nothing reads `## Register` any more.",
 )];
 
-static PRODUCT_STAMP_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"(?imR)^[ \t]*<!--[ \t]*impeccable:product-schema[ \t]+(\d+)[ \t]*-->[ \t]*$").unwrap());
+/// Matches the stamp `product_stamp_line` writes and the upstream
+/// `impeccable:product-schema` spelling, so a PRODUCT.md stamped before the
+/// rename still reads, and restamping rewrites it to the current spelling.
+static PRODUCT_STAMP_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(?imR)^[ \t]*<!--[ \t]*(?:uie|impeccable):product-schema[ \t]+(\d+)[ \t]*-->[ \t]*$").unwrap()
+});
 
 pub fn product_stamp_line(version: i64) -> String {
-    format!("<!-- impeccable:product-schema {} -->", version)
+    format!("<!-- uie:product-schema {} -->", version)
 }
 
 /// JS: readProductSchemaVersion
@@ -78,17 +83,24 @@ mod tests {
 
     #[test]
     fn reads_product_schema_stamp_with_lf_and_crlf_line_endings() {
-        assert_eq!(read_product_schema_version("<!-- impeccable:product-schema 1 -->\n"), Some(1));
-        assert_eq!(read_product_schema_version("<!-- impeccable:product-schema 1 -->\r\n"), Some(1));
+        assert_eq!(read_product_schema_version("<!-- uie:product-schema 1 -->\n"), Some(1));
+        assert_eq!(read_product_schema_version("<!-- uie:product-schema 1 -->\r\n"), Some(1));
         assert_eq!(
-            read_product_schema_version("# Title\r\n\r\n<!-- impeccable:product-schema 1 -->\r\n\r\nbody\r\n"),
+            read_product_schema_version("# Title\r\n\r\n<!-- uie:product-schema 1 -->\r\n\r\nbody\r\n"),
             Some(1)
         );
         assert_eq!(
-            read_product_schema_version("# Title\r\n<!-- IMPECCABLE:PRODUCT-SCHEMA 2 -->  \r\nbody\r\n"),
+            read_product_schema_version("# Title\r\n<!-- UIE:PRODUCT-SCHEMA 2 -->  \r\nbody\r\n"),
             Some(2)
         );
         assert_eq!(read_product_schema_version("# Title\r\n\r\nbody\r\n"), None);
+    }
+
+    #[test]
+    fn reads_the_upstream_stamp_and_restamps_it_to_the_current_spelling() {
+        let legacy = "# Title\n\n<!-- impeccable:product-schema 1 -->\n\nBody.\n";
+        assert_eq!(read_product_schema_version(legacy), Some(1));
+        assert_eq!(stamp_product_schema(legacy, 1), "# Title\n\n<!-- uie:product-schema 1 -->\n\nBody.\n");
     }
 
     #[test]
@@ -97,7 +109,7 @@ mod tests {
         let stamped = stamp_product_schema(crlf_with_h1, 1);
         assert_eq!(
             stamped,
-            "# Title\r\n\r\n<!-- impeccable:product-schema 1 -->\r\n\r\n## Positioning\r\n\r\nBody.\r\n"
+            "# Title\r\n\r\n<!-- uie:product-schema 1 -->\r\n\r\n## Positioning\r\n\r\nBody.\r\n"
         );
         assert!(!stamped.replace("\r\n", "").contains('\n'), "must not mix LF into CRLF file");
         assert_eq!(read_product_schema_version(&stamped), Some(1));
@@ -106,25 +118,25 @@ mod tests {
         let bumped = stamp_product_schema(&stamped, 2);
         assert_eq!(
             bumped,
-            "# Title\r\n\r\n<!-- impeccable:product-schema 2 -->\r\n\r\n## Positioning\r\n\r\nBody.\r\n"
+            "# Title\r\n\r\n<!-- uie:product-schema 2 -->\r\n\r\n## Positioning\r\n\r\nBody.\r\n"
         );
         assert!(!bumped.replace("\r\n", "").contains('\n'), "replacement must keep pure CRLF");
 
         // Prepending without an H1 preserves CRLF and strips leading CRLF lines cleanly.
         let crlf_no_h1 = "\r\n\r\nBody line.\r\n";
         let prepended = stamp_product_schema(crlf_no_h1, 1);
-        assert_eq!(prepended, "<!-- impeccable:product-schema 1 -->\r\n\r\nBody line.\r\n");
+        assert_eq!(prepended, "<!-- uie:product-schema 1 -->\r\n\r\nBody line.\r\n");
         assert!(!prepended.replace("\r\n", "").contains('\n'));
 
         // Pure LF files remain pure LF.
         let lf = "# Title\n\nBody.\n";
         let lf_stamped = stamp_product_schema(lf, 1);
-        assert_eq!(lf_stamped, "# Title\n\n<!-- impeccable:product-schema 1 -->\n\nBody.\n");
+        assert_eq!(lf_stamped, "# Title\n\n<!-- uie:product-schema 1 -->\n\nBody.\n");
         assert!(!lf_stamped.contains('\r'));
 
         // Mixed endings insert under the H1 line rather than collapsing past it.
         let mixed = "# Title\n\nBody.\r\n";
         let mixed_stamped = stamp_product_schema(mixed, 1);
-        assert_eq!(mixed_stamped, "# Title\r\n\r\n<!-- impeccable:product-schema 1 -->\r\n\r\nBody.\r\n");
+        assert_eq!(mixed_stamped, "# Title\r\n\r\n<!-- uie:product-schema 1 -->\r\n\r\nBody.\r\n");
     }
 }

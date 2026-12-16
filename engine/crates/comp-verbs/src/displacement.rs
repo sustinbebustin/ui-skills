@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Where did a region go? A bounded search for a comp region's pixels near its
 //! box in a build capture, used by the responsive gate to tell a region that is
 //! displaced (present, but shifted, often past the first viewport) from one that
@@ -9,8 +10,8 @@
 //! and confirms the best offset with the full comp-diff score on that part. A
 //! region found nowhere in the window stays missing.
 
-use impeccable_comp::metrics as m;
-use impeccable_comp::raster::{self as r, Image};
+use uie_comp::metrics as m;
+use uie_comp::raster::{self as r, Image};
 
 use crate::comp_diff::{score_pair, verdict_for, Score};
 

@@ -1,6 +1,7 @@
-//! impeccable-wasm: the in-page rule core. wasm-bindgen exports over
-//! `impeccable_core::browser` (rules driven through the JS DOM probe) and
-//! over the pure `impeccable_core` functions (JSON in / JSON out).
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! uie-wasm: the in-page rule core. wasm-bindgen exports over
+//! `uie_core::browser` (rules driven through the JS DOM probe) and
+//! over the pure `uie_core` functions (JSON in / JSON out).
 
 pub mod dom_source;
 #[cfg(feature = "detect")]
@@ -14,9 +15,9 @@ pub mod exports_visual;
 pub mod js_dom;
 
 use dom_source::with_dom;
-use impeccable_core::browser::driver;
-use impeccable_core::browser::BrowserConfig;
-use impeccable_core::rule_pack::RulePack;
+use uie_core::browser::driver;
+use uie_core::browser::BrowserConfig;
+use uie_core::rule_pack::RulePack;
 use std::sync::OnceLock;
 use wasm_bindgen::prelude::*;
 
@@ -31,7 +32,7 @@ static RULE_PACK: OnceLock<&'static dyn RulePack> = OnceLock::new();
 /// The static HTML engine's half of a pack goes through
 /// [`exports_detect::set_static_rule_pack`] (feature `detect`).
 pub fn set_rule_pack(pack: &'static dyn RulePack) {
-    impeccable_core::rule_pack::install(pack);
+    uie_core::rule_pack::install(pack);
     let _ = RULE_PACK.set(pack);
 }
 
@@ -63,7 +64,7 @@ pub fn scoped_ignore_active(el: u32, rule_id: &str) -> bool {
 /// Built-ins in registry order, then any installed rule pack's rows.
 #[wasm_bindgen]
 pub fn antipatterns_json() -> String {
-    let rows: Vec<serde_json::Value> = impeccable_core::registry::all_antipatterns()
+    let rows: Vec<serde_json::Value> = uie_core::registry::all_antipatterns()
         .map(|ap| {
             serde_json::json!({
                 "id": ap.id,

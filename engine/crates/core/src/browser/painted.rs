@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Whether an element is painted at capture time.
 //!
 //! The element pass measures text and images from their computed style and

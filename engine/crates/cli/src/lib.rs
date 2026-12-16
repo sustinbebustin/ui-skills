@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Embeddable CLI router and native browser adapters.
 //! Downstream binaries call [`run`] with their build's [`InstalledPack`].
 pub mod asset_capture;

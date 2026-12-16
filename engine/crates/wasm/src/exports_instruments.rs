@@ -1,13 +1,14 @@
-//! The instruments for the extension: `impeccable_core::instrument` over the
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! The instruments for the extension: `uie_core::instrument` over the
 //! snapshot `snapshot_load` holds, with the geometry facts
 //! (`browser-bundle/16-instrument-facts.js`) the content script measured over
 //! the same capture. The CLI runs the same instrument over the same
 //! `SnapshotDom` (crates/browser/src/instruments.rs).
 
 use crate::dom_source::with_snapshot_mut;
-use impeccable_core::browser::snapshot::InstrumentFacts;
-use impeccable_core::instrument::{self, Options};
-use impeccable_core::instruments::Target;
+use uie_core::browser::snapshot::InstrumentFacts;
+use uie_core::instrument::{self, Options};
+use uie_core::instruments::Target;
 use wasm_bindgen::prelude::*;
 
 /// The instrument `name` (`align` or `optical`, `instrument::INSTRUMENTS`)
@@ -93,7 +94,7 @@ mod tests {
     fn a_secret_fields_words_never_reach_the_measurement() {
         let els = [
             r#""t":"TEXTAREA","p":2,"c":["918273"],"a":[["autocomplete","one-time-code"]]"#,
-            r#""t":"DIV","p":2,"c":["swordfish"],"a":[["data-impeccable-secret-field",""],["aria-label","hunter2-secret"],["id","otp-482913"],["class","code-551177 wide"]]"#,
+            r#""t":"DIV","p":2,"c":["swordfish"],"a":[["data-uie-secret-field",""],["aria-label","hunter2-secret"],["id","otp-482913"],["class","code-551177 wide"]]"#,
             r#""t":"INPUT","p":2,"c":[],"a":[["type","password"],["value","pa55word-value"]]"#,
             r#""t":"DIV","p":2,"c":["Plans ",7],"a":[]"#,
         ];

@@ -1,17 +1,18 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Issue #964: a `background` shorthand that names an image and no color
 //! resets `background-color` to transparent, so a stale earlier fill is not
 //! scored as the text's surface. Fixture:
 //! `tests/fixtures/antipatterns/low-contrast-shorthand-reset.html`.
 
-use impeccable_core::findings::Finding;
-use impeccable_html::cascade::shorthand::{
+use uie_core::findings::Finding;
+use uie_html::cascade::shorthand::{
     expand_background_color_reset, expand_static_declaration,
 };
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }

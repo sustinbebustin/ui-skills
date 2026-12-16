@@ -1,4 +1,5 @@
-//! impeccable-detect: `impeccable detect` orchestration and the non-DOM
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! uie-detect: `uie detect` orchestration and the non-DOM
 //! engines, ported from `cli/bin/cli.js`, `cli/engine/cli/main.mjs`,
 //! `cli/engine/node/file-system.mjs`, `cli/lib/impeccable-config.mjs`,
 //! `cli/engine/engines/regex/detect-text.mjs`, `cli/engine/design-system.mjs`,
@@ -31,23 +32,23 @@ pub mod unused_ignores;
 pub mod util;
 pub mod wiring;
 
-use impeccable_common::Io;
+use uie_common::Io;
 
 pub use engines::{
     Engines, HtmlEngine, MissingHtmlEngine, MissingUrlEngine, ScanOptions, UrlEngine,
 };
 
-/// `impeccable detect [args]` (`detectCli`). Returns the exit code.
+/// `uie detect [args]` (`detectCli`). Returns the exit code.
 pub fn run_detect(args: &[String], io: &mut Io, engines: &Engines) -> i32 {
     cli::run_detect(args, io, engines)
 }
 
-/// `impeccable ignores [args]`.
+/// `uie ignores [args]`.
 pub fn run_ignores(args: &[String], io: &mut Io) -> i32 {
     ignores::run(args, io)
 }
 
-/// `impeccable skills [args]` and the top-level `help|install|link|update|check`.
+/// `uie skills [args]` and the top-level `help|install|link|update|check`.
 pub fn run_skills(args: &[String], io: &mut Io) -> i32 {
     skills::run(args, io)
 }
@@ -64,19 +65,19 @@ pub fn looks_like_detect_target(arg: &str, cwd: &str) -> bool {
     is_flag || is_url || is_path_shaped || is_existing
 }
 
-/// The root `impeccable --help` text (`cli.js`).
-pub const ROOT_USAGE: &str = "Impeccable: the bar for what you ship when you build with AI agents.
+/// The root `uie --help` text (`cli.js`).
+pub const ROOT_USAGE: &str = "uie: the bar for what you ship when you build with AI agents.
 
-Usage: impeccable <command> [options]
+Usage: uie <command> [options]
 
 Commands:
   detect [file-or-dir-or-url...]   Scan for UI anti-patterns and design quality issues
   ignores                          Manage detector ignore rules, files, and values
   help                             Show the skills commands
-  install                          Install impeccable skills from IMPECCABLE_BUNDLE_PATH into your project or global harness
+  install                          Install uie skills from UIE_BUNDLE_PATH into your project or global harness
   link                             Symlink skills from a local checkout or submodule
-  update                           Update installed skills from IMPECCABLE_BUNDLE_PATH
-  check                            Check installed skills against IMPECCABLE_BUNDLE_PATH
+  update                           Update installed skills from UIE_BUNDLE_PATH
+  check                            Check installed skills against UIE_BUNDLE_PATH
   context                          Read project context
 
 Options:
@@ -84,8 +85,8 @@ Options:
   --version    Show version number
 
 Compatibility:
-  impeccable skills <command>       Legacy namespace; still supported.
+  uie skills <command>       Legacy namespace; still supported.
 ";
 
-/// The `impeccable init` mistake message (`cli.js`).
-pub const INIT_MESSAGE: &str = "\"init\" is not a CLI command. Type /impeccable init in your AI coding agent's chat (Claude Code, Grok Build, Codex, ...), not in this terminal.\n";
+/// The `uie init` mistake message (`cli.js`).
+pub const INIT_MESSAGE: &str = "\"init\" is not a CLI command. Type /ui:design-system init in your AI coding agent's chat (Claude Code, Grok Build, Codex, ...), not in this terminal.\n";

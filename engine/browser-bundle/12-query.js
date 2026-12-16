@@ -3,7 +3,7 @@
 // finding's selector takes inside a shadow tree. Throws on an invalid
 // selector, as `querySelectorAll` does. Shared by the in-page bundle, the
 // extension's snapshot and overlay pieces, and the URL engine's page scripts.
-function __impeccableQueryAll(selector) {
+function __uieQueryAll(selector) {
   const parts = selector.split(' >>> ');
   let found = [...document.querySelectorAll(parts[0])];
   for (const part of parts.slice(1)) {

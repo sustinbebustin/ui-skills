@@ -1,11 +1,12 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The sampled-contrast path end to end (#560): small pages scanned against
 //! images written to a temp directory. Each case pins one way the sampler
 //! must keep the skip, or one ground it must read, and would fail against
 //! the first version of the path.
 
 use base64::Engine;
-use impeccable_html::image_sampling::ImageSamples;
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::image_sampling::ImageSamples;
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::PathBuf;
 
 const LIGHT: [u8; 4] = [243, 239, 230, 255];
@@ -25,7 +26,7 @@ struct Site(PathBuf);
 impl Site {
     fn new(name: &str) -> Site {
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-sampled-{}-{}",
+            "uie-sampled-{}-{}",
             name,
             std::process::id()
         ));

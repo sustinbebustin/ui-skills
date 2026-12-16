@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Source-span scanner for HTML, Vue, and Svelte templates.
 //!
 //! Aligns `StaticDocument` elements with exact byte ranges in the original
@@ -5,7 +6,7 @@
 //! and extracts `<style>` / `<template>` blocks with exact file byte offsets.
 
 use ego_tree::NodeId;
-use impeccable_html::dom::StaticDocument;
+use uie_html::dom::StaticDocument;
 use std::collections::HashMap;
 
 const VOID_ELEMENTS: &[&str] = &[
@@ -397,7 +398,7 @@ fn decode_basic_html_entities(raw: &str) -> std::borrow::Cow<'_, str> {
 /// same element as html5ever's `StaticElement`. Prevents minified single-line HTML
 /// pages from ever drifting off-by-one onto an unrelated element of the same tag.
 pub fn span_matches_dom_element(
-    el: &impeccable_html::dom::StaticElement<'_>,
+    el: &uie_html::dom::StaticElement<'_>,
     span: &HtmlElementSpan,
 ) -> bool {
     if span.tag_lower != el.tag_lower() {

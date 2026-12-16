@@ -1,5 +1,6 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
-name = "impeccable-shot"
+name = "uie-shot"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,5 +12,5 @@ publish.workspace = true
 # align); `comp` itself stays free of `core`.
 
 [dependencies]
-impeccable-comp = { workspace = true }
-impeccable-core = { workspace = true }
+uie-comp = { workspace = true }
+uie-core = { workspace = true }

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Page acquisition shared by the verbs that look at a rendered page
 //! (`first-viewport`, `shot`, `measure`): find and launch a browser, turn a
 //! path or URL into something to load, and let a loaded page settle.

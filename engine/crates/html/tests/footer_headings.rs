@@ -1,10 +1,11 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `skipped-heading` and footer column titles in the static engine
 //! (r5-p29-skipped-heading-footer-titles), as in the URL engine: a skip into
 //! a footer is chrome; a skip after a footer's first heading reports when
 //! that heading itself skipped in (a column title, not a closing call to
 //! action).
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn skips(body: &str) -> Vec<String> {

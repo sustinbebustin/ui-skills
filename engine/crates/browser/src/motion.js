@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Runs only in the disposable capture page. No requests, dependencies, or page storage.
 (() => {
   const animations = new Map();
@@ -217,7 +218,7 @@
     if (!beforeElements) beforeElements = new Map(elements.map(e=>[e.selector,e]));
     return {elements, paint, transitionGroups, transitionPaint, viewTransition, outsideIds, scroll:[scrollX,scrollY]};
   };
-  globalThis.__impeccableMotion = {
+  globalThis.__uieMotion = {
     snapshot,
     async ready() {
       await Promise.race([Promise.all(transitions).then(flush).then(() => Promise.all(Array.from(animations.keys(), a => a.ready))), new Promise((_,reject)=>setTimeout(()=>reject(Error('Animation readiness timed out')),5000))]);

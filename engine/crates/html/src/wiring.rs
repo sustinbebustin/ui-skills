@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The wiring inventory `detect --before` / `--kept` compare (#1291), read
 //! from a static HTML page. Item keys, the comparison and the saved file live
-//! in `impeccable_detect::wiring`; this module only walks the parsed page.
+//! in `uie_detect::wiring`; this module only walks the parsed page.
 //!
 //! Keys apply the HTML defaults (form method `get`, input type `text`,
 //! button type `submit`) and lowercase enumerated values, so spelling out a
@@ -10,7 +11,7 @@
 //! URL parsing trims them). Handler and inline script bodies are hashed after their
 //! whitespace is collapsed.
 
-use impeccable_detect::wiring::{collapse_ws, quote, short_hash, WiringInventory};
+use uie_detect::wiring::{collapse_ws, quote, short_hash, WiringInventory};
 use scraper::ElementRef;
 
 use crate::dom::parse_html;

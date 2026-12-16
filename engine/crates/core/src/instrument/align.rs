@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `align`: near-miss alignment. Elements a reader sees as related (stacked
 //! in one column, side by side in one row, on one of the page's dominant
 //! grid lines) whose edges are off by [`MIN_EDGE_DELTA`] to [`MAX_DELTA`]
@@ -2880,8 +2881,8 @@ fn shape_of(dom: &dyn Dom, el: ElId) -> String {
 fn is_secret(dom: &dyn Dom, el: ElId) -> bool {
     let attr = |name: &str| dom.attr(el, name).unwrap_or_default().to_ascii_lowercase();
     (dom.tag_name(el).eq_ignore_ascii_case("input") && attr("type") == "password")
-        || dom.attr(el, "data-impeccable-secret-field").is_some()
-        || dom.attr(el, "data-impeccable-secret-maybe").is_some()
+        || dom.attr(el, "data-uie-secret-field").is_some()
+        || dom.attr(el, "data-uie-secret-maybe").is_some()
         || attr("autocomplete").split_whitespace().any(|t| t == "current-password" || t == "new-password" || t == "one-time-code" || t.starts_with("cc-"))
 }
 

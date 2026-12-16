@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Filesystem helpers shared by the verb crates.
 
 use std::path::{Path, PathBuf};
@@ -79,7 +80,7 @@ mod tests {
 
     fn tmp(tag: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!(
-            "impeccable-fsx-{tag}-{}-{}",
+            "uie-fsx-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

@@ -1,4 +1,5 @@
-//! `impeccable font-fetch "<Family>"`: self-host a Google font in one call (REN-1952).
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie font-fetch "<Family>"`: self-host a Google font in one call (REN-1952).
 //!
 //! craft-floor asks for a sourced, self-hosted face. Without this, a build spent six calls on it (curl with a browser's
 //! user agent, then scripts to parse the CSS and fetch each file). This asks Google Fonts' CSS API for the family at the
@@ -6,7 +7,7 @@
 //! point at them.
 
 use crate::http::get_following;
-use impeccable_common::Io;
+use uie_common::Io;
 use std::io::Read;
 
 const CSS_API: &str = "https://fonts.googleapis.com/css2";
@@ -17,7 +18,7 @@ const SUBSETS: [&str; 2] = ["latin", "latin-ext"];
 const MAX_FONT_BYTES: u64 = 2 * 1024 * 1024;
 
 fn usage() -> &'static str {
-    "Usage: impeccable font-fetch \"<Family>\" [--weights 400,700] [--italic] [--out assets/fonts]\n\n\
+    "Usage: uie font-fetch \"<Family>\" [--weights 400,700] [--italic] [--out assets/fonts]\n\n\
 Download a Google font's WOFF2 files (latin and latin-ext) into the project and\n\
 print the @font-face rules for them, paths relative to the project root.\n\n\
   --weights <list>  Comma-separated weights (default 400,700).\n\

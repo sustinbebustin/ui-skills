@@ -1,21 +1,22 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Bounded concurrency gate for headless Chrome launches (REN-2190).
 //!
 //! `cargo test` runs tests across all CPU threads inside each test binary
 //! (`crates/browser/tests/*`, `crates/cli/tests/capture_snapshot.rs`, etc.),
-//! and parallel `impeccable` subprocesses (`first_viewport`, `motion`, `shot`,
+//! and parallel `uie` subprocesses (`first_viewport`, `motion`, `shot`,
 //! parallel CI `detect` jobs, or concurrent agent runs) can launch Chrome at
 //! the same time. On macOS, a burst of concurrent Chrome launches can exhaust
 //! WindowServer and leave multi-GB code-sign clones behind.
 //!
 //! This gate bounds live launched [`crate::cdp::Browser`] instances to
 //! `max(2, min(4, cores / 2))` by default (overridable via
-//! `IMPECCABLE_MAX_CONCURRENT_BROWSERS`; `0` disables the cap) using two layers:
+//! `UIE_MAX_CONCURRENT_BROWSERS`; `0` disables the cap) using two layers:
 //!
 //! 1. An in-process counting semaphore (`Mutex` + `Condvar`) so threads in the
 //!    same process queue cleanly without spinning.
 //! 2. A cross-process pool of OS kernel-locked slot files (`slot-0.lock` ..
-//!    `slot-{cap-1}.lock`) under `~/.impeccable/browser-slots` (or
-//!    `IMPECCABLE_BROWSER_SLOT_DIR`), using `File::try_lock()` (`flock` on
+//!    `slot-{cap-1}.lock`) under `~/.uie/browser-slots` (or
+//!    `UIE_BROWSER_SLOT_DIR`), using `File::try_lock()` (`flock` on
 //!    Unix, `LockFileEx` on Windows). Because Rust opens files with
 //!    `O_CLOEXEC` / `bInheritHandle = FALSE`, spawned Chrome children do not
 //!    inherit the lock descriptor, and the OS kernel releases the lock
@@ -26,7 +27,7 @@
 //!
 //! Waiting is always bounded: an explicit caller deadline is honored, and calls
 //! without a deadline wait at most [`DEFAULT_SLOT_WAIT_TIMEOUT`] before failing
-//! with an error naming `IMPECCABLE_MAX_CONCURRENT_BROWSERS`.
+//! with an error naming `UIE_MAX_CONCURRENT_BROWSERS`.
 
 use std::fs::{File, OpenOptions, TryLockError};
 use std::path::{Path, PathBuf};
@@ -55,7 +56,7 @@ const SLOT_POLL_INTERVAL: Duration = Duration::from_millis(50);
 
 fn timeout_error(cap: usize) -> CdpError {
     CdpError::new(format!(
-        "Timed out waiting for a browser launch slot (cap: {cap}; set IMPECCABLE_MAX_CONCURRENT_BROWSERS to raise it or 0 to disable)"
+        "Timed out waiting for a browser launch slot (cap: {cap}; set UIE_MAX_CONCURRENT_BROWSERS to raise it or 0 to disable)"
     ))
 }
 
@@ -120,7 +121,7 @@ fn global_local_gate() -> &'static LocalGate {
     GATE.get_or_init(LocalGate::new)
 }
 
-/// Parses `IMPECCABLE_MAX_CONCURRENT_BROWSERS`: `Some(0)` disables the cap
+/// Parses `UIE_MAX_CONCURRENT_BROWSERS`: `Some(0)` disables the cap
 /// (`None`), positive integers set that cap, and unset/invalid values fall back
 /// to `default_cap`.
 fn parse_cap(raw: Option<&str>, default_cap: usize) -> Option<usize> {
@@ -135,12 +136,12 @@ fn parse_cap(raw: Option<&str>, default_cap: usize) -> Option<usize> {
 }
 
 fn configured_cap() -> Option<usize> {
-    let raw = std::env::var("IMPECCABLE_MAX_CONCURRENT_BROWSERS").ok();
+    let raw = std::env::var("UIE_MAX_CONCURRENT_BROWSERS").ok();
     parse_cap(raw.as_deref(), default_max_concurrent())
 }
 
 fn default_slot_dir() -> Option<PathBuf> {
-    if let Ok(raw) = std::env::var("IMPECCABLE_BROWSER_SLOT_DIR") {
+    if let Ok(raw) = std::env::var("UIE_BROWSER_SLOT_DIR") {
         let trimmed = raw.trim();
         if !trimmed.is_empty() {
             return Some(PathBuf::from(trimmed));
@@ -152,16 +153,16 @@ fn default_slot_dir() -> Option<PathBuf> {
         std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).ok()
     };
     if let Some(h) = home.filter(|s| !s.trim().is_empty()) {
-        return Some(Path::new(h.trim()).join(".impeccable").join("browser-slots"));
+        return Some(Path::new(h.trim()).join(".uie").join("browser-slots"));
     }
     #[cfg(unix)]
     {
         let uid = unsafe { libc::geteuid() };
-        Some(std::env::temp_dir().join(format!("impeccable-browser-slots-{uid}")))
+        Some(std::env::temp_dir().join(format!("uie-browser-slots-{uid}")))
     }
     #[cfg(not(unix))]
     {
-        Some(std::env::temp_dir().join("impeccable-browser-slots"))
+        Some(std::env::temp_dir().join("uie-browser-slots"))
     }
 }
 
@@ -267,7 +268,7 @@ fn acquire_os_slot(slot_dir: &Path, cap: usize, deadline: Instant) -> CdpResult<
 
 /// Acquires a launch permit (in-process + cross-process kernel slot) with a
 /// bounded wait. Returns immediately without locking when
-/// `IMPECCABLE_MAX_CONCURRENT_BROWSERS=0`.
+/// `UIE_MAX_CONCURRENT_BROWSERS=0`.
 pub(crate) fn acquire(deadline: Option<Instant>) -> CdpResult<LaunchPermit> {
     let Some(cap) = configured_cap() else {
         return Ok(LaunchPermit {
@@ -300,7 +301,7 @@ mod tests {
         fn new(tag: &str) -> Self {
             static NEXT: AtomicUsize = AtomicUsize::new(0);
             let dir = std::env::temp_dir().join(format!(
-                "impeccable-launch-gate-{tag}-{}-{}",
+                "uie-launch-gate-{tag}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -384,11 +385,11 @@ mod tests {
         let s1 = acquire_os_slot(&slot_dir, 2, far).unwrap().expect("slot 1");
 
         // Both slots held: a third acquire with a short deadline must time out
-        // and name IMPECCABLE_MAX_CONCURRENT_BROWSERS.
+        // and name UIE_MAX_CONCURRENT_BROWSERS.
         let err = acquire_os_slot(&slot_dir, 2, Instant::now() + Duration::from_millis(120))
             .unwrap_err();
         assert!(
-            err.message.contains("IMPECCABLE_MAX_CONCURRENT_BROWSERS"),
+            err.message.contains("UIE_MAX_CONCURRENT_BROWSERS"),
             "timeout error must name env var: {}",
             err.message
         );
@@ -422,7 +423,7 @@ mod tests {
     /// When run normally under `cargo test` without the env var, returns immediately.
     #[test]
     fn sigkill_holder_helper() {
-        let Ok(slot_dir) = std::env::var("IMPECCABLE_TEST_SIGKILL_SLOT_DIR") else {
+        let Ok(slot_dir) = std::env::var("UIE_TEST_SIGKILL_SLOT_DIR") else {
             return;
         };
         let _held = acquire_os_slot(
@@ -433,7 +434,7 @@ mod tests {
         .expect("child acquire")
         .expect("child kernel lock");
         let mut out = std::io::stdout().lock();
-        writeln!(out, "IMPECCABLE_SLOT_LOCKED").unwrap();
+        writeln!(out, "UIE_SLOT_LOCKED").unwrap();
         out.flush().unwrap();
         std::thread::sleep(Duration::from_secs(60));
     }
@@ -449,7 +450,7 @@ mod tests {
                 "launch_gate::tests::sigkill_holder_helper",
                 "--nocapture",
             ])
-            .env("IMPECCABLE_TEST_SIGKILL_SLOT_DIR", &slot_dir)
+            .env("UIE_TEST_SIGKILL_SLOT_DIR", &slot_dir)
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
@@ -460,7 +461,7 @@ mod tests {
         let mut line = String::new();
         let mut ready = false;
         while reader.read_line(&mut line).unwrap_or(0) > 0 {
-            if line.contains("IMPECCABLE_SLOT_LOCKED") {
+            if line.contains("UIE_SLOT_LOCKED") {
                 ready = true;
                 break;
             }
@@ -486,7 +487,7 @@ mod tests {
     /// Subprocess helper for `separate_processes_share_two_slots_and_grandchild_does_not_inherit_lock`.
     #[test]
     fn multi_process_slot_helper() {
-        let Ok(mode) = std::env::var("IMPECCABLE_TEST_SLOT_HELPER_MODE") else {
+        let Ok(mode) = std::env::var("UIE_TEST_SLOT_HELPER_MODE") else {
             return;
         };
         if mode == "grandchild-sleep" {
@@ -496,12 +497,12 @@ mod tests {
             std::thread::sleep(Duration::from_secs(5));
             return;
         }
-        let slot_dir = std::env::var("IMPECCABLE_TEST_SLOT_DIR").expect("slot dir");
-        let cap: usize = std::env::var("IMPECCABLE_TEST_SLOT_CAP")
+        let slot_dir = std::env::var("UIE_TEST_SLOT_DIR").expect("slot dir");
+        let cap: usize = std::env::var("UIE_TEST_SLOT_CAP")
             .expect("cap")
             .parse()
             .expect("cap usize");
-        let timeout_ms: u64 = std::env::var("IMPECCABLE_TEST_SLOT_TIMEOUT_MS")
+        let timeout_ms: u64 = std::env::var("UIE_TEST_SLOT_TIMEOUT_MS")
             .expect("timeout")
             .parse()
             .expect("timeout u64");
@@ -516,7 +517,7 @@ mod tests {
                             "launch_gate::tests::multi_process_slot_helper",
                             "--nocapture",
                         ])
-                        .env("IMPECCABLE_TEST_SLOT_HELPER_MODE", "grandchild-sleep")
+                        .env("UIE_TEST_SLOT_HELPER_MODE", "grandchild-sleep")
                         .stdin(Stdio::null())
                         .stdout(Stdio::piped())
                         .stderr(Stdio::null())
@@ -566,7 +567,7 @@ mod tests {
 
     #[test]
     fn separate_processes_share_two_slots_and_grandchild_does_not_inherit_lock() {
-        if std::env::var("IMPECCABLE_TEST_SLOT_HELPER_MODE").as_deref() == Ok("grandchild-sleep") {
+        if std::env::var("UIE_TEST_SLOT_HELPER_MODE").as_deref() == Ok("grandchild-sleep") {
             return;
         }
         let tmp = TmpDir::new("multiproc");
@@ -580,10 +581,10 @@ mod tests {
                     "launch_gate::tests::multi_process_slot_helper",
                     "--nocapture",
                 ])
-                .env("IMPECCABLE_TEST_SLOT_HELPER_MODE", mode)
-                .env("IMPECCABLE_TEST_SLOT_DIR", &slot_dir)
-                .env("IMPECCABLE_TEST_SLOT_CAP", "2")
-                .env("IMPECCABLE_TEST_SLOT_TIMEOUT_MS", timeout_ms.to_string())
+                .env("UIE_TEST_SLOT_HELPER_MODE", mode)
+                .env("UIE_TEST_SLOT_DIR", &slot_dir)
+                .env("UIE_TEST_SLOT_CAP", "2")
+                .env("UIE_TEST_SLOT_TIMEOUT_MS", timeout_ms.to_string())
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
@@ -627,16 +628,16 @@ mod tests {
                 "launch_gate::tests::multi_process_slot_helper",
                 "--nocapture",
             ])
-            .env("IMPECCABLE_TEST_SLOT_HELPER_MODE", "try-once")
-            .env("IMPECCABLE_TEST_SLOT_DIR", &slot_dir)
-            .env("IMPECCABLE_TEST_SLOT_CAP", "2")
-            .env("IMPECCABLE_TEST_SLOT_TIMEOUT_MS", "200")
+            .env("UIE_TEST_SLOT_HELPER_MODE", "try-once")
+            .env("UIE_TEST_SLOT_DIR", &slot_dir)
+            .env("UIE_TEST_SLOT_CAP", "2")
+            .env("UIE_TEST_SLOT_TIMEOUT_MS", "200")
             .output()
             .expect("run proc C");
         assert!(!proc_c.status.success(), "proc C must not acquire a 3rd slot");
         let c_out = String::from_utf8_lossy(&proc_c.stdout);
         assert!(
-            c_out.contains("IMPECCABLE_MAX_CONCURRENT_BROWSERS"),
+            c_out.contains("UIE_MAX_CONCURRENT_BROWSERS"),
             "proc C timeout should name env var: {c_out}"
         );
 
@@ -658,10 +659,10 @@ mod tests {
                 "launch_gate::tests::multi_process_slot_helper",
                 "--nocapture",
             ])
-            .env("IMPECCABLE_TEST_SLOT_HELPER_MODE", "try-once")
-            .env("IMPECCABLE_TEST_SLOT_DIR", &slot_dir)
-            .env("IMPECCABLE_TEST_SLOT_CAP", "2")
-            .env("IMPECCABLE_TEST_SLOT_TIMEOUT_MS", "2000")
+            .env("UIE_TEST_SLOT_HELPER_MODE", "try-once")
+            .env("UIE_TEST_SLOT_DIR", &slot_dir)
+            .env("UIE_TEST_SLOT_CAP", "2")
+            .env("UIE_TEST_SLOT_TIMEOUT_MS", "2000")
             .output()
             .expect("run proc D");
         let d_out = String::from_utf8_lossy(&proc_d.stdout);

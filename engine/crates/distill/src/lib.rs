@@ -1,6 +1,7 @@
-//! `impeccable detect --fix`: deterministic, zero-token slop rewriter.
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie detect --fix`: deterministic, zero-token slop rewriter.
 //!
-//! Removes mechanical AI-slop findings that `impeccable detect` itself reports
+//! Removes mechanical AI-slop findings that `uie detect` itself reports
 //! through the engine's own HTML5 parse, CSS Syntax Level 3 tokenizer, and
 //! cascade — on the same paths and with the same config, scope, and inline
 //! ignores. Never edits via raw-text regexes, and never without proving a
@@ -26,18 +27,18 @@ pub mod rewrite_html;
 pub mod rewrite_jsx;
 
 use crate::edit::{apply_span_edits, unified_diff, FileOutcome, RunOutcome, RunSummary, SkipRecord, SpanEdit};
-use impeccable_common::Io;
-use impeccable_core::registry::{filter_by_scopes, rule_scopes};
-use impeccable_detect::config::{
+use uie_common::Io;
+use uie_core::registry::{filter_by_scopes, rule_scopes};
+use uie_detect::config::{
     filter_detection_findings, read_detection_config, should_ignore_detection_file, DetectionConfig,
 };
-use impeccable_detect::design_system::{load_design_system_for_target, DesignSystemCache};
-use impeccable_detect::file_system::{uses_html_engine, walk_dir_reporting};
-use impeccable_detect::github_annotations::is_advisory;
-use impeccable_detect::jsp;
-use impeccable_html::cascade::{build_static_style_map, collect_static_css_text};
-use impeccable_html::dom::StaticDocument;
-use impeccable_html::{DesignSystemHook, DetectDesignSystemHook};
+use uie_detect::design_system::{load_design_system_for_target, DesignSystemCache};
+use uie_detect::file_system::{uses_html_engine, walk_dir_reporting};
+use uie_detect::github_annotations::is_advisory;
+use uie_detect::jsp;
+use uie_html::cascade::{build_static_style_map, collect_static_css_text};
+use uie_html::dom::StaticDocument;
+use uie_html::{DesignSystemHook, DetectDesignSystemHook};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -53,7 +54,7 @@ const SKIP_DIRS: &[&str] = &[
     ".next",
     ".nuxt",
     ".svelte-kit",
-    ".impeccable",
+    ".design",
     ".cache",
 ];
 
@@ -99,7 +100,7 @@ fn is_url_target(arg: &str) -> bool {
     lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("file://")
 }
 
-/// CLI entry point for `impeccable detect --fix`.
+/// CLI entry point for `uie detect --fix`.
 pub fn run_detect_fix(args_in: &[String], io: &mut Io) -> i32 {
     let mut args: Vec<String> = args_in
         .iter()
@@ -131,7 +132,7 @@ pub fn run_detect_fix(args_in: &[String], io: &mut Io) -> i32 {
         let arg = args[i].as_str();
         match arg {
             "-h" | "--help" => {
-                io.out(impeccable_detect::cli::USAGE);
+                io.out(uie_detect::cli::USAGE);
                 return 0;
             }
             "--fix" => {}
@@ -205,7 +206,7 @@ pub fn run_detect_fix(args_in: &[String], io: &mut Io) -> i32 {
                 let parsed: Vec<String> = match args.get(i) {
                     Some(v) if !v.starts_with("--") => v
                         .split(',')
-                        .map(|s| impeccable_core::js::trim(s).to_string())
+                        .map(|s| uie_core::js::trim(s).to_string())
                         .filter(|s| !s.is_empty())
                         .collect(),
                     _ => Vec::new(),
@@ -222,7 +223,7 @@ pub fn run_detect_fix(args_in: &[String], io: &mut Io) -> i32 {
                 let val = &a["--scope=".len()..];
                 let parsed: Vec<String> = val
                     .split(',')
-                    .map(|s| impeccable_core::js::trim(s).to_string())
+                    .map(|s| uie_core::js::trim(s).to_string())
                     .filter(|s| !s.is_empty())
                     .collect();
                 if parsed.is_empty() {
@@ -433,7 +434,7 @@ struct LinkedHtmlPage {
     sibling_css_sources: Vec<String>,
 }
 
-/// Run the exact `impeccable detect` static pipeline (HTML or text engine,
+/// Run the exact `uie detect` static pipeline (HTML or text engine,
 /// design system, inline ignores, `detector.ignoreRules` / `ignoreFiles` /
 /// `ignoreValues`, `--scope`, and `--no-advisory`) and return per-rule counts
 /// for findings `detect` itself reports.
@@ -451,27 +452,27 @@ fn detect_reported_rule_counts(
     let use_html = matches!(ext, "html" | "htm") || uses_html_engine(path_str, &ctx.config.extensions);
     let mut findings = if use_html {
         let text_analyzers = |html: &str, fp: &str| {
-            impeccable_detect::detect_text::run_text_content_analyzers(html, fp, None)
+            uie_detect::detect_text::run_text_content_analyzers(html, fp, None)
         };
         let ds_hook = ds.as_deref().map(|d| DetectDesignSystemHook { design_system: d });
         let cwd_ref = ctx.cwd.as_str();
         let cfg_ref = &ctx.config;
         let ignored_sheet = |p: &str| should_ignore_detection_file(p, cwd_ref, cfg_ref);
-        let opts = impeccable_html::DetectHtmlOptions {
+        let opts = uie_html::DetectHtmlOptions {
             inline_ignores_disabled: !ctx.inline_ignores_enabled,
             design_system: ds_hook.as_ref().map(|h| h as &dyn DesignSystemHook),
             text_content_analyzers: Some(&text_analyzers),
             ignored_linked_stylesheet: Some(&ignored_sheet),
             ..Default::default()
         };
-        impeccable_html::detect_html_source(source, Path::new(path_str), &opts)
+        uie_html::detect_html_source(source, Path::new(path_str), &opts)
     } else {
-        let opts = impeccable_detect::detect_text::TextOptions {
+        let opts = uie_detect::detect_text::TextOptions {
             design_system: ds.as_deref(),
             inline_ignores: ctx.inline_ignores_enabled,
             ..Default::default()
         };
-        impeccable_detect::detect_text::detect_text(source, path_str, &opts)
+        uie_detect::detect_text::detect_text(source, path_str, &opts)
     };
     findings = filter_detection_findings(findings, &ctx.config);
     if !ctx.scopes.is_empty() {
@@ -696,9 +697,9 @@ pub fn execute(opts: &DistillOptions) -> Result<RunOutcome, String> {
     let mut files_to_scan: Vec<PathBuf> = Vec::new();
     if opts.changed {
         let Some(changed_files) =
-            impeccable_detect::changed::changed_ui_files(&detect_ctx.cwd, &detect_ctx.config.extensions)
+            uie_detect::changed::changed_ui_files(&detect_ctx.cwd, &detect_ctx.config.extensions)
         else {
-            return Err(impeccable_detect::changed::NOT_A_REPO.to_string());
+            return Err(uie_detect::changed::NOT_A_REPO.to_string());
         };
         for f in changed_files {
             let resolved = jsp::resolve(&detect_ctx.cwd, &[&f]);
@@ -1183,7 +1184,7 @@ fn snapshot_doc_elements(clean_html: &str) -> (String, Vec<ElInvariantSnap>) {
     let doc = StaticDocument::parse(clean_html);
     let visible_text = doc
         .query_selector("body")
-        .map(|b| impeccable_html::quality::collapse_ws(&b.text_content()).trim().to_string())
+        .map(|b| uie_html::quality::collapse_ws(&b.text_content()).trim().to_string())
         .unwrap_or_default();
     let mut els = Vec::new();
     for el in doc.query_selector_all("*") {
@@ -1387,7 +1388,7 @@ struct EditIgnoreProbe<'a> {
     line: usize,
 }
 
-impl impeccable_core::inline_ignores::IgnorableFinding for EditIgnoreProbe<'_> {
+impl uie_core::inline_ignores::IgnorableFinding for EditIgnoreProbe<'_> {
     fn antipattern(&self) -> Option<&str> {
         Some(self.rule)
     }
@@ -1398,23 +1399,23 @@ impl impeccable_core::inline_ignores::IgnorableFinding for EditIgnoreProbe<'_> {
 }
 
 /// Filter out any candidate edit whose span (or containing CSS rule start line)
-/// falls under an inline `impeccable-disable*` comment waiver.
+/// falls under an inline `uie-disable*` comment waiver.
 fn filter_inline_ignored_edits(
     source: &str,
     edits: Vec<SpanEdit>,
     skipped: &mut Vec<SkipRecord>,
 ) -> Vec<SpanEdit> {
-    if edits.is_empty() || !source.to_ascii_lowercase().contains("impeccable-disable") {
+    if edits.is_empty() || !source.to_ascii_lowercase().contains("uie-disable") {
         return edits;
     }
-    let ignores = impeccable_core::inline_ignores::parse_inline_ignores(Some(source));
+    let ignores = uie_core::inline_ignores::parse_inline_ignores(Some(source));
     let mut kept = Vec::with_capacity(edits.len());
     for e in edits {
         let start_line = crate::edit::line_of_offset(source, e.start);
         let end_off = e.end.saturating_sub(1).max(e.start).min(source.len());
         let end_line = crate::edit::line_of_offset(source, end_off);
         let mut ignored = (start_line..=end_line).any(|ln| {
-            impeccable_core::inline_ignores::is_inline_ignored(
+            uie_core::inline_ignores::is_inline_ignored(
                 &EditIgnoreProbe {
                     rule: &e.rule,
                     line: ln,
@@ -1426,7 +1427,7 @@ fn filter_inline_ignored_edits(
             if let Some(open_brace) = source[..e.start].rfind('{') {
                 if !source[open_brace..e.start].contains('}') {
                     let rule_line = crate::edit::line_of_offset(source, open_brace);
-                    if impeccable_core::inline_ignores::is_inline_ignored(
+                    if uie_core::inline_ignores::is_inline_ignored(
                         &EditIgnoreProbe {
                             rule: &e.rule,
                             line: rule_line,
@@ -1443,7 +1444,7 @@ fn filter_inline_ignored_edits(
                 rule: e.rule,
                 line: e.line,
                 snippet: e.detail,
-                reason: "waived via impeccable-disable comment".to_string(),
+                reason: "waived via uie-disable comment".to_string(),
             });
         } else {
             kept.push(e);
@@ -1543,15 +1544,15 @@ fn process_linked_css(
 
     if !effective.is_empty() {
         let doc_refs: Vec<&StaticDocument> = pages.iter().map(|p| &p.doc).collect();
-        let doc_ignores: Vec<Option<impeccable_core::inline_ignores::InlineIgnores>> = pages
+        let doc_ignores: Vec<Option<uie_core::inline_ignores::InlineIgnores>> = pages
             .iter()
             .map(|p| {
                 if detect_ctx.inline_ignores_enabled
                     && p.html_source
                         .to_ascii_lowercase()
-                        .contains("impeccable-disable")
+                        .contains("uie-disable")
                 {
-                    Some(impeccable_core::inline_ignores::parse_inline_ignores(Some(
+                    Some(uie_core::inline_ignores::parse_inline_ignores(Some(
                         &p.html_source,
                     )))
                 } else {
@@ -2659,15 +2660,15 @@ body { background: #0a0a16; color: #fff; }
         assert!(!out_s.contains(".grid-bg { position"), "grid rule deleted: {out_s}");
         assert!(out_s.contains("<div class=\"grid-bg\"></div>"), "script-referenced overlay div must stay in DOM: {out_s}");
 
-        // 4. Inline `impeccable-disable-next-line` comment protects ignored rule (both CSS comment and HTML comment above heading) while unignored sibling still rewrites.
+        // 4. Inline `uie-disable-next-line` comment protects ignored rule (both CSS comment and HTML comment above heading) while unignored sibling still rewrites.
         let ignore_html = r#"<!doctype html><html><head><style>
-/* impeccable-disable-next-line extreme-negative-tracking */
+/* uie-disable-next-line extreme-negative-tracking */
 .tight-keep { font-size: 48px; letter-spacing: -0.09em; }
 .tight-keep-html { font-size: 48px; letter-spacing: -0.09em; }
 .tight-fix { font-size: 48px; letter-spacing: -0.09em; }
 </style></head><body>
 <h1 class="tight-keep">Keep this tight display headline</h1>
-<!-- impeccable-disable-next-line extreme-negative-tracking -->
+<!-- uie-disable-next-line extreme-negative-tracking -->
 <h2 class="tight-keep-html">Keep via HTML comment ignore</h2>
 <h2 class="tight-fix">Fix this tight display headline</h2>
 </body></html>"#;
@@ -2712,9 +2713,9 @@ body { background: #0a0a16; color: #fff; }
             "unified_diff must mark unterminated EOF lines: {diff_no_nl}"
         );
 
-        // 8. Multi-byte UTF-8 class name ending an edit span must not panic under `impeccable-disable` checks.
+        // 8. Multi-byte UTF-8 class name ending an edit span must not panic under `uie-disable` checks.
         let unicode_html = r#"<!doctype html><html><body>
-<!-- impeccable-disable-next-line dark-glow -->
+<!-- uie-disable-next-line dark-glow -->
 <h1 class="bg-gradient-to-r from-blue-500 to-pink-500 bg-clip-text text-transparent 标题">Hello</h1>
 </body></html>"#;
         let (out_u, _) = process_source(unicode_html, "unicode-class.html", "html", Some(&all_allowed_rules()));
@@ -2725,10 +2726,10 @@ body { background: #0a0a16; color: #fff; }
     fn detect_fix_respects_detect_config_ignores_scopes_and_no_inline_ignores() {
         let dir = std::env::temp_dir().join(format!("distill-detect-parity-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(dir.join(".design")).unwrap();
         std::fs::create_dir_all(dir.join("vendor")).unwrap();
         std::fs::write(
-            dir.join(".impeccable/config.json"),
+            dir.join(".design/config.json"),
             r#"{"detector":{"ignoreFiles":["vendor/**"],"ignoreRules":["codex-grid-background"]}}"#,
         )
         .unwrap();
@@ -2738,7 +2739,7 @@ body { background: #0a0a16; color: #fff; }
 .tight-fix { font-size: 48px; letter-spacing: -0.09em; }
 </style></head><body>
 <div class="grid-bg"></div>
-<!-- impeccable-disable-next-line extreme-negative-tracking -->
+<!-- uie-disable-next-line extreme-negative-tracking -->
 <h1 class="tight-keep">Waived tight display headline</h1>
 <h2 class="tight-fix">Reported tight display headline</h2>
 </body></html>"#;

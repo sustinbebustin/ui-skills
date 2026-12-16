@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/frameworks/static-html.mjs + vite-generic.mjs. Both take the
 //! generic tag strategy; static-html is the terminal fallback.
 

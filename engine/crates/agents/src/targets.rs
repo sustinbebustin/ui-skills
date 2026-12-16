@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::mcp::{find_peer_mcp_record, find_peer_mcp_record_from_journal};
 use super::resources::block_body;
 use super::*;
@@ -173,8 +174,8 @@ pub(super) fn resource_matches(
                 return Ok(false);
             };
             let text = String::from_utf8_lossy(&bytes);
-            let start = format!("<!-- impeccable:{} start -->", journal.spec.owner);
-            let end = format!("<!-- impeccable:{} end -->", journal.spec.owner);
+            let start = format!("<!-- uie:{} start -->", journal.spec.owner);
+            let end = format!("<!-- uie:{} end -->", journal.spec.owner);
             let Some(body) = block_body(&text, &start, &end) else {
                 return Ok(false);
             };

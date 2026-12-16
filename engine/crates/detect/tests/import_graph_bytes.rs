@@ -1,8 +1,9 @@
-use impeccable_detect::file_system::build_import_graph_reporting;
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie_detect::file_system::build_import_graph_reporting;
 
 #[test]
 fn import_graph_accepts_non_utf8_bytes_and_preserves_read_errors() {
-    let root = std::env::temp_dir().join(format!("impeccable-import-bytes-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("uie-import-bytes-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let page = root.join("index.html").to_string_lossy().into_owned();
     let css = root.join("style.css").to_string_lossy().into_owned();

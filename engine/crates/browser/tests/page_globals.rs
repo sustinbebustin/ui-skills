@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A page that replaces the JavaScript built-ins with its own still captures,
 //! and captures exactly as it would have without them.
 //!
@@ -22,10 +23,10 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
-use impeccable_browser::{
+use uie_browser::{
     cdp::Browser, detect_url_evidence, discovery, snapshot_engine, BrowserEngine, EvidenceRequest,
 };
-use impeccable_detect::engines::ScanOptions;
+use uie_detect::engines::ScanOptions;
 use serde_json::Value;
 
 /// Exercises every part of the capture: a linked stylesheet (with a media

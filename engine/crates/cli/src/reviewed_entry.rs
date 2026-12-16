@@ -1,11 +1,12 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A human-approved assembled capture is bound by what it looks like, not by the
 //! bytes that drew it: build-phase compares it with the current capture, so later
 //! shared-CSS edits keep it while the first viewport still matches. It is evidence
 //! for the first viewport's scores, never a
 //! replacement for native integrity, missing-region, or overall fidelity gates.
 use crate::entry_capture::{CaptureClock, CdpEntryRenderer};
-use impeccable_comp_verbs::asset_capture::capture_sha256;
-use impeccable_comp_verbs::entry_capture::{
+use uie_comp_verbs::asset_capture::capture_sha256;
+use uie_comp_verbs::entry_capture::{
     ApprovedReference, CapturedEntry, EntryEvidence, EntryRenderer, EntryRequest,
 };
 use serde_json::{json, Value};
@@ -160,13 +161,13 @@ impl EntryRenderer for ReviewedEntryRenderer {
             .evidence()
             .frames
             .iter()
-            .map(|f| impeccable_comp_verbs::entry_capture::FrameEvidence {
+            .map(|f| uie_comp_verbs::entry_capture::FrameEvidence {
                 name: f.name.clone(),
                 png: f.png.clone(),
                 regions: f
                     .regions
                     .iter()
-                    .map(|r| impeccable_comp_verbs::asset_capture::AssetCapture {
+                    .map(|r| uie_comp_verbs::asset_capture::AssetCapture {
                         receipt: r.receipt.clone(),
                         images: vec![],
                     })
@@ -209,12 +210,12 @@ impl CapturedEntry for ReviewedEntry {
 impl ReviewedEntryRenderer {
     pub fn local(root: &Path, home: Option<&Path>) -> Self {
         let session = (|| {
-            let manifest = read(&root.join(".impeccable/review/hero.json")).ok()?;
+            let manifest = read(&root.join(".design/review/hero.json")).ok()?;
             let project = root.canonicalize().ok()?;
             let id = manifest["id"].as_str()?;
             // Same project/id key as the shared component-review store.
             let key = capture_sha256(format!("{}\0{}", project.display(), id).as_bytes());
-            Some(home?.join(".impeccable/component-reviews").join(key))
+            Some(home?.join(".uie/component-reviews").join(key))
         })();
         Self { session }
     }
@@ -248,7 +249,7 @@ mod tests {
             artifact: "index.html".into(),
             spec: "spec.json".into(),
             reference: "comp.png".into(),
-            stage: impeccable_comp_verbs::entry_capture::EntryStage::Responsive,
+            stage: uie_comp_verbs::entry_capture::EntryStage::Responsive,
         };
         assert_eq!(
             reference(&session, &request).unwrap().png,

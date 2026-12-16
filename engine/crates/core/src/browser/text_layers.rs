@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! What the hit-test stack says about the layers at a run of text.
 //!
 //! The contrast walk reads the element's ancestors and answers with the
@@ -36,8 +37,8 @@ use super::page_checks::{
 };
 use crate::color::{composite_color_over, parse_gradient_colors, split_top_level_commas, Rgba};
 use crate::js;
-use impeccable_foundation::browser::snapshot::NS_SVG;
-use impeccable_foundation::css::measures::{data_svg_intrinsic_size, parse_gradient_layer_stops};
+use uie_foundation::browser::snapshot::NS_SVG;
+use uie_foundation::css::measures::{data_svg_intrinsic_size, parse_gradient_layer_stops};
 
 /// What the stacks at a run of text say about the surface the walk resolved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

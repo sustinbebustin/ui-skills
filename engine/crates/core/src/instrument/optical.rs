@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `optical`: optical-alignment measurements — things that are aligned or
 //! uniform in CSS code, but visibly off to a designer's eye.
 //!
@@ -15,7 +16,7 @@
 //!
 //! Reuses the shared `Measurement` schema (`SCHEMA = 1`), `Dom::drawn_bounds` /
 //! `Dom::glyph_edges` from `16-instrument-facts.js`, secret-field masking from
-//! [`super::align`], and the `impeccable measure --overlay` renderer.
+//! [`super::align`], and the `uie measure --overlay` renderer.
 
 use std::collections::{HashMap, HashSet};
 

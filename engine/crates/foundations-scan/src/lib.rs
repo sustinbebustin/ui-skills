@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The foundations a project's own files can settle: one bounded walk of
 //! the root, then a check per item. Each check answers `Checked`,
 //! `Failing`, or nothing (not sent) when the files can't prove either way.
 //!
 //! Every file is reached through a [`Source`]: the CLI's reads a checkout
-//! (`impeccable foundations`, a full `detect`), and [`ListingScan`] accepts a
+//! (`uie foundations`, a full `detect`), and [`ListingScan`] accepts a
 //! repository's tree listing and streamed blobs for hosts without a filesystem
 //! (a wasm32 Worker). [`scan_listing`] remains as a map-based convenience
 //! wrapper. Nothing here touches the filesystem, a process, a thread or the
@@ -97,7 +98,7 @@ pub trait Source {
         };
         let unread =
             if matches!(ext(path), "html" | "htm") && text.to_ascii_lowercase().contains("<link") {
-                let doc = impeccable_html::dom::StaticDocument::parse(&text);
+                let doc = uie_html::dom::StaticDocument::parse(&text);
                 self.unread_stylesheet(path, &doc)
             } else {
                 false
@@ -133,8 +134,8 @@ pub trait Source {
     /// The files git tracks under the root, for the secrets scan.
     fn tracked(&self) -> Tracked;
     /// Whether a page links a local stylesheet that isn't there to read:
-    /// `impeccable_html`'s own test, resolved from `page`'s folder.
-    fn unread_stylesheet(&self, page: &str, doc: &impeccable_html::dom::StaticDocument) -> bool;
+    /// `uie_html`'s own test, resolved from `page`'s folder.
+    fn unread_stylesheet(&self, page: &str, doc: &uie_html::dom::StaticDocument) -> bool;
     /// The repository's top when the root is a folder inside it: a source
     /// whose [`Source::files`] lists just the [`TOP_CONFIG`] files there
     /// (and `.github/workflows/*`).
@@ -319,8 +320,8 @@ impl FileFacts {
         let evidence = evidence_text(path, text);
         let mut facts = Self {
             bytes: text.len(),
-            inline_ignore: text.contains("impeccable-disable")
-                || text.contains("impeccable-ignore"),
+            inline_ignore: text.contains("uie-disable")
+                || text.contains("uie-ignore"),
             page_unresolved: stylesheet_unresolved,
             ..Self::default()
         };

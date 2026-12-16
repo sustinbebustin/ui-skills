@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Selector engine for the static DOM: the `selectors` crate parser and
 //! matcher over the html5ever tree, configured to observe css-select's
 //! pseudo-class surface (what the JS engine sees through `css-select`):

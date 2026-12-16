@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A URL scan renders the light colour scheme whatever the host prefers
 //! (#1620), against an installed browser. Skips cleanly when there is none.
 
@@ -6,8 +7,8 @@ mod http;
 
 use std::collections::HashMap;
 
-use impeccable_browser::{detect_url_evidence, EvidenceRequest};
-use impeccable_detect::engines::ScanOptions;
+use uie_browser::{detect_url_evidence, EvidenceRequest};
+use uie_detect::engines::ScanOptions;
 
 const PAGE: &str = r#"<!doctype html><html><head><style>
 body { color: #222; background: #fff; font: 16px/1.5 sans-serif; }
@@ -20,11 +21,11 @@ body { color: #222; background: #fff; font: 16px/1.5 sans-serif; }
 #[test]
 fn a_dark_host_scan_still_renders_the_light_scheme() {
     let env: HashMap<String, String> = std::env::vars().collect();
-    let Ok(exe) = impeccable_browser::discovery::find_browser(&env) else {
+    let Ok(exe) = uie_browser::discovery::find_browser(&env) else {
         eprintln!("skip: no installed browser found");
         return;
     };
-    let mut browser = match impeccable_browser::cdp::Browser::launch(&exe, &["--force-dark-mode".to_string()], false) {
+    let mut browser = match uie_browser::cdp::Browser::launch(&exe, &["--force-dark-mode".to_string()], false) {
         Ok(b) => b,
         Err(e) => {
             eprintln!("skip: could not launch browser: {}", e.message);

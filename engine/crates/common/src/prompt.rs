@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The install/update prompts: `ask` (line prompt; piped answers when stdin
 //! is not a TTY), and the raw-mode `promptRadio` / `promptCheckbox` sessions
 //! (JS: skills.mjs `promptKeypressSession` and friends), rendered with the

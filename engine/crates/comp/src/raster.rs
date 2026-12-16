@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/lib/raster.mjs
 //!
 //! Small RGBA raster toolkit: create, crop, resize (area-averaging down,

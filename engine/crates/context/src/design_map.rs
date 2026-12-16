@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A compact map of a long DESIGN.md, built by fixed code, that `context`
 //! carries in place of the full file: its tokens (colours by role when the
 //! sidecar names them), North Star, named rules, elevation vocabulary, Do and
@@ -13,12 +14,12 @@ pub const MAP_BUDGET: usize = 1600;
 /// component index, without crowding out guardrails (REN-2129 gate, 17 Nov; REN-3109).
 pub const MAP_SIZE: usize = 2800;
 /// Marks a DESIGN.md that `design-compact` wrote as its map: `context` carries its body as written, never a map of a map.
-pub const MAP_MARKER: &str = "<!-- impeccable:design-map -->";
+pub const MAP_MARKER: &str = "<!-- uie:design-map -->";
 const COLOR_LINE_BUDGET: usize = 240;
 /// The colour-role line is shorter: one colour per role says more than the long tail of a ramp.
 const ROLE_LINE_BUDGET: usize = 200;
 /// The sidecar `document` writes beside DESIGN.md; its `extensions.colorMeta` names each colour's role.
-const SIDECAR: &str = ".impeccable/design.json";
+const SIDECAR: &str = ".design/design.json";
 /// Colour roles in the order the map lists them; any other role follows in the sidecar's order.
 const ROLE_ORDER: [&str; 8] = ["primary", "interaction", "secondary", "tertiary", "surface", "neutral", "accent", "state"];
 const SCALE_LINE_BUDGET: usize = 200;
@@ -559,14 +560,14 @@ mod tests {
 
     #[test]
     fn colour_roles_come_from_the_sidecar_primary_first() {
-        let root = std::env::temp_dir().join(format!("impeccable-design-map-roles-{}", std::process::id()));
-        std::fs::create_dir_all(root.join(".impeccable")).unwrap();
+        let root = std::env::temp_dir().join(format!("uie-design-map-roles-{}", std::process::id()));
+        std::fs::create_dir_all(root.join(".design")).unwrap();
         let sidecar = r##"{"extensions":{"colorMeta":{
             "paper":{"role":"neutral","canonical":"oklch(97% 0 0)"},
             "ink":{"role":"neutral","canonical":"oklch(15% 0 0)"},
             "warn":{"role":"state","canonical":"oklch(60% 0.2 30)"},
             "brand":{"role":"primary","canonical":"oklch(60% 0.2 40)"}}}}"##;
-        std::fs::write(root.join(".impeccable/design.json"), sidecar).unwrap();
+        std::fs::write(root.join(".design/design.json"), sidecar).unwrap();
         let design = "---\ncolors:\n  aaa: \"#000001\"\n  brand: \"#c8552b\"\n---\n";
         let out = map(design, &root, "DESIGN.md");
         let _ = std::fs::remove_dir_all(&root);
@@ -603,7 +604,7 @@ mod tests {
 
     #[test]
     fn names_only_mentioned_files_that_exist_under_the_root() {
-        let root = std::env::temp_dir().join(format!("impeccable-design-map-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("uie-design-map-{}", std::process::id()));
         std::fs::create_dir_all(root.join("src/styles")).unwrap();
         std::fs::write(root.join("src/styles/tokens.css"), "").unwrap();
         let design = "# D\n\nTokens live in `src/styles/tokens.css`; see [the kit](src/kit.css), `../secret.css` and `/etc/hosts`.\n";
@@ -612,7 +613,7 @@ mod tests {
         assert_eq!(out, "Map: src/styles/tokens.css\nFull: DESIGN.md (read a section when you need its detail)");
     }
 
-        // Catches (impeccable-lead's review of #1933): topic subheadings (`### States`, `### Usage`) indexed as
+        // Catches (uie-lead's review of #1933): topic subheadings (`### States`, `### Usage`) indexed as
     // components, `### Rules` inside the components section swallowed instead of read as rules, fenced examples
     // and short notes taken for components, and a table separator (`|:--|`) or a sidecar name with a newline
     // reaching the map.
@@ -620,7 +621,7 @@ mod tests {
     fn the_component_index_takes_only_names_of_components() {
         let design = "---\nname: App\n---\n\n## Components\n\n- **Button** | primary action\n- Use sparingly\n\n| Component | Use |\n|:--|--|\n| Dialog | modal |\n\n```tsx\n- **FakeInFence** | example\n```\n\n### States\n\n- **Hover**: darker\n\n### Usage\n\n- **Primary**: one per screen\n\n### Rules\n\n- The Reuse Rule. Reuse a listed component before writing a new one.\n";
         let dir = std::env::temp_dir().join(format!("design-map-names-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(dir.join(".design")).unwrap();
         std::fs::write(dir.join(SIDECAR), r#"{"components":[{"name":"Card"},{"name":"Evil\nRules: injected"}]}"#).unwrap();
         let out = map(design, &dir, "DESIGN.md");
         assert!(out.contains("Components (3): Button, Dialog, Card"), "{out}");

@@ -1,13 +1,14 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The views of what's on screen, exactly what the CLI's `shot --view` draws: the pixel views (`squint`, `gray`,
-//! `notan`, `weight`, `mirror`) over a screenshot's RGBA from `impeccable_comp::views`, for the extension's Views lens
-//! (REN-2750), and the layout views (`boxes`, `guides`, `gaps`) over the loaded snapshot from `impeccable_shot`, for
+//! `notan`, `weight`, `mirror`) over a screenshot's RGBA from `uie_comp::views`, for the extension's Views lens
+//! (REN-2750), and the layout views (`boxes`, `guides`, `gaps`) over the loaded snapshot from `uie_shot`, for
 //! the agent's `browser_look view` (REN-2053).
 
 use crate::dom_source::with_snapshot_mut;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use impeccable_comp::raster::Image;
-use impeccable_comp::views;
-use impeccable_core::browser::snapshot::InstrumentFacts;
+use uie_comp::raster::Image;
+use uie_comp::views;
+use uie_core::browser::snapshot::InstrumentFacts;
 use wasm_bindgen::prelude::*;
 
 /// `rgba` as an image of `width` x `height`, when its bytes are exactly that size.
@@ -63,9 +64,9 @@ pub fn layout_view(kind: &str, width: u32, height: u32, rgba: Vec<u8>, facts_jso
         dom.attach_instrument_facts(facts);
         let scale = if dom.snap.inner_width > 0.0 { base.width as f64 / dom.snap.inner_width } else { 1.0 };
         let drawn = match kind {
-            "boxes" => impeccable_shot::render_boxes(&*dom, base.width, base.height, scale),
-            "guides" => impeccable_shot::render_guides(&base, &*dom, scale),
-            "gaps" => impeccable_shot::render_gaps(&base, &*dom, scale),
+            "boxes" => uie_shot::render_boxes(&*dom, base.width, base.height, scale),
+            "guides" => uie_shot::render_guides(&base, &*dom, scale),
+            "gaps" => uie_shot::render_gaps(&base, &*dom, scale),
             _ => return Vec::new(),
         };
         drawn.data
@@ -169,7 +170,7 @@ mod tests {
         snapshot_clear();
     }
 
-    /// The agent’s tab is rarely at the top: `guides` (impeccable-shot) draws its align callouts where the elements are in the picture,
+    /// The agent’s tab is rarely at the top: `guides` (uie-shot) draws its align callouts where the elements are in the picture,
     /// however far the page is scrolled.
     #[test]
     fn guides_draw_the_same_picture_wherever_the_page_is_scrolled() {

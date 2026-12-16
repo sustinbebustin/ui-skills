@@ -1,10 +1,11 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! REN-2728 (#1703): live Apply goes only to the chat agent running live mode.
 //! It never starts an agent CLI, not even to check whether one is signed in.
 //! Fake `codex` and `claude` on PATH leave a marker if anything runs them.
 #![cfg(unix)]
 
-use impeccable_live::copy_edit_agent::run_copy_edit_batch_agent;
-use impeccable_live::util::Env;
+use uie_live::copy_edit_agent::run_copy_edit_batch_agent;
+use uie_live::util::Env;
 use serde_json::json;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -23,7 +24,7 @@ fn env_with(mode: Option<&str>) -> Env {
     let mut env = Env::new();
     env.insert("PATH".into(), std::env::var("PATH").unwrap_or_default());
     if let Some(mode) = mode {
-        env.insert("IMPECCABLE_LIVE_COPY_AGENT".into(), mode.into());
+        env.insert("UIE_LIVE_COPY_AGENT".into(), mode.into());
     }
     env
 }
@@ -31,7 +32,7 @@ fn env_with(mode: Option<&str>) -> Env {
 #[test]
 fn apply_reaches_only_the_chat_agent() {
     let dir =
-        std::env::temp_dir().join(format!("impeccable-apply-chat-only-{}", std::process::id()));
+        std::env::temp_dir().join(format!("uie-apply-chat-only-{}", std::process::id()));
     let bin = dir.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     let marker = dir.join("spawned");

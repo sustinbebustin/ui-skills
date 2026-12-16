@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/generation-preflight.mjs, the pure half. The server (part 3)
 //! runs `live-wrap` / `live-insert --defer-source-write` when it leases a
 //! generate event; the argv it builds, the target signature that keys the

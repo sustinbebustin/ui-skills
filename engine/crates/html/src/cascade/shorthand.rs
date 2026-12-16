@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Shorthand expansion of the static cascade.
 //!
 //! JS: css-cascade.mjs#expandStaticBoxValues, #parseStaticBorder,
@@ -9,7 +10,7 @@ use super::values::{
     css_call_end, css_prop_to_camel, css_string_end, extract_static_color, split_css_list,
     split_css_tokens,
 };
-use impeccable_core::js;
+use uie_core::js;
 use once_cell::sync::Lazy;
 use regex::Regex;
 

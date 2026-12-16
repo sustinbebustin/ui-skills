@@ -1,9 +1,9 @@
 /**
- * Browser-side resolution of project detector waivers for Impeccable live mode.
+ * Browser-side resolution of project detector waivers for uie live mode.
  *
- * The live server serializes `.impeccable/config.json` + `config.local.json`
+ * The live server serializes `.design/config.json` + `config.local.json`
  * detector ignores (plus the served-root prefixes from the inject config's
- * `files` globs) into `window.__IMPECCABLE_PROJECT_IGNORES__`. This part
+ * `files` globs) into `window.__UIE_PROJECT_IGNORES__`. This part
  * resolves that config against the current page's URL path when a detect scan
  * starts, so the overlay suppresses the same findings the CLI and the edit
  * hook do (issue #639).
@@ -190,7 +190,7 @@
    * Resolve the serialized project ignores for one page.
    *
    * @param {object} options
-   * @param {object} options.ignores  window.__IMPECCABLE_PROJECT_IGNORES__,
+   * @param {object} options.ignores  window.__UIE_PROJECT_IGNORES__,
    *   in whatever state it arrived: absent, null, or hand-edited into the
    *   wrong shape. Every read tolerates that and degrades to no filtering.
    * @param {string} options.pathname  location.pathname of the scanned page.
@@ -239,7 +239,7 @@
     return { disabledRules: [...disabledRules], disabledValues, skipScan: false };
   }
 
-  root.__IMPECCABLE_LIVE_IGNORES__ = {
+  root.__UIE_LIVE_IGNORES__ = {
     version: 1,
     resolveDetectIgnores,
   };

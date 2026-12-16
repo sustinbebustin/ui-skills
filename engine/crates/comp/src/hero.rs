@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/lib/hero-checks.mjs (plus `inkBox`, which lives in the
 //! comp-diff orchestrator but is a pure function these checks depend on).
 //!

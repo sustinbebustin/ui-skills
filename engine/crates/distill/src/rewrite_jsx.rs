@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Structured JSX / TSX lexer and rewriter.
 //!
 //! Tokenizes JSX/TSX source while respecting JS comments (`//`, `/* */`),
@@ -14,7 +15,7 @@ use crate::rewrite_html::{
     contains_em_dash_token, decode_em_dash_entities, rewrite_prose_em_dashes,
     rewrite_tailwind_class_attr,
 };
-use impeccable_core::checks::text_rules::{check_em_dash_overuse, is_cjk_text};
+use uie_core::checks::text_rules::{check_em_dash_overuse, is_cjk_text};
 use std::collections::HashSet;
 
 #[derive(Debug, Clone)]
@@ -75,7 +76,7 @@ pub fn rewrite_jsx_file(
         let ignore_attr = el
             .attrs
             .iter()
-            .find(|a| a.name == "data-impeccable-ignore" && a.is_static_string)
+            .find(|a| a.name == "data-uie-ignore" && a.is_static_string)
             .map(|a| a.value.to_ascii_lowercase());
         let ignored = |rule: &str| -> bool {
             ignore_attr
@@ -191,7 +192,7 @@ pub fn rewrite_jsx_file(
             if sib.attrs.iter().any(|a| {
                 matches!(
                     a.name.as_str(),
-                    "onClick" | "href" | "role" | "aria-live" | "data-impeccable-ignore"
+                    "onClick" | "href" | "role" | "aria-live" | "data-uie-ignore"
                 )
             }) {
                 skipped.push(SkipRecord {

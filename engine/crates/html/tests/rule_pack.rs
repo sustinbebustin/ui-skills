@@ -1,13 +1,14 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The static HTML engine's half of the rule-pack extension point: the
 //! document hook runs on the parsed page after every built-in pass, the
 //! engine-wide text hook covers HTML files when no document hook is set, and
 //! a run with no pack is identical to the built-in output.
 
-use impeccable_core::findings::{finding_for, Finding};
-use impeccable_core::registry::Antipattern;
-use impeccable_core::rule_pack::RulePack;
-use impeccable_html::dom::StaticDocument;
-use impeccable_html::{detect_html_source, DetectHtmlOptions, StaticRulePack};
+use uie_core::findings::{finding_for, Finding};
+use uie_core::registry::Antipattern;
+use uie_core::rule_pack::RulePack;
+use uie_html::dom::StaticDocument;
+use uie_html::{detect_html_source, DetectHtmlOptions, StaticRulePack};
 use std::path::Path;
 
 const MARKER: &str = "TODO(pack)";
@@ -82,7 +83,7 @@ fn document_hook_fires_and_no_pack_is_unchanged() {
         "the fixture must trip a built-in rule"
     );
 
-    impeccable_core::rule_pack::install(&PACK);
+    uie_core::rule_pack::install(&PACK);
     let with_pack = scan(&DetectHtmlOptions {
         image_samples: Default::default(),
         sample_cache_dir: None,
@@ -105,7 +106,7 @@ fn document_hook_fires_and_no_pack_is_unchanged() {
 
 #[test]
 fn text_hook_covers_html_when_no_document_hook_is_set() {
-    impeccable_core::rule_pack::install(&PACK);
+    uie_core::rule_pack::install(&PACK);
     let with_text_only = scan(&DetectHtmlOptions {
         image_samples: Default::default(),
         sample_cache_dir: None,
@@ -127,10 +128,10 @@ fn text_hook_covers_html_when_no_document_hook_is_set() {
 
 #[test]
 fn pack_findings_are_waivable_inline() {
-    impeccable_core::rule_pack::install(&PACK);
+    uie_core::rule_pack::install(&PACK);
     let page = PAGE.replace(
         "<body>",
-        "<body>\n<!-- impeccable-disable testpack/todo-marker -->",
+        "<body>\n<!-- uie-disable testpack/todo-marker -->",
     );
     let findings = detect_html_source(
         &page,

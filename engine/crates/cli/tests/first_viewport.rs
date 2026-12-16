@@ -1,4 +1,5 @@
-//! `impeccable first-viewport`: both selectors are required; a page whose
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie first-viewport`: both selectors are required; a page whose
 //! thesis and action sit in the first viewport and that has no empty stretch
 //! passes; a page with its thesis below the fold, its action cut off and a
 //! blank stretch fails on all three, even when a flipped-away face or a
@@ -8,25 +9,25 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("impeccable-first-viewport-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-first-viewport-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir.canonicalize().unwrap()
 }
 
 fn run(cwd: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_impeccable"))
+    Command::new(env!("CARGO_BIN_EXE_uie"))
         .arg("first-viewport")
         .args(args)
         .current_dir(cwd)
-        .env("IMPECCABLE_NO_UPDATE_CHECK", "1")
+        .env("UIE_NO_UPDATE_CHECK", "1")
         .output()
         .unwrap()
 }
 
 fn has_browser() -> bool {
     let env = std::env::vars().collect();
-    impeccable_browser::discovery::find_browser(&env).is_ok()
+    uie_browser::discovery::find_browser(&env).is_ok()
 }
 
 const STYLE: &str = "body { margin: 0; font: 16px/1.4 Georgia, serif; } p { margin: 0; padding: 8px; }";
@@ -38,7 +39,7 @@ fn both_selectors_are_required() {
     for args in [&["index.html", "--thesis", ".t"][..], &["index.html", "--thesis", "", "--action", ".a"][..]] {
         let out = run(&dir, args);
         assert_eq!(out.status.code(), Some(2), "{args:?}");
-        assert!(String::from_utf8_lossy(&out.stderr).starts_with("Usage: impeccable first-viewport"));
+        assert!(String::from_utf8_lossy(&out.stderr).starts_with("Usage: uie first-viewport"));
     }
 }
 
@@ -187,10 +188,10 @@ fn capture_writes_the_review_files() {
     }
     let dir = scratch("capture");
     page_with(&dir, "<button class=\"buy\" onclick=\"this.textContent = 'Added'\">Buy</button>");
-    let out = run(&dir, &["index.html", "--thesis", ".thesis", "--action", ".buy", "--capture", ".impeccable/review"]);
+    let out = run(&dir, &["index.html", "--thesis", ".thesis", "--action", ".buy", "--capture", ".design/review"]);
     assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stdout));
     for name in ["mobile.png", "desktop.png"] {
-        let bytes = std::fs::read(dir.join(".impeccable/review").join(name)).unwrap();
+        let bytes = std::fs::read(dir.join(".design/review").join(name)).unwrap();
         assert!(bytes.starts_with(b"\x89PNG"), "{name}");
     }
 }

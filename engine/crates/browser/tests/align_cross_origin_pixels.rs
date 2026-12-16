@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `measure align` places a small icon by the pixels already drawn on the page
 //! (`browser-bundle/16-instrument-facts.js` `opaque`), in an installed browser.
 //! Skips cleanly when there is none.
@@ -15,10 +16,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use impeccable_browser::acquire::{launch, settle};
-use impeccable_browser::cdp::Viewport;
-use impeccable_browser::instruments::capture_instrument_dom;
-use impeccable_core::browser::Dom;
+use uie_browser::acquire::{launch, settle};
+use uie_browser::cdp::Viewport;
+use uie_browser::instruments::capture_instrument_dom;
+use uie_core::browser::Dom;
 
 /// A 32 px icon whose drawing is the middle 16 px: transparent margins all round.
 const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect x="8" y="8" width="16" height="16" fill="navy"/></svg>"#;

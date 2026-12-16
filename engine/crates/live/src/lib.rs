@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Live mode: the shared model (roots, paths, config, journal, session store,
 //! framework injection, gitignore block, preflight) and the verbs `live`,
 //! `live-target`, `live-status`, `live-resume`, `live-complete`,
@@ -57,7 +58,7 @@ pub mod live_status;
 pub mod live_target;
 pub mod live_wrap;
 
-use impeccable_common::Io;
+use uie_common::Io;
 
 /// Verb dispatcher for every `live*` verb. Unknown live verbs (parts 2/3
 /// until they land) report `not implemented` with exit 70.
@@ -83,7 +84,7 @@ pub fn run(verb: &str, args: &[String], io: &mut Io) -> i32 {
         }
         other => {
             io.err(&format!(
-                "impeccable: verb '{}' is not implemented yet\n",
+                "uie: verb '{}' is not implemented yet\n",
                 other
             ));
             70

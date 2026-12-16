@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of the css-tree 3.2.1 parser subset that `csstree.parse(cssText,
 //! { positions: false, parseValue: true, parseCustomProperty: false })`
 //! exercises for a stylesheet: StyleSheet, Rule, Atrule, Block, Declaration,

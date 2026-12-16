@@ -1,11 +1,12 @@
-//! JS: live-poll.mjs -> `impeccable live-poll`. CLI client for the live
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: live-poll.mjs -> `uie live-poll`. CLI client for the live
 //! variant mode poll/reply protocol.
 
 use crate::instructions::instructions_for_event;
 use crate::paths::read_live_server_info;
 use crate::roots::enter_live_root;
 use crate::util::{println, Env};
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::{json, Map, Value};
 use std::time::{Duration, Instant};
 
@@ -19,7 +20,7 @@ const EVENT_TYPES_NEEDING_AGENT_REPLY: [&str; 5] = [
     "variant_mount_failed",
 ];
 
-const HELP: &str = "Usage: impeccable poll [options]
+const HELP: &str = "Usage: uie poll [options]
 
 Wait for a browser event from the live variant server, or reply to one.
 
@@ -68,7 +69,7 @@ enum PollError {
 }
 
 fn self_cmd(env: &Env, cwd: &str) -> String {
-    impeccable_context::provider::detect(env, cwd).self_cmd
+    uie_context::provider::detect(env, cwd).self_cmd
 }
 
 fn script_cmd(env: &Env, cwd: &str, verb: &str) -> String {
@@ -307,7 +308,7 @@ fn js_display(v: &Value) -> String {
         Value::Bool(b) => b.to_string(),
         Value::Number(n) => n
             .as_f64()
-            .map(impeccable_context::util::js_number_to_string)
+            .map(uie_context::util::js_number_to_string)
             .unwrap_or_default(),
         other => other.to_string(),
     }
@@ -728,7 +729,7 @@ fn arg_value_int(args: &[String], prefix: &str, default: i64) -> i64 {
     match args.iter().find(|a| a.starts_with(prefix)) {
         Some(a) => {
             let raw = a.splitn(2, '=').nth(1).unwrap_or("");
-            let n = impeccable_core::js::parse_int(raw, 10);
+            let n = uie_core::js::parse_int(raw, 10);
             if n.is_nan() {
                 i64::MIN
             } else {
@@ -817,7 +818,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
     let ack_timeout_ms = arg_value_int(&argv, "--ack-timeout=", 600_000);
 
     if stream_mode {
-        io.err("[impeccable-poll] stream mode: one JSON object per line on stdout; use --reply while this process stays running\n");
+        io.err("[uie-poll] stream mode: one JSON object per line on stdout; use --reply while this process stays running\n");
         loop {
             let event = match fetch_next_event(&base, &token, None, &types) {
                 Ok(e) => e,
@@ -905,12 +906,12 @@ mod tests {
     #[test]
     fn an_accept_event_is_handled_and_printed() {
         let id = "ab12cd34";
-        let root = std::env::temp_dir().join(format!("impeccable-poll-accept-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("uie-poll-accept-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let sessions = root.join(".impeccable/live/sessions");
+        let sessions = root.join(".design/live/sessions");
         std::fs::create_dir_all(&sessions).unwrap();
         std::fs::write(root.join("index.html"), format!(
-            "<!-- impeccable-variants-start {id} -->\n<div data-impeccable-variants=\"{id}\" data-impeccable-variant-count=\"2\" style=\"display: contents\">\n<div data-impeccable-variant=\"original\"><h1>Old</h1></div>\n<div data-impeccable-variant=\"1\"><h1>New</h1></div>\n</div>\n<!-- impeccable-variants-end {id} -->\n"
+            "<!-- uie-variants-start {id} -->\n<div data-uie-variants=\"{id}\" data-uie-variant-count=\"2\" style=\"display: contents\">\n<div data-uie-variant=\"original\"><h1>Old</h1></div>\n<div data-uie-variant=\"1\"><h1>New</h1></div>\n</div>\n<!-- uie-variants-end {id} -->\n"
         )).unwrap();
         std::fs::write(sessions.join(format!("{id}.jsonl")), format!("{}\n", json!({"seq": 1, "id": id, "type": "generate", "ts": "2026-11-16T10:00:00.000Z",
             "event": {"id": id, "type": "generate", "pageUrl": "http://localhost:5173/pricing", "count": 2}}))).unwrap();
@@ -995,7 +996,7 @@ mod tests {
 
     #[test]
     fn parse_reply_args_reads_json_from_data_file() {
-        let dir = std::env::temp_dir().join(format!("impeccable-data-file-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-data-file-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let payload_path = dir.join("reply.json");

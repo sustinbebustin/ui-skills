@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! [`Dom`] over a serialized page snapshot.
 //!
 //! The in-page bundle measures the live DOM through the JS probe

@@ -1,8 +1,9 @@
-//! `impeccable design-lookup <term>…`: one token, component or DESIGN.md section on demand (REN-2129, S4).
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie design-lookup <term>…`: one token, component or DESIGN.md section on demand (REN-2129, S4).
 //!
 //! `context` carries DESIGN.md as a map; this answers what the map leaves out without reading a whole file. It looks in
 //! DESIGN.md's frontmatter, its sidecar (colour roles, shadows, motion, radii, type roles and components), the custom
-//! properties of the token files DESIGN.md names, and its sections (in `.impeccable/design-full.md` once compacted), and
+//! properties of the token files DESIGN.md names, and its sections (in `.design/design-full.md` once compacted), and
 //! prints only what matches, each with where it lives.
 
 use crate::design_compact::ARCHIVE;
@@ -10,11 +11,11 @@ use crate::design_map::{component_item_name, component_subheading, Subheading, i
 use crate::design_parser::parse_design_md;
 use crate::jsp;
 use crate::util::safe_read;
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::Value;
 use std::path::Path;
 
-const SIDECAR: &str = ".impeccable/design.json";
+const SIDECAR: &str = ".design/design.json";
 /// The most a lookup prints (about 600 tokens): a few entries and one section, never a file.
 const OUT_SIZE: usize = 2400;
 /// The most one entry or one section may take.
@@ -22,10 +23,10 @@ const ENTRY_SIZE: usize = 600;
 const SECTION_SIZE: usize = 1400;
 
 fn usage() -> &'static str {
-    "Usage: impeccable design-lookup <term>... [--target <path>]\n\n\
+    "Usage: uie design-lookup <term>... [--target <path>]\n\n\
 Print the design tokens, components and DESIGN.md sections whose name or value\n\
 contains a term (case-insensitive), each with the file it lives in: DESIGN.md's\n\
-frontmatter, .impeccable/design.json, the token files DESIGN.md names, and its\n\
+frontmatter, .design/design.json, the token files DESIGN.md names, and its\n\
 sections. Use it for a detail the DESIGN.md map in `context` leaves out instead\n\
 of reading a whole file.\n\n\
   --target <path>  Select a workspace in a monorepo."
@@ -445,7 +446,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
         io.out(&lookup(&design, &rel, &dir, &terms));
         return 0;
     }
-    io.out("No DESIGN.md here. `/impeccable document` writes one from the code.\n");
+    io.out("No DESIGN.md here. `/ui:design-system document` writes one from the code.\n");
     0
 }
 
@@ -455,7 +456,7 @@ mod tests {
 
     /// A fresh directory holding `files`, unique per test and process.
     fn dir_with(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("impeccable-lookup-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-lookup-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for (p, body) in files {
             let path = dir.join(p);
@@ -492,8 +493,8 @@ mod tests {
         let compacted = format!("---\nname: Demo\n---\n\n# Demo\n\n{MAP_MARKER}\nFull: {ARCHIVE}\n");
         let dir = dir_with("sidecar", &[(SIDECAR, sidecar), (ARCHIVE, DESIGN), ("src/tokens.css", "--brand: #c8552b;\n")]);
         let out = lookup(&compacted, "DESIGN.md", &dir, &["lift".into(), "button".into(), "elevation".into()]);
-        assert!(out.contains("CTA Lift (shadow): 0 18px 48px black. Hover lift. (.impeccable/design.json)"), "{out}");
-        assert!(out.contains("Primary Button (component, button-primary): Filled CTA. .btn { color: gold; } (.impeccable/design.json)"), "{out}");
+        assert!(out.contains("CTA Lift (shadow): 0 18px 48px black. Hover lift. (.design/design.json)"), "{out}");
+        assert!(out.contains("Primary Button (component, button-primary): Filled CTA. .btn { color: gold; } (.design/design.json)"), "{out}");
         // The archive's section, and the token file only the archive names.
         assert!(out.contains(&format!("({ARCHIVE}:12)")), "{out}");
         assert!(lookup(&compacted, "DESIGN.md", &dir, &["--brand".into()]).contains("(src/tokens.css:1)"));
@@ -569,7 +570,7 @@ mod tests {
         assert!(out.contains("AlertDialog (component): Destructive confirm modal. (DESIGN.md:9)"), "{out}");
         let out = lookup(design, "DESIGN.md", &dir, &["shape".into()]);
         assert!(!out.contains("Shape (component)"), "{out}");
-        // A topic subheading (impeccable-lead's review) names no component, and neither do its bullets.
+        // A topic subheading (uie-lead's review) names no component, and neither do its bullets.
         let topics = "---\nname: Demo\n---\n\n# Demo\n\n## Components\n\n### States\n\n- **Hover**: darker\n";
         assert!(!lookup(topics, "DESIGN.md", &dir, &["hover".into()]).contains("(component)"));
         assert!(!lookup(topics, "DESIGN.md", &dir, &["states".into()]).contains("States (component)"));

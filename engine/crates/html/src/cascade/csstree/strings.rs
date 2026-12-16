@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of css-tree `lib/utils/string.js` and `lib/utils/url.js`
 //! (decode on parse, encode on generate).
 

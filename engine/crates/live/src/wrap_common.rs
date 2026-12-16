@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live-wrap.mjs helpers shared with live-insert.mjs: search-query
 //! construction, element location (opener / closer / text disambiguation),
 //! comment syntax and style mode from the framework registry, and the
@@ -12,7 +13,7 @@ use crate::source_search::{
     NEVER_SOURCE_DIRS,
 };
 use crate::util::{jsp, safe_read};
-use impeccable_core::js::{is_js_whitespace, trim, WS};
+use uie_core::js::{is_js_whitespace, trim, WS};
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{json, Value};
@@ -306,7 +307,7 @@ fn elements_for(lines: &[String], query: &str, tag: Option<&str>, dialect: Diale
         if skip_line(line) {
             continue;
         }
-        if line.contains("data-impeccable-variant") {
+        if line.contains("data-uie-variant") {
             continue;
         }
         let Some(opener) = find_opener_line(&masked, i, tag, components) else {
@@ -1099,7 +1100,7 @@ pub fn build_css_selector_prefix_examples(style_mode: &str, count: i64) -> Vec<S
         return Vec::new();
     }
     (1..=count.max(0))
-        .map(|i| format!("[data-impeccable-variant=\"{}\"]", i))
+        .map(|i| format!("[data-uie-variant=\"{}\"]", i))
         .collect()
 }
 
@@ -1113,12 +1114,12 @@ pub fn build_css_authoring(traits: &SourceTraits, count: i64) -> Value {
             "styleTag": style_tag,
             "styleClose": style_close,
             "strategy": "global-prefixed",
-            "rulePattern": "[data-impeccable-variant=\"N\"] > .variant-class { ... }",
-            "selectorExamples": numbers.iter().map(|n| format!("[data-impeccable-variant=\"{}\"] > .variant-class", n)).collect::<Vec<_>>(),
+            "rulePattern": "[data-uie-variant=\"N\"] > .variant-class { ... }",
+            "selectorExamples": numbers.iter().map(|n| format!("[data-uie-variant=\"{}\"] > .variant-class", n)).collect::<Vec<_>>(),
             "requirements": [
                 "Use the styleTag exactly; the is:inline attribute is required for this file.",
                 "Put raw CSS directly between the styleTag opening and a plain </style> close.",
-                "Prefix every preview selector with the matching [data-impeccable-variant=\"N\"] selector.",
+                "Prefix every preview selector with the matching [data-uie-variant=\"N\"] selector.",
                 "Keep selectors anchored to the generated variant wrapper; do not rely on component CSS scoping for preview rules.",
             ],
             "forbidden": [
@@ -1133,15 +1134,15 @@ pub fn build_css_authoring(traits: &SourceTraits, count: i64) -> Value {
         "styleTag": style_tag,
         "styleClose": style_close,
         "strategy": "scope-rule",
-        "rulePattern": "@scope ([data-impeccable-variant=\"N\"]) { :scope > .variant-class { ... } }",
-        "selectorExamples": numbers.iter().map(|n| format!("@scope ([data-impeccable-variant=\"{}\"]) {{ :scope > .variant-class {{ ... }} }}", n)).collect::<Vec<_>>(),
+        "rulePattern": "@scope ([data-uie-variant=\"N\"]) { :scope > .variant-class { ... } }",
+        "selectorExamples": numbers.iter().map(|n| format!("@scope ([data-uie-variant=\"{}\"]) {{ :scope > .variant-class {{ ... }} }}", n)).collect::<Vec<_>>(),
         "requirements": [
-            "Use @scope blocks keyed to each [data-impeccable-variant=\"N\"] wrapper.",
+            "Use @scope blocks keyed to each [data-uie-variant=\"N\"] wrapper.",
             "Inside each @scope block, make :scope rules step into the replacement element with a descendant combinator.",
             "Use the styleTag exactly; do not add framework-specific style attributes unless this object says to.",
         ],
         "forbidden": [
-            "Do not use global [data-impeccable-variant=\"N\"] selector prefixes for this styleMode.",
+            "Do not use global [data-uie-variant=\"N\"] selector prefixes for this styleMode.",
             "Do not add is:inline to the style tag for this styleMode.",
         ],
     })
@@ -1483,7 +1484,7 @@ pub fn parse_count(v: Option<&str>) -> i64 {
         Some(s) if !s.is_empty() => s,
         _ => "3",
     };
-    let n = impeccable_core::js::parse_int(raw, 10);
+    let n = uie_core::js::parse_int(raw, 10);
     if n.is_nan() {
         // JS: NaN interpolates as "NaN" and Array.from({length: NaN}) is [].
         i64::MIN
@@ -1524,7 +1525,7 @@ mod tests {
         fn new(file: &str, source: &str) -> Self {
             static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             let serial = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let dir = std::env::temp_dir().join(format!("impeccable-tag-only-{}-{}", std::process::id(), serial));
+            let dir = std::env::temp_dir().join(format!("uie-tag-only-{}-{}", std::process::id(), serial));
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("package.json"), "{}").unwrap();
             std::fs::write(dir.join(file), source).unwrap();
@@ -1532,7 +1533,7 @@ mod tests {
         }
 
         fn run(&self, insert: bool, extra: &[&str]) -> (i32, String, String) {
-            let (mut io, captured) = impeccable_common::Io::captured("", self.0.clone(), Default::default());
+            let (mut io, captured) = uie_common::Io::captured("", self.0.clone(), Default::default());
             let mut args: Vec<String> = ["--id", "ab12cd34", "--count", "3"]
                 .iter().map(|s| s.to_string()).collect();
             args.extend(extra.iter().map(|s| s.to_string()));
@@ -1583,7 +1584,7 @@ mod tests {
                     assert_eq!(project.source("a.html"), source);
                 } else {
                     assert_eq!(code, 0, "{out} {err}");
-                    assert!(project.source("a.html").contains("data-impeccable-variants="));
+                    assert!(project.source("a.html").contains("data-uie-variants="));
                 }
             }
         }
@@ -1651,7 +1652,7 @@ mod tests {
                 assert_eq!(code, 0, "{file}, insert={insert}: {out} {err}");
                 let result = project.source(file);
                 assert!(result.starts_with("<main><span>A</span>\n"), "{result}");
-                assert!(result.contains("{/* impeccable-variants-start"), "{result}");
+                assert!(result.contains("{/* uie-variants-start"), "{result}");
                 assert!(result.contains("<span id=\"picked\">B</span>"), "{result}");
                 assert!(!result.contains("<!--"), "{result}");
             }
@@ -1684,9 +1685,9 @@ mod tests {
                 assert_eq!(code, 0, "{out} {err}");
                 let result = project.source("index.html");
                 // Removing the scaffold recovers every non-whitespace source byte.
-                let start = result.find("<!-- impeccable-variants-start").unwrap();
-                let end = result.find("<!-- impeccable-variants-end ab12cd34 -->").unwrap()
-                    + "<!-- impeccable-variants-end ab12cd34 -->".len();
+                let start = result.find("<!-- uie-variants-start").unwrap();
+                let end = result.find("<!-- uie-variants-end ab12cd34 -->").unwrap()
+                    + "<!-- uie-variants-end ab12cd34 -->".len();
                 let restored = format!("{}{}{}", &result[..start],
                     if insert { "" } else { "<h1>Harbor Coffee</h1>" }, &result[end..]);
                 assert_eq!(compact(&restored), compact(page));
@@ -1718,7 +1719,7 @@ mod tests {
         assert_eq!(code, 0, "{out} {err}");
         let result = project.source("index.html");
         assert!(result.contains("<div id=\"outer\"><div>a</div></div>"));
-        assert!(result.find("impeccable-variants-end").unwrap() < result.find("<div>b</div>").unwrap());
+        assert!(result.find("uie-variants-end").unwrap() < result.find("<div>b</div>").unwrap());
     }
 
     #[test]
@@ -1732,7 +1733,7 @@ mod tests {
             let project = TagProject::new("index.html", source);
             let (code, out, err) = project.run(false, &["--element-id", "picked", "--tag", "h1"]);
             assert_eq!(code, 0, "{source:?} {out} {err}");
-            assert!(project.source("index.html").contains("<!-- impeccable-variants-start"), "{source:?}");
+            assert!(project.source("index.html").contains("<!-- uie-variants-start"), "{source:?}");
         }
         // A close inside a comment, or a tag-looking string inside a
         // contained script, is no neighbour (629hF1, 629qIh).
@@ -1745,7 +1746,7 @@ mod tests {
                 let (code, out, err) = project.run(insert, &["--tag", "div"]);
                 assert_eq!(code, 0, "{source:?} {out} {err}");
                 assert!(!out.contains("shared_line"), "{out}");
-                assert!(project.source("index.html").contains("data-impeccable-variants="), "{source:?}");
+                assert!(project.source("index.html").contains("data-uie-variants="), "{source:?}");
             }
         }
     }
@@ -1762,7 +1763,7 @@ mod tests {
                 assert_eq!(code, 0, "{source:?} {out} {err}");
                 let written = project.source("Page.tsx");
                 assert!(written.contains("<p>Intro</p>"), "{written}");
-                assert!(written.contains("data-impeccable-variant"), "{written}");
+                assert!(written.contains("data-uie-variant"), "{written}");
             }
         }
     }
@@ -1794,7 +1795,7 @@ mod tests {
         let (code, out, err) = project.run(false, &["--element-id", "picked", "--tag", "h1"]);
         assert_eq!(code, 0, "{out} {err}");
         let written = project.source("index.html");
-        assert!(written.contains("const tpl = '<h1 id=\"picked\">';\n</script>\n<!-- impeccable-variants-start"), "{written}");
+        assert!(written.contains("const tpl = '<h1 id=\"picked\">';\n</script>\n<!-- uie-variants-start"), "{written}");
         // `<Script>` is a component in JSX and keeps its children; a
         // self-closing `<script />` opens no raw text.
         let lines_of = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
@@ -1909,7 +1910,7 @@ mod tests {
             for locator in [vec!["--classes", "picked"], vec!["--classes", "picked", "--text", "Title"]] {
                 let (code, out, err) = project.run(false, &locator);
                 assert_eq!(code, 0, "{pretty_name} {out} {err}");
-                assert!(project.source(pretty_name).contains("data-impeccable-variants="));
+                assert!(project.source(pretty_name).contains("data-uie-variants="));
                 assert_eq!(project.source(minified_name), minified);
                 std::fs::write(project.0.join(pretty_name), pretty).unwrap();
             }
@@ -2109,7 +2110,7 @@ mod tests {
             let (code, out, err) = project.run(false, &["--tag", "h1", "--element-id", "", "--classes", "", "--query", ""]);
             assert_eq!(code, 0, "{out} {err}");
             let result = project.source(file);
-            let wrapper = result.find("data-impeccable-variant=\"original\"").unwrap();
+            let wrapper = result.find("data-uie-variant=\"original\"").unwrap();
             let target = result.find(heading).unwrap();
             let variants = result.find("Variants: insert below").unwrap();
             assert!(wrapper < target && target < variants, "{result}");
@@ -2126,7 +2127,7 @@ mod tests {
             assert_eq!(code, 0, "{out} {err}");
             let result = project.source("index.html");
             assert!(result.starts_with("<h2>First heading</h2>\n"), "{result}");
-            let wrapper = result.find("data-impeccable-variants=").unwrap();
+            let wrapper = result.find("data-uie-variants=").unwrap();
             let second = result.find("<h2>Second heading</h2>").unwrap();
             assert_eq!(wrapper > second, insert, "{result}");
         }
@@ -2235,7 +2236,7 @@ mod tests {
                             let written = project.source("index.html");
                             let line = written.lines().find(|l| l.contains(neighbour)).unwrap();
                             assert_eq!(line.trim(), neighbour, "{written}");
-                            assert!(written.contains("data-impeccable-variants="), "{written}");
+                            assert!(written.contains("data-uie-variants="), "{written}");
                         }
                     }
                 }
@@ -2407,7 +2408,7 @@ mod tests {
             let project = TagProject::new("Page.tsx", source);
             let (code, out, err) = project.run(insert, &["--tag", "h1", "--text", "Title"]);
             assert_eq!(code, 0, "{out} {err}");
-            assert!(project.source("Page.tsx").contains("data-impeccable-variants="));
+            assert!(project.source("Page.tsx").contains("data-uie-variants="));
         }
     }
 
@@ -2451,7 +2452,7 @@ mod tests {
             assert_eq!(code, 0, "{out} {err}");
             let after = project.source("index.html");
             assert!(after.starts_with("<Textarea>\n<h1>Title</h1>\n</Textarea>\n"), "{after}");
-            assert!(after.contains("data-impeccable-variants="));
+            assert!(after.contains("data-uie-variants="));
         }
     }
 
@@ -2485,7 +2486,7 @@ mod tests {
             let project = TagProject::new("index.html", source);
             let (code, out, err) = project.run(insert, &["--tag", "div", "--text", "Outer intro"]);
             assert_eq!(code, 0, "{out} {err}");
-            assert!(project.source("index.html").contains("data-impeccable-variants="));
+            assert!(project.source("index.html").contains("data-uie-variants="));
         }
     }
 
@@ -2515,7 +2516,7 @@ mod tests {
             assert_eq!(error["candidates"].as_array().unwrap().len(), 2);
             let (code, out, err) = project.run(insert, &["--tag", "h2", "--text", "Second heading"]);
             assert_eq!(code, 0, "{out} {err}");
-            assert!(project.source("other.html").contains("data-impeccable-variants="));
+            assert!(project.source("other.html").contains("data-uie-variants="));
             assert_eq!(project.source("index.html"), "<h2>First heading</h2>\n");
         }
     }

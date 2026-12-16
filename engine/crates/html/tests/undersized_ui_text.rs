@@ -1,12 +1,13 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `undersized-ui-text` over the static engine: each size floor keeps a 0.1px
 //! tolerance under it (taste call r3-19), and text in a link keeps the 11px
 //! interactive floor whatever class it carries (taste call r3-07, kept).
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Source-pixel reuse is separate from compositional fidelity.
 use crate::raster::Image;
 

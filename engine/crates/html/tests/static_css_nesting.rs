@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use std::path::Path;
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 
 fn detect_ids(style: &str, body: &str) -> Vec<String> {
     let html = format!(
@@ -134,7 +135,7 @@ fn ampersand_inside_quoted_attribute_selector_is_not_treated_as_nesting_ref() {
 
 #[test]
 fn selector_list_parent_uses_strongest_argument_specificity() {
-    let rules = impeccable_html::cascade::collect_static_css_rules(
+    let rules = uie_html::cascade::collect_static_css_rules(
         "#hero, .card { p { font-size: 11px; } } #hero p { font-size: 16px; }",
     );
     let nested = rules
@@ -156,7 +157,7 @@ fn selector_list_parent_uses_strongest_argument_specificity() {
 
 #[test]
 fn mixed_hover_and_resting_parent_list_preserves_resting_branch() {
-    let rules = impeccable_html::cascade::collect_static_css_rules(
+    let rules = uie_html::cascade::collect_static_css_rules(
         ".card:hover, .panel { p { font-size: 11px; } }",
     );
     assert!(
@@ -180,7 +181,7 @@ fn mixed_hover_and_resting_parent_list_preserves_resting_branch() {
 
 #[test]
 fn bare_type_parent_wraps_with_is_when_preceded_by_compound_token() {
-    let rules = impeccable_html::cascade::collect_static_css_rules(
+    let rules = uie_html::cascade::collect_static_css_rules(
         "p { p& { font-size: 11px; } .lead& { font-size: 11px; } }",
     );
     let type_rule = rules
@@ -218,7 +219,7 @@ fn exponential_ampersand_nesting_is_bounded_without_oom() {
     }
     css.push_str(" main { p { font-size: 11px; } }");
 
-    let rules = impeccable_html::cascade::collect_static_css_rules(&css);
+    let rules = uie_html::cascade::collect_static_css_rules(&css);
     assert!(
         rules.iter().all(|r| r.selector.len() <= 4096),
         "all emitted selectors must stay within byte budget"

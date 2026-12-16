@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Text with no reading job, for `low-contrast` (taste call r3-04: "Rank
 //! those shapes lower: reported as advisory, outside the failure count. The
 //! clipto.com mockup labels and the terminal text stay visible.").

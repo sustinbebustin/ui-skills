@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Read-only comp completion status shared by the CLI and native hooks.
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -22,12 +23,12 @@ pub fn artifact_hash(root: &Path, state: &Value) -> Option<String> {
 }
 
 /// The tree the screenshot fallback fingerprints, project-relative: the
-/// `fingerprintScope` in `.impeccable/config.local.json` or `.impeccable/config.json`
+/// `fingerprintScope` in `.design/config.local.json` or `.design/config.json`
 /// when set (local wins), else "" (the whole project). A scope that does not
 /// contain the entry is refused.
 pub fn input_scope(root: &Path, state: &Value) -> Result<String, String> {
     let mut found: Option<(&str, String)> = None;
-    for rel in [".impeccable/config.local.json", ".impeccable/config.json"] {
+    for rel in [".design/config.local.json", ".design/config.json"] {
         let Ok(raw) = std::fs::read_to_string(root.join(rel)) else { continue };
         let config: Value = serde_json::from_str(&raw).map_err(|e| format!("{rel} is not valid JSON ({e})"))?;
         match config.get("fingerprintScope") {
@@ -90,7 +91,7 @@ pub fn input_hash(root: &Path, scope: &str) -> Result<String, String> {
     collect(&root,&start,&mut paths,&mut total,&mut over)?;
     if over.is_none() && total>256*1024*1024 { over=Some(format!("it holds {} MiB of frontend files (the limit is 256 MiB)", total.div_ceil(1024*1024))); }
     if let Some(why)=over {
-        return Err(format!("{under} cannot be checked in full: {why}. Find the folder that holds the site and ask the user once: \"Your project is too big to check in full. I think the site is in `<dir>/`. Is that right? If not, which folder is it?\" Add the answer to .impeccable/config.json as \"fingerprintScope\": \"<dir>\" and advance responsive again. With no one to answer, use your own guess and say so in your report"));
+        return Err(format!("{under} cannot be checked in full: {why}. Find the folder that holds the site and ask the user once: \"Your project is too big to check in full. I think the site is in `<dir>/`. Is that right? If not, which folder is it?\" Add the answer to .design/config.json as \"fingerprintScope\": \"<dir>\" and advance responsive again. With no one to answer, use your own guess and say so in your report"));
     }
     paths.sort();
     let mut hasher=Sha256::new();
@@ -234,17 +235,17 @@ mod tests {
         assert!(input_hash(&dir, "../elsewhere").is_err());
         // A nested fingerprintScope resolves on a canonical (verbatim on Windows) root.
         std::fs::create_dir_all(dir.join("apps/web")).unwrap();
-        std::fs::create_dir_all(dir.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(dir.join(".design")).unwrap();
         std::fs::write(dir.join("apps/web/index.html"), "<main/>").unwrap();
-        std::fs::write(dir.join(".impeccable/config.json"), r#"{"fingerprintScope":"./apps/web/"}"#).unwrap();
+        std::fs::write(dir.join(".design/config.json"), r#"{"fingerprintScope":"./apps/web/"}"#).unwrap();
         assert_eq!(input_scope(&dir, &json!({"artifact":"apps/web/index.html"})).unwrap(), "apps/web");
         assert!(input_hash(&dir, "apps/web").is_ok());
         // config.local.json overrides config.json and works on its own too.
         std::fs::create_dir_all(dir.join("apps/docs")).unwrap();
         std::fs::write(dir.join("apps/docs/index.html"), "<main/>").unwrap();
-        std::fs::write(dir.join(".impeccable/config.local.json"), r#"{"fingerprintScope":"apps/docs"}"#).unwrap();
+        std::fs::write(dir.join(".design/config.local.json"), r#"{"fingerprintScope":"apps/docs"}"#).unwrap();
         assert_eq!(input_scope(&dir, &json!({"artifact":"apps/docs/index.html"})).unwrap(), "apps/docs");
-        std::fs::remove_file(dir.join(".impeccable/config.json")).unwrap();
+        std::fs::remove_file(dir.join(".design/config.json")).unwrap();
         assert_eq!(input_scope(&dir, &json!({"artifact":"apps/docs/index.html"})).unwrap(), "apps/docs");
         std::fs::remove_dir_all(dir).unwrap();
     }

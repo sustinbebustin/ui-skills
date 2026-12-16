@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/rules/checks.mjs` CSS-text scanners: the functions
 //! that read raw stylesheet / HTML text (no DOM) and return findings that
 //! carry a source `index` (a byte offset here; JS reports UTF-16 units, see
@@ -23,7 +24,7 @@ use std::collections::HashMap;
 
 /// The stylesheet-text utilities and finding shapes these scanners are built
 /// on are shared; re-exported so `checks::css_scan` stays one path.
-pub use impeccable_foundation::css::scan::*;
+pub use uie_foundation::css::scan::*;
 
 macro_rules! re {
     ($name:ident, $pat:expr) => {

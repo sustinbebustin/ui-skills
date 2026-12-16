@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/instructions.mjs (the boot half). The per-event `_instructions`
 //! templates belong to the poll verb (part 3); the boot payload's text lives
 //! here so `live` can ship without it.
@@ -61,7 +62,7 @@ fn js_str(v: Option<&Value>) -> String {
         Some(Value::Bool(b)) => b.to_string(),
         Some(Value::Number(n)) => n
             .as_f64()
-            .map(impeccable_context::util::js_number_to_string)
+            .map(uie_context::util::js_number_to_string)
             .unwrap_or_default(),
         Some(Value::Array(a)) => a
             .iter()
@@ -142,7 +143,7 @@ pub fn instructions_for_event(event: &Map<String, Value>, self_cmd: &str) -> Opt
                     )
                 } else if err == "markers_share_line" {
                     format!(
-                        "Discard wrote nothing: a marker comment for {} shares its line with other markup. Move each impeccable marker comment onto a line of its own (move only the marker, change nothing else), re-run {} --id {} --discard until it reports handled, then run {} and poll again.",
+                        "Discard wrote nothing: a marker comment for {} shares its line with other markup. Move each uie marker comment onto a line of its own (move only the marker, change nothing else), re-run {} --id {} --discard until it reports handled, then run {} and poll again.",
                         id,
                         script_cmd(self_cmd, "live-accept"),
                         id,
@@ -150,7 +151,7 @@ pub fn instructions_for_event(event: &Map<String, Value>, self_cmd: &str) -> Opt
                     )
                 } else {
                     format!(
-                        "Discard did NOT restore the source: {}. If the impeccable-variants wrapper for {} is still in source, replace it with the original element by hand (the VCS diff shows what it replaced). Once no impeccable-variants marker for {} remains in source, run {} and poll again.",
+                        "Discard did NOT restore the source: {}. If the uie-variants wrapper for {} is still in source, replace it with the original element by hand (the VCS diff shows what it replaced). Once no uie-variants marker for {} remains in source, run {} and poll again.",
                         err, id, id, complete
                     )
                 }
@@ -171,14 +172,14 @@ pub fn instructions_for_event(event: &Map<String, Value>, self_cmd: &str) -> Opt
                 ""
             };
             Some(format!(
-                "The user already clicked Apply; never ask, discard, or redirect. Delegate the source edits to the impeccable_manual_edit_applier subagent when available (pass cwd, scripts path, event id, page URL, chunk/deadline, batch, evidencePath); it must not poll or reply. {}Reply exactly once: {} (status \"partial\"/\"error\" with failed[] when not every entry applied; inside the JSON write an apostrophe as \\u0027; on Windows / impeccable.cmd write the JSON to a file and pass --data-file <path>). Then poll again.",
+                "The user already clicked Apply; never ask, discard, or redirect. Delegate the source edits to the uie_manual_edit_applier subagent when available (pass cwd, scripts path, event id, page URL, chunk/deadline, batch, evidencePath); it must not poll or reply. {}Reply exactly once: {} (status \"partial\"/\"error\" with failed[] when not every entry applied; inside the JSON write an apostrophe as \\u0027; on Windows / uie.cmd write the JSON to a file and pass --data-file <path>). Then poll again.",
                 repair,
                 reply_cmd(self_cmd, &id, "done --data '{\"status\":\"done\",\"appliedEntryIds\":[...],\"failed\":[],\"files\":[...],\"notes\":[]}'")
             ))
         }
         "timeout" => Some("No event arrived; poll again immediately. After the third timeout in a row, stop polling: tell the user the page is still live (in the generate lane, that the variants wait there for Accept or Discard) and to tell you here once they act on it, then end your turn; the next live-poll collects whatever they did meanwhile.".to_string()),
         "exit" => Some(format!(
-            "Session over: kill any background poll, then {} stop (removes the injected script tag). Sweep leftover impeccable-variants-start / impeccable-carbonize-start markers from source.",
+            "Session over: kill any background poll, then {} stop (removes the injected script tag). Sweep leftover uie-variants-start / uie-carbonize-start markers from source.",
             script_cmd(self_cmd, "live-server")
         )),
         _ => None,
@@ -245,7 +246,7 @@ fn generate_instructions(event: &Map<String, Value>, self_cmd: &str) -> String {
         let mut locator = String::new();
         for (flag, value) in [("--element-id", el_id), ("--classes", classes), ("--tag", tag)] {
             if !value.is_empty() {
-                if let Some(arg) = impeccable_common::launcher::literal_arg(&value, cfg!(windows)) {
+                if let Some(arg) = uie_common::launcher::literal_arg(&value, cfg!(windows)) {
                     locator.push_str(&format!(" {} {}", flag, arg));
                 }
             }
@@ -264,7 +265,7 @@ fn generate_instructions(event: &Map<String, Value>, self_cmd: &str) -> String {
     // knob budget. The lane is a different way in, not a different design.
     let action = event.get("action").filter(|a| truthy(Some(a)));
     match action {
-        Some(a) if a.as_str() != Some("impeccable") => steps.push(format!(
+        Some(a) if a.as_str() != Some("freeform") => steps.push(format!(
             "Action is \"{}\": read reference/{}.md before planning; its MUST params are non-negotiable. {}",
             js_str(Some(a)),
             js_str(Some(a)),
@@ -293,7 +294,7 @@ fn svelte_component_instructions(event: &Map<String, Value>, scaffold: &Value) -
     let dir = js_str(scaffold.get("componentDir"));
     let count = js_str(event.get("count"));
     format!(
-        "Svelte component preview. EDIT the existing stubs {dir}/v1.svelte ... v{count}.svelte in place; never delete or recreate them; do not read them back (the prop-substituted markup is in scaffold.componentStubMarkup). Keep the stub's control flow ({{#each}}, {{#if}}) and propContract prop names exactly; never flatten a loop into literal items. The stub <style> is seeded with the source rules that style the selection; restyle or delete freely, and know that any seeded rule you do not re-declare is REMOVED from source on accept (the preview never applied it). ALL your CSS goes inside that ONE existing <style> block: Svelte forbids a second top-level style element, and a publish with a non-compiling variant is bounced back to you with file and line. Semantic class selectors only: no @scope, no data-impeccable-* attributes. Params go in {dir}/params.json keyed by variant number (never an attribute); author knob CSS against var(--p-<id>, default) and :global([data-p-<id>=\"...\"]). Reply with --file {file}. Accept later merges everything into {source} mechanically; you have no post-accept cleanup.",
+        "Svelte component preview. EDIT the existing stubs {dir}/v1.svelte ... v{count}.svelte in place; never delete or recreate them; do not read them back (the prop-substituted markup is in scaffold.componentStubMarkup). Keep the stub's control flow ({{#each}}, {{#if}}) and propContract prop names exactly; never flatten a loop into literal items. The stub <style> is seeded with the source rules that style the selection; restyle or delete freely, and know that any seeded rule you do not re-declare is REMOVED from source on accept (the preview never applied it). ALL your CSS goes inside that ONE existing <style> block: Svelte forbids a second top-level style element, and a publish with a non-compiling variant is bounced back to you with file and line. Semantic class selectors only: no @scope, no data-uie-* attributes. Params go in {dir}/params.json keyed by variant number (never an attribute); author knob CSS against var(--p-<id>, default) and :global([data-p-<id>=\"...\"]). Reply with --file {file}. Accept later merges everything into {source} mechanically; you have no post-accept cleanup.",
         dir = dir,
         count = count,
         file = js_str(scaffold.get("file")),
@@ -347,7 +348,7 @@ fn insert_scaffold_instructions(event: &Map<String, Value>, self_cmd: &str) -> S
     {
         let s = scaffold.unwrap();
         return format!(
-            "{} Write each inserted variant as a single-root Svelte component under {} (no data-impeccable-* attributes, CSS in each component's <style>). Never edit the route during generation; reply with --file {}.",
+            "{} Write each inserted variant as a single-root Svelte component under {} (no data-uie-* attributes, CSS in each component's <style>). Never edit the route during generation; reply with --file {}.",
             base,
             js_str(s.get("componentDir")),
             js_str(s.get("file"))
@@ -410,7 +411,7 @@ fn accept_instructions(event: &Map<String, Value>, self_cmd: &str) -> String {
     let handled = result.get("handled") == Some(&Value::Bool(true));
     if handled && result.get("carbonize") == Some(&Value::Bool(true)) {
         return format!(
-            "{}Carbonize cleanup is REQUIRED now, before the next poll, in {}: (1) locate the impeccable-carbonize-start/end block and read the impeccable-param-values comment; (2) move the CSS rules into the stylesheet that owns this area; (3) bake params while rewriting selectors (@scope wrappers to semantic classes, keep only the chosen data-p branch, substitute range literals); (4) unwrap the accepted content and drop every data-impeccable-* / data-p-* attribute; (5) delete the inline <style>, the param-values comment, and both markers plus dead @scope rules. Then run {} --id {} and verify phase \"completed\"; it refuses with source_dirty while leftovers remain. Poll again only after that.",
+            "{}Carbonize cleanup is REQUIRED now, before the next poll, in {}: (1) locate the uie-carbonize-start/end block and read the uie-param-values comment; (2) move the CSS rules into the stylesheet that owns this area; (3) bake params while rewriting selectors (@scope wrappers to semantic classes, keep only the chosen data-p branch, substitute range literals); (4) unwrap the accepted content and drop every data-uie-* / data-p-* attribute; (5) delete the inline <style>, the param-values comment, and both markers plus dead @scope rules. Then run {} --id {} and verify phase \"completed\"; it refuses with source_dirty while leftovers remain. Poll again only after that.",
             prefix,
             js_str(result.get("file")),
             script_cmd(self_cmd, "live-complete"),
@@ -447,7 +448,7 @@ fn accept_instructions(event: &Map<String, Value>, self_cmd: &str) -> String {
             return format!("{}The source file is briefly locked by a publisher. Re-run the exact same live-accept command (idempotent); do NOT hand-edit the file, and do not poll past this.", prefix);
         }
         if err == Some("markers_share_line") {
-            return format!("{}A marker comment for this session shares its line with other markup in {}, so accept refused and wrote nothing. Move each impeccable marker comment onto a line of its own (move only the marker, change nothing else), then re-run the same live-accept command.", prefix, js_str(result.get("file")));
+            return format!("{}A marker comment for this session shares its line with other markup in {}, so accept refused and wrote nothing. Move each uie marker comment onto a line of its own (move only the marker, change nothing else), then re-run the same live-accept command.", prefix, js_str(result.get("file")));
         }
         if err == Some("accept_receipt_conflict") {
             let prior = match result.get("priorOperation") {
@@ -477,7 +478,7 @@ fn accept_instructions(event: &Map<String, Value>, self_cmd: &str) -> String {
         _ => "the session source file".to_string(),
     };
     format!(
-        "{}No mechanical accept result; read {}, find the impeccable markers, and finish the merge by hand. Poll again after.",
+        "{}No mechanical accept result; read {}, find the uie markers, and finish the merge by hand. Poll again after.",
         prefix, file
     )
 }
@@ -511,7 +512,7 @@ mod tests {
                 "sourceWritten": false, "file": "index.html",
                 "replaceStartLine": 4, "replaceEndLine": end
             }));
-            let instructions = insert_scaffold_instructions(&event, "impeccable");
+            let instructions = insert_scaffold_instructions(&event, "uie");
             assert!(instructions.contains(expected), "{instructions}");
         }
     }
@@ -524,7 +525,7 @@ mod tests {
         ] {
             let mut event = generate_event(None);
             event.insert("element".into(), element);
-            let instructions = generate_instructions(&event, "impeccable");
+            let instructions = generate_instructions(&event, "uie");
             assert!(instructions.contains("live-wrap --id ab12cd34 --count 3 --tag h1"), "{instructions}");
             assert!(!instructions.contains("--element-id ''"), "{instructions}");
             assert!(!instructions.contains("--classes ''"), "{instructions}");
@@ -535,15 +536,15 @@ mod tests {
     fn element_locators_are_printed_as_shell_literals() {
         let mut event = generate_event(None);
         event.insert("element".into(), json!({ "tagName": "h1", "id": "a $MARK", "classes": ["b", "c$MARK"] }));
-        let instructions = generate_instructions(&event, "impeccable");
+        let instructions = generate_instructions(&event, "uie");
         let locator = if cfg!(windows) { "--tag h1" } else { "--element-id 'a $MARK' --classes 'b,c$MARK' --tag h1" };
         assert!(instructions.contains(&format!("--count 3 {locator} --text '")), "{instructions}");
     }
 
     #[test]
     fn an_agent_initiated_generate_plans_exactly_like_a_users() {
-        let lane = generate_instructions(&generate_event(Some("agent")), "impeccable");
-        let user = generate_instructions(&generate_event(None), "impeccable");
+        let lane = generate_instructions(&generate_event(Some("agent")), "uie");
+        let user = generate_instructions(&generate_event(None), "uie");
         assert_eq!(lane, user, "the lane is a different way in, not a different design");
         assert!(lane.contains("read reference/bolder.md before planning"), "{lane}");
         assert!(lane.contains("live.md section 4"), "{lane}");
@@ -562,28 +563,28 @@ mod tests {
         };
         let refused = instructions_for_event(
             &event(json!({ "handled": false, "file": "src/App.tsx", "error": "Original not found" })),
-            "impeccable",
+            "uie",
         )
         .unwrap();
         assert!(refused.starts_with("Discard did NOT restore the source: Original not found."), "{refused}");
         assert!(!refused.contains("Original restored"), "{refused}");
-        assert!(refused.contains("impeccable live-complete --id ab12cd34 --discarded"), "{refused}");
+        assert!(refused.contains("uie live-complete --id ab12cd34 --discarded"), "{refused}");
         let locked = instructions_for_event(
             &event(json!({ "handled": false, "mode": "error", "file": "src/App.tsx", "error": "source_locked" })),
-            "impeccable",
+            "uie",
         )
         .unwrap();
-        assert!(locked.contains("Re-run impeccable live-accept --id ab12cd34 --discard"), "{locked}");
+        assert!(locked.contains("Re-run uie live-accept --id ab12cd34 --discard"), "{locked}");
         assert!(locked.contains("do NOT hand-edit"), "{locked}");
-        assert!(locked.contains("impeccable live-complete --id ab12cd34 --discarded"), "{locked}");
+        assert!(locked.contains("uie live-complete --id ab12cd34 --discarded"), "{locked}");
         let shared = instructions_for_event(
             &event(json!({ "handled": false, "mode": "error", "file": "src/App.tsx", "error": "markers_share_line" })),
-            "impeccable",
+            "uie",
         )
         .unwrap();
         assert!(shared.contains("onto a line of its own"), "{shared}");
-        assert!(shared.contains("re-run impeccable live-accept --id ab12cd34 --discard"), "{shared}");
-        let restored = instructions_for_event(&event(json!({ "handled": true, "file": "src/App.tsx" })), "impeccable").unwrap();
+        assert!(shared.contains("re-run uie live-accept --id ab12cd34 --discard"), "{shared}");
+        let restored = instructions_for_event(&event(json!({ "handled": true, "file": "src/App.tsx" })), "uie").unwrap();
         assert!(restored.starts_with("Original restored"), "{restored}");
     }
 
@@ -594,7 +595,7 @@ mod tests {
         event.insert("id".into(), json!("ab12cd34"));
         event.insert("_acceptResult".into(), json!({ "handled": false, "mode": "error", "file": "src/App.tsx", "error": "markers_share_line" }));
         event.insert("_completionAck".into(), json!({ "ok": true, "type": "error" }));
-        let text = instructions_for_event(&event, "impeccable").unwrap();
+        let text = instructions_for_event(&event, "uie").unwrap();
         assert!(text.contains("src/App.tsx"), "{text}");
         assert!(text.contains("onto a line of its own"), "{text}");
         assert!(text.contains("re-run the same live-accept command"), "{text}");
@@ -608,11 +609,11 @@ mod boot_tests {
 
     #[test]
     fn boot_without_server_names_static_page_or_dev_command() {
-        let default = boot_instructions("impeccable", None, None, None);
-        let page = boot_instructions("impeccable", None, Some("file:///app/index.html"), None);
+        let default = boot_instructions("uie", None, None, None);
+        let page = boot_instructions("uie", None, Some("file:///app/index.html"), None);
         assert!(page.starts_with("No dev server is needed: open file:///app/index.html (a file URL; never serverPort, that is the helper). Tell the user that URL."));
         assert!(!page.contains("Open the app URL that serves"));
-        let dev = boot_instructions("impeccable", None, None, Some("npm run dev"));
+        let dev = boot_instructions("uie", None, None, Some("npm run dev"));
         assert!(dev.contains("start `npm run dev` in the background, wait until it prints its URL"));
         assert!(dev.contains("run this boot again to get devUrl"));
         for text in [&page, &dev] {
@@ -622,11 +623,11 @@ mod boot_tests {
 
     #[test]
     fn boot_url_names_page_origin_and_preserves_default() {
-        let default = boot_instructions("impeccable", None, None, None);
-        let expected = "Open the app URL that serves a pageFiles entry (never serverPort; that is the helper). Then start the poll loop per your harness policy in live.md and re-run impeccable live-poll immediately after every event or reply. Every event carries _instructions: follow them; they are the authoritative next step with real ids and paths filled in. A poll that is running is a poll you are SERVICING: never announce you are waiting and idle your turn; stay on the exec session until it returns an event, and never end a turn while a poll is outstanding.";
+        let default = boot_instructions("uie", None, None, None);
+        let expected = "Open the app URL that serves a pageFiles entry (never serverPort; that is the helper). Then start the poll loop per your harness policy in live.md and re-run uie live-poll immediately after every event or reply. Every event carries _instructions: follow them; they are the authoritative next step with real ids and paths filled in. A poll that is running is a poll you are SERVICING: never announce you are waiting and idle your turn; stay on the exec session until it returns an event, and never end a turn while a poll is outstanding.";
         assert_eq!(default, expected);
         let url = "http://localhost:5173";
-        let named = boot_instructions("impeccable", Some(url), None, None);
+        let named = boot_instructions("uie", Some(url), None, None);
         assert_eq!(named, expected.replacen(
             "Open the app URL that serves a pageFiles entry (never serverPort; that is the helper).",
             &format!("Open {} as the page origin that serves a pageFiles entry (never serverPort; that is the helper).", url), 1,

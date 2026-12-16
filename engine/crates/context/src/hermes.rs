@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Hermes Agent: its home dir and the design-hook plugin installed under it
 //! (#1178). The Hermes gateway, which runs every session, loads plugins from
 //! `<hermes home>/plugins/` and not from a project's `.hermes/plugins/`, so
@@ -6,7 +7,7 @@
 use crate::jsp;
 use crate::util::Env;
 
-pub const PLUGIN_NAME: &str = "impeccable-design-hook";
+pub const PLUGIN_NAME: &str = "uie-design-hook";
 /// What the installer copies and Hermes needs to load the plugin.
 pub const PLUGIN_FILES: [&str; 2] = ["plugin.yaml", "__init__.py"];
 
@@ -24,7 +25,7 @@ pub fn hermes_global_home(env: &Env, cwd: &str, home: &str) -> String {
     jsp::join(&[home, ".hermes"])
 }
 
-/// `<hermes home>/plugins/impeccable-design-hook`
+/// `<hermes home>/plugins/uie-design-hook`
 pub fn plugin_dir(hermes_home: &str) -> String {
     jsp::join(&[hermes_home, "plugins", PLUGIN_NAME])
 }

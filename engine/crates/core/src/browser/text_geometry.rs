@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Where a block's text is, for the rules that measure text geometry: the
 //! extent of its glyphs, the pitch of its line boxes, and the clipping boxes
 //! that cut it.

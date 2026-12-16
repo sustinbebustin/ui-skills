@@ -1,15 +1,16 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Taste calls r3-02 and r3-04 on the static engine: `low-contrast` findings
 //! just under their bar, and on text with no reading job, report as advisory
 //! (visible, outside the failure count); everything else keeps failing.
 //! Fixtures: `tests/fixtures/antipatterns/low-contrast-near-bar.html` and
 //! `low-contrast-decorative.html`.
 
-use impeccable_core::findings::Finding;
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_core::findings::Finding;
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }

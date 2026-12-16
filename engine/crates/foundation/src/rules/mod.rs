@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The plain-data vocabulary of the rule set: the hit and option structs the
 //! element checks are written against (`types`), the selector and tag lists
 //! plus text parsers the text rules share (`text`), and the HTML-pattern

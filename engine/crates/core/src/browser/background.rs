@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Section 4 (`resolveBackground` family) in browser mode
 //! (`DETECTOR_IS_BROWSER === true`; the static-only branches — inline
 //! `style=""` peeks and customPropMap resolution — are not reachable here

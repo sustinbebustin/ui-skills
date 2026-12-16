@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A CSS selector engine over a page snapshot, tuned to what Chrome's
 //! `querySelector` / `matches` / `closest` accept and match, so the rules
 //! (which pass their selectors verbatim, see `dom.rs`) see the same answers

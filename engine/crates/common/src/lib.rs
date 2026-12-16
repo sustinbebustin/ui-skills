@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Shared plumbing for every verb crate: an `Io` handle (stdout, stderr,
 //! stdin, env, cwd) so verbs are testable without touching the process, and
 //! the exit-code convention.
@@ -115,19 +116,19 @@ impl Io {
             .map(PathBuf::from)
     }
 
-    /// Impeccable's per-user folder: `IMPECCABLE_HOME`, else `.impeccable` under [`Io::home`].
-    pub fn impeccable_home(&self) -> Option<PathBuf> {
-        match self.env("IMPECCABLE_HOME").filter(|h| !h.is_empty()) {
+    /// uie's per-user folder: `UIE_HOME`, else `.uie` under [`Io::home`].
+    pub fn uie_home(&self) -> Option<PathBuf> {
+        match self.env("UIE_HOME").filter(|h| !h.is_empty()) {
             Some(h) => Some(PathBuf::from(h)),
-            None => self.home().filter(|h| !h.as_os_str().is_empty()).map(|h| h.join(".impeccable")),
+            None => self.home().filter(|h| !h.as_os_str().is_empty()).map(|h| h.join(".uie")),
         }
     }
 
-    /// Whether `IMPECCABLE_HOME` names a folder other than `~/.impeccable`: an isolated run
+    /// Whether `UIE_HOME` names a folder other than `~/.uie`: an isolated run
     /// (a test, a sandbox) that must leave the person's own agent configuration alone.
-    pub fn own_impeccable_home(&self) -> bool {
-        let Some(home) = self.env("IMPECCABLE_HOME").filter(|v| !v.is_empty()) else { return false };
-        let default = self.env("HOME").or_else(|| self.env("USERPROFILE")).map(|h| Path::new(h).join(".impeccable"));
+    pub fn own_uie_home(&self) -> bool {
+        let Some(home) = self.env("UIE_HOME").filter(|v| !v.is_empty()) else { return false };
+        let default = self.env("HOME").or_else(|| self.env("USERPROFILE")).map(|h| Path::new(h).join(".uie"));
         default.is_none_or(|d| Path::new(home.trim_end_matches(['/', '\\'])) != d)
     }
 

@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `rem` in the static engine resolves against the `<html>` element's font
 //! size, as it does in a browser, not a fixed 16px. Pages that scale the root
 //! (`html { font-size: 62.5% }` and friends) were measured wrong in both
 //! directions: real tiny text was missed and readable text was flagged.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 const COPY: &str = "This paragraph is reading copy that is comfortably longer than the characters the text checks ask for before they measure it.";

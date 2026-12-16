@@ -1,4 +1,5 @@
-//! JS: live-insert.mjs -> `impeccable live-insert` / `insert`. Find an anchor
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: live-insert.mjs -> `uie live-insert` / `insert`. Find an anchor
 //! element in source and splice an insert-variant wrapper before or after
 //! it (no original variant), or scaffold a Svelte insert session.
 
@@ -11,10 +12,10 @@ use crate::svelte_component::{
 };
 use crate::util::{eprintln, json_compact, jsp, println};
 use crate::wrap_common::*;
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::{json, Map, Value};
 
-const HELP: &str = "Usage: impeccable live-insert [options]
+const HELP: &str = "Usage: uie live-insert [options]
 
 Find an anchor element in source and splice an insert-variant wrapper.
 
@@ -50,7 +51,7 @@ pub fn build_insert_wrapper_lines(
         "style=\"display: contents\""
     };
     let attrs = format!(
-        "data-impeccable-variants=\"{}\" data-impeccable-mode=\"insert\" data-impeccable-variant-count=\"{}\" {}",
+        "data-uie-variants=\"{}\" data-uie-mode=\"insert\" data-uie-variant-count=\"{}\" {}",
         id,
         count_text(count),
         style_contents
@@ -59,18 +60,18 @@ pub fn build_insert_wrapper_lines(
     if is_jsx {
         return vec![
             format!("{}<div {}>", indent, attrs),
-            format!("{}  {} impeccable-variants-start {} {}", indent, co, id, cc),
+            format!("{}  {} uie-variants-start {} {}", indent, co, id, cc),
             format!("{}  {} Variants: insert below this line {}", indent, co, cc),
-            format!("{}  {} impeccable-variants-end {} {}", indent, co, id, cc),
+            format!("{}  {} uie-variants-end {} {}", indent, co, id, cc),
             format!("{}</div>", indent),
         ];
     }
     vec![
-        format!("{}{} impeccable-variants-start {} {}", indent, co, id, cc),
+        format!("{}{} uie-variants-start {} {}", indent, co, id, cc),
         format!("{}<div {}>", indent, attrs),
         format!("{}  {} Variants: insert below this line {}", indent, co, cc),
         format!("{}</div>", indent),
-        format!("{}{} impeccable-variants-end {} {}", indent, co, id, cc),
+        format!("{}{} uie-variants-end {} {}", indent, co, id, cc),
     ]
 }
 

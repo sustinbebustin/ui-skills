@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/comp-diff.mjs
 //!
 //! Measure a build screenshot against its approved comp: structure / color /
@@ -6,15 +7,15 @@
 
 use std::path::{Path, PathBuf};
 
-use impeccable_comp::hero::{ink_box, InkBox};
-use impeccable_comp::metrics as m;
-use impeccable_comp::png_io;
-use impeccable_comp::raster::{self as r, Image};
+use uie_comp::hero::{ink_box, InkBox};
+use uie_comp::metrics as m;
+use uie_comp::png_io;
+use uie_comp::raster::{self as r, Image};
 use serde_json::{json, Value};
 
 use crate::util::{self, arg, arg_or, flag, num, pad_end, pad_start, r4f, round, to_fixed};
 
-use impeccable_common::Io;
+use uie_common::Io;
 
 // ---- scoring ---------------------------------------------------------------
 
@@ -704,7 +705,7 @@ fn resolve(io: &Io, p: &str) -> PathBuf {
 
 // ---- CLI -------------------------------------------------------------------
 
-/// `impeccable comp-diff --comp <png> --build <png> ...`
+/// `uie comp-diff --comp <png> --build <png> ...`
 pub fn run(argv: &[String], io: &mut Io) -> i32 {
     let comp_path = arg(argv, "comp");
     let build_path = arg(argv, "build");

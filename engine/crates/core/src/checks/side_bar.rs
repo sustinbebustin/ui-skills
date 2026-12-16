@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `side-tab` on an inline side: a bar down the left or right edge of a box.
 //!
 //! A side bar is any of

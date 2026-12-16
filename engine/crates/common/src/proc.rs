@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Process helpers the JS got from Node for free and that differ per OS:
 //! `process.kill(pid, 0)` liveness, `process.kill(pid)`, `spawn(...,
 //! { detached: true })`, and `process.on('SIGINT' | 'SIGTERM')`.

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `collectStaticCssRules` and `unwrapCssAtLayer` have no recorded call
 //! vectors, so their expected output was produced by running the JS
 //! (`css-cascade.mjs` + css-tree 3.2.1) in Node over a corpus of synthetic
@@ -10,8 +11,8 @@
 //! hand-edited signed-number cases (see `cascade::rules`, "Signed numbers
 //! keep their space").
 
-use impeccable_html::cascade::rules::{collect_static_css_rules, CssRule};
-use impeccable_html::cascade::values::unwrap_css_at_layer;
+use uie_html::cascade::rules::{collect_static_css_rules, CssRule};
+use uie_html::cascade::values::unwrap_css_at_layer;
 use serde_json::Value;
 
 fn rules_to_json(rules: &[CssRule]) -> Value {

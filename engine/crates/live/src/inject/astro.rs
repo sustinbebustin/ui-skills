@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/frameworks/astro.mjs. Tag strategy with `is:inline` script attrs
 //! and global-prefixed preview CSS.
 

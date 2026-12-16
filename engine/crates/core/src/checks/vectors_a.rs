@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Vector-replay dispatch for the checks of group a (`rules`,
 //! `css_scan`, `html_patterns`). `crate::vectors::call` tries the open
 //! foundation arms first, then this; returns None for functions this group
@@ -10,14 +11,14 @@ use crate::color::Rgba;
 
 use crate::js_ext_a::utf16_index;
 use crate::vectors::{decode, encode, Js};
-use impeccable_foundation::vectors::checks_a::{field, opt_str, str_or_empty, to_number, truthy};
+use uie_foundation::vectors::checks_a::{field, opt_str, str_or_empty, to_number, truthy};
 
 use serde_json::Value;
 
 /// (module, fn) pairs this group replays; the test treats vectors for other
 /// functions as SKIP, not FAIL, so groups can land independently. The open
 /// helpers of this group are dispatched by
-/// `impeccable_foundation::vectors::checks_a`.
+/// `uie_foundation::vectors::checks_a`.
 pub const KNOWN: &[(&str, &[&str])] = &[(
     "rules.checks",
     &[

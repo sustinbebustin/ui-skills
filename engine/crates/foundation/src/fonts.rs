@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/shared/fonts.mjs`.
 
 use crate::js::{self, ci, WS_CHARS};

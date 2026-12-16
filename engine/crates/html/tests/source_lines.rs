@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Element findings carry the line of the element's start tag (#1597).
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn lines(html: &str) -> Vec<(String, f64)> {
@@ -41,7 +42,7 @@ fn a_finding_names_the_line_its_start_tag_opens_on() {
 #[test]
 fn a_next_line_ignore_waives_the_element_below_it() {
     let html = "<!doctype html>\n<html><head><style>.k{color:#777;background:#888}</style></head>\n<body>\n\
-                <!-- impeccable-disable-next-line low-contrast -->\n\
+                <!-- uie-disable-next-line low-contrast -->\n\
                 <p class=\"k\">Waived</p>\n</body></html>\n";
     assert_eq!(lines(html), []);
 }

@@ -1,5 +1,6 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Vector-replay dispatch for `engines.static-html.css-cascade`, mirroring
-//! `impeccable_core::vectors::call` (`tests/vectors.rs` replays the recorded
+//! `uie_core::vectors::call` (`tests/vectors.rs` replays the recorded
 //! JS calls through it).
 
 use super::checks_shim::CustomProps;
@@ -14,10 +15,10 @@ use super::values::{
     css_prop_to_camel, extract_static_color, normalize_static_css_value, parse_static_color,
     split_css_list, split_css_tokens, static_color_to_css, StyleValues,
 };
-use impeccable_core::checks::measures::ROOT_FONT_SIZE_PX;
-use impeccable_core::color::Rgba;
-use impeccable_core::js;
-use impeccable_core::vectors::{decode, encode, Js};
+use uie_core::checks::measures::ROOT_FONT_SIZE_PX;
+use uie_core::color::Rgba;
+use uie_core::js;
+use uie_core::vectors::{decode, encode, Js};
 use serde_json::Value;
 
 pub const MODULE: &str = "engines.static-html.css-cascade";

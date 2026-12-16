@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! REN-2728 (#1703): with no chat session polling, Apply tells the page why
 //! and what to do next, before it touches the staged edits.
 
@@ -67,17 +68,17 @@ impl Drop for Server {
 }
 
 fn start(name: &str, mode: Option<&str>) -> Server {
-    let dir = std::env::temp_dir().join(format!("impeccable-apply-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-apply-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_impeccable"));
+    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_uie"));
     cmd.arg("live-server")
         .current_dir(&dir)
-        .env_remove("IMPECCABLE_LIVE_COPY_AGENT")
+        .env_remove("UIE_LIVE_COPY_AGENT")
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
     if let Some(mode) = mode {
-        cmd.env("IMPECCABLE_LIVE_COPY_AGENT", mode);
+        cmd.env("UIE_LIVE_COPY_AGENT", mode);
     }
     let child = cmd.spawn().expect("spawn live-server");
     let reaper = std::process::Command::new("sh")
@@ -87,7 +88,7 @@ fn start(name: &str, mode: Option<&str>) -> Server {
         .stderr(std::process::Stdio::null())
         .spawn()
         .expect("spawn reaper");
-    let pid_file = dir.join(".impeccable/live/server.json");
+    let pid_file = dir.join(".design/live/server.json");
     let mut server = Server {
         child,
         reaper,

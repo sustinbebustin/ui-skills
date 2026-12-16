@@ -1,5 +1,6 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Native transport evidence: read the response that was rendered, never refetch.
-use impeccable_browser::{cdp::Browser, discovery};
+use uie_browser::{cdp::Browser, discovery};
 use std::collections::HashMap;
 use std::sync::{
     Arc,

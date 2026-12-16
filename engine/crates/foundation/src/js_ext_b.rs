@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS-semantics helpers needed by the group-B checks port that `js.rs` does
 //! not carry (kept separate so parallel work does not collide).
 

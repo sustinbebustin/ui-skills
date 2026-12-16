@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Which project roots a session's per-edit pass wrote a hook cache in, so
 //! the Stop pass can find them from a session cwd above the projects (#1101).
 //!
@@ -7,7 +8,7 @@
 //! So the first time a session writes a root's cache, the per-edit pass also
 //! records that root here:
 //!
-//! `~/.impeccable/hook-sessions/<sha256(session id)>/<sha256(root)>`
+//! `~/.uie/hook-sessions/<sha256(session id)>/<sha256(root)>`
 //!
 //! The file holds the root path. One file per (session, root) means writers
 //! never read-modify-write a shared list, so parallel first edits each land
@@ -41,7 +42,7 @@ use serde_json::{json, Value};
 use crate::hook_claim::{private_file_mode, ensure_safe_dir, is_claim_name, is_safe_dir, safe_user_dir, sha256_hex, user_dir};
 use crate::hook_lib::Runtime;
 
-const OVERRIDE_ENV: &str = "IMPECCABLE_HOOK_SESSION_DIR";
+const OVERRIDE_ENV: &str = "UIE_HOOK_SESSION_DIR";
 const DIR_NAME: &str = "hook-sessions";
 
 /// A session dir no edit has added a root to for this long is removed. A
@@ -63,9 +64,9 @@ pub const MAX_EDITED_FILES_PER_ROOT: usize = 256;
 static NEXT_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Per-(session, project root) hook state stored in its own file under
-/// `~/.impeccable/hook-sessions/<sha256(session)>/<sha256("root-state:" + root)>`.
+/// `~/.uie/hook-sessions/<sha256(session)>/<sha256("root-state:" + root)>`.
 /// Splitting by project root keeps each file within [`MAX_STATE_BYTES`], lets
-/// `impeccable hooks reset` clear one project without touching unrelated
+/// `uie hooks reset` clear one project without touching unrelated
 /// projects, and isolates concurrent writes across projects.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RootState {
@@ -473,8 +474,8 @@ pub fn save_session_state(rt: &Runtime, session: &str, delta: &SessionState) {
 }
 
 /// Removes saved session state and recorded-root entries for `project_root`
-/// across all sessions under `~/.impeccable/hook-sessions`, leaving unrelated
-/// projects intact. Called by `impeccable hooks reset`.
+/// across all sessions under `~/.uie/hook-sessions`, leaving unrelated
+/// projects intact. Called by `uie hooks reset`.
 pub fn clear_project_state(rt: &Runtime, project_root: &str) -> usize {
     if project_root.is_empty() {
         return 0;

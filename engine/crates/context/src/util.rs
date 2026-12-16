@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Small helpers shared by every verb: JS-flavoured string/number semantics,
 //! best-effort fs reads, JSON conveniences.
 

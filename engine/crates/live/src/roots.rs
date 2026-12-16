@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/roots.mjs (resolution half). Root resolution for a live session:
 //! appRoot / repoRoot / contextRoot resolved once, persisted by the boot, and
 //! re-entered by every helper through `enter_live_root`.
@@ -8,10 +9,10 @@ use crate::util::{
     exists, inside_or_equal, is_dir, jsp, kill0, read_dir_names_raw, read_dir_raw, read_json,
     rel_fwd, Env,
 };
-use impeccable_common::Io;
-use impeccable_context::context::{resolve_context, resolve_project_root};
-use impeccable_context::target_args::TargetOptions;
-use impeccable_context::util::homedir;
+use uie_common::Io;
+use uie_context::context::{resolve_context, resolve_project_root};
+use uie_context::target_args::TargetOptions;
+use uie_context::util::homedir;
 
 pub const PRODUCT_NAMES: [&str; 3] = ["PRODUCT.md", "Product.md", "product.md"];
 pub const DESIGN_NAMES: [&str; 3] = ["DESIGN.md", "Design.md", "design.md"];
@@ -84,7 +85,7 @@ pub fn has_dev_config(dir: &str) -> bool {
 
 /// JS: isAppRoot(dir)
 pub fn is_app_root(dir: &str) -> bool {
-    has_dev_config(dir) || exists(&jsp::join(&[dir, ".impeccable", "live", "config.json"]))
+    has_dev_config(dir) || exists(&jsp::join(&[dir, ".design", "live", "config.json"]))
 }
 
 /// JS: findContextFile(dir, names)
@@ -298,7 +299,7 @@ pub fn resolve_roots(cwd: &str, target_path: Option<&str>, env: &Env) -> RootsRe
         find_context_file(dir, &DESIGN_NAMES)
     });
     // #1022: the app/repo walk-up is live's own addition, and it never saw the
-    // `IMPECCABLE_CONTEXT_DIR` fallback that `impeccable context` resolves, so a
+    // `UIE_CONTEXT_DIR` fallback that `uie context` resolves, so a
     // project keeping its documents out of the app tree gated the boot on
     // context_missing. Pair-missing only, exactly like `resolve_context`.
     let (product_path, design_path) = if product_path.is_none() && design_path.is_none() {
@@ -320,7 +321,7 @@ pub fn resolve_roots(cwd: &str, target_path: Option<&str>, env: &Env) -> RootsRe
 
     RootsResult::Manifest(RootsManifest {
         version: crate::manifests::ROOTS_MANIFEST_VERSION,
-        session_root: jsp::join(&[&app_root, ".impeccable", "live"]),
+        session_root: jsp::join(&[&app_root, ".design", "live"]),
         app_root,
         repo_root: effective_repo_root,
         context_root,
@@ -335,7 +336,7 @@ pub fn resolve_roots(cwd: &str, target_path: Option<&str>, env: &Env) -> RootsRe
 fn has_live_server(app_root: &str) -> bool {
     let Some(info) = read_json(&jsp::join(&[
         app_root,
-        ".impeccable",
+        ".design",
         "live",
         "server.json",
     ])) else {
@@ -366,7 +367,7 @@ const TERMINAL_SESSION_PHASES: [&str; 2] = ["completed", "discarded"];
 
 /// JS: hasActiveDurableSession(appRoot)
 fn has_active_durable_session(app_root: &str) -> bool {
-    let dir = jsp::join(&[app_root, ".impeccable", "live", "sessions"]);
+    let dir = jsp::join(&[app_root, ".design", "live", "sessions"]);
     let Some(entries) = read_dir_names_raw(&dir) else {
         return false;
     };
@@ -438,7 +439,7 @@ pub fn resolve_live_roots(
                     let chosen = &tier[0].app_root;
                     let others: Vec<&str> = tier[1..].iter().map(|m| m.app_root.as_str()).collect();
                     io.err(&format!(
-                        "[impeccable live] Multiple apps in this repo have live state; using {}. Other candidate(s): {}. Run from the app directory (or pass --target) to address a specific app.\n",
+                        "[uie live] Multiple apps in this repo have live state; using {}. Other candidate(s): {}. Run from the app directory (or pass --target) to address a specific app.\n",
                         chosen,
                         others.join(", ")
                     ));
@@ -504,7 +505,7 @@ pub fn enter_live_root(args: &mut Vec<String>, io: &mut Io) -> Result<Option<Roo
     let target = match consume_target_arg(args) {
         Ok(t) => t,
         Err(msg) => {
-            io.err(&format!("[impeccable live] {}\n", msg));
+            io.err(&format!("[uie live] {}\n", msg));
             return Err(1);
         }
     };
@@ -517,7 +518,7 @@ pub fn enter_live_root(args: &mut Vec<String>, io: &mut Io) -> Result<Option<Roo
     if jsp::resolve(&cwd, &[]) != jsp::resolve(&app_root, &[]) {
         if !is_dir(&app_root) {
             io.err(&format!(
-                "[impeccable live] resolved app root does not exist: {} (stale roots manifest? re-run the live boot, or pass --target <path>)\n",
+                "[uie live] resolved app root does not exist: {} (stale roots manifest? re-run the live boot, or pass --target <path>)\n",
                 app_root
             ));
             return Err(1);
@@ -538,7 +539,7 @@ mod tests {
 
     fn fixture(tag: &str) -> (String, Env) {
         let base = std::env::temp_dir().join(format!(
-            "impeccable-live-roots-{tag}-{}-{:?}",
+            "uie-live-roots-{tag}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -564,7 +565,7 @@ mod tests {
     }
 
     // #1022: live resolves PRODUCT.md / DESIGN.md through the same resolver as
-    // `impeccable context`, so an out-of-tree IMPECCABLE_CONTEXT_DIR is honored
+    // `uie context`, so an out-of-tree UIE_CONTEXT_DIR is honored
     // instead of the boot gating on context_missing.
     #[test]
     fn resolve_roots_honors_the_context_env_dir() {
@@ -573,7 +574,7 @@ mod tests {
         let ctx = jsp::join(&[&tmp, "governance", "context"]);
         write_file(&jsp::join(&[&ctx, "PRODUCT.md"]), "# Product\n");
         write_file(&jsp::join(&[&ctx, "DESIGN.md"]), "# Design\n");
-        env.insert("IMPECCABLE_CONTEXT_DIR".to_string(), ctx.clone());
+        env.insert("UIE_CONTEXT_DIR".to_string(), ctx.clone());
 
         let RootsResult::Manifest(manifest) = resolve_roots(&app, None, &env) else {
             panic!("expected a roots manifest");
@@ -590,7 +591,7 @@ mod tests {
         assert_eq!(manifest.context_root.as_deref(), Some(ctx.as_str()));
     }
 
-    // The env dir is a fallback for the pair, exactly as in `impeccable context`:
+    // The env dir is a fallback for the pair, exactly as in `uie context`:
     // a document found by the app walk-up keeps its own path.
     #[test]
     fn env_dir_does_not_override_a_walked_up_product() {
@@ -600,7 +601,7 @@ mod tests {
         let ctx = jsp::join(&[&tmp, "elsewhere"]);
         write_file(&jsp::join(&[&ctx, "PRODUCT.md"]), "# Should not load\n");
         write_file(&jsp::join(&[&ctx, "DESIGN.md"]), "# Design elsewhere\n");
-        env.insert("IMPECCABLE_CONTEXT_DIR".to_string(), ctx.clone());
+        env.insert("UIE_CONTEXT_DIR".to_string(), ctx.clone());
 
         let RootsResult::Manifest(manifest) = resolve_roots(&app, None, &env) else {
             panic!("expected a roots manifest");

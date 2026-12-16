@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A small WHATWG-URL subset for `new URL(s)` on http(s) inputs: enough for
 //! hostname/pathname extraction and `href` re-serialization with hash and
 //! search cleared. Returns None where `new URL()` would throw for the shapes

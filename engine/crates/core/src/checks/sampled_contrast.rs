@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Pixel-sampled contrast for text over a `url()` background image in the
 //! static engine (#560). Outside a browser there is no CORS and no canvas
 //! taint, so the engine reads the image itself; what it cannot know is

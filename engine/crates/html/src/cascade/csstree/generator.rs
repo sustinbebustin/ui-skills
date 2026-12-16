@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of css-tree 3.2.1 `lib/generator/` (`csstree.generate(node)` in the
 //! default "safe" mode) for the node types the parser subset produces.
 //!

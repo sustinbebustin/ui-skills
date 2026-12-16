@@ -1,12 +1,13 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/cli/main.mjs`: `detectCli()`, the text formatter, and
 //! stdin dispatch.
 
 use std::collections::{BTreeSet, HashMap};
 use std::io::Write;
 
-use impeccable_common::Io;
-use impeccable_core::findings::Finding;
-use impeccable_core::registry::{all_antipatterns, filter_by_scopes, rule_scopes};
+use uie_common::Io;
+use uie_core::findings::Finding;
+use uie_core::registry::{all_antipatterns, filter_by_scopes, rule_scopes};
 use serde_json::Value;
 
 use crate::config::{
@@ -37,7 +38,7 @@ use crate::unused_ignores::{
 };
 use crate::util::{exists, re, D};
 
-pub const USAGE: &str = "Usage: impeccable detect [options] [file-or-dir-or-url...]
+pub const USAGE: &str = "Usage: uie detect [options] [file-or-dir-or-url...]
 
 Scan files or URLs for UI anti-patterns and design quality issues.
 
@@ -60,12 +61,12 @@ Options:
                       e.g. --viewport 390x844 for a mobile-width pass
   --no-config         Do not apply project config, detector ignores, inline
                       ignore comments, or DESIGN.md
-  --no-inline-ignores Do not honor in-file impeccable-disable* ignore comments
+  --no-inline-ignores Do not honor in-file uie-disable* ignore comments
   --report-unused-ignores
                       Report inline ignore comments that waived no
                       finding. Not with --no-inline-ignores or
                       --no-config
-  --no-design-system  Do not load local DESIGN.md / .impeccable/design.json context
+  --no-design-system  Do not load local DESIGN.md / .design/design.json context
   --no-advisory       Suppress advisory findings entirely (e.g. em-dash overuse)
   --no-consent-hiding URL scans: keep known consent managers' banners
                       (OneTrust, Cookiebot, ...) on the page instead of hiding
@@ -82,7 +83,7 @@ Options:
                       this text when the app has more than one
   --before            Record the wiring of each local .html file (links,
                       forms, fields, buttons, handlers, ids, test hooks,
-                      scripts, label targets) under .impeccable/wiring/
+                      scripts, label targets) under .design/wiring/
   --kept              Compare each local .html file with its --before
                       inventory: exit 1 when wiring went missing, 2 when
                       a file has no inventory. New items are listed
@@ -126,16 +127,16 @@ Fix mode:
   radial-halo, radial-spotlight-glow.
 
 Project config:
-  Respects .impeccable/config.json and .impeccable/config.local.json detector
+  Respects .design/config.json and .design/config.local.json detector
   settings: detector.ignoreRules, detector.ignoreFiles, detector.ignoreValues,
   and detector.designSystem.enabled.
 
 Inline ignores:
   In-file comments waive a finding where it lives and travel with the file:
-    <!-- impeccable-disable overused-font -- exported brand doc -->
-    .brand { font-family: Inter } /* impeccable-disable-line overused-font */
-    // impeccable-disable-next-line bounce-easing: intentional bounce
-  impeccable-disable applies to the whole file; -line / -next-line are scoped.
+    <!-- uie-disable overused-font -- exported brand doc -->
+    .brand { font-family: Inter } /* uie-disable-line overused-font */
+    // uie-disable-next-line bounce-easing: intentional bounce
+  uie-disable applies to the whole file; -line / -next-line are scoped.
   List one or more rule ids (comma-separated), or omit them / use * for all.
   --report-unused-ignores lists each rule in those comments that waived
   nothing, as a warning (unused-ignore) on the same findings stream. A *
@@ -151,22 +152,22 @@ Detection modes:
                  DevTools port and scanned like a URL
 
 Examples:
-  impeccable detect src/
-  impeccable detect index.html
-  impeccable detect https://example.com
-  impeccable detect --cdp 9222 --target \"My App\" --json
-  impeccable detect --json .
-  impeccable detect --json --changed
-  impeccable detect --github src/
-  impeccable detect --sarif src/
-  impeccable detect --list-rules
-  impeccable detect --report-unused-ignores src/
-  impeccable detect --no-config src/
-  impeccable detect --before index.html
-  impeccable detect --kept index.html
-  impeccable detect --fix src/
-  impeccable detect --fix --write src/
-  impeccable detect --fix --rule codex-grid-background src/
+  uie detect src/
+  uie detect index.html
+  uie detect https://example.com
+  uie detect --cdp 9222 --target \"My App\" --json
+  uie detect --json .
+  uie detect --json --changed
+  uie detect --github src/
+  uie detect --sarif src/
+  uie detect --list-rules
+  uie detect --report-unused-ignores src/
+  uie detect --no-config src/
+  uie detect --before index.html
+  uie detect --kept index.html
+  uie detect --fix src/
+  uie detect --fix --write src/
+  uie detect --fix --rule codex-grid-background src/
 ";
 
 /// Remove every `--name <value>` / `--name=<value>` from `args`. `None` when
@@ -242,7 +243,7 @@ fn expand_joined_url_targets(targets: Vec<String>) -> Vec<String> {
             continue;
         }
         let parts: Vec<&str> = WS_RUN_RE
-            .split(impeccable_core::js::trim(&target))
+            .split(uie_core::js::trim(&target))
             .filter(|p| !p.is_empty())
             .collect();
         if parts.len() > 1 && parts.iter().all(|p| URL_RE.is_match(p)) {
@@ -308,7 +309,7 @@ fn format_findings_body(findings: &[&Finding]) -> Vec<String> {
             let line = if item.line != 0.0 && !item.line.is_nan() {
                 format!(
                     "line {}: ",
-                    impeccable_core::js::number_to_string(item.line)
+                    uie_core::js::number_to_string(item.line)
                 )
             } else {
                 String::new()
@@ -638,8 +639,8 @@ impl<'a> Ctx<'a> {
 
 re!(VIEWPORT_RE, format!("^({D}{{2,5}})[xX]({D}{{2,5}})$"));
 re!(URL_RE, "^(?i:https?|file)://");
-re!(WHITESPACE_RE, impeccable_core::js::WS.to_string());
-re!(WS_RUN_RE, format!("{}+", impeccable_core::js::WS));
+re!(WHITESPACE_RE, uie_core::js::WS.to_string());
+re!(WS_RUN_RE, format!("{}+", uie_core::js::WS));
 re!(FILE_URL_RE, "^(?i:file):");
 
 /// `fileURLToPath` for the `file:` URLs the CLI accepts; None when it can't map.
@@ -743,7 +744,7 @@ pub fn run_detect_reporting(
     args: &[String],
     io: &mut Io,
     engines: &Engines,
-    rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
     report: &mut Option<FullScan>,
 ) -> i32 {
     match detect_cli(args, io, engines, rule_pack, Some(report)) {
@@ -757,7 +758,7 @@ pub fn run_detect_with_pack(
     args: &[String],
     io: &mut Io,
     engines: &Engines,
-    rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
 ) -> i32 {
     match detect_cli(args, io, engines, rule_pack, None) {
         Ok(code) => code,
@@ -769,7 +770,7 @@ fn detect_cli(
     args_in: &[String],
     io: &mut Io,
     engines: &Engines,
-    rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
     report: Option<&mut Option<FullScan>>,
 ) -> Result<i32, Exit> {
     let mut args: Vec<String> = args_in
@@ -821,7 +822,7 @@ fn detect_cli(
         let parsed: Vec<String> = match value {
             Some(v) if !v.starts_with("--") => v
                 .split(',')
-                .map(|s| impeccable_core::js::trim(s).to_string())
+                .map(|s| uie_core::js::trim(s).to_string())
                 .filter(|s| !s.is_empty())
                 .collect(),
             _ => vec![],
@@ -896,7 +897,7 @@ fn detect_cli(
     };
     let target_filter = match target_filter {
         None => None,
-        Some(Some(v)) if !impeccable_core::js::trim(&v).is_empty() => Some(v),
+        Some(Some(v)) if !uie_core::js::trim(&v).is_empty() => Some(v),
         Some(_) => {
             io.err("Error: --target requires a substring of the page's URL or title, e.g. --target localhost:5173\n");
             return Err(Exit(1));
@@ -920,7 +921,7 @@ fn detect_cli(
         design_system: None,
         viewport,
         profile: None,
-        // The `impeccable` binary installs no rule pack; a library caller that
+        // The `uie` binary installs no rule pack; a library caller that
         // does sets this before handing the options to an engine.
         rule_pack,
         keep_consent_banners: has(&args, "--no-consent-hiding"),
@@ -1188,7 +1189,7 @@ fn detect_cli(
         };
         if let Some(root) = root.filter(|r| whole && std::path::Path::new(r).is_dir()) {
             let (_, report_cfg) = ctx.config_for_file(&root);
-            let mut ruleset: Vec<String> = impeccable_core::registry::all_antipatterns()
+            let mut ruleset: Vec<String> = uie_core::registry::all_antipatterns()
                 .map(|ap| ap.id.to_string())
                 .filter(|id| !report_cfg.ignore_rules.iter().any(|r| normalize_ignore_rule(r) == *id))
                 .collect();
@@ -1376,7 +1377,7 @@ fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> 
     );
     if ports.is_empty() {
         note.push_str(
-            "For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.\n",
+            "For the full check, scan the running dev server (npx uie detect http://localhost:PORT) or a static site's built .html.\n",
         );
     } else {
         // One URL per scanned project, so a run over a Vite app and a Next
@@ -1387,7 +1388,7 @@ fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> 
             "For the full check, scan each running app:\n"
         });
         for p in ports {
-            note.push_str(&format!("  npx impeccable detect http://localhost:{p}\n"));
+            note.push_str(&format!("  npx uie detect http://localhost:{p}\n"));
         }
     }
     let templates: Vec<&str> = listed
@@ -1397,7 +1398,7 @@ fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> 
         .collect();
     if let Some(first) = templates.first() {
         note.push_str(&format!(
-            "{} files can take the HTML engine instead: add {{ \"ext\": \"{first}\", \"engine\": \"html\" }} under detector.extensions in .impeccable/config.json (trades the regex rules and line numbers for the element rules).\n",
+            "{} files can take the HTML engine instead: add {{ \"ext\": \"{first}\", \"engine\": \"html\" }} under detector.extensions in .design/config.json (trades the regex rules and line numbers for the element rules).\n",
             templates.join("/")
         ));
     }
@@ -1503,7 +1504,7 @@ fn scan_targets(
                     let probe = is_port_listening(fw.port, Some(fw.fingerprint));
                     let msg = if probe.listening && probe.matched {
                         format!(
-                            "\n{} dev server detected on localhost:{}.\nFor more accurate results, scan the running site:\n  npx impeccable detect http://localhost:{}\n\n",
+                            "\n{} dev server detected on localhost:{}.\nFor more accurate results, scan the running site:\n  npx uie detect http://localhost:{}\n\n",
                             fw.name, fw.port, fw.port
                         )
                     } else if probe.listening && !probe.matched {
@@ -1516,7 +1517,7 @@ fn scan_targets(
                         )
                     } else {
                         format!(
-                            "\n{} project detected ({}).\nStart the dev server and scan via URL for best results:\n  npx impeccable detect http://localhost:{}\n\n",
+                            "\n{} project detected ({}).\nStart the dev server and scan via URL for best results:\n  npx uie detect http://localhost:{}\n\n",
                             fw.name,
                             jsp::basename(&fw.config_path),
                             fw.port
@@ -1662,7 +1663,7 @@ fn confirm(io: &mut Io, question: &str) -> bool {
     // Only reached when stdin is a TTY, so a direct line read is what the
     // JS readline does too.
     let _ = std::io::stdin().read_line(&mut answer);
-    let a = impeccable_core::js::trim(&answer);
+    let a = uie_core::js::trim(&answer);
     a.is_empty() || a.eq_ignore_ascii_case("y") || a.eq_ignore_ascii_case("yes")
 }
 
@@ -1711,7 +1712,7 @@ mod design_note_tests {
 
     #[test]
     fn the_purple_note_follows_only_a_scan_that_ran() {
-        let dir = std::env::temp_dir().join(format!("impeccable-design-note-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-design-note-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("DESIGN.md"), "---\ncolors:\n  primary: \"#5c2d91\"\n---\n# Design\n").unwrap();
@@ -1778,7 +1779,7 @@ mod nearest_config_tests {
     #[test]
     fn detect_uses_nearest_project_config_when_run_from_parent_folder() {
         let root = std::env::temp_dir().join(format!(
-            "impeccable-nearest-cfg-{}",
+            "uie-nearest-cfg-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&root);
@@ -1786,16 +1787,16 @@ mod nearest_config_tests {
         let workspace = root.join("workspace");
         let repo_a = workspace.join("repo-a");
         let repo_b = workspace.join("repo-b");
-        std::fs::create_dir_all(home.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(home.join(".design")).unwrap();
         std::fs::create_dir_all(repo_a.join(".git")).unwrap();
-        std::fs::create_dir_all(repo_a.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(repo_a.join(".design")).unwrap();
         std::fs::create_dir_all(repo_a.join("src")).unwrap();
         std::fs::create_dir_all(repo_b.join(".git")).unwrap();
         std::fs::create_dir_all(repo_b.join("src")).unwrap();
 
-        // $HOME/.impeccable/config.json must never act as a project config.
+        // $HOME/.design/config.json must never act as a project config.
         std::fs::write(
-            home.join(".impeccable/config.json"),
+            home.join(".design/config.json"),
             r#"{"detector":{"ignoreRules":["overused-font","side-tab"]}}"#,
         )
         .unwrap();
@@ -1807,7 +1808,7 @@ mod nearest_config_tests {
 
         // repo-a ignores overused-font, side-tab, and src/ignored.css.
         std::fs::write(
-            repo_a.join(".impeccable/config.json"),
+            repo_a.join(".design/config.json"),
             r#"{"detector":{"ignoreRules":["overused-font","side-tab"],"ignoreFiles":["src/ignored.css"]}}"#,
         )
         .unwrap();
@@ -1821,7 +1822,7 @@ mod nearest_config_tests {
         assert_eq!(code_a_parent, 0, "{findings_a_parent:?}");
         assert!(findings_a_parent.is_empty(), "{findings_a_parent:?}");
 
-        // 2. Relative ignoreFiles in repo-a/.impeccable/config.json applies relative to repo-a.
+        // 2. Relative ignoreFiles in repo-a/.design/config.json applies relative to repo-a.
         let (code_ign, findings_ign) =
             run_detect_json(&workspace, &home, &["--json", "repo-a/src/ignored.css"]);
         assert_eq!(code_ign, 0, "{findings_ign:?}");
@@ -1841,9 +1842,9 @@ mod nearest_config_tests {
 
         // 4. Parent folder config applies only as fallback for repo-b (no closer config),
         // while repo-a's closer config still wins over parent's config.
-        std::fs::create_dir_all(workspace.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(workspace.join(".design")).unwrap();
         std::fs::write(
-            workspace.join(".impeccable/config.json"),
+            workspace.join(".design/config.json"),
             r#"{"detector":{"ignoreRules":["overused-font"]}}"#,
         )
         .unwrap();
@@ -1876,10 +1877,10 @@ mod nearest_config_tests {
         // 6. Directory walk from parent picks up custom extensions declared only in a nested repo.
         let repo_c = workspace.join("repo-c");
         std::fs::create_dir_all(repo_c.join(".git")).unwrap();
-        std::fs::create_dir_all(repo_c.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(repo_c.join(".design")).unwrap();
         std::fs::create_dir_all(repo_c.join("views")).unwrap();
         std::fs::write(
-            repo_c.join(".impeccable/config.json"),
+            repo_c.join(".design/config.json"),
             r#"{"detector":{"extensions":[{"ext":".html.erb","engine":"text"}]}}"#,
         )
         .unwrap();

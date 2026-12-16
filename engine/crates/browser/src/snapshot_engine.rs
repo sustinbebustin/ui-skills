@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Snapshot + native scan for the URL engine (triage D2).
 //!
 //! Instead of injecting the WebAssembly detector bundle and running the rules
@@ -25,17 +26,17 @@
 //! The findings are identical to the in-page bundle's; the differential
 //! (`crates/browser/tests/differential.rs`) is the gate.
 
-use impeccable_core::browser::snapshot::{Facts, ScrollShown, SnapshotDom};
-use impeccable_core::browser::visual::{self, CssPlan, Prepared, StackNode};
-use impeccable_core::browser::{BrowserConfig, ElId};
-use impeccable_core::color::Rgba;
+use uie_core::browser::snapshot::{Facts, ScrollShown, SnapshotDom};
+use uie_core::browser::visual::{self, CssPlan, Prepared, StackNode};
+use uie_core::browser::{BrowserConfig, ElId};
+use uie_core::color::Rgba;
 use serde_json::{json, Value};
 
 use crate::cdp::{CdpError, CdpResult, Page, NATIVES_JS};
 
 /// `browser-bundle/15-snapshot.js` — the page-measurement producer. It defines
-/// `const __impeccableSnapshot = {...}` plus its helpers; [`ensure_snapshot_js`]
-/// wraps it so it installs `window.__impeccableSnapshot` once per page.
+/// `const __uieSnapshot = {...}` plus its helpers; [`ensure_snapshot_js`]
+/// wraps it so it installs `window.__uieSnapshot` once per page.
 /// `16-instrument-facts.js` adds `instrumentFacts(capture)`, the instruments'
 /// geometry pass (`crate::instruments`), the same file the extension ships.
 const SNAPSHOT_JS: &str = concat!(
@@ -44,19 +45,19 @@ const SNAPSHOT_JS: &str = concat!(
     include_str!("../../../browser-bundle/16-instrument-facts.js")
 );
 
-/// Install `window.__impeccableSnapshot` from [`SNAPSHOT_JS`] (idempotent).
+/// Install `window.__uieSnapshot` from [`SNAPSHOT_JS`] (idempotent).
 /// [`NATIVES_JS`] goes first in the same function, so the producer reaches
 /// the built-ins the new-document prelude stashed before the page's scripts
 /// ran, not whatever the page left on `window` (a site's own global `Map`).
 pub fn ensure_snapshot_js(page: &mut Page<'_>) -> CdpResult<()> {
     let expr = format!(
-        "(function(){{ if (window.__impeccableSnapshot) return true;\n{NATIVES_JS}\n{SNAPSHOT_JS}\nwindow.__impeccableSnapshot = __impeccableSnapshot; return true; }})()"
+        "(function(){{ if (window.__uieSnapshot) return true;\n{NATIVES_JS}\n{SNAPSHOT_JS}\nwindow.__uieSnapshot = __uieSnapshot; return true; }})()"
     );
     page.evaluate_value(&expr)?;
     Ok(())
 }
 
-/// `__impeccableSnapshot.capture()` in the page: serialize the current DOM,
+/// `__uieSnapshot.capture()` in the page: serialize the current DOM,
 /// keep the capture (`window.__impCap`) and its visual IO (`window.__impIO`)
 /// alive for hit-test answering and pixel reads, and hand the JSON back to be
 /// parsed into a [`SnapshotDom`]. Every re-capture (after a scroll) replaces
@@ -74,7 +75,7 @@ pub fn capture_snapshot_json(page: &mut Page<'_>) -> CdpResult<String> {
     // channel. Over CDP the websocket accepts 256 MiB (`cdp.rs`), so a URL scan
     // allows a capture up to 200 MiB: large commerce pages serialize to 70+ MiB
     // (cvs.com, 2026-09) and used to fail the scan outright.
-    let expr = "(function(){ const s = window.__impeccableSnapshot; const c = s.capture({ maxBytes: 200 * 1024 * 1024 }); if (c.error) return { error: c.error }; window.__impCap = c; window.__impIO = s.visualIO(c); return { json: c.json }; })()";
+    let expr = "(function(){ const s = window.__uieSnapshot; const c = s.capture({ maxBytes: 200 * 1024 * 1024 }); if (c.error) return { error: c.error }; window.__impCap = c; window.__impIO = s.visualIO(c); return { json: c.json }; })()";
     let out = page.evaluate_value(expr)?;
     if let Some(err) = out.get("error").and_then(Value::as_str) {
         return Err(CdpError::new(format!("snapshot capture failed: {err}")));
@@ -232,7 +233,7 @@ pub fn recapture_geometry(page: &mut Page<'_>, base: &SnapshotDom) -> CdpResult<
     Ok(SnapshotDom::new(snap))
 }
 
-/// Answer the hit-test points a run recorded (`__impeccableSnapshot.answer`
+/// Answer the hit-test points a run recorded (`__uieSnapshot.answer`
 /// over the live page and the held capture).
 fn answer_needs(page: &mut Page<'_>, hit_tests: &[[f64; 2]]) -> CdpResult<Facts> {
     if hit_tests.is_empty() {
@@ -240,7 +241,7 @@ fn answer_needs(page: &mut Page<'_>, hit_tests: &[[f64; 2]]) -> CdpResult<Facts>
     }
     let hits = serde_json::to_string(hit_tests).unwrap_or_else(|_| "[]".into());
     let expr = format!(
-        "(function(){{ return window.__impeccableSnapshot.answer({{ hitTests: {hits} }}, window.__impCap); }})()"
+        "(function(){{ return window.__uieSnapshot.answer({{ hitTests: {hits} }}, window.__impCap); }})()"
     );
     let out = page.evaluate_value(&expr)?;
     Ok(serde_json::from_value(out).unwrap_or_default())
@@ -284,13 +285,13 @@ pub fn resolve_needs_recording<T>(
 }
 
 /// The design-system config the browser rules read, built the way
-/// `configure-pure-detect` fed `window.__IMPECCABLE_CONFIG__` to the bundle,
-/// plus the rule pack the caller installed (`None` in the `impeccable`
+/// `configure-pure-detect` fed `window.__UIE_CONFIG__` to the bundle,
+/// plus the rule pack the caller installed (`None` in the `uie`
 /// binary) and the rules the caller leaves out of the report
 /// ([`BrowserConfig::unreported_rules`]).
 pub fn browser_config(
     design_system: Value,
-    rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
     unreported_rules: &[String],
 ) -> BrowserConfig {
     BrowserConfig {
@@ -378,7 +379,7 @@ fn scroll_into_view(page: &mut Page<'_>, candidate: &Value) -> CdpResult<bool> {
     // it moves (a page that scrolls inside its body or an app shell's main) can
     // be put back: `window.scrollTo` never reaches those.
     let expr = format!(
-        "(function(){{ const el = ({})({}, {}); if (!el || typeof el.scrollIntoView !== 'function') return false; const saved = window.__impeccableVisualScrollSaved || (window.__impeccableVisualScrollSaved = new Map()); const up = n => n.assignedSlot || n.parentElement || (n.parentNode && n.parentNode.host) || null; for (let p = up(el); p; p = up(p)) {{ if (!saved.has(p)) saved.set(p, [p.scrollTop, p.scrollLeft]); }} el.scrollIntoView({{ block: 'center', inline: 'nearest', behavior: 'instant' }}); return true; }})()",
+        "(function(){{ const el = ({})({}, {}); if (!el || typeof el.scrollIntoView !== 'function') return false; const saved = window.__uieVisualScrollSaved || (window.__uieVisualScrollSaved = new Map()); const up = n => n.assignedSlot || n.parentElement || (n.parentNode && n.parentNode.host) || null; for (let p = up(el); p; p = up(p)) {{ if (!saved.has(p)) saved.set(p, [p.scrollTop, p.scrollLeft]); }} el.scrollIntoView({{ block: 'center', inline: 'nearest', behavior: 'instant' }}); return true; }})()",
         crate::screenshot_contrast::PICK_CANDIDATE_JS,
         json!(selector),
         identity
@@ -390,7 +391,7 @@ fn scroll_into_view(page: &mut Page<'_>, candidate: &Value) -> CdpResult<bool> {
 /// any element had moved.
 fn restore_element_scroll(page: &mut Page<'_>) -> CdpResult<bool> {
     let out = page.evaluate_value(
-        "(function(){ const saved = window.__impeccableVisualScrollSaved; window.__impeccableVisualScrollSaved = undefined; if (!saved) return false; let moved = false; for (const [p, [t, l]] of saved) { if (p.scrollTop !== t || p.scrollLeft !== l) { p.scrollTo({ top: t, left: l, behavior: 'instant' }); moved = true; } } return moved; })()",
+        "(function(){ const saved = window.__uieVisualScrollSaved; window.__uieVisualScrollSaved = undefined; if (!saved) return false; let moved = false; for (const [p, [t, l]] of saved) { if (p.scrollTop !== t || p.scrollLeft !== l) { p.scrollTo({ top: t, left: l, behavior: 'instant' }); moved = true; } } return moved; })()",
     )?;
     Ok(out.as_bool() == Some(true))
 }
@@ -402,7 +403,7 @@ fn wait_for_paint(page: &mut Page<'_>) -> CdpResult<()> {
     Ok(())
 }
 
-fn media(dom: &SnapshotDom, el: ElId) -> impeccable_core::browser::snapshot::MediaInfo {
+fn media(dom: &SnapshotDom, el: ElId) -> uie_core::browser::snapshot::MediaInfo {
     dom.snap
         .get(el)
         .and_then(|n| n.media.clone())

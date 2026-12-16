@@ -1,16 +1,17 @@
-//! `impeccable detect --report-unused-ignores` reports inline waivers that
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie detect --report-unused-ignores` reports inline waivers that
 //! matched nothing, on the same findings stream as every other rule.
 
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use impeccable_common::Io;
-use impeccable_core::findings::{finding, Finding};
-use impeccable_detect::cli::run_detect;
-use impeccable_detect::engines::EngineError;
-use impeccable_detect::unused_ignores::{UNUSED_IGNORE_ID, UNUSED_IGNORE_NAME};
-use impeccable_detect::{Engines, HtmlEngine, MissingHtmlEngine, ScanOptions};
+use uie_common::Io;
+use uie_core::findings::{finding, Finding};
+use uie_detect::cli::run_detect;
+use uie_detect::engines::EngineError;
+use uie_detect::unused_ignores::{UNUSED_IGNORE_ID, UNUSED_IGNORE_NAME};
+use uie_detect::{Engines, HtmlEngine, MissingHtmlEngine, ScanOptions};
 use serde_json::Value;
 
 fn fixture_dir() -> PathBuf {
@@ -59,12 +60,12 @@ fn stale_line_and_next_line_are_reported_and_the_live_ones_are_not() {
     assert_eq!(
         snippets(&findings),
         vec![
-            "impeccable-disable-line bounce-easing",
-            "impeccable-disable-next-line bounce-easing",
+            "uie-disable-line bounce-easing",
+            "uie-disable-next-line bounce-easing",
         ]
     );
-    assert_eq!(findings[0]["line"], 2);
-    assert_eq!(findings[1]["line"], 5);
+    assert_eq!(findings[0]["line"], 3);
+    assert_eq!(findings[1]["line"], 6);
     assert_eq!(findings[0]["severity"], "warning");
     assert!(findings[0].get("advisory").is_none());
     assert!(findings[0]["name"] == UNUSED_IGNORE_NAME);
@@ -73,7 +74,7 @@ fn stale_line_and_next_line_are_reported_and_the_live_ones_are_not() {
     assert_eq!(
         findings
             .iter()
-            .filter(|f| f["snippet"] == "impeccable-disable-next-line bounce-easing")
+            .filter(|f| f["snippet"] == "uie-disable-next-line bounce-easing")
             .count(),
         1
     );
@@ -85,8 +86,8 @@ fn text_quiet_and_github_carry_the_same_finding() {
     assert_eq!(code, 2, "{err}");
     assert!(out.is_empty(), "{out}");
     assert!(err.contains("brand.css"));
-    assert!(err.contains("  line 2: [unused-ignore] impeccable-disable-line bounce-easing\n"));
-    assert!(err.contains("  line 5: [unused-ignore] impeccable-disable-next-line bounce-easing\n"));
+    assert!(err.contains("  line 3: [unused-ignore] uie-disable-line bounce-easing\n"));
+    assert!(err.contains("  line 6: [unused-ignore] uie-disable-next-line bounce-easing\n"));
     assert!(err.contains("\n2 unused inline ignores found.\n"));
     assert!(!err.contains("overused-font"));
 
@@ -109,9 +110,9 @@ fn text_quiet_and_github_carry_the_same_finding() {
     assert_eq!(code, 2, "{err}");
     assert!(err.is_empty(), "{err}");
     assert!(out.contains(&format!(
-        "::warning file=brand.css,line=2,title={UNUSED_IGNORE_NAME}::[unused-ignore] impeccable-disable-line bounce-easing%0A"
+        "::warning file=brand.css,line=3,title={UNUSED_IGNORE_NAME}::[unused-ignore] uie-disable-line bounce-easing%0A"
     )));
-    assert!(out.contains("line=5,"));
+    assert!(out.contains("line=6,"));
     assert!(out.ends_with('\n'));
 }
 
@@ -126,21 +127,21 @@ fn file_level_star_is_unused_when_the_file_is_clean() {
     assert_eq!(code, 2, "{err}{out}");
     let findings = json_findings(&out);
     assert_eq!(findings.len(), 1);
-    assert_eq!(findings[0]["snippet"], "impeccable-disable *");
+    assert_eq!(findings[0]["snippet"], "uie-disable *");
     assert_eq!(findings[0]["line"], 1);
     assert_eq!(findings[0]["antipattern"], UNUSED_IGNORE_ID);
 }
 
 #[test]
 fn a_live_waiver_on_its_own_is_silent() {
-    let dir = std::env::temp_dir().join(format!("impeccable-unused-live-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-unused-live-{}", std::process::id()));
     if dir.exists() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("hero.css"),
-        "/* impeccable-disable-next-line bounce-easing: the spring is the point */\n.hero { transition-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55); }\n",
+        "/* uie-disable-next-line bounce-easing: the spring is the point */\n.hero { transition-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55); }\n",
     )
     .unwrap();
     let (code, out, err) = run_in(
@@ -272,8 +273,8 @@ fn html_file_reports_the_stale_file_waiver_and_keeps_the_live_one() {
     let findings = json_findings(&out);
     assert_eq!(findings.len(), 1, "{out}");
     assert_eq!(findings[0]["antipattern"], UNUSED_IGNORE_ID);
-    assert_eq!(findings[0]["snippet"], "impeccable-disable bounce-easing");
-    assert_eq!(findings[0]["line"], 5);
+    assert_eq!(findings[0]["snippet"], "uie-disable bounce-easing");
+    assert_eq!(findings[0]["line"], 6);
     assert!(!out.contains("side-tab"));
 }
 
@@ -282,15 +283,15 @@ fn html_file_reports_the_stale_file_waiver_and_keeps_the_live_one() {
 /// raw ignores-off findings (here, side-tab) would leak.
 #[test]
 fn non_utf8_html_keeps_waived_findings_out_and_reports_the_stale_one() {
-    let dir = std::env::temp_dir().join(format!("impeccable-unused-latin1-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-unused-latin1-{}", std::process::id()));
     if dir.exists() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
     std::fs::create_dir_all(&dir).unwrap();
     let mut bytes = Vec::new();
-    bytes.extend_from_slice(b"<!-- impeccable-disable side-tab -->\n");
+    bytes.extend_from_slice(b"<!-- uie-disable side-tab -->\n");
     bytes.extend_from_slice(b"<p>caf\xe9</p>\n");
-    bytes.extend_from_slice(b"<!-- impeccable-disable bounce-easing -->\n");
+    bytes.extend_from_slice(b"<!-- uie-disable bounce-easing -->\n");
     std::fs::write(dir.join("page.html"), bytes).unwrap();
     let (code, out, err) = run_in(
         &dir,
@@ -307,7 +308,7 @@ fn non_utf8_html_keeps_waived_findings_out_and_reports_the_stale_one() {
     let findings = json_findings(&out);
     assert_eq!(findings.len(), 1, "{out}");
     assert_eq!(findings[0]["antipattern"], UNUSED_IGNORE_ID);
-    assert_eq!(findings[0]["snippet"], "impeccable-disable bounce-easing");
+    assert_eq!(findings[0]["snippet"], "uie-disable bounce-easing");
     assert_eq!(findings[0]["line"], 3);
     assert!(!out.contains("side-tab"));
     std::fs::remove_dir_all(&dir).unwrap();
@@ -319,7 +320,7 @@ fn non_utf8_html_keeps_waived_findings_out_and_reports_the_stale_one() {
 /// run it over every antipattern fixture and check.
 #[test]
 fn regex_engine_rule_ids_name_every_rule_the_engine_reports() {
-    use impeccable_detect::detect_text::{
+    use uie_detect::detect_text::{
         detect_text, regex_engine_rule_ids, should_run_page_analyzers, TextOptions,
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/antipatterns");
@@ -357,14 +358,14 @@ fn regex_engine_rule_ids_name_every_rule_the_engine_reports() {
 #[test]
 fn a_css_scan_does_not_judge_element_rule_waivers() {
     let dir =
-        std::env::temp_dir().join(format!("impeccable-unused-element-{}", std::process::id()));
+        std::env::temp_dir().join(format!("uie-unused-element-{}", std::process::id()));
     if dir.exists() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("muted.css"),
-        "/* impeccable-disable low-contrast, tiny-text: checked in the browser */\n.muted { color: #999; font-size: 10px; }\n",
+        "/* uie-disable low-contrast, tiny-text: checked in the browser */\n.muted { color: #999; font-size: 10px; }\n",
     )
     .unwrap();
     let args = [
@@ -378,7 +379,7 @@ fn a_css_scan_does_not_judge_element_rule_waivers() {
     assert_eq!(out, "[]\n");
     std::fs::write(
         dir.join("muted.css"),
-        "/* impeccable-disable low-contrast, bounce-easing */\n.muted { color: #999; }\n",
+        "/* uie-disable low-contrast, bounce-easing */\n.muted { color: #999; }\n",
     )
     .unwrap();
     let (code, out, err) = run_in(&dir, &args, &MissingHtmlEngine);
@@ -386,14 +387,14 @@ fn a_css_scan_does_not_judge_element_rule_waivers() {
     let findings = json_findings(&out);
     assert_eq!(
         snippets(&findings),
-        vec!["impeccable-disable bounce-easing"]
+        vec!["uie-disable bounce-easing"]
     );
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
 fn the_full_scan_leaves_unused_ignores_out() {
-    let dir = std::env::temp_dir().join(format!("impeccable-unused-full-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-unused-full-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::copy(fixture_dir().join("brand.css"), dir.join("brand.css")).unwrap();
@@ -405,7 +406,7 @@ fn the_full_scan_leaves_unused_ignores_out() {
             url: None,
         };
         let mut report = None;
-        let code = impeccable_detect::cli::run_detect_reporting(
+        let code = uie_detect::cli::run_detect_reporting(
             &argv,
             &mut io,
             &engines,

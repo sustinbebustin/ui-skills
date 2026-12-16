@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/engines/static-html/detect-html.mjs#detectHtml`: the
 //! whole static engine run for one HTML file, in the exact JS finding order
 //! (element rules in `STATIC_ELEMENT_RULES` order, design-system findings,
@@ -30,17 +31,17 @@ use crate::page::{
 };
 use crate::profile::{self, Meta, ProfileSink};
 use crate::quality::{check_element_quality, check_page_quality_from_doc, pf0};
-use impeccable_core::checks::css_scan::{side_stripe_index, CssHostIndex};
-use impeccable_core::checks::html_patterns::{check_html_patterns, HtmlPatternCorpora};
-use impeccable_core::checks::row_stripe::scan_css_text_for_row_stripe;
-use impeccable_core::checks::side_bar::{
+use uie_core::checks::css_scan::{side_stripe_index, CssHostIndex};
+use uie_core::checks::html_patterns::{check_html_patterns, HtmlPatternCorpora};
+use uie_core::checks::row_stripe::scan_css_text_for_row_stripe;
+use uie_core::checks::side_bar::{
     corners_round, is_inline_side_tab, scan_css_text_for_side_bars_with, side_bar_stands,
     side_bar_thickness,
 };
-use impeccable_core::checks::rules::{is_rounded_away_from_side, RuleHit, SafeTagTextSeen};
-use impeccable_core::findings::{try_finding, Finding};
-use impeccable_core::inline_ignores::apply_inline_ignores;
-use impeccable_core::page::is_full_page;
+use uie_core::checks::rules::{is_rounded_away_from_side, RuleHit, SafeTagTextSeen};
+use uie_core::findings::{try_finding, Finding};
+use uie_core::inline_ignores::apply_inline_ignores;
+use uie_core::page::is_full_page;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use std::path::Path;
@@ -65,14 +66,14 @@ pub trait DesignSystemHook {
 /// engine: em-dash overuse, marketing buzzwords, aphoristic cadence.
 pub type TextContentAnalyzers<'a> = &'a dyn Fn(&str, &str) -> Vec<Finding>;
 
-/// The static engine's half of a rule pack (`impeccable_core::rule_pack`):
+/// The static engine's half of a rule pack (`uie_core::rule_pack`):
 /// rules written against the parsed page. The [`StaticDocument`] model is
 /// this crate's, so this hook cannot live on the engine-wide `RulePack`
 /// trait; a pack implements both and hands the same value to both fields of
 /// [`DetectHtmlOptions`].
 ///
 /// Findings come back as full [`Finding`] values, built with
-/// `impeccable_core::findings::finding_for(row, file_path, snippet, line)` so
+/// `uie_core::findings::finding_for(row, file_path, snippet, line)` so
 /// they carry the pack's own registry metadata.
 pub trait StaticRulePack: Send + Sync + std::fmt::Debug {
     /// Runs once per HTML file, after every built-in pass and before inline
@@ -84,7 +85,7 @@ pub trait StaticRulePack: Send + Sync + std::fmt::Debug {
 #[derive(Default, Clone, Copy)]
 pub struct DetectHtmlOptions<'a> {
     /// JS `options.inlineIgnores === false` disables the whole-file
-    /// `impeccable-disable` waivers; anything else applies them.
+    /// `uie-disable` waivers; anything else applies them.
     pub inline_ignores_disabled: bool,
     /// JS `options.designSystem` (present only when a DESIGN.md loaded).
     pub design_system: Option<&'a dyn DesignSystemHook>,
@@ -106,13 +107,13 @@ pub struct DetectHtmlOptions<'a> {
     /// raw HTML source (which is how a text-only pack still covers `.html`
     /// files, the way the built-in text-content analyzers do). A pack that
     /// implements both therefore never reports twice for the same file.
-    pub rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    pub rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
     /// Where the sampled-contrast path (#560) gets an image's pixels:
     /// decoded here and written to the persistent sample cache (`detect`),
     /// or read from that cache alone, never decoding (the edit hook).
     pub image_samples: ImageSamples,
     /// The persistent sample cache directory; `None` is the default
-    /// (`IMPECCABLE_SAMPLE_CACHE`, else `<home>/.impeccable/sample-cache`).
+    /// (`UIE_SAMPLE_CACHE`, else `<home>/.uie/sample-cache`).
     pub sample_cache_dir: Option<&'a Path>,
 }
 
@@ -293,8 +294,8 @@ pub fn detect_html_source(
                 // size and back) neither moves nor overshoots.
                 if h.id == "bounce-easing"
                     && h.snippet.strip_prefix("animation: ").is_some_and(|names| {
-                        impeccable_core::checks::css_scan::bounce_names_only_pulse(names, |name| {
-                            impeccable_core::checks::css_scan::css_keyframes_only_pulse(&css_text, name)
+                        uie_core::checks::css_scan::bounce_names_only_pulse(names, |name| {
+                            uie_core::checks::css_scan::css_keyframes_only_pulse(&css_text, name)
                         })
                     })
                 {
@@ -305,7 +306,7 @@ pub fn detect_html_source(
                     // bar) overrides the registry's.
                     if let Some(sev) = h.severity.filter(|s| !s.is_empty()) {
                         f.severity = sev;
-                        impeccable_core::findings::derive_advisory_flag(&mut f);
+                        uie_core::findings::derive_advisory_flag(&mut f);
                     }
                     if f.antipattern == "low-contrast" {
                         pair_findings.push((findings.len(), crate::adapters::element_handle(el)));
@@ -350,7 +351,7 @@ pub fn detect_html_source(
                 if h.id == "flat-type-hierarchy" {
                     if let Some(sev) = flat_type_severity {
                         f.severity = sev.to_string();
-                        impeccable_core::findings::derive_advisory_flag(&mut f);
+                        uie_core::findings::derive_advisory_flag(&mut f);
                     }
                 }
                 findings.push(f);
@@ -363,7 +364,7 @@ pub fn detect_html_source(
                     // mockup) overrides the registry's.
                     if let Some(sev) = h.severity.filter(|s| !s.is_empty()) {
                         f.severity = sev;
-                        impeccable_core::findings::derive_advisory_flag(&mut f);
+                        uie_core::findings::derive_advisory_flag(&mut f);
                     }
                     findings.push(f);
                 }
@@ -406,7 +407,7 @@ pub fn detect_html_source(
         let pattern_hits = profile::findings(
             profile,
             Meta::new("page", "html-patterns", fp),
-            |f: &impeccable_core::checks::css_scan::PatternFinding| f.id.as_str(),
+            |f: &uie_core::checks::css_scan::PatternFinding| f.id.as_str(),
             || {
                 // Left and right side bars are read by the side bar scan,
                 // whatever state or colour; the recorded stripe scans keep
@@ -425,7 +426,7 @@ pub fn detect_html_source(
             let mut hosts = Vec::new();
             if let Some(selector) = f.selector.as_deref() {
                 let stripped = PSEUDO_STRIP_RE.replace_all(selector, "");
-                let stripped = impeccable_core::js::trim(&stripped);
+                let stripped = uie_core::js::trim(&stripped);
                 let matches = match doc.compile(stripped) {
                     Ok(_) => Some(doc.query_selector_all(stripped)),
                     Err(_) => None,
@@ -457,9 +458,9 @@ pub fn detect_html_source(
                     } else {
                         hosts.iter().any(|el| {
                             side_bar_stands(thickness, corners_round(corners(el).as_ref()))
-                        }) || (impeccable_core::checks::side_bar::is_state_side_bar(&f)
+                        }) || (uie_core::checks::side_bar::is_state_side_bar(&f)
                             && hosts.iter().any(|el| {
-                                !impeccable_core::checks::side_bar::inline_style_squares_box(el.get_attribute("style"))
+                                !uie_core::checks::side_bar::inline_style_squares_box(el.get_attribute("style"))
                             })
                             && side_bar_stands(thickness, index().side_bar_on_rounded_host(&f)))
                     }
@@ -476,7 +477,7 @@ pub fn detect_html_source(
                 if let Some(sev) = f.severity.as_ref() {
                     item.severity = sev.clone();
                 }
-                impeccable_core::findings::derive_advisory_flag(&mut item);
+                uie_core::findings::derive_advisory_flag(&mut item);
                 findings.push(item);
             }
         }
@@ -486,7 +487,7 @@ pub fn detect_html_source(
         let row_hits = profile::findings(
             profile,
             Meta::new("page", "row-stripe", fp),
-            |f: &impeccable_core::checks::css_scan::PatternFinding| f.id.as_str(),
+            |f: &uie_core::checks::css_scan::PatternFinding| f.id.as_str(),
             || scan_css_text_for_row_stripe(&corpora.style_text, None),
         );
         for f in row_hits {
@@ -495,13 +496,13 @@ pub fn detect_html_source(
             // `:not()` keeps excluding, less any hover or focus state (a
             // stripe in that state paints on those rows whatever their
             // state); stripped of what it cannot read otherwise.
-            let state_free = impeccable_core::checks::side_bar::without_state_pseudos(selector);
+            let state_free = uie_core::checks::side_bar::without_state_pseudos(selector);
             let selector = state_free.as_str();
             let stripped = PSEUDO_STRIP_RE.replace_all(selector, "");
             let query = if doc.compile(selector).is_ok() {
                 selector
             } else {
-                impeccable_core::js::trim(&stripped)
+                uie_core::js::trim(&stripped)
             };
             if doc.compile(query).is_err() {
                 continue;
@@ -549,7 +550,7 @@ pub fn detect_html_source(
         );
         findings.extend(pack_findings);
     } else if let Some(pack) = options.rule_pack {
-        let ext = impeccable_detect::detect_text::ext_from_file_path(fp);
+        let ext = uie_detect::detect_text::ext_from_file_path(fp);
         let pack_findings = profile::findings(
             profile,
             Meta::new("source", "rule-pack", fp),
@@ -618,7 +619,7 @@ fn count_colour_pairs(
     for (i, total) in groups {
         if total > 1 {
             let f = &mut findings[i];
-            f.snippet = impeccable_core::checks::rules::with_more_count(&f.snippet, total - 1);
+            f.snippet = uie_core::checks::rules::with_more_count(&f.snippet, total - 1);
         }
     }
     if !drop.is_empty() {

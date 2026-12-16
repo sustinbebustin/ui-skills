@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Extracts the verified pre-edit text and 1-based changed line ranges for a
 //! PostToolUse edit event across harnesses (Claude Code `tool_response`,
 //! Codex/Copilot/VS Code `apply_patch`, and `tool_input` `old`/`new` edits).
@@ -5,7 +6,7 @@
 //! Conservative by design: an unverified or ambiguous payload returns an empty
 //! [`EditScope`] so the hook fails open rather than silently dropping slop.
 
-use impeccable_core::js;
+use uie_core::js;
 use serde_json::{Map, Value};
 
 use crate::hook_lib::{parse_github_tool_args, Runtime};
@@ -647,7 +648,7 @@ fn merge_ranges(mut ranges: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use impeccable_detect::MissingHtmlEngine;
+    use uie_detect::MissingHtmlEngine;
     use serde_json::json;
     use std::collections::HashMap;
 
@@ -657,8 +658,8 @@ mod tests {
         Runtime::new(
             cwd.to_string(),
             HashMap::new(),
-            "/impeccable".to_string(),
-            "/opt/impeccable",
+            "/ui:design".to_string(),
+            "/opt/uie",
             &HTML,
         )
     }

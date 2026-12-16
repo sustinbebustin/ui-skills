@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! V8's `JSON.parse` SyntaxError messages, reproduced by a small scanner so
 //! `config_invalid` reports read like Node's. Covers the message shapes V8
 //! emits for structural mistakes; anything the scanner cannot classify falls

@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Semantic safety guards guaranteeing ZERO false removals.
 //!
 //! Every rewrite MUST pass its guard check before an edit is emitted.
 //! Any finding that cannot be proven safe is skipped with an explicit reason.
 
-use impeccable_html::dom::StaticElement;
+use uie_html::dom::StaticElement;
 
 /// Split an identifier string (selector, class list, id, aria-label) into
 /// lowercased alphanumeric tokens separated by punctuation/whitespace/camelCase.
@@ -159,7 +160,7 @@ pub fn element_is_wordmark_next_to_logo(el: &StaticElement<'_>) -> bool {
 /// Extract normalized site/product brand names from `<title>`,
 /// `<meta property="og:site_name">`, `<meta name="application-name">`, and logo
 /// `<img alt="...">` so `gradient-text` skips hero wordmarks that name the product (#52, #59).
-pub fn extract_site_brand_names(doc: &impeccable_html::dom::StaticDocument) -> Vec<String> {
+pub fn extract_site_brand_names(doc: &uie_html::dom::StaticDocument) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     let mut push_candidate = |raw: &str| {
         let norm = normalize_label_text(raw);

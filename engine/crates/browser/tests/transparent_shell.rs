@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! cramped-padding seen through a transparent shell (issue #963, PR #1059),
 //! against an installed browser. Skips cleanly when there is none.
 //!
@@ -13,14 +14,14 @@ mod http;
 use std::collections::HashMap;
 use std::path::Path;
 
-use impeccable_browser::BrowserEngine;
-use impeccable_detect::engines::{ScanOptions, UrlEngine};
+use uie_browser::BrowserEngine;
+use uie_detect::engines::{ScanOptions, UrlEngine};
 
 const FIXTURE: &str = "cramped-padding-shell.html";
 
 fn engine() -> Option<BrowserEngine> {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return None;
     }

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 #![cfg(target_os = "macos")]
 
 use std::io::{Read, Write};
@@ -13,7 +14,7 @@ impl TmpDir {
     fn new(tag: &str) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-seatbelt-{tag}-{}-{}",
+            "uie-seatbelt-{tag}-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -47,7 +48,7 @@ fn clean_command(program: &str) -> Command {
 
 #[test]
 fn seatbelt_passes_no_sandbox_only_for_local_targets_never_remote_or_unsandboxed() {
-    if !sandbox_exec_available() || impeccable_browser::discovery::in_macos_seatbelt() {
+    if !sandbox_exec_available() || uie_browser::discovery::in_macos_seatbelt() {
         return;
     }
     let tmp = TmpDir::new("argv-boundary");
@@ -69,7 +70,7 @@ fn seatbelt_passes_no_sandbox_only_for_local_targets_never_remote_or_unsandboxed
     perms.set_mode(0o755);
     std::fs::set_permissions(&fake_browser, perms).unwrap();
 
-    let bin = env!("CARGO_BIN_EXE_impeccable");
+    let bin = env!("CARGO_BIN_EXE_uie");
     let run_shot = |sandboxed: bool, target: &str| -> String {
         let _ = std::fs::remove_file(&args_log);
         let mut cmd = if sandboxed {
@@ -82,8 +83,8 @@ fn seatbelt_passes_no_sandbox_only_for_local_targets_never_remote_or_unsandboxed
             c
         };
         cmd.current_dir(&tmp.0)
-            .env("IMPECCABLE_BROWSER", &fake_browser)
-            .env("IMPECCABLE_HOME", tmp.0.join(".impeccable"));
+            .env("UIE_BROWSER", &fake_browser)
+            .env("UIE_HOME", tmp.0.join(".uie"));
         let _ = cmd.output().unwrap();
         std::fs::read_to_string(&args_log).unwrap_or_default()
     };
@@ -173,7 +174,7 @@ fn shot_measure_and_local_detect_succeed_inside_macos_seatbelt_without_env_overr
     )
     .unwrap();
 
-    let bin = env!("CARGO_BIN_EXE_impeccable");
+    let bin = env!("CARGO_BIN_EXE_uie");
     let run_in_seatbelt = |args: &[&str]| {
         let mut cmd = clean_command("/usr/bin/sandbox-exec");
         cmd.arg("-f")
@@ -183,12 +184,12 @@ fn shot_measure_and_local_detect_succeed_inside_macos_seatbelt_without_env_overr
             .current_dir(&ws)
             .env("HOME", &fake_home)
             .env("TMPDIR", &run_tmp)
-            .env("IMPECCABLE_HOME", fake_home.join(".impeccable"))
+            .env("UIE_HOME", fake_home.join(".uie"))
             .env("PLAYWRIGHT_BROWSERS_PATH", &pw_cache);
         cmd.output().unwrap()
     };
 
-    // 1. `impeccable shot` works inside Seatbelt with zero IMPECCABLE_BROWSER / NO_SANDBOX env vars.
+    // 1. `uie shot` works inside Seatbelt with zero UIE_BROWSER / NO_SANDBOX env vars.
     let shot = run_in_seatbelt(&["shot", "index.html", "--viewport", "1440x900"]);
     assert!(
         shot.status.success(),
@@ -196,14 +197,14 @@ fn shot_measure_and_local_detect_succeed_inside_macos_seatbelt_without_env_overr
         String::from_utf8_lossy(&shot.stdout),
         String::from_utf8_lossy(&shot.stderr)
     );
-    let shot_png = ws.join(".impeccable/shots/1440x900.png");
+    let shot_png = ws.join(".design/shots/1440x900.png");
     assert!(
         shot_png.is_file() && std::fs::metadata(&shot_png).unwrap().len() > 100,
         "expected non-empty screenshot at {}",
         shot_png.display()
     );
 
-    // 2. `impeccable measure align --json` works inside Seatbelt.
+    // 2. `uie measure align --json` works inside Seatbelt.
     let align = run_in_seatbelt(&["measure", "align", "--json", "index.html"]);
     assert!(
         align.status.success(),
@@ -215,7 +216,7 @@ fn shot_measure_and_local_detect_succeed_inside_macos_seatbelt_without_env_overr
         serde_json::from_slice(&align.stdout).expect("measure align JSON");
     assert_eq!(parsed["instrument"], "align");
 
-    // 3. `impeccable detect` against a local loopback server works inside Seatbelt.
+    // 3. `uie detect` against a local loopback server works inside Seatbelt.
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let body = html.to_string();
@@ -245,7 +246,7 @@ fn shot_measure_and_local_detect_succeed_inside_macos_seatbelt_without_env_overr
         serde_json::from_slice(&detect.stdout).expect("detect --json output");
     assert!(det_json.is_array(), "{det_json}");
 
-    // 4. Multi-URL `impeccable detect` against two local loopback URLs uses the shared browser
+    // 4. Multi-URL `uie detect` against two local loopback URLs uses the shared browser
     //    handle and succeeds inside Seatbelt instead of failing eagerly in `ensure_launched`.
     let detect_multi = run_in_seatbelt(&[
         "detect",

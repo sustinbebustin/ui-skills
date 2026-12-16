@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "command": "[ ! -f \".cursor/skills/uie/scripts/uie\" ] || \".cursor/skills/uie/scripts/uie\" hook",
+        "matcher": "^Write$",
+        "timeout": 5
+      }
+    ]
+  }
+}

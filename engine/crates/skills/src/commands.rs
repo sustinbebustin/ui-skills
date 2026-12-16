@@ -1,13 +1,14 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The verbs: `help`, `check`, `install`, `link`, `update`, and the
 //! `skills` router. JS: skills.mjs `showHelp` / `check` / `install` / `link`
 //! / `update` / `run` plus the install-plan prompts
 //! (`chooseInstallPlan` and friends) and `decideHookInstall`.
 
-use impeccable_common::Io;
+use uie_common::Io;
 
 use crate::bundle;
 use crate::engine_binary::ensure_executable_scripts;
-use crate::hook_manifest::{self, copy_provider_hooks, hook_installed_for_provider, hook_installed_for_provider_at_scope, HOOK_EXPLAINER};
+use crate::hook_manifest::{self, copy_provider_hooks, hook_installed_for_provider_at_scope};
 use crate::prompt::{CheckboxOption, Prompt, RadioOption};
 use crate::providers::*;
 use crate::util::{self, pad_end, utf16_len};
@@ -19,24 +20,24 @@ use crate::{Flow, R};
 const SUBCOMMAND_HELP: &[(&str, &str)] = &[
     (
         "install",
-        "Usage: impeccable install [options]\n\nInstall compiled Impeccable skills into project or user-level harness folders, from the local skill bundle (a directory or .zip) that IMPECCABLE_BUNDLE_PATH names.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to install\n  --scope=<scope>        Install scope: project or global\n  --project              Install into the current project\n  --user, --global       Install at the user level\n  --no-hooks             Install skills without provider hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace an existing installation\n  -h, --help             Show this help message",
+        "Usage: uie install [options]\n\nInstall compiled uie skills into project or user-level harness folders, from the local skill bundle (a directory or .zip) that UIE_BUNDLE_PATH names.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to install\n  --scope=<scope>        Install scope: project or global\n  --project              Install into the current project\n  --user, --global       Install at the user level\n  --no-hooks             Install skills without provider hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace an existing installation\n  -h, --help             Show this help message",
     ),
     (
         "link",
-        "Usage: impeccable link [options]\n\nLink Impeccable skills from a local checkout or submodule.\n\nOptions:\n  --source=<path>        Source checkout (default: .impeccable)\n  --providers=<names>    Comma-separated harnesses to link\n  -y, --yes              Accept detected defaults without prompting\n  --force                Replace existing skill folders with links\n  -h, --help             Show this help message",
+        "Usage: uie link [options]\n\nLink uie skills from a local checkout or submodule.\n\nOptions:\n  --source=<path>        Source checkout (default: .uie)\n  --providers=<names>    Comma-separated harnesses to link\n  -y, --yes              Accept detected defaults without prompting\n  --force                Replace existing skill folders with links\n  -h, --help             Show this help message",
     ),
     (
         "update",
-        "Usage: impeccable update [options]\n\nUpdate an existing Impeccable skill installation from the local skill bundle (a directory or .zip) that IMPECCABLE_BUNDLE_PATH names.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to update\n  --scope=<scope>        Update scope: project or global\n  --project              Update the current project installation\n  --user, --global       Update the user-level installation\n  --no-hooks             Update skills without changing hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace installed skill files\n  -h, --help             Show this help message",
+        "Usage: uie update [options]\n\nUpdate an existing uie skill installation from the local skill bundle (a directory or .zip) that UIE_BUNDLE_PATH names.\n\nOptions:\n  -y, --yes              Accept detected defaults without prompting\n  --providers=<names>    Comma-separated harnesses to update\n  --scope=<scope>        Update scope: project or global\n  --project              Update the current project installation\n  --user, --global       Update the user-level installation\n  --no-hooks             Update skills without changing hook manifests\n  --trust-hooks          Auto-enable/trust user-level hooks across harnesses\n  --force                Replace installed skill files\n  -h, --help             Show this help message",
     ),
     (
         "check",
-        "Usage: impeccable check [options]\n\nCheck whether installed Impeccable skills match the local skill bundle (a directory or .zip) that IMPECCABLE_BUNDLE_PATH names.\n\nOptions:\n  -h, --help             Show this help message",
+        "Usage: uie check [options]\n\nCheck whether installed uie skills match the local skill bundle (a directory or .zip) that UIE_BUNDLE_PATH names.\n\nOptions:\n  -h, --help             Show this help message",
     ),
 ];
 
-/// What `impeccable help` and `impeccable skills` print: compiled in, never fetched.
-const SKILLS_USAGE: &str = "Usage: impeccable <command> [options]\n\nInstall and maintain Impeccable skills in your harness folders.\n\nCommands:\n  install    Install skills from the local bundle IMPECCABLE_BUNDLE_PATH names\n  link       Link skills from a local checkout or submodule\n  update     Update installed skills from the local bundle IMPECCABLE_BUNDLE_PATH names\n  check      Check whether installed skills match that local bundle\n\nRun `impeccable <command> --help` for a command's options.";
+/// What `uie help` and `uie skills` print: compiled in, never fetched.
+const SKILLS_USAGE: &str = "Usage: uie <command> [options]\n\nInstall and maintain uie skills in your harness folders.\n\nCommands:\n  install    Install skills from the local bundle UIE_BUNDLE_PATH names\n  link       Link skills from a local checkout or submodule\n  update     Update installed skills from the local bundle UIE_BUNDLE_PATH names\n  check      Check whether installed skills match that local bundle\n\nRun `uie <command> --help` for a command's options.";
 
 fn subcommand_help(sub: &str) -> Option<&'static str> {
     SUBCOMMAND_HELP.iter().find(|(k, _)| *k == sub).map(|(_, v)| *v)
@@ -59,7 +60,7 @@ pub fn run(args: &[String], io: &mut Io) -> R<()> {
         "check" => check(io),
         other => {
             io.err(&format!("Unknown skills command: {other}\n"));
-            io.err("Run 'impeccable --help' for available commands.\n");
+            io.err("Run 'uie --help' for available commands.\n");
             Err(Flow::Exit(1))
         }
     }
@@ -91,7 +92,7 @@ fn hook_paths_line(sys: &Sys, dests: &[String]) -> String {
 // ─── help ────────────────────────────────────────────────────────────────────
 
 /// The one next step install leaves a person with (REN-2886).
-pub const NEXT: &str = "Next: in your agent's chat (not this terminal), type /impeccable init, then ask it to /impeccable critique a page.";
+pub const NEXT: &str = "Next: in your agent's chat (not this terminal), type /ui:design-system init, then ask it to /ui:design critique a page.";
 
 /// JS: showHelp() fetched the skill command list; this prints [`SKILLS_USAGE`] instead.
 fn show_help(io: &mut Io) -> R<()> {
@@ -119,11 +120,11 @@ fn check(io: &mut Io) -> R<()> {
         None
     };
     if sys.is_already_installed(&root, scope).is_none() {
-        out(io, "Impeccable is not installed in this project.");
-        out(io, "Run `npx impeccable install` to install.");
+        out(io, "uie is not installed in this project.");
+        out(io, "Run `npx uie install` to install.");
         return Err(Flow::Exit(0));
     }
-    let providers = sys.find_impeccable_providers(&root, scope);
+    let providers = sys.find_uie_providers(&root, scope);
     out(io, "Checking for updates...\n");
     let result = (|| -> Result<bool, String> {
         let bundle_dir = bundle::stage_local_bundle(&sys)?;
@@ -138,7 +139,7 @@ fn check(io: &mut Io) -> R<()> {
         }
         Ok(false) => {
             out(io, "Updates available.");
-            out(io, "Run `npx impeccable update` to update.");
+            out(io, "Run `npx uie update` to update.");
         }
         Err(e) => {
             err(io, &format!("Could not check for updates: {e}"));
@@ -169,7 +170,7 @@ fn print_install_intro(prompt: &Prompt, io: &mut Io) {
     if !prompt.interactive() {
         return;
     }
-    out(io, &format!("{} {}", prompt.accent(&prompt.bold("impeccable")), prompt.dim("install")));
+    out(io, &format!("{} {}", prompt.accent(&prompt.bold("uie")), prompt.dim("install")));
     out(io, "");
 }
 
@@ -272,7 +273,7 @@ fn prompt_for_providers(prompt: &mut Prompt, io: &mut Io, defaults: &[&Detection
         // No terminal and no more answers (an agent's shell, a script, CI): asking again would loop forever.
         if prompt.stdin_exhausted() {
             return Err(Flow::Throw(
-                "No harness chosen and no more input to read. Run npx impeccable install -y, or name them with --providers=claude,codex.".into(),
+                "No harness chosen and no more input to read. Run npx uie install -y, or name them with --providers=claude,codex.".into(),
             ));
         }
         if !invalid.is_empty() {
@@ -440,40 +441,14 @@ fn report_hook_targets(sys: &Sys, io: &mut Io, written: &[String], wanted: &[&'s
         out(io, &format!("Installed hooks into: {}", hook_paths_line(sys, written)));
     }
     if wanted.contains(&".hermes") && hook_manifest::hermes_plugin_installed(sys) && !hook_manifest::hermes_plugin_enabled(sys) {
-        out(io, "Enable the Hermes plugin once: hermes plugins enable impeccable-design-hook (a running gateway reloads it; otherwise restart Hermes).");
+        out(io, "Enable the Hermes plugin once: hermes plugins enable uie-design-hook (a running gateway reloads it; otherwise restart Hermes).");
     }
 }
 
-/// JS: decideHookInstall(root, targets, {yes}). `user_scope`: the hooks
-/// already in place are looked up where a global install writes them.
-fn decide_hook_install(sys: &Sys, prompt: &mut Prompt, io: &mut Io, root: &str, targets: &[&'static str], yes: bool, user_scope: bool) -> R<bool> {
-    if targets.is_empty() {
-        return Ok(false);
-    }
-    match hook_manifest::get_hook_consent(root).as_deref() {
-        Some("declined") => return Ok(false),
-        Some("accepted") => return Ok(true),
-        _ => {}
-    }
-    let installed = |p: &&'static str| {
-        if user_scope {
-            let manifest_root = if *p == ".claude" { sys.home.as_str() } else { root };
-            hook_installed_for_provider_at_scope(sys, manifest_root, p, true)
-        } else {
-            hook_installed_for_provider(sys, root, p)
-        }
-    };
-    if targets.iter().all(installed) {
-        return Ok(true);
-    }
-    if yes || !prompt.stdin_tty {
-        return Ok(true);
-    }
-    io.out(HOOK_EXPLAINER);
-    let ans = prompt.ask(io, "Install the design hook? (Y/n) ")?;
-    let accepted = !(ans == "n" || ans == "no");
-    hook_manifest::set_hook_consent(root, if accepted { "accepted" } else { "declined" }).map_err(Flow::Throw)?;
-    Ok(accepted)
+/// JS: decideHookInstall(root, targets). Design hooks are on by default; a
+/// project that set `hook.enabled: false` gets none.
+fn decide_hook_install(root: &str, targets: &[&'static str]) -> bool {
+    !targets.is_empty() && uie_detect::config::hook_enabled(root)
 }
 
 /// Update's hook self-heal (triage E8, and the retired Cursor gate): repairs
@@ -493,10 +468,10 @@ fn repair_update_hook_manifests(sys: &crate::providers::Sys, hook_root: &str, sk
     Ok(())
 }
 
-/// An Impeccable skill under `<root>/.codex/skills`, which `update` never
+/// An uie skill under `<root>/.codex/skills`, which `update` never
 /// refreshes: `.codex/skills` is not an install target. Codex reads repository
 /// skills from `.agents/skills` only (its loader joins that onto each directory
-/// from the project root to the cwd), and the user-level install Impeccable
+/// from the project root to the cwd), and the user-level install uie
 /// maintains is `~/.agents/skills`, so a copy there (an unzipped bundle, a
 /// hand copy) stays at the version it was. `managed` holds the real paths of
 /// the skills dirs this run updates: an entry that resolves into one of them
@@ -507,7 +482,7 @@ fn repair_update_hook_manifests(sys: &crate::providers::Sys, hook_root: &str, sk
 fn unmanaged_codex_skill(root: &str, managed: &[String]) -> Option<String> {
     let skills_dir = util::jsp::join(&[root, ".codex", "skills"]);
     util::read_dir_names(&skills_dir)?.into_iter().find(|n| {
-        if !is_impeccable_skill_name(n) || !is_skill_dir(&skills_dir, n) {
+        if !is_uie_skill_name(n) || !is_skill_dir(&skills_dir, n) {
             return false;
         }
         let skill_dir = util::jsp::join(&[&skills_dir, n]);
@@ -529,18 +504,18 @@ fn note_unmanaged_codex_skill(sys: &Sys, io: &mut Io, root: &str, user: bool, ha
     let Some(name) = unmanaged_codex_skill(root, managed) else { return };
     let shown = if user { format!("{}/.codex/skills/{name}", sys.format_path_for_display(root)) } else { format!(".codex/skills/{name}") };
     let reads = if user {
-        "the user-level install Impeccable maintains is ~/.agents/skills/impeccable"
+        "the user-level install uie maintains is ~/.agents/skills/uie"
     } else {
         "Codex reads repository skills from .agents/skills, so that copy is never loaded"
     };
-    let install = if user { "`npx impeccable install --providers=codex --scope=global`" } else { "`npx impeccable install --providers=codex`" };
+    let install = if user { "`npx uie install --providers=codex --scope=global`" } else { "`npx uie install --providers=codex`" };
     let tail = if user { " so Codex loads one copy" } else { "" };
     let step = if has_agents {
         format!("Delete {shown}{tail}")
     } else {
         format!("Run {install} to install it there, then delete {shown}{tail}")
     };
-    out(io, &format!("Found an Impeccable skill at {shown}, which update does not manage: {reads}. {step}."));
+    out(io, &format!("Found an uie skill at {shown}, which update does not manage: {reads}. {step}."));
 }
 
 /// Ends an update with the doctor pass over the project: the skill just
@@ -550,9 +525,9 @@ fn note_unmanaged_codex_skill(sys: &Sys, io: &mut Io, root: &str, user: bool, ha
 /// version ends by sending the user to the `doctor` command there.
 fn report_doctor(sys: &Sys, io: &mut Io, root: &str, providers: &[&'static str], scope: Option<Scope>, updated: bool) {
     let skill_dirs: Vec<String> =
-        sys.deduplicate_providers(root, providers, scope).into_iter().map(|(_, dir)| util::jsp::join(&[&dir, "impeccable"])).collect();
+        sys.deduplicate_providers(root, providers, scope).into_iter().map(|(_, dir)| util::jsp::join(&[&dir, "uie"])).collect();
     let cwd = io.cwd.to_string_lossy().into_owned();
-    if let Some((report, command)) = impeccable_context::doctor::report_for_skills(&skill_dirs, &cwd, &io.env) {
+    if let Some((report, command)) = uie_context::doctor::report_for_skills(&skill_dirs, &cwd, &io.env) {
         out(io, &format!("\n{}", report.trim_end()));
         if updated {
             out(io, &format!("\nNext step: run {command} doctor in your coding agent. It checks this project's setup against the version you just installed and offers the fixes."));
@@ -587,7 +562,7 @@ fn link(flags: &[String], io: &mut Io) -> R<()> {
     if !yes {
         out(io, &format!("Source checkout: {}", source.checkout_root));
         out(io, &format!("Target harness folder(s): {}", targets.join(", ")));
-        let ans = prompt.ask(io, &format!("Link impeccable skills into {} folder(s)? (Y/n) ", targets.len()))?;
+        let ans = prompt.ask(io, &format!("Link uie skills into {} folder(s)? (Y/n) ", targets.len()))?;
         if ans == "n" || ans == "no" {
             out(io, "Aborted. Re-run with --providers=<names> to choose explicitly (e.g. --providers=claude,cursor).");
             return Err(Flow::Exit(0));
@@ -637,7 +612,7 @@ fn link(flags: &[String], io: &mut Io) -> R<()> {
     if result.skipped > 0 {
         parts.push(format!("{} skipped", result.skipped));
     }
-    out(io, &format!("Linked impeccable into: {} ({}).", targets.join(", "), parts.join(", ")));
+    out(io, &format!("Linked uie into: {} ({}).", targets.join(", "), parts.join(", ")));
     out(io, "Update with `git submodule update --remote` from your project root, then rerun this command if new skills are added.\n");
     Ok(())
 }
@@ -698,17 +673,17 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
     };
 
     if let (Some(existing), true) = (existing, !force && missing_selected_targets.len() < targets.len()) {
-        out(io, &format!("Impeccable skills are already installed (found in {existing}/)."));
+        out(io, &format!("uie skills are already installed (found in {existing}/)."));
         let selected_installed: Vec<&'static str> = targets.iter().copied().filter(|p| installed_targets.contains(p)).collect();
         let linked_targets = sys.find_linked_providers(&install_root, &selected_installed, scope_opt);
         let copy_targets: Vec<&'static str> = selected_installed.iter().copied().filter(|p| !linked_targets.contains(p)).collect();
         let hook_targets: Vec<&'static str> = selected_installed.iter().chain(missing_selected_targets.iter()).copied().collect();
-        let want_hooks = install_hooks && decide_hook_install(&sys, &mut prompt, io, &hook_root, &hook_targets, yes, scope == Scope::User)?;
+        let want_hooks = install_hooks && decide_hook_install(&hook_root, &hook_targets);
         let mut bundle_dir: Option<String> = None;
         let outcome: Result<(), String> = (|| {
             if !linked_targets.is_empty() {
                 out(io, &format!("Linked skills found in: {}", linked_targets.join(", ")));
-                out(io, "Update the source checkout with `git submodule update --remote`, then rerun `npx impeccable link --source=.impeccable` if new skills are added.");
+                out(io, "Update the source checkout with `git submodule update --remote`, then rerun `npx uie link --source=.uie` if new skills are added.");
                 if !copy_targets.is_empty() {
                     out(io, &format!("Continuing with copied installs in: {}\n", copy_targets.join(", ")));
                 }
@@ -742,7 +717,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
             let bdir = bundle_dir.clone().unwrap_or_default();
 
             if !update_check_skipped && !copy_targets.is_empty() && !bundle::is_up_to_date(&sys, &install_root, &copy_targets, &bdir, scope_opt, scope_opt)? {
-                sys.migrate_unprefix_impeccable(&install_root, scope_opt, PROVIDER_DIRS);
+                sys.migrate_unprefix_uie(&install_root, scope_opt, PROVIDER_DIRS);
                 let refreshed = bundle::refresh_provider_skills(&sys, &bdir, &install_root, &copy_targets, scope_opt)?;
                 updated = refreshed.len();
                 let agents = bundle::copy_provider_agents(&sys, &bdir, &install_root, &copy_targets, scope_opt)?;
@@ -766,7 +741,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
                 }
                 if !copied.written.is_empty() {
                     out(io, &format!(
-                        "Installed impeccable into: {} ({})",
+                        "Installed uie into: {} ({})",
                         missing_selected_targets.join(", "),
                         if scope == Scope::User { "global" } else { "project" }
                     ));
@@ -788,7 +763,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
             report_hook_targets(&sys, io, &written_hook_targets, if want_hooks { &hook_targets } else { &[] });
             // Self-heal any pre-launcher (`node .../hook.mjs`) manifest left by a
             // v3 install into a present provider dir (triage E8). Independent of
-            // hook consent: it repairs an existing hook rather than adding one.
+            // `hook.enabled`: it repairs an existing hook rather than adding one.
             // It runs before the duplicate cleanup below, as `update` does, so a
             // stale project manifest it retargets at the home skill is then
             // pruned rather than left as a second home hook.
@@ -843,14 +818,14 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
         return Err(Flow::Exit(1));
     }
 
-    let want_hooks = install_hooks && decide_hook_install(&sys, &mut prompt, io, &hook_root, &targets, yes, scope == Scope::User)?;
+    let want_hooks = install_hooks && decide_hook_install(&hook_root, &targets);
 
-    // A person at a terminal watches it install in place (impeccable_common::steps); anything else the plain line.
-    let steps = impeccable_common::steps::Steps::new(io);
+    // A person at a terminal watches it install in place (uie_common::steps); anything else the plain line.
+    let steps = uie_common::steps::Steps::new(io);
     let installing = match &steps {
-        Some(steps) => Some(steps.progress(io, "Installing impeccable skills")),
+        Some(steps) => Some(steps.progress(io, "Installing uie skills")),
         None => {
-            out(io, "\nInstalling impeccable skills...");
+            out(io, "\nInstalling uie skills...");
             None
         }
     };
@@ -863,7 +838,7 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
         }
     };
 
-    sys.migrate_unprefix_impeccable(&install_root, scope_opt, PROVIDER_DIRS);
+    sys.migrate_unprefix_uie(&install_root, scope_opt, PROVIDER_DIRS);
 
     let outcome: Result<(bundle::CopySkillsResult, Vec<bundle::AgentResult>, Vec<String>), String> = (|| {
         let copied = bundle::copy_provider_skills(&sys, &bundle_dir, &install_root, &targets, scope_opt)?;
@@ -897,8 +872,8 @@ fn install(flags: &[String], io: &mut Io) -> R<()> {
     } else {
         let installed = format!("{} ({})", targets.join(", "), if scope == Scope::User { "global" } else { "project" });
         match (&steps, installing) {
-            (Some(steps), Some(installing)) => installing.done(steps, io, &format!("Installed impeccable into {installed}"), &[]),
-            _ => out(io, &format!("Installed impeccable into: {installed}")),
+            (Some(steps), Some(installing)) => installing.done(steps, io, &format!("Installed uie into {installed}"), &[]),
+            _ => out(io, &format!("Installed uie into: {installed}")),
         }
     }
     if !copied.preserved_links.is_empty() {
@@ -935,7 +910,7 @@ fn name_global_copy(sys: &Sys, io: &mut Io, root: &str, scope: Scope, targets: &
 fn global_copy_line(project: bool, provider: &str, global: Option<String>, here: Option<String>) -> Option<String> {
     let (global, here) = (global?, here?);
     (project && global != here).then(|| format!(
-        "\n{} also has Impeccable {global} installed for all projects and may use it instead of {here}. Update it with: npx impeccable update --user --providers={} --yes",
+        "\n{} also has uie {global} installed for all projects and may use it instead of {here}. Update it with: npx uie update --user --providers={} --yes",
         provider_display_name(provider),
         provider_input_name(provider)
     ))
@@ -995,9 +970,9 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
                 } else {
                     format!("this project ({project_root})")
                 };
-                out(io, &format!("No impeccable skill folders found at the {where_}."));
+                out(io, &format!("No uie skill folders found at the {where_}."));
             }
-            None => out(io, "No impeccable skill folders found in this project or at the user level."),
+            None => out(io, "No uie skill folders found in this project or at the user level."),
         }
         if codex_in_scope && explicit_scope != Some(Scope::User) && !home_rooted {
             note_unmanaged_codex_skill(&sys, io, &project_root, false, false, &[]);
@@ -1005,7 +980,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
         if codex_in_scope && explicit_scope != Some(Scope::Project) {
             note_unmanaged_codex_skill(&sys, io, &home, true, false, &[]);
         }
-        out(io, "Run `npx impeccable install` to install first.");
+        out(io, "Run `npx uie install` to install first.");
         return Err(Flow::Exit(1));
     };
 
@@ -1016,7 +991,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
     let (root, scope, agent_scope, providers, scope_label) = match target {
         UpdateTarget::Resolved { root, scope, agent_scope, providers, scope_label } => (root, scope, agent_scope, providers, scope_label),
         UpdateTarget::Ambiguous { project_providers, user_providers } => {
-            out(io, "Impeccable is installed both here and at the user level:");
+            out(io, "uie is installed both here and at the user level:");
             out(io, &format!("  project    {project_root}  ({})", project_providers.join(", ")));
             out(io, &format!("  user level {}  ({})", sys.format_path_for_display(&home), user_providers.join(", ")));
             let mut pick_user = false;
@@ -1046,14 +1021,14 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
     // the Claude, Codex and Cursor hooks under home and the rest
     // (Copilot, Gemini) into the project, against the home skill root
     // (`copy_provider_hooks` picks each destination). `hook_root` is that
-    // project, where consent is read and the project manifests are repaired.
+    // project, where `hook.enabled` is read and the project manifests are repaired.
     let hook_root = if scope == Some(Scope::User) { project_root.clone() } else { root.clone() };
     let linked_providers = sys.find_linked_providers(&root, &providers, scope);
     let copy_providers: Vec<&'static str> = providers.iter().copied().filter(|p| !linked_providers.contains(p)).collect();
 
     if !linked_providers.is_empty() {
         out(io, &format!("Linked skills found in: {}", linked_providers.join(", ")));
-        out(io, "Update the source checkout with `git submodule update --remote`, then rerun `npx impeccable link --source=.impeccable` if new skills are added.");
+        out(io, "Update the source checkout with `git submodule update --remote`, then rerun `npx uie link --source=.uie` if new skills are added.");
         if copy_providers.is_empty() {
             if only.is_none() {
                 let cleanup: Result<bool, String> = (|| {
@@ -1097,9 +1072,9 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
     if up_to_date {
         let outcome: R<(Vec<String>, bool, bool)> = (|| {
             // Repair any stale pre-launcher (`node .../hook.mjs`) manifest a v3
-            // install left behind, regardless of hook consent (triage E8).
+            // install left behind, regardless of `hook.enabled` (triage E8).
             repair_update_hook_manifests(&sys, &hook_root, &root, &copy_providers).map_err(Flow::Throw)?;
-            let want_hooks = install_hooks && decide_hook_install(&sys, &mut prompt, io, &hook_root, &copy_providers, yes, scope == Some(Scope::User))?;
+            let want_hooks = install_hooks && decide_hook_install(&hook_root, &copy_providers);
             let hook_targets = if want_hooks {
                 copy_provider_hooks(&sys, &tmp_dir, &hook_root, &copy_providers, force, Some(&root), Some(&project_root)).map_err(Flow::Throw)?
             } else {
@@ -1152,7 +1127,7 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
     if !yes {
         if !prompt.stdin_tty {
             util::rm_rf(&tmp_dir);
-            let mut retry = String::from("npx impeccable update");
+            let mut retry = String::from("npx uie update");
             match scope {
                 Some(Scope::User) => retry.push_str(" --user"),
                 Some(Scope::Project) => retry.push_str(" --project"),
@@ -1182,18 +1157,18 @@ fn update(flags: &[String], io: &mut Io) -> R<()> {
     }
 
     let outcome: R<()> = (|| {
-        let migrated = sys.migrate_unprefix_impeccable(&root, scope, &providers);
+        let migrated = sys.migrate_unprefix_uie(&root, scope, &providers);
         if migrated > 0 {
-            out(io, "Migrated a prefixed install back to /impeccable (the i- prefix is no longer used).");
+            out(io, "Migrated a prefixed install back to /ui:design (the i- prefix is no longer used).");
         }
         let refreshed = bundle::refresh_provider_skills(&sys, &tmp_dir, &root, &copy_providers, scope).map_err(Flow::Throw)?;
         let agents = bundle::copy_provider_agents(&sys, &tmp_dir, &root, &copy_providers, agent_scope).map_err(Flow::Throw)?;
         bundle::report_provider_agents(&sys, io, &agents);
         bundle::copy_provider_commands(&sys, &tmp_dir, &root, &copy_providers, scope);
         // Repair any stale pre-launcher (`node .../hook.mjs`) manifest a v3
-        // install left behind, regardless of hook consent (triage E8).
+        // install left behind, regardless of `hook.enabled` (triage E8).
         repair_update_hook_manifests(&sys, &hook_root, &root, &copy_providers).map_err(Flow::Throw)?;
-        let want_hooks = install_hooks && decide_hook_install(&sys, &mut prompt, io, &hook_root, &providers, yes, scope == Some(Scope::User))?;
+        let want_hooks = install_hooks && decide_hook_install(&hook_root, &providers);
         let hook_targets = if want_hooks {
             copy_provider_hooks(&sys, &tmp_dir, &hook_root, &providers, force, Some(&root), Some(&project_root)).map_err(Flow::Throw)?
         } else {
@@ -1248,7 +1223,7 @@ mod offline_install_tests {
     use std::collections::HashMap;
     use std::path::PathBuf;
 
-    use impeccable_common::Io;
+    use uie_common::Io;
 
     struct Fixture {
         root: String,
@@ -1264,7 +1239,7 @@ mod offline_install_tests {
 
     fn fixture(name: &str) -> Fixture {
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        let root = std::env::temp_dir().join(format!("impeccable-{name}-{}-{nanos}", std::process::id())).to_string_lossy().into_owned();
+        let root = std::env::temp_dir().join(format!("uie-{name}-{}-{nanos}", std::process::id())).to_string_lossy().into_owned();
         let project = format!("{root}/project");
         let home = format!("{root}/home");
         let tmp = format!("{root}/tmp");
@@ -1299,12 +1274,12 @@ mod offline_install_tests {
     /// Installs from a local bundle dir, so the next run finds existing skills.
     fn install_existing(fx: &Fixture) -> String {
         let bundle = format!("{}/bundle", fx.root);
-        let skill = format!("{bundle}/.claude/skills/impeccable");
+        let skill = format!("{bundle}/.claude/skills/uie");
         std::fs::create_dir_all(&skill).unwrap();
-        std::fs::write(format!("{skill}/SKILL.md"), "---\nname: impeccable\nversion: 9.9.9\n---\n# impeccable\n").unwrap();
-        let (code, stdout, stderr) = run(fx, &[("IMPECCABLE_BUNDLE_PATH", &bundle)]);
+        std::fs::write(format!("{skill}/SKILL.md"), "---\nname: uie\nversion: 9.9.9\n---\n# uie\n").unwrap();
+        let (code, stdout, stderr) = run(fx, &[("UIE_BUNDLE_PATH", &bundle)]);
         assert_eq!(code, 0, "seed install failed.\nstdout:\n{stdout}\nstderr:\n{stderr}");
-        format!("{}/.claude/skills/impeccable/SKILL.md", fx.project)
+        format!("{}/.claude/skills/uie/SKILL.md", fx.project)
     }
 
     #[test]
@@ -1315,7 +1290,7 @@ mod offline_install_tests {
 
         let (code, stdout, stderr) = run(&fx, &[]);
         assert_eq!(code, 0, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert!(stdout.contains("Could not check for skill updates: No skill bundle to install from: IMPECCABLE_BUNDLE_PATH is not set"), "{stdout}");
+        assert!(stdout.contains("Could not check for skill updates: No skill bundle to install from: UIE_BUNDLE_PATH is not set"), "{stdout}");
         assert!(stdout.contains("Existing skills were left unchanged."), "{stdout}");
         assert_eq!(std::fs::read(&skill_md).unwrap(), before, "existing skill was modified");
     }
@@ -1326,8 +1301,8 @@ mod offline_install_tests {
         let (code, stdout, stderr) = run(&fx, &[]);
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
         assert!(stderr.contains("Install failed: No skill bundle to install from"), "{stderr}");
-        assert!(stderr.contains("Set IMPECCABLE_BUNDLE_PATH to a local skill bundle directory or .zip"), "{stderr}");
-        assert!(!std::path::Path::new(&format!("{}/.claude/skills/impeccable", fx.project)).exists());
+        assert!(stderr.contains("Set UIE_BUNDLE_PATH to a local skill bundle directory or .zip"), "{stderr}");
+        assert!(!std::path::Path::new(&format!("{}/.claude/skills/uie", fx.project)).exists());
     }
 
     /// Runs `args` with `dir` made read-only, the way a coding agent's sandbox
@@ -1355,17 +1330,17 @@ mod offline_install_tests {
     #[cfg(unix)]
     #[test]
     fn a_refused_copy_into_the_project_says_the_sandbox_blocked_it() {
-        // Catches (#1785): Codex's sandbox refusing `.agents/skills/impeccable`, reported as a bare EACCES.
+        // Catches (#1785): Codex's sandbox refusing `.agents/skills/uie`, reported as a bare EACCES.
         let fx = fixture("denied-install");
         let bundle = format!("{}/bundle", fx.root);
-        std::fs::create_dir_all(format!("{bundle}/.claude/skills/impeccable")).unwrap();
-        std::fs::write(format!("{bundle}/.claude/skills/impeccable/SKILL.md"), "---\nname: impeccable\n---\n").unwrap();
+        std::fs::create_dir_all(format!("{bundle}/.claude/skills/uie")).unwrap();
+        std::fs::write(format!("{bundle}/.claude/skills/uie/SKILL.md"), "---\nname: uie\n---\n").unwrap();
         let provider = format!("{}/.claude", fx.project);
         std::fs::create_dir(&provider).unwrap();
         let args = ["install", "-y", "--providers=claude", "--scope=project", "--no-hooks"];
-        let Some((code, stdout, stderr)) = run_read_only(&fx, &provider, &args, &[("IMPECCABLE_BUNDLE_PATH", &bundle)]) else { return };
+        let Some((code, stdout, stderr)) = run_read_only(&fx, &provider, &args, &[("UIE_BUNDLE_PATH", &bundle)]) else { return };
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert_names_the_sandbox(&stderr, "Install failed", "/.claude/skills/impeccable");
+        assert_names_the_sandbox(&stderr, "Install failed", "/.claude/skills/uie");
     }
 
     #[cfg(unix)]
@@ -1375,25 +1350,25 @@ mod offline_install_tests {
         install_existing(&fx);
         // A file the installed copy lacks, so the update has to create one in the skill dir.
         let bundle = format!("{}/bundle", fx.root);
-        std::fs::write(format!("{bundle}/.claude/skills/impeccable/NEW.md"), "new\n").unwrap();
-        let skill = format!("{}/.claude/skills/impeccable", fx.project);
+        std::fs::write(format!("{bundle}/.claude/skills/uie/NEW.md"), "new\n").unwrap();
+        let skill = format!("{}/.claude/skills/uie", fx.project);
         let args = ["update", "-y", "--project", "--no-hooks"];
-        let Some((code, stdout, stderr)) = run_read_only(&fx, &skill, &args, &[("IMPECCABLE_BUNDLE_PATH", &bundle)]) else { return };
+        let Some((code, stdout, stderr)) = run_read_only(&fx, &skill, &args, &[("UIE_BUNDLE_PATH", &bundle)]) else { return };
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
-        assert_names_the_sandbox(&stderr, "Update failed", "/.claude/skills/impeccable/NEW.md");
+        assert_names_the_sandbox(&stderr, "Update failed", "/.claude/skills/uie/NEW.md");
     }
 
     #[cfg(unix)]
     #[test]
     fn an_unreadable_local_bundle_gets_no_write_advice() {
-        // Catches (#1791 review): a refused read of the IMPECCABLE_BUNDLE_PATH archive told as a blocked write.
+        // Catches (#1791 review): a refused read of the UIE_BUNDLE_PATH archive told as a blocked write.
         use std::os::unix::fs::PermissionsExt;
         let fx = fixture("unreadable-bundle");
         let zip = format!("{}/bundle.zip", fx.root);
         std::fs::write(&zip, "never read").unwrap();
         std::fs::set_permissions(&zip, std::fs::Permissions::from_mode(0o000)).unwrap();
         let enforced = std::fs::read(&zip).is_err();
-        let (code, stdout, stderr) = run(&fx, &[("IMPECCABLE_BUNDLE_PATH", &zip)]);
+        let (code, stdout, stderr) = run(&fx, &[("UIE_BUNDLE_PATH", &zip)]);
         std::fs::set_permissions(&zip, std::fs::Permissions::from_mode(0o644)).unwrap();
         if !enforced {
             return; // root ignores the mode
@@ -1409,22 +1384,22 @@ mod offline_install_tests {
         let skill_md = install_existing(&fx);
         let before = std::fs::read(&skill_md).unwrap();
         let bundle = format!("{}/bundle", fx.root);
-        std::fs::write(format!("{bundle}/.claude/skills/impeccable/NEW.md"), "new\n").unwrap();
+        std::fs::write(format!("{bundle}/.claude/skills/uie/NEW.md"), "new\n").unwrap();
 
         let (code, stdout, stderr) = run_args(
             &fx,
             &["update", "--project", "--providers=claude", "--no-hooks"],
-            &[("IMPECCABLE_BUNDLE_PATH", &bundle)],
+            &[("UIE_BUNDLE_PATH", &bundle)],
         );
         assert_eq!(code, 1, "stdout:\n{stdout}\nstderr:\n{stderr}");
         assert!(stderr.contains("stdin is not a TTY"), "{stderr}");
         assert!(
-            stderr.contains("npx impeccable update --project --providers=claude --no-hooks --yes"),
+            stderr.contains("npx uie update --project --providers=claude --no-hooks --yes"),
             "{stderr}"
         );
         assert!(!stdout.contains("Update skills in"), "must not print confirmation prompt when non-TTY:\n{stdout}");
         assert_eq!(std::fs::read(&skill_md).unwrap(), before, "existing skill must remain untouched");
-        assert!(!std::path::Path::new(&format!("{}/.claude/skills/impeccable/NEW.md", fx.project)).exists());
+        assert!(!std::path::Path::new(&format!("{}/.claude/skills/uie/NEW.md", fx.project)).exists());
     }
 }
 
@@ -1441,7 +1416,7 @@ mod global_copy_tests {
         assert!(
             line.contains("Codex CLI")
                 && line.contains("4.8.0")
-                && line.contains("npx impeccable update --user --providers=codex --yes"),
+                && line.contains("npx uie update --user --providers=codex --yes"),
             "{line}"
         );
         assert_eq!(global_copy_line(true, ".claude", v("4.9.1"), v("4.9.1")), None);
@@ -1456,32 +1431,32 @@ mod global_copy_tests {
         let _ = std::fs::remove_dir_all(&base);
         let project = base.join("proj");
         let home = base.join("home");
-        let source_skill = base.join("src/impeccable");
+        let source_skill = base.join("src/uie");
         std::fs::create_dir_all(project.join(".git")).unwrap();
         std::fs::create_dir_all(project.join(".claude/skills")).unwrap();
-        std::fs::create_dir_all(project.join(".grok/skills/impeccable")).unwrap();
+        std::fs::create_dir_all(project.join(".grok/skills/uie")).unwrap();
         std::fs::create_dir_all(&home).unwrap();
         std::fs::create_dir_all(&source_skill).unwrap();
-        std::fs::write(source_skill.join("SKILL.md"), "---\nname: impeccable\n---\n").unwrap();
-        std::fs::write(project.join(".grok/skills/impeccable/SKILL.md"), "---\nname: impeccable\n---\n").unwrap();
-        std::os::unix::fs::symlink(&source_skill, project.join(".claude/skills/impeccable")).unwrap();
+        std::fs::write(source_skill.join("SKILL.md"), "---\nname: uie\n---\n").unwrap();
+        std::fs::write(project.join(".grok/skills/uie/SKILL.md"), "---\nname: uie\n---\n").unwrap();
+        std::os::unix::fs::symlink(&source_skill, project.join(".claude/skills/uie")).unwrap();
 
         let mut env = std::collections::HashMap::new();
         env.insert("HOME".into(), home.to_string_lossy().into_owned());
 
         // Scoped to --providers=claude keeps .grok untouched.
-        let (mut io_scoped, _) = impeccable_common::Io::captured("", project.clone(), env.clone());
+        let (mut io_scoped, _) = uie_common::Io::captured("", project.clone(), env.clone());
         let code_scoped = crate::run(&["update".into(), "--project".into(), "--providers=claude".into(), "-y".into()], &mut io_scoped);
         assert_eq!(code_scoped, 0);
-        assert!(project.join(".grok/skills/impeccable").exists());
+        assert!(project.join(".grok/skills/uie").exists());
 
         // Unscoped update on linked-only install still prunes retired .grok.
-        let (mut io, cap) = impeccable_common::Io::captured("", project.clone(), env);
+        let (mut io, cap) = uie_common::Io::captured("", project.clone(), env);
         let code = crate::run(&["update".into(), "--project".into(), "-y".into()], &mut io);
         assert_eq!(code, 0);
         let stdout = String::from_utf8_lossy(&cap.stdout.borrow()).into_owned();
         assert!(stdout.contains("Removed retired .grok install"), "{stdout}");
-        assert!(!project.join(".grok/skills/impeccable").exists());
+        assert!(!project.join(".grok/skills/uie").exists());
 
         let _ = std::fs::remove_dir_all(&base);
     }

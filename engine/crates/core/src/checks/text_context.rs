@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Contexts in which a typography finding reports as advisory rather than as
 //! a failure (premise round 4, three taste calls Paul decided on 2026-10-01,
 //! all "advisory"). The finding stays in the output with its snippet byte

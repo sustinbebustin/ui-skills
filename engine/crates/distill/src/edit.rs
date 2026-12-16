@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Core edit/skip/outcome types, non-overlapping span application, and unified
 //! diff generation.
 

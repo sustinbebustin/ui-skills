@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/shared/color.mjs`.
 //!
 //! Every function keeps the JS name in its doc comment. Colors are the JS

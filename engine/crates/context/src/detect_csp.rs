@@ -1,8 +1,9 @@
-//! JS: detect-csp.mjs -> `impeccable detect-csp`
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: detect-csp.mjs -> `uie detect-csp`
 
 use crate::jsp;
 use crate::util::{exists, json_pretty, read_dir_entries};
-use impeccable_common::Io;
+use uie_common::Io;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -226,7 +227,7 @@ mod tests {
         fn new() -> Self {
             loop {
                 let root = std::env::temp_dir().join(format!(
-                    "impeccable-csp-761-{}-{}",
+                    "uie-csp-761-{}-{}",
                     std::process::id(), NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed),
                 ));
                 match std::fs::create_dir(&root) {

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/staleness.mjs (Tier 1)
 
 use crate::artifact_schema::*;
@@ -48,7 +49,7 @@ const KNOWN_CONFIG_KEYS: [&str; 10] = [
     "version",
 ];
 const BUILD_PATH_VALUES: [&str; 2] = ["comp", "code"];
-const DIRECTION_WORK_PATHS: [&str; 2] = [".impeccable/surfaces", ".impeccable/mocks/decision"];
+const DIRECTION_WORK_PATHS: [&str; 2] = [".design/surfaces", ".design/mocks/decision"];
 const KNOWN_DETECTOR_KEYS: [&str; 5] = ["ignoreRules", "ignoreFiles", "ignoreValues", "designSystem", "extensions"];
 
 struct NativeEvidence {
@@ -70,7 +71,7 @@ const NATIVE_EVIDENCE_DEPENDENCIES: [(&str, &str, &str); 3] = [
 
 /// JS: designSidecarCandidatesFor(projectRoot, contextDir)
 pub fn design_sidecar_candidates_for(project_root: &str, context_dir: Option<&str>) -> Vec<String> {
-    let mut c = vec![jsp::join(&[project_root, ".impeccable", "design.json"]), jsp::join(&[project_root, "DESIGN.json"])];
+    let mut c = vec![jsp::join(&[project_root, ".design", "design.json"]), jsp::join(&[project_root, "DESIGN.json"])];
     let ctx_legacy = jsp::join(&[context_dir.unwrap_or(project_root), "DESIGN.json"]);
     if !c.contains(&ctx_legacy) {
         c.push(ctx_legacy);
@@ -443,7 +444,7 @@ pub fn check_config(project_root: &str, repo_root: Option<&str>) -> Vec<Finding>
     let mut out = Vec::new();
     for root in unique_roots(project_root, repo_root) {
         for name in ["config.json", "config.local.json"] {
-            let fp = jsp::join(&[&root, ".impeccable", name]);
+            let fp = jsp::join(&[&root, ".design", name]);
             let Some(raw) = read_json(&fp) else { continue };
             let Some(obj) = raw.as_object() else { continue };
             let rel = to_relative(Some(&fp), if project_root.is_empty() { &root } else { project_root }).unwrap();
@@ -516,7 +517,7 @@ pub fn check_build_path_unset(project_root: &str, repo_root: Option<&str>, produ
     }
     for root in unique_roots(project_root, repo_root) {
         for name in ["config.json", "config.local.json"] {
-            if let Some(raw) = read_json(&jsp::join(&[&root, ".impeccable", name])) {
+            if let Some(raw) = read_json(&jsp::join(&[&root, ".design", name])) {
                 if js_truthy(&raw) && raw.as_object().map(|o| o.contains_key("buildPath")).unwrap_or(false) {
                     return vec![];
                 }
@@ -530,10 +531,10 @@ pub fn check_build_path_unset(project_root: &str, repo_root: Option<&str>, produ
     vec![finding(
         "config-build-path-unset",
         "config.json",
-        Some(".impeccable/config.json".to_string()),
+        Some(".design/config.json".to_string()),
         "mention",
         "This project has run visual direction work but records no `buildPath`, so Persuade and Experience rounds take the comp-first default without anyone having chosen it.".to_string(),
-        "Only when image generation exists in your tool surface, offer the choice once, saying it covers landing pages and showcase surfaces (app screens and documents build code-first either way): **comp-first** (an image sets the bar before any code; bolder composition, slower) or **code-first** (build directly; ambition carried by the direction contract; leaner, faster). Write the answer to `.impeccable/config.json` as `\"buildPath\": \"comp\"` or `\"buildPath\": \"code\"`, merging with the keys already there. Without image generation there is no choice to record: stay silent.".to_string(),
+        "Only when image generation exists in your tool surface, offer the choice once, saying it covers landing pages and showcase surfaces (app screens and documents build code-first either way): **comp-first** (an image sets the bar before any code; bolder composition, slower) or **code-first** (build directly; ambition carried by the direction contract; leaner, faster). Write the answer to `.design/config.json` as `\"buildPath\": \"comp\"` or `\"buildPath\": \"code\"`, merging with the keys already there. Without image generation there is no choice to record: stay silent.".to_string(),
     )]
 }
 
@@ -587,7 +588,7 @@ pub fn check_project_roots(patterns: &[String], candidates_len: usize) -> Vec<Fi
     vec![finding(
         "config-project-roots-match-nothing",
         "config.json",
-        Some(".impeccable/config.json".to_string()),
+        Some(".design/config.json".to_string()),
         "mention",
         format!(
             "`projectRoots` declares {}, but no directory matches any of them, so the repo root is being treated as the active project.",
@@ -672,11 +673,11 @@ mod tests {
     #[test]
     fn check_config_recognizes_fingerprint_scope_and_still_flags_unknown_keys() {
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-staleness-cfg-{}",
+            "uie-staleness-cfg-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
-        let cfg_dir = dir.join(".impeccable");
+        let cfg_dir = dir.join(".design");
         std::fs::create_dir_all(&cfg_dir).unwrap();
         std::fs::write(
             cfg_dir.join("config.json"),

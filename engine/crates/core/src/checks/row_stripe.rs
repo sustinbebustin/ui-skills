@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `side-tab` on a row or cell: a stripe down one side of a table row or
 //! cell, drawn as an inset box-shadow (`inset 3px 0 0 red`) or a side border
 //! (`border-left: 3px solid red`).

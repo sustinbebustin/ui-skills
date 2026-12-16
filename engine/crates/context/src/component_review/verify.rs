@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Read-only approval verification against the current native capture and source bytes.
 use super::{manifest::{digest, string}, store};
 use serde_json::Value;

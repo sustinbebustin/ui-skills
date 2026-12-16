@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Conservative session baseline attribution for PostToolUse and Stop. Never
 //! use HEAD as a session baseline: the working tree may already be dirty. Only
 //! a verified first Edit/Write/patch preimage from the edit payload establishes
 //! a baseline, for both text and static HTML scans.
 
-use impeccable_core::findings::Finding;
+use uie_core::findings::Finding;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
@@ -30,7 +31,7 @@ const MAX_COUNT_PER_KEY: u64 = 65_535;
 ///   an element that already violated a token does not look new.
 /// - Every ordinary finding without `(and N more)` keeps the exact v1 digest.
 fn key_and_weight(finding: &Finding) -> (String, u64) {
-    let (uncounted, more) = impeccable_core::checks::rules::split_more_count(&finding.snippet);
+    let (uncounted, more) = uie_core::checks::rules::split_more_count(&finding.snippet);
     let weight = 1u64.saturating_add(more as u64).min(MAX_COUNT_PER_KEY);
     let is_static_ds = finding.line == 0.0
         && finding.antipattern.starts_with("design-system-")
@@ -273,7 +274,7 @@ pub fn classify(cache: &Cache, session: &str, file: &str, findings: Vec<Finding>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use impeccable_core::findings::finding;
+    use uie_core::findings::finding;
 
     #[test]
     fn stop_baseline_suppresses_pre_existing_design_system_findings_when_recorded() {

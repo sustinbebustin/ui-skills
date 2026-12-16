@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/svelte-component.mjs, the legacy deferred-accept record the
 //! helper server applies at startup (`applyDeferredSvelteComponentAccepts`).
 //! The session-directory helpers themselves (manifest lookup, sweeps,
@@ -17,7 +18,7 @@ pub fn deferred_accepts_path(cwd: &str, env: &Env) -> String {
     let key: String = hex.chars().take(16).collect();
     jsp::join(&[
         &tmpdir(env),
-        "impeccable-live",
+        "uie-live",
         &key,
         "deferred-svelte-component-accepts.json",
     ])
@@ -68,7 +69,7 @@ fn js_str(v: &Value) -> String {
         Value::Bool(b) => b.to_string(),
         Value::Number(n) => n
             .as_f64()
-            .map(impeccable_context::util::js_number_to_string)
+            .map(uie_context::util::js_number_to_string)
             .unwrap_or_default(),
         other => other.to_string(),
     }

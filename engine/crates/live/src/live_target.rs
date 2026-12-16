@@ -1,10 +1,11 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live-target.mjs. Library only (`resolveLiveTarget`); running the
 //! script directly does nothing, so the verb prints nothing and exits 0.
 
 use crate::util::{jsp, Env};
-use impeccable_common::Io;
-use impeccable_context::context::resolve_project_root;
-use impeccable_context::target_args::{parse_target_path, TargetOptions};
+use uie_common::Io;
+use uie_context::context::resolve_project_root;
+use uie_context::target_args::{parse_target_path, TargetOptions};
 
 pub struct LiveTarget {
     pub original_cwd: String,
@@ -42,7 +43,7 @@ pub fn resolve_live_target(cwd: &str, args: &[String], env: &Env) -> Result<Live
     })
 }
 
-/// `impeccable live-target`: no CLI entry in the JS module.
+/// `uie live-target`: no CLI entry in the JS module.
 pub fn run(_args: &[String], _io: &mut Io) -> i32 {
     0
 }

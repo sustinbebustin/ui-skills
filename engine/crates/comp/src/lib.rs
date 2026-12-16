@@ -1,4 +1,5 @@
-//! impeccable-comp: the pure, browser-independent foundation of the
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! uie-comp: the pure, browser-independent foundation of the
 //! comp-fidelity pipeline, ported from the skill's JS libs.
 //!
 //! Ported modules (all pure, no browser, no CLI):

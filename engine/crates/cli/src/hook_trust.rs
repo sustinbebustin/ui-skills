@@ -1,5 +1,6 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Ask-once hook approval across harnesses after `install`, `update` and
-//! `skills install|update`, plus the explicit `impeccable hooks trust`
+//! `skills install|update`, plus the explicit `uie hooks trust`
 //! subcommand.
 //!
 //! Never silently overrides a harness's user-consent trust step:
@@ -9,25 +10,25 @@
 //! - In non-interactive or agent-driven runs (`-y` / piped stdin), leaves all
 //!   harness trust stores untouched and prints one plain instruction for the
 //!   agent to ask the person once.
-//! - Passing `--trust-hooks` or running `impeccable hooks trust` applies trust
-//!   explicitly (still honoring `IMPECCABLE_NO_CODEX_TRUST=1` for Codex).
+//! - Passing `--trust-hooks` or running `uie hooks trust` applies trust
+//!   explicitly (still honoring `UIE_NO_CODEX_TRUST=1` for Codex).
 use crate::codex_trust;
-use impeccable_common::Io;
+use uie_common::Io;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 const HERMES_ENABLE_TIMEOUT: Duration = Duration::from_secs(15);
-const TRUST_QUESTION: &str = "Auto-enable Impeccable's hooks now?";
+const TRUST_QUESTION: &str = "Auto-enable uie's hooks now?";
 
-const HOOKS_TRUST_USAGE: &str = "Usage: impeccable hooks trust
+const HOOKS_TRUST_USAGE: &str = "Usage: uie hooks trust
 
-Auto-enable and trust Impeccable's user-level design hooks across detected
+Auto-enable and trust uie's user-level design hooks across detected
 harnesses (such as Codex and Hermes). Never trusts project-level or
 third-party hooks.
 
-Set IMPECCABLE_NO_CODEX_TRUST=1 to skip Codex hook trust.
+Set UIE_NO_CODEX_TRUST=1 to skip Codex hook trust.
 ";
 
 #[derive(Debug, Default)]
@@ -125,12 +126,12 @@ fn detect_pending(io: &Io) -> Pending {
     }
 
     // Hermes user-scope plugin.
-    let sys = impeccable_skills::providers::Sys::new(
+    let sys = uie_skills::providers::Sys::new(
         io.env.clone(),
         io.cwd.to_string_lossy().into_owned(),
     );
-    if impeccable_skills::hook_manifest::hermes_plugin_installed(&sys)
-        && !impeccable_skills::hook_manifest::hermes_plugin_enabled(&sys)
+    if uie_skills::hook_manifest::hermes_plugin_installed(&sys)
+        && !uie_skills::hook_manifest::hermes_plugin_enabled(&sys)
     {
         pending.hermes = Some(PendingHermes {
             cli: find_on_path("hermes", io),
@@ -142,7 +143,7 @@ fn detect_pending(io: &Io) -> Pending {
 
 fn enable_hermes(exe: &Path, io: &Io) -> Result<(), String> {
     let mut cmd = Command::new(exe);
-    cmd.args(["plugins", "enable", "impeccable-design-hook"])
+    cmd.args(["plugins", "enable", "uie-design-hook"])
         .envs(&io.env)
         .current_dir(&io.cwd)
         .stdin(Stdio::null())
@@ -174,10 +175,10 @@ fn enable_hermes(exe: &Path, io: &Io) -> Result<(), String> {
 fn manual_lines(pending: &Pending) -> String {
     let mut lines = String::new();
     if pending.codex.is_some() {
-        lines.push_str("  - Codex: open Codex and run `/hooks` to review and approve Impeccable's hooks.\n");
+        lines.push_str("  - Codex: open Codex and run `/hooks` to review and approve uie's hooks.\n");
     }
     if pending.hermes.is_some() {
-        lines.push_str("  - Hermes: run `hermes plugins enable impeccable-design-hook` (a running gateway reloads it; otherwise restart Hermes).\n");
+        lines.push_str("  - Hermes: run `hermes plugins enable uie-design-hook` (a running gateway reloads it; otherwise restart Hermes).\n");
     }
     lines
 }
@@ -197,7 +198,7 @@ fn apply_pending(pending: &Pending, io: &mut Io, to_stderr: bool) -> bool {
     if let Some(codex) = &pending.codex {
         match &codex.cli {
             Some((exe, home)) => match codex_trust::trust(exe, home, &codex.hooks) {
-                Ok(()) => emit(io, to_stderr, "Codex: trusted Impeccable's user-level hooks.\n"),
+                Ok(()) => emit(io, to_stderr, "Codex: trusted uie's user-level hooks.\n"),
                 Err(e) => {
                     all_ok = false;
                     emit(
@@ -213,7 +214,7 @@ fn apply_pending(pending: &Pending, io: &mut Io, to_stderr: bool) -> bool {
                 emit(
                     io,
                     to_stderr,
-                    "Codex: codex CLI not found on PATH. Open Codex and run `/hooks` to review and approve Impeccable's hooks.\n",
+                    "Codex: codex CLI not found on PATH. Open Codex and run `/hooks` to review and approve uie's hooks.\n",
                 );
             }
         }
@@ -224,7 +225,7 @@ fn apply_pending(pending: &Pending, io: &mut Io, to_stderr: bool) -> bool {
                 Ok(()) => emit(
                     io,
                     to_stderr,
-                    "Hermes: enabled the impeccable-design-hook plugin (restart Hermes if no gateway is running).\n",
+                    "Hermes: enabled the uie-design-hook plugin (restart Hermes if no gateway is running).\n",
                 ),
                 Err(e) => {
                     all_ok = false;
@@ -232,7 +233,7 @@ fn apply_pending(pending: &Pending, io: &mut Io, to_stderr: bool) -> bool {
                         io,
                         to_stderr,
                         &format!(
-                            "Hermes: couldn't enable the plugin automatically ({e}). Run: hermes plugins enable impeccable-design-hook\n"
+                            "Hermes: couldn't enable the plugin automatically ({e}). Run: hermes plugins enable uie-design-hook\n"
                         ),
                     );
                 }
@@ -241,7 +242,7 @@ fn apply_pending(pending: &Pending, io: &mut Io, to_stderr: bool) -> bool {
                 emit(
                     io,
                     to_stderr,
-                    "Hermes: hermes CLI not found on PATH. Run: hermes plugins enable impeccable-design-hook\n",
+                    "Hermes: hermes CLI not found on PATH. Run: hermes plugins enable uie-design-hook\n",
                 );
             }
         }
@@ -275,7 +276,7 @@ fn format_agent_notice(pending: &Pending) -> String {
     let manual = manual_lines(pending);
     if pending.can_auto_enable() {
         format!(
-            "\nHooks require approval before they run in: {names}.\nAsk the user once whether they want Impeccable to auto-enable these hooks now:\n- If yes: run `npx impeccable hooks trust` (or rerun with `--trust-hooks`).\n- Otherwise, share how to approve them manually:\n{manual}"
+            "\nHooks require approval before they run in: {names}.\nAsk the user once whether they want uie to auto-enable these hooks now:\n- If yes: run `npx uie hooks trust` (or rerun with `--trust-hooks`).\n- Otherwise, share how to approve them manually:\n{manual}"
         )
     } else {
         format!(
@@ -287,7 +288,7 @@ fn format_agent_notice(pending: &Pending) -> String {
 fn format_declined_notice(pending: &Pending) -> String {
     let manual = manual_lines(pending);
     format!(
-        "Left harness hook settings untouched. To approve Impeccable's hooks yourself:\n{manual}You can also review hooks in Claude Code (`/hooks`) or Cursor (Settings > Hooks), or run `npx impeccable hooks trust` later.\n"
+        "Left harness hook settings untouched. To approve uie's hooks yourself:\n{manual}You can also review hooks in Claude Code (`/hooks`) or Cursor (Settings > Hooks), or run `npx uie hooks trust` later.\n"
     )
 }
 
@@ -314,10 +315,10 @@ pub(crate) fn after_install(args: &[String], io: &mut Io) {
             return;
         }
         io.err(&format!(
-            "\nImpeccable installed hooks for {}, which require approval before they run.\n",
+            "\nuie installed hooks for {}, which require approval before they run.\n",
             pending.names()
         ));
-        let approved = match impeccable_common::steps::Steps::new(io) {
+        let approved = match uie_common::steps::Steps::new(io) {
             Some(mut steps) => {
                 let options = [
                     ("Yes, enable hooks now", None),
@@ -342,7 +343,7 @@ pub(crate) fn after_install(args: &[String], io: &mut Io) {
     io.out(&format_agent_notice(&pending));
 }
 
-/// Explicit opt-in command: `impeccable hooks trust`.
+/// Explicit opt-in command: `uie hooks trust`.
 pub(crate) fn run_hooks_trust(args: &[String], io: &mut Io) -> i32 {
     if has_flag(args, "-h") || has_flag(args, "--help") {
         io.out(HOOKS_TRUST_USAGE);
@@ -359,11 +360,11 @@ pub(crate) fn run_hooks_trust(args: &[String], io: &mut Io) -> i32 {
 
     let pending = detect_pending(io);
     if codex_opted_out {
-        io.out("Codex: skipped (IMPECCABLE_NO_CODEX_TRUST is set). Open Codex and run `/hooks` to approve hooks yourself.\n");
+        io.out("Codex: skipped (UIE_NO_CODEX_TRUST is set). Open Codex and run `/hooks` to approve hooks yourself.\n");
     }
     if pending.is_empty() {
         if !codex_opted_out {
-            io.out("No pending Impeccable hooks need approval.\n");
+            io.out("No pending uie hooks need approval.\n");
         }
         return 0;
     }
@@ -404,15 +405,15 @@ mod tests {
         let notice = format_agent_notice(&pending);
         assert!(notice.contains("Codex and Hermes"), "{notice}");
         assert!(notice.contains("Ask the user once"), "{notice}");
-        assert!(notice.contains("npx impeccable hooks trust"), "{notice}");
+        assert!(notice.contains("npx uie hooks trust"), "{notice}");
         assert!(notice.contains("--trust-hooks"), "{notice}");
         assert!(notice.contains("/hooks"), "{notice}");
-        assert!(notice.contains("hermes plugins enable impeccable-design-hook"), "{notice}");
+        assert!(notice.contains("hermes plugins enable uie-design-hook"), "{notice}");
 
         let declined = format_declined_notice(&pending);
         assert!(declined.contains("Left harness hook settings untouched"), "{declined}");
         assert!(declined.contains("/hooks"), "{declined}");
-        assert!(declined.contains("hermes plugins enable impeccable-design-hook"), "{declined}");
-        assert!(declined.contains("npx impeccable hooks trust"), "{declined}");
+        assert!(declined.contains("hermes plugins enable uie-design-hook"), "{declined}");
+        assert!(declined.contains("npx uie hooks trust"), "{declined}");
     }
 }

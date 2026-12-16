@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Advisory geometry check, shared by static HTML and rendered DOM scans.
 use crate::checks::rules::RuleHit;
 use crate::color::{parse_any_color, Rgba, COLOR_FUNCTION_NAMES};

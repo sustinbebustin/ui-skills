@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // Native capture adapter, evaluated in a CDP isolated world. Keep DOM/layout and
 // authored styling; suppress paint belonging to other components. No page script
 // or producer screenshot participates in this operation.
@@ -59,15 +60,15 @@
   }
   // Apply only after reading all original computed styles. Descendant components
   // keep their layout space but cannot paint inside their parent's preview.
-  if (document.querySelector('[data-impeccable-capture]')) throw Error('Reserved capture attribute is already present.');
+  if (document.querySelector('[data-uie-capture]')) throw Error('Reserved capture attribute is already present.');
   elements.forEach((element, index) => {
     element.style.setProperty('visibility', visibility[index].main, 'important');
-    element.setAttribute('data-impeccable-capture', String(index));
+    element.setAttribute('data-uie-capture', String(index));
   });
   const style = document.createElement('style');
   // Explicit pseudo-element visibility can otherwise escape its hidden owner.
   style.textContent = elements.map((_, index) => ['::before','::after','::marker'].map((pseudo, p) =>
-    `[data-impeccable-capture="${index}"]${pseudo}{visibility:${visibility[index].pseudo[p]}!important}`).join('')).join('');
+    `[data-uie-capture="${index}"]${pseudo}{visibility:${visibility[index].pseudo[p]}!important}`).join('')).join('');
   document.head.append(style);
   // A body's background can propagate to the viewport despite visibility:hidden.
   // Neither document root is a component; leave the capture canvas transparent.

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Native capture boundary for build-phase. Receipts are audit output, never inputs.
 use crate::asset_capture::AssetCapture;
 use serde_json::Value;

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/staleness-notice.mjs
 
 use crate::jsp;
@@ -8,9 +9,9 @@ use serde_json::{Map, Value};
 const RENOTIFY_INTERVAL_MS: f64 = 7.0 * 24.0 * 60.0 * 60.0 * 1000.0;
 
 fn cache_path(env: &Env) -> String {
-    match env.get("IMPECCABLE_STALENESS_CACHE").filter(|v| !v.is_empty()) {
+    match env.get("UIE_STALENESS_CACHE").filter(|v| !v.is_empty()) {
         Some(p) => p.clone(),
-        None => jsp::join(&[&homedir(env), ".impeccable", "staleness-check.json"]),
+        None => jsp::join(&[&homedir(env), ".uie", "staleness-check.json"]),
     }
 }
 
@@ -62,7 +63,7 @@ fn write_cache(env: &Env, cache: &Map<String, Value>) {
 
 /// JS: stalenessCheckDisabled(roots)
 pub fn staleness_check_disabled(env: &Env, roots: &[Option<&str>]) -> bool {
-    if env.get("IMPECCABLE_NO_STALENESS_CHECK").map(|v| !v.is_empty()).unwrap_or(false) {
+    if env.get("UIE_NO_STALENESS_CHECK").map(|v| !v.is_empty()).unwrap_or(false) {
         return true;
     }
     let mut value: Option<bool> = None;
@@ -72,7 +73,7 @@ pub fn staleness_check_disabled(env: &Env, roots: &[Option<&str>]) -> bool {
             continue;
         }
         for name in ["config.json", "config.local.json"] {
-            if let Some(raw) = read_json(&jsp::join(&[root, ".impeccable", name])) {
+            if let Some(raw) = read_json(&jsp::join(&[root, ".design", name])) {
                 if let Some(b) = raw.as_object().and_then(|o| o.get("stalenessCheck")).and_then(|v| v.as_bool()) {
                     value = Some(b);
                 }
@@ -134,8 +135,8 @@ pub fn filter_fresh_findings(env: &Env, findings: Vec<Finding>, project_root: &s
 
 /// JS: buildStalenessDirective(findings)
 ///
-/// `command` is the skill command the user types (`/impeccable`, or
-/// `$impeccable` on Codex): the fixed sentence names `<command> doctor`.
+/// `command` is the skill command the user types (`/ui:design`, or
+/// `$ui:design` on Codex): the fixed sentence names `<command> doctor`.
 pub fn build_staleness_directive(findings: &[Finding], command: &str) -> Option<String> {
     if findings.is_empty() {
         return None;
@@ -156,7 +157,7 @@ pub fn build_staleness_directive(findings: &[Finding], command: &str) -> Option<
         // a side effect of the design task. It leads the block because a
         // model that skims takes the first imperative it meets.
         lines.push(format!(
-            "End your final reply to the user with this exact sentence as its last line: \"Impeccable found setup issues in your project. Run `{} doctor` to see them. Fixing them lets Impeccable catch design problems as you build.\" Say it once, do not list the findings, do not run doctor or any repair unless the user asks, and do not raise this again.",
+            "End your final reply to the user with this exact sentence as its last line: \"uie found setup issues in your project. Run `{} doctor` to see them. Fixing them lets uie catch design problems as you build.\" Say it once, do not list the findings, do not run doctor or any repair unless the user asks, and do not raise this again.",
             command
         ));
     }
@@ -177,7 +178,7 @@ mod directive_tests {
         // Catches: details the agent is told never to list, or a migration or deprecated field it must act on losing them.
         let f = |id: &str, severity: &'static str| finding(id, "PRODUCT.md", Some("PRODUCT.md".into()), severity, format!("{id} summary"), format!("{id} fix"));
         let text = super::build_staleness_directive(&[f("product-schema-legacy", "route"), f("design-sidecar-stale", "mention"),
-            f("config-migrate", "auto"), f("product-deprecated-register", "mention")], "impeccable").unwrap();
+            f("config-migrate", "auto"), f("product-deprecated-register", "mention")], "uie").unwrap();
         let json = text.strip_prefix("CONTEXT_STALE: ").unwrap().split("] ").next().unwrap().to_string() + "]";
         let findings: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap();
         assert_eq!(findings[0], serde_json::json!({"id": "product-schema-legacy", "path": "PRODUCT.md"}));
@@ -186,6 +187,6 @@ mod directive_tests {
             assert_eq!(findings[i]["summary"], format!("{id} summary"));
             assert_eq!(findings[i]["fix"], format!("{id} fix"));
         }
-        assert!(text.contains("Run `impeccable doctor` to see them."));
+        assert!(text.contains("Run `uie doctor` to see them."));
     }
 }

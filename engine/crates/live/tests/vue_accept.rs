@@ -1,5 +1,6 @@
-use impeccable_common::Io;
-use impeccable_live::{event_validation, live_accept};
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie_common::Io;
+use uie_live::{event_validation, live_accept};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
@@ -11,8 +12,8 @@ use std::{
 const SOURCE: &str = include_str!("../../../tests/fixtures/live-vue-accept/StatusCard.vue");
 const MARKUP: &str = "  <section class=\"card\" @click=\"increment\">\n    <p>{{ label }}: {{ count }}</p>\n  </section>";
 fn compiler_configured() -> bool {
-    if std::env::var_os("IMPECCABLE_TEST_VUE_MODULES").is_none() {
-        eprintln!("skip: IMPECCABLE_TEST_VUE_MODULES is unset; Vue compiler integration test requires @vue/compiler-sfc");
+    if std::env::var_os("UIE_TEST_VUE_MODULES").is_none() {
+        eprintln!("skip: UIE_TEST_VUE_MODULES is unset; Vue compiler integration test requires @vue/compiler-sfc");
         return false;
     }
     true
@@ -24,13 +25,13 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new(source: &str, variant: &str) -> Self {
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-vue-{}-{}",
+            "uie-vue-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::SeqCst)
         ));
-        fs::create_dir_all(dir.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+        fs::create_dir_all(dir.join("node_modules/.uie-live/ab12cd34")).unwrap();
         fs::write(dir.join("package.json"), "{\"type\":\"module\"}").unwrap();
-        if let Ok(modules) = std::env::var("IMPECCABLE_TEST_VUE_MODULES") {
+        if let Ok(modules) = std::env::var("UIE_TEST_VUE_MODULES") {
             // Forward to the real compiler without privileged Windows symlinks.
             let compiler = dir.join("node_modules/@vue/compiler-sfc");
             fs::create_dir_all(&compiler).unwrap();
@@ -42,7 +43,7 @@ impl Fixture {
             .unwrap();
         }
         fs::write(dir.join("StatusCard.vue"), source).unwrap();
-        let session = dir.join("node_modules/.impeccable-live/ab12cd34");
+        let session = dir.join("node_modules/.uie-live/ab12cd34");
         let start = source
             .lines()
             .position(|line| line.contains("<section"))
@@ -50,7 +51,7 @@ impl Fixture {
             + 1;
         fs::write(session.join("manifest.json"), json!({
             "id":"ab12cd34", "previewMode":"vue-component", "count":1,
-            "sourceFile":"StatusCard.vue", "componentDir":"node_modules/.impeccable-live/ab12cd34",
+            "sourceFile":"StatusCard.vue", "componentDir":"node_modules/.uie-live/ab12cd34",
             "sourceStartLine": start, "sourceEndLine":start+2, "originalMarkup": MARKUP,
         }).to_string()).unwrap();
         fs::write(session.join("v1.vue"), variant).unwrap();
@@ -124,7 +125,7 @@ fn vue_accept_preserves_tuned_values_scripts_and_bindings() {
     assert_eq!(source.matches(".card {").count(), 1, "{source}");
     assert!(!fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34")
+        .join("node_modules/.uie-live/ab12cd34")
         .exists());
     let (_, repeated) = fixture.accept("1");
     assert_eq!(repeated["alreadyApplied"], true, "{repeated}");
@@ -233,7 +234,7 @@ fn vue_accept_rejects_script_edits_and_missing_behavior() {
         assert_eq!(fixture.source(), SOURCE);
         assert!(fixture
             .0
-            .join("node_modules/.impeccable-live/ab12cd34")
+            .join("node_modules/.uie-live/ab12cd34")
             .exists());
     }
 }
@@ -275,7 +276,7 @@ fn vue_accept_bakes_range_steps_and_toggle_without_preview_selectors() {
     fs::write(
         fixture
             .0
-            .join("node_modules/.impeccable-live/ab12cd34/params.json"),
+            .join("node_modules/.uie-live/ab12cd34/params.json"),
         json!({"1":[
             {"id":"space","kind":"range","default":8},
             {"id":"face","kind":"steps","default":"sans"},
@@ -334,15 +335,15 @@ fn vue_scaffold_is_opt_in_and_preserves_source() {
     if !compiler_configured() {
         return;
     }
-    use impeccable_live::{live_wrap, svelte_component};
+    use uie_live::{live_wrap, svelte_component};
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
-    fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+    fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
     let mut env = HashMap::new();
-    assert!(!impeccable_live::vue_component::enabled(
+    assert!(!uie_live::vue_component::enabled(
         "StatusCard.vue",
         &env
     ));
-    env.insert("IMPECCABLE_LIVE_VUE_COMPONENT".to_string(), "1".to_string());
+    env.insert("UIE_LIVE_VUE_COMPONENT".to_string(), "1".to_string());
     let (mut io, cap) = Io::captured("", fixture.0.clone(), env);
     assert_eq!(
         live_wrap::run(
@@ -370,7 +371,7 @@ fn vue_scaffold_is_opt_in_and_preserves_source() {
     assert_eq!(fixture.source(), SOURCE);
     assert!(fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34/v1.vue")
+        .join("node_modules/.uie-live/ab12cd34/v1.vue")
         .exists());
     let check = svelte_component::compile_check_variants("ab12cd34", fixture.0.to_str().unwrap());
     assert_eq!(check["ok"], true, "{check}");
@@ -432,7 +433,7 @@ fn audit_vue_rejects_changed_slot_and_component_contracts() {
         let fixture = Fixture::new(&source, &selected);
         let manifest_file = fixture
             .0
-            .join("node_modules/.impeccable-live/ab12cd34/manifest.json");
+            .join("node_modules/.uie-live/ab12cd34/manifest.json");
         let mut manifest: Value =
             serde_json::from_str(&fs::read_to_string(&manifest_file).unwrap()).unwrap();
         manifest["originalMarkup"] = json!(markup);
@@ -449,7 +450,7 @@ fn audit_vue_rejects_session_directory_alias_before_cleanup() {
         return;
     }
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
-    let session = fixture.0.join("node_modules/.impeccable-live/ab12cd34");
+    let session = fixture.0.join("node_modules/.uie-live/ab12cd34");
     let target = fixture.0.join("components");
     fs::rename(&session, &target).unwrap();
     fs::write(target.join("user.txt"), "unrelated component data").unwrap();
@@ -482,13 +483,13 @@ fn audit_vue_rejects_session_directory_alias_before_cleanup() {
     );
 }
 
-fn audit_scaffold(fixture: &Fixture, count: i64) -> impeccable_live::svelte_component::Scaffold {
+fn audit_scaffold(fixture: &Fixture, count: i64) -> uie_live::svelte_component::Scaffold {
     let start = SOURCE
         .lines()
         .position(|line| line.contains("<section"))
         .unwrap() as i64
         + 1;
-    impeccable_live::vue_component::scaffold(
+    uie_live::vue_component::scaffold(
         "ab12cd34",
         count,
         "StatusCard.vue",
@@ -504,9 +505,9 @@ fn audit_vue_scaffold_failure_can_be_retried() {
     if !compiler_configured() {
         return;
     }
-    use impeccable_live::svelte_component::Scaffold;
+    use uie_live::svelte_component::Scaffold;
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
-    let root = fixture.0.join("node_modules/.impeccable-live");
+    let root = fixture.0.join("node_modules/.uie-live");
     fs::remove_dir_all(root.join("ab12cd34")).unwrap();
     fs::create_dir(root.join("__vue_runtime.js")).unwrap();
     assert!(matches!(audit_scaffold(&fixture, 1), Scaffold::Fallback(_)));
@@ -522,13 +523,13 @@ fn audit_vue_scaffold_rejects_incompatible_existing_session() {
     if !compiler_configured() {
         return;
     }
-    use impeccable_live::svelte_component::Scaffold;
+    use uie_live::svelte_component::Scaffold;
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
-    fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+    fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
     assert!(matches!(audit_scaffold(&fixture, 1), Scaffold::Session(_)));
     let manifest_file = fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34/manifest.json");
+        .join("node_modules/.uie-live/ab12cd34/manifest.json");
     let original = fs::read_to_string(&manifest_file).unwrap();
     assert!(
         matches!(audit_scaffold(&fixture, 2), Scaffold::Fallback(_)),
@@ -542,7 +543,7 @@ fn wrap(fixture: &Fixture) -> (i32, Value) {
 }
 
 fn wrap_mode(fixture: &Fixture, deferred: bool) -> (i32, Value) {
-    let env = HashMap::from([("IMPECCABLE_LIVE_VUE_COMPONENT".into(), "1".into())]);
+    let env = HashMap::from([("UIE_LIVE_VUE_COMPONENT".into(), "1".into())]);
     let (mut io, cap) = Io::captured("", fixture.0.clone(), env);
     let mut args = vec![
         "--id",
@@ -559,7 +560,7 @@ fn wrap_mode(fixture: &Fixture, deferred: bool) -> (i32, Value) {
     if deferred {
         args.push("--defer-source-write");
     }
-    let code = impeccable_live::live_wrap::run(
+    let code = uie_live::live_wrap::run(
         &args.into_iter().map(str::to_owned).collect::<Vec<_>>(),
         &mut io,
     );
@@ -577,15 +578,15 @@ fn vue_scaffold_models_are_mutable_local_refs() {
     }
     let source = SOURCE.replace("<p>", "<p><input v-model=\"count\" />");
     let fixture = Fixture::new(&source, &variant("scoped"));
-    fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+    fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
     let (code, result) = wrap(&fixture);
     assert_eq!(code, 0, "{result}");
     assert_eq!(result["previewMode"], "vue-component", "{result}");
     let file = fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34/v1.vue");
+        .join("node_modules/.uie-live/ab12cd34/v1.vue");
     let generated = fs::read_to_string(file).unwrap();
-    let parsed = impeccable_live::vue_component::analyze(
+    let parsed = uie_live::vue_component::analyze(
         &generated,
         "StatusCard.vue",
         fixture.0.to_str().unwrap(),
@@ -620,7 +621,7 @@ fn vue_unsupported_scaffolds_use_deferred_normal_preview() {
         SOURCE.replace("</template>", "</template><template>duplicate</template>"),
     ] {
         let fixture = Fixture::new(&source, &variant("scoped"));
-        fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+        fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
         let (code, result) = wrap(&fixture);
         assert_eq!(code, 0, "{result}");
         assert_eq!(
@@ -634,13 +635,13 @@ fn vue_unsupported_scaffolds_use_deferred_normal_preview() {
         assert!(result["wrapperBlock"]
             .as_str()
             .unwrap()
-            .contains("data-impeccable-variants"));
+            .contains("data-uie-variants"));
         assert_eq!(result["sourceWritten"], false);
         assert_eq!(result["file"], "StatusCard.vue");
         assert_eq!(fixture.source(), source);
         assert!(!fixture
             .0
-            .join("node_modules/.impeccable-live/ab12cd34")
+            .join("node_modules/.uie-live/ab12cd34")
             .exists());
     }
 }
@@ -672,19 +673,19 @@ fn vue_missing_compiler_fallback_can_publish_and_accept_an_ordinary_variant() {
         "{result}"
     );
     let wrapped = fixture.source();
-    assert!(wrapped.contains("data-impeccable-variants=\"ab12cd34\""));
+    assert!(wrapped.contains("data-uie-variants=\"ab12cd34\""));
     let marker = "<!-- Variants: insert below this line -->";
     assert!(wrapped.contains(marker), "{wrapped}");
     fs::write(fixture.0.join("StatusCard.vue"), wrapped.replace(marker,
-        &format!("{marker}\n<div data-impeccable-variant=\"1\"><section class=\"card chosen\">ordinary preview</section></div>"))).unwrap();
+        &format!("{marker}\n<div data-uie-variant=\"1\"><section class=\"card chosen\">ordinary preview</section></div>"))).unwrap();
     let (code, accepted) = fixture.accept("1");
     assert_eq!(code, 0, "{accepted}");
     assert_eq!(accepted["handled"], true, "{accepted}");
     assert_ne!(accepted["mode"], "error", "{accepted}");
     let source = fixture.source();
     assert!(source.contains("ordinary preview"), "{source}");
-    assert!(!source.contains("data-impeccable-"), "{source}");
-    assert!(!source.contains("impeccable-variants-"), "{source}");
+    assert!(!source.contains("data-uie-"), "{source}");
+    assert!(!source.contains("uie-variants-"), "{source}");
     assert_eq!(
         source.split("<template>").next(),
         SOURCE.split("<template>").next()
@@ -698,7 +699,7 @@ fn vue_missing_compiler_fallback_can_publish_and_accept_an_ordinary_variant() {
 fn replace_fixture_markup(fixture: &Fixture, markup: &str) {
     let file = fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34/manifest.json");
+        .join("node_modules/.uie-live/ab12cd34/manifest.json");
     let mut manifest: Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
     manifest["originalMarkup"] = json!(markup);
     fs::write(file, manifest.to_string()).unwrap();
@@ -765,7 +766,7 @@ fn review_vue_padded_variants_use_canonical_parameter_defaults() {
             fs::write(
                 fixture
                     .0
-                    .join("node_modules/.impeccable-live/ab12cd34/params.json"),
+                    .join("node_modules/.uie-live/ab12cd34/params.json"),
                 json!({"1":[
                     {"id":"space","kind":"range","default":8},
                     {"id":"face","kind":"steps","default":"serif"},
@@ -829,7 +830,7 @@ fn discard(fixture: &Fixture) -> Value {
 #[test]
 fn review_vue_discard_rejects_parent_alias_without_deleting_data() {
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
-    let root = fixture.0.join("node_modules/.impeccable-live");
+    let root = fixture.0.join("node_modules/.uie-live");
     let target = fixture.0.join("components");
     fs::rename(&root, &target).unwrap();
     fs::write(target.join("ab12cd34/user.txt"), "unrelated data").unwrap();
@@ -846,7 +847,7 @@ fn review_vue_discard_rejects_parent_alias_without_deleting_data() {
 #[test]
 fn review_vue_discard_rejects_session_alias_without_deleting_data() {
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
-    let session = fixture.0.join("node_modules/.impeccable-live/ab12cd34");
+    let session = fixture.0.join("node_modules/.uie-live/ab12cd34");
     let target = fixture.0.join("components");
     fs::rename(&session, &target).unwrap();
     fs::write(target.join("user.txt"), "unrelated data").unwrap();
@@ -867,7 +868,7 @@ fn review_vue_compiler_resolves_from_app_root_in_another_directory() {
     }
     let fixture = Fixture::new(SOURCE, &variant("scoped"));
     assert_ne!(std::env::current_dir().unwrap(), fixture.0);
-    let parsed = impeccable_live::vue_component::analyze(
+    let parsed = uie_live::vue_component::analyze(
         SOURCE,
         "StatusCard.vue",
         fixture.0.to_str().unwrap(),
@@ -900,7 +901,7 @@ fn review_vue_object_writing_events_use_ordinary_preview() {
             )
             .replace("@click=\"increment\"", &format!("@click=\"{event}\""));
         let fixture = Fixture::new(&source, &variant("scoped"));
-        fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+        fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
         let (code, result) = wrap(&fixture);
         assert_eq!(code, 0, "{event}: {result}");
         assert_eq!(
@@ -912,7 +913,7 @@ fn review_vue_object_writing_events_use_ordinary_preview() {
     }
     let source = SOURCE.replace("@click=\"increment\"", "@click=\"increment()\"");
     let fixture = Fixture::new(&source, &variant("scoped"));
-    fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+    fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
     let (_, result) = wrap(&fixture);
     assert_eq!(result["previewMode"], "vue-component", "{result}");
     let (_, result) = fixture.accept("1");
@@ -928,12 +929,12 @@ fn inline_selection_fixture() -> Fixture {
         "  <section class=\"card\">\n    <p> <span class=\"x\">a</span> </p>\n  </section>",
     );
     let fixture = Fixture::new(&source, &variant("scoped"));
-    fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+    fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
     fixture
 }
 
 fn wrap_inline_selection(fixture: &Fixture, deferred: bool) -> (i32, Value) {
-    let env = HashMap::from([("IMPECCABLE_LIVE_VUE_COMPONENT".into(), "1".into())]);
+    let env = HashMap::from([("UIE_LIVE_VUE_COMPONENT".into(), "1".into())]);
     let (mut io, cap) = Io::captured("", fixture.0.clone(), env);
     let mut args = vec![
         "--id",
@@ -950,7 +951,7 @@ fn wrap_inline_selection(fixture: &Fixture, deferred: bool) -> (i32, Value) {
     if deferred {
         args.push("--defer-source-write");
     }
-    let code = impeccable_live::live_wrap::run(
+    let code = uie_live::live_wrap::run(
         &args.into_iter().map(str::to_owned).collect::<Vec<_>>(),
         &mut io,
     );
@@ -978,7 +979,7 @@ fn vue_inline_selection_can_generate_tune_and_accept_without_lost_edits() {
             // line numbers no longer identify the untouched original source.
             let file = fixture
                 .0
-                .join("node_modules/.impeccable-live/ab12cd34/v1.vue");
+                .join("node_modules/.uie-live/ab12cd34/v1.vue");
             let generated = fs::read_to_string(&file)
                 .unwrap()
                 .replace("class=\"x\"", "class=\"x chosen\"");
@@ -987,7 +988,7 @@ fn vue_inline_selection_can_generate_tune_and_accept_without_lost_edits() {
                 ".chosen { padding: calc(var(--p-space, 8) * 1px); }\n</style>",
             );
             fs::write(file, generated).unwrap();
-            let compiled = impeccable_live::svelte_component::compile_check_variants(
+            let compiled = uie_live::svelte_component::compile_check_variants(
                 "ab12cd34",
                 fixture.0.to_str().unwrap(),
             );
@@ -1015,7 +1016,7 @@ fn vue_inline_selection_can_generate_tune_and_accept_without_lost_edits() {
         assert!(result.get("componentDir").is_none(), "{result}");
         assert!(!fixture
             .0
-            .join("node_modules/.impeccable-live/ab12cd34")
+            .join("node_modules/.uie-live/ab12cd34")
             .exists());
         if deferred {
             assert_eq!(fixture.source(), original);
@@ -1042,9 +1043,9 @@ fn vue_inline_selection_can_generate_tune_and_accept_without_lost_edits() {
             .as_str()
             .unwrap()
             .replace("SESSION_ID", "ab12cd34");
-        let css = format!("{style_tag}\n@scope ([data-impeccable-variant=\"1\"]) {{ .chosen {{ padding: calc(var(--p-space, 8) * 1px); }} }}\n</component>");
+        let css = format!("{style_tag}\n@scope ([data-uie-variant=\"1\"]) {{ .chosen {{ padding: calc(var(--p-space, 8) * 1px); }} }}\n</component>");
         fs::write(fixture.0.join("StatusCard.vue"), wrapped.replace(marker,
-            &format!("{marker}\n{css}\n<div data-impeccable-variant=\"1\"><span class=\"x chosen\">edited</span></div>"))).unwrap();
+            &format!("{marker}\n{css}\n<div data-uie-variant=\"1\"><span class=\"x chosen\">edited</span></div>"))).unwrap();
         let (code, accepted) = fixture.accept("1");
         assert_eq!(code, 0, "{accepted}");
         assert_eq!(accepted["handled"], true, "{accepted}");
@@ -1054,12 +1055,12 @@ fn vue_inline_selection_can_generate_tune_and_accept_without_lost_edits() {
         assert!(source.contains("chosen"), "{source}");
         assert!(source.contains("edited"), "{source}");
         assert!(
-            source.contains("impeccable-param-values ab12cd34: {\"space\":23}"),
+            source.contains("uie-param-values ab12cd34: {\"space\":23}"),
             "Tune value lost: {source}"
         );
         assert!(source.contains("<p>"), "{source}");
         assert!(source.contains("</p>"), "{source}");
-        assert!(!source.contains("data-impeccable-variants="), "{source}");
+        assert!(!source.contains("data-uie-variants="), "{source}");
         assert_eq!(
             source.split("<template>").next(),
             original.split("<template>").next()
@@ -1086,7 +1087,7 @@ fn vue_inline_selection_fallback_does_not_require_a_compiler() {
     assert_eq!(fixture.source(), original);
     assert!(!fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34")
+        .join("node_modules/.uie-live/ab12cd34")
         .exists());
 }
 
@@ -1107,7 +1108,7 @@ fn vue_inline_text_boundary_refusal_preserves_source_on_current_next() {
     assert_eq!(fixture.source(), original);
     assert!(!fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34")
+        .join("node_modules/.uie-live/ab12cd34")
         .exists());
 }
 
@@ -1117,7 +1118,7 @@ fn svelte_inline_component_guard_remains_unchanged() {
     let source = "<p> <span class=\"x\">a</span> </p>\n";
     fs::write(fixture.0.join("Card.svelte"), source).unwrap();
     let (mut io, cap) = Io::captured("", fixture.0.clone(), HashMap::new());
-    let code = impeccable_live::live_wrap::run(
+    let code = uie_live::live_wrap::run(
         &[
             "--id",
             "ab12cd34",
@@ -1142,7 +1143,7 @@ fn svelte_inline_component_guard_remains_unchanged() {
     );
     assert!(!fixture
         .0
-        .join("node_modules/.impeccable-live/ab12cd34")
+        .join("node_modules/.uie-live/ab12cd34")
         .exists());
 }
 
@@ -1164,7 +1165,7 @@ fn review_vue_slots_and_child_components_use_ordinary_preview() {
         };
         for deferred in [false, true] {
             let fixture = Fixture::new(&source, &variant("scoped"));
-            fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+            fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
             let (code, result) = wrap_mode(&fixture, deferred);
             assert_eq!(code, 0, "{result}");
             assert_eq!(
@@ -1185,11 +1186,11 @@ fn review_vue_slots_and_child_components_use_ordinary_preview() {
             assert!(result.get("previewMode").is_none(), "{result}");
             assert!(!fixture
                 .0
-                .join("node_modules/.impeccable-live/ab12cd34")
+                .join("node_modules/.uie-live/ab12cd34")
                 .exists());
             assert!(!fixture
                 .0
-                .join("node_modules/.impeccable-live/__vue_runtime.js")
+                .join("node_modules/.uie-live/__vue_runtime.js")
                 .exists());
             if deferred {
                 assert_eq!(fixture.source(), source);
@@ -1205,7 +1206,7 @@ fn review_vue_slots_and_child_components_use_ordinary_preview() {
                 fixture.0.join("StatusCard.vue"),
                 wrapped.replace(
                     marker,
-                    &format!("{marker}\n<div data-impeccable-variant=\"1\">\n{chosen}\n</div>"),
+                    &format!("{marker}\n<div data-uie-variant=\"1\">\n{chosen}\n</div>"),
                 ),
             )
             .unwrap();
@@ -1215,7 +1216,7 @@ fn review_vue_slots_and_child_components_use_ordinary_preview() {
             let accepted = fixture.source();
             assert!(accepted.contains("class=\"card chosen\""), "{accepted}");
             assert!(accepted.contains(child), "{accepted}");
-            assert!(!accepted.contains("data-impeccable-"), "{accepted}");
+            assert!(!accepted.contains("data-uie-"), "{accepted}");
             assert_eq!(
                 accepted.split("<template>").next(),
                 source.split("<template>").next()
@@ -1238,7 +1239,7 @@ fn review_vue_plain_selection_ignores_slots_outside_its_subtree() {
         "  <aside><slot name=\"header\" /></aside>\n</template>",
     );
     let fixture = Fixture::new(&source, &variant("scoped"));
-    fs::remove_dir_all(fixture.0.join("node_modules/.impeccable-live/ab12cd34")).unwrap();
+    fs::remove_dir_all(fixture.0.join("node_modules/.uie-live/ab12cd34")).unwrap();
     let (code, result) = wrap(&fixture);
     assert_eq!(code, 0, "{result}");
     assert_eq!(result["previewMode"], "vue-component", "{result}");

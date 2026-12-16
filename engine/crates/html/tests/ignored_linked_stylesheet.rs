@@ -1,4 +1,5 @@
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie_html::{detect_html_source, DetectHtmlOptions};
 
 /// Rule ids the static engine reports for a page linking `vendor/lib.css`,
 /// with that sheet waived or not.
@@ -11,7 +12,7 @@ fn media_ids(waive_sheet: bool, media: &str, inline: &str) -> Vec<String> {
     static NEXT_DIR: AtomicUsize = AtomicUsize::new(0);
     let sequence = NEXT_DIR.fetch_add(1, Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!(
-        "impeccable-ignored-sheet-{}-{sequence}",
+        "uie-ignored-sheet-{}-{sequence}",
         std::process::id()
     ));
     std::fs::create_dir_all(dir.join("vendor")).unwrap();

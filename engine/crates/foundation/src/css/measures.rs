@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! CSS value parsing and measurement helpers, plus the plain-data input and
 //! output types the rule checks are written against.
 //!

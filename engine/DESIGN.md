@@ -1,5 +1,5 @@
 ---
-name: Impeccable
+name: uie
 description: Paper and instruments. Neutral paper and ink, gold as jewelry, patina where color must read.
 colors:
   kinpaku: "oklch(84% 0.19 80.46)"
@@ -123,7 +123,7 @@ components:
     size: "26px"
 ---
 
-# Design System: Impeccable
+# Design System: uie
 
 ## Overview
 

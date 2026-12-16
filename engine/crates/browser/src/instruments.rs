@@ -1,17 +1,18 @@
-//! The CDP adapter of the instruments (`impeccable measure`): take a loaded
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! The CDP adapter of the instruments (`uie measure`): take a loaded
 //! page into a [`SnapshotDom`] carrying the instrument facts, run a core
 //! instrument over it, and take the magnified crops its findings name.
 //!
-//! The measurement itself is `impeccable_core::instrument`, written against
+//! The measurement itself is `uie_core::instrument`, written against
 //! the `Dom` trait; nothing here decides anything about a design. The
 //! extension and the live overlay reach the same instruments through their
 //! own `Dom` and need none of this.
 
 use base64::Engine;
-use impeccable_core::browser::dom::Dom;
-use impeccable_core::browser::snapshot::{InstrumentFacts, SnapshotDom};
-use impeccable_core::instrument::{self, Options};
-use impeccable_core::instruments::{Crop, Measurement, Size, Target};
+use uie_core::browser::dom::Dom;
+use uie_core::browser::snapshot::{InstrumentFacts, SnapshotDom};
+use uie_core::instrument::{self, Options};
+use uie_core::instruments::{Crop, Measurement, Size, Target};
 
 use crate::cdp::Page;
 use crate::snapshot_engine::{capture_snapshot, ensure_snapshot_js};
@@ -19,7 +20,7 @@ use crate::snapshot_engine::{capture_snapshot, ensure_snapshot_js};
 /// The page-side pass behind `Dom::glyph_edges` and `Dom::drawn_bounds`
 /// (`browser-bundle/16-instrument-facts.js`, installed with the snapshot
 /// producer) over the capture [`capture_snapshot`] just kept.
-const INSTRUMENT_FACTS_JS: &str = "window.__impeccableSnapshot.instrumentFacts(window.__impCap)";
+const INSTRUMENT_FACTS_JS: &str = "window.__uieSnapshot.instrumentFacts(window.__impCap)";
 
 /// Snapshot the page at the top of the document and attach the instrument
 /// facts measured over the same elements. Runs a reveal sweep first on

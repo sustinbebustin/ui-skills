@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Spanned CSS rewriter shared by standalone `.css` files and `<style>` blocks
 //! inside HTML, Vue, and Svelte files.
 //!
@@ -8,30 +9,30 @@
 use crate::css_spans::{parse_css_rules_spanned, CssDeclSpan, CssRuleSpan};
 use crate::edit::{expand_whole_line_deletion, line_of_offset, SkipRecord, SpanEdit};
 use crate::guards;
-use impeccable_core::checks::css_scan::{
+use uie_core::checks::css_scan::{
     css_length_to_px, grid_background_hits, scan_css_text_for_glow_with,
     scan_css_text_for_pseudo_stripe, scan_css_text_for_pulsing_dot,
     scan_css_text_for_radial_halo_with,
 };
-use impeccable_core::checks::measures::{radial_spotlight_stops, resolve_length_px};
-use impeccable_core::checks::rules::{check_glow, gradient_stops_are_one_colour, GlowOpts};
-use impeccable_core::checks::side_bar::{
+use uie_core::checks::measures::{radial_spotlight_stops, resolve_length_px};
+use uie_core::checks::rules::{check_glow, gradient_stops_are_one_colour, GlowOpts};
+use uie_core::checks::side_bar::{
     corners_round, is_bar_beside, scan_css_text_for_side_bars_with, without_state_pseudos,
 };
-use impeccable_core::checks::text_rules::{is_cjk_text, tracking_is_crushed, DISPLAY_FONT_SIZE_PX};
-use impeccable_core::color::{
+use uie_core::checks::text_rules::{is_cjk_text, tracking_is_crushed, DISPLAY_FONT_SIZE_PX};
+use uie_core::color::{
     parse_any_color, relative_luminance, split_top_level_commas, Rgba,
 };
-use impeccable_core::inline_ignores::{is_inline_ignored, IgnorableFinding, InlineIgnores};
-use impeccable_html::adapters::{
+use uie_core::inline_ignores::{is_inline_ignored, IgnorableFinding, InlineIgnores};
+use uie_html::adapters::{
     check_element_borders, check_element_glow, check_element_radial_spotlight, scoped_ignore_active,
 };
-use impeccable_html::background::{
+use uie_html::background::{
     resolve_background, resolve_background_info, resolve_border_radius_scalar_px,
     resolve_side_accent_corners, sv,
 };
-use impeccable_html::dom::{StaticDocument, StaticElement};
-use impeccable_html::quality::pf0;
+use uie_html::dom::{StaticDocument, StaticElement};
+use uie_html::quality::pf0;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use std::collections::{HashMap, HashSet};
@@ -72,7 +73,7 @@ pub struct CssRewriteCtx<'a> {
     /// Referencing HTML sources (with `<script>` stripped) so orphan custom
     /// property cleanup never deletes a variable still used in inline styles.
     pub extra_sources: &'a [String],
-    /// Parsed `impeccable-disable*` comment waivers aligned 1-to-1 with `docs`,
+    /// Parsed `uie-disable*` comment waivers aligned 1-to-1 with `docs`,
     /// so HTML comment ignores above an element also waive CSS rules matching it.
     pub doc_ignores: &'a [Option<InlineIgnores>],
 }
@@ -3470,7 +3471,7 @@ fn any_waived(
 /// Extend a deleted declaration's end offset past any trailing same-line CSS
 /// comment(s) (`/* ... */`) that belong solely to this declaration (i.e. only
 /// horizontal whitespace and single-line `/* ... */` comments remain before
-/// `\r`, `\n`, `}`, or EOF, and none is an `impeccable-*` directive comment).
+/// `\r`, `\n`, `}`, or EOF, and none is an `uie-*` directive comment).
 fn extend_decl_end_past_trailing_line_comment(source: &str, end: usize) -> usize {
     let bytes = source.as_bytes();
     let mut cur = end;
@@ -3485,10 +3486,10 @@ fn extend_decl_end_past_trailing_line_comment(source: &str, end: usize) -> usize
                 return end;
             };
             let comment_body = &source[ws + 2..ws + 2 + close_rel];
-            // Never consume multi-line block comments or `impeccable-*` directive comments.
+            // Never consume multi-line block comments or `uie-*` directive comments.
             if comment_body.contains('\n')
                 || comment_body.contains('\r')
-                || comment_body.to_ascii_lowercase().contains("impeccable-")
+                || comment_body.to_ascii_lowercase().contains("uie-")
             {
                 return end;
             }
@@ -3526,7 +3527,7 @@ fn expand_css_rule_deletion(source: &str, rule_start: usize, rule_end: usize) ->
             && prev_trimmed.ends_with("*/")
             && !prev_trimmed[2..prev_trimmed.len() - 2].contains("*/");
         let lower_comment = prev_trimmed.to_ascii_lowercase();
-        let is_banner_or_directive = lower_comment.contains("impeccable-")
+        let is_banner_or_directive = lower_comment.contains("uie-")
             || prev_trimmed.contains("===")
             || prev_trimmed.contains("---")
             || prev_trimmed.contains("***")
@@ -4803,7 +4804,7 @@ fn check_rule_gradient_text(
             rule: "gradient-text".to_string(),
             line,
             snippet: rule.selector.clone(),
-            reason: "waived via data-impeccable-ignore".to_string(),
+            reason: "waived via data-uie-ignore".to_string(),
         });
         return;
     }
@@ -5574,7 +5575,7 @@ fn check_rule_side_tab(
                     rule: "side-tab".to_string(),
                     line,
                     snippet: rule.selector.clone(),
-                    reason: "waived via data-impeccable-ignore".to_string(),
+                    reason: "waived via data-uie-ignore".to_string(),
                 });
                 return;
             }
@@ -5641,7 +5642,7 @@ fn check_rule_side_tab(
                     rule: "side-tab".to_string(),
                     line: line_of_offset(ctx.file_source, d.full_start),
                     snippet: rule.selector.clone(),
-                    reason: "waived via data-impeccable-ignore".to_string(),
+                    reason: "waived via data-uie-ignore".to_string(),
                 });
                 continue;
             }
@@ -5802,7 +5803,7 @@ fn check_rule_side_tab(
                 rule: rule_id.to_string(),
                 line: d_line,
                 snippet: format!("{} ({}: {})", rule.selector, d.prop_lower, d.value_raw),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -6906,7 +6907,7 @@ fn check_rule_dark_glow(
                 rule: "dark-glow".to_string(),
                 line: d_line,
                 snippet: rule.selector.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -7072,7 +7073,7 @@ fn check_rule_dark_glow(
 fn resolve_rule_bg_for_glow(matched_els: &[StaticElement<'_>], dark_page: bool) -> Option<Rgba> {
     for el in matched_els {
         let base = el.parent_element().unwrap_or(*el);
-        if let Some(bg) = impeccable_html::background::resolve_background(&base, None) {
+        if let Some(bg) = uie_html::background::resolve_background(&base, None) {
             return Some(bg);
         }
     }
@@ -7226,7 +7227,7 @@ fn check_rule_radial_glow(
                 rule: rule_id.to_string(),
                 line: d_line,
                 snippet: rule.selector.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -7531,7 +7532,7 @@ fn check_rule_bounce_easing(
                 rule: "bounce-easing".to_string(),
                 line: d_line,
                 snippet: rule.selector.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -7626,7 +7627,7 @@ fn check_rule_pulsing_dot(
                 rule: "pulsing-dot".to_string(),
                 line: d_line,
                 snippet: rule.selector.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -7771,7 +7772,7 @@ fn check_rule_repeating_stripes(
                 rule: "repeating-stripes-gradient".to_string(),
                 line: d_line,
                 snippet: rule.selector.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }
@@ -8906,7 +8907,7 @@ fn is_framework_noise_data_attr(name_lower: &str) -> bool {
                 | "data-selected"
                 | "data-hidden"
                 | "data-visible"
-                | "data-impeccable-ignore"
+                | "data-uie-ignore"
         )
 }
 
@@ -10014,7 +10015,7 @@ fn check_rule_grid_background(
             rule: "codex-grid-background".to_string(),
             line,
             snippet: rule.selector.clone(),
-            reason: "waived via data-impeccable-ignore".to_string(),
+            reason: "waived via data-uie-ignore".to_string(),
         });
         return;
     }
@@ -10346,7 +10347,7 @@ fn check_rule_extreme_negative_tracking(
                 rule: "extreme-negative-tracking".to_string(),
                 line: d_line,
                 snippet: rule.selector.clone(),
-                reason: "waived via data-impeccable-ignore".to_string(),
+                reason: "waived via data-uie-ignore".to_string(),
             });
             continue;
         }

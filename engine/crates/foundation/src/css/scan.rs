@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Stylesheet-text helpers: the parsing, indexing and keyframe-collection
 //! utilities that read raw CSS (no DOM), plus the finding shapes the scanners
-//! return. The scanners themselves live in `impeccable-core`.
+//! return. The scanners themselves live in `uie-core`.
 
 use crate::js::{self, ci, math_max, math_min, parse_float, WS, WS_CHARS};
 use crate::js_ext_a::{

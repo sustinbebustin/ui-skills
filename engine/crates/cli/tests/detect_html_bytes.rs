@@ -1,20 +1,21 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use std::process::Command;
 
 #[test]
 fn directory_text_scan_preserves_the_utf8_error() {
-    let root = std::env::temp_dir().join(format!("impeccable-text-bytes-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("uie-text-bytes-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     std::fs::write(
         root.join("style.css"),
         b"/* Caf\xe9 */ body { color: black }",
     )
     .unwrap();
-    let result = Command::new(env!("CARGO_BIN_EXE_impeccable"))
+    let result = Command::new(env!("CARGO_BIN_EXE_uie"))
         .args(["detect", "--no-config", "--json", "."])
         .current_dir(&root)
-        .env("IMPECCABLE_HOME", root.join("home"))
-        .env("IMPECCABLE_NO_TELEMETRY", "1")
-        .env("IMPECCABLE_TELEMETRY_CHANNEL", "test")
+        .env("UIE_HOME", root.join("home"))
+        .env("UIE_NO_TELEMETRY", "1")
+        .env("UIE_TELEMETRY_CHANNEL", "test")
         .output()
         .unwrap();
     std::fs::remove_dir_all(root).unwrap();
@@ -26,16 +27,16 @@ fn directory_text_scan_preserves_the_utf8_error() {
 
 #[test]
 fn directory_and_explicit_html_scans_accept_the_same_bytes() {
-    let root = std::env::temp_dir().join(format!("impeccable-html-bytes-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("uie-html-bytes-{}", std::process::id()));
     let project = root.join("project");
     std::fs::create_dir_all(&project).unwrap();
     let scan = |target: &str| {
-        Command::new(env!("CARGO_BIN_EXE_impeccable"))
+        Command::new(env!("CARGO_BIN_EXE_uie"))
             .args(["detect", "--no-config", "--json", target])
             .current_dir(&project)
-            .env("IMPECCABLE_HOME", root.join("home"))
-            .env("IMPECCABLE_NO_TELEMETRY", "1")
-            .env("IMPECCABLE_TELEMETRY_CHANNEL", "test")
+            .env("UIE_HOME", root.join("home"))
+            .env("UIE_NO_TELEMETRY", "1")
+            .env("UIE_TELEMETRY_CHANNEL", "test")
             .output()
             .unwrap()
     };

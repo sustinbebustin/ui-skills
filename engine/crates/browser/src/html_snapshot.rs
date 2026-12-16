@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Immutable static-HTML capture transport, extracted from the existing native capture adapter.
 //! Component previews use a passive CSP; scripts, frames and external resources are not executable.
 //! The native caller owns the selection; private bound inputs are never HTTP routes.

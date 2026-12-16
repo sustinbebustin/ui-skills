@@ -1,12 +1,13 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `clipped-overflow-container` over its fixture: every container in the
 //! flag column is reported and named with the child it cuts, and no
 //! container in the pass column is.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }

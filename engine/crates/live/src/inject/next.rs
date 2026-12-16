@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/frameworks/nextjs.mjs. Tag strategy; the entry exists so the
 //! registry can name the project.
 

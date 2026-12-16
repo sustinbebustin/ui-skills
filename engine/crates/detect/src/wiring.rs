@@ -1,9 +1,10 @@
-//! `impeccable detect --before` / `--kept` (#1291): a page's wiring, the
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie detect --before` / `--kept` (#1291): a page's wiring, the
 //! markup a redesign can drop without changing a pixel (a field's `name`, an
 //! `id` a script queries, a test hook, an inline handler, a link's `href`).
 //!
 //! `--before` records an inventory of each static HTML file under
-//! `.impeccable/wiring/`; `--kept` takes the inventory again and compares.
+//! `.design/wiring/`; `--kept` takes the inventory again and compares.
 //! An item present before and gone now fails the check; a new item is
 //! listed for the agent to justify. Headings and image `alt` text are
 //! content, not wiring: they are compared too, but never fail.
@@ -15,7 +16,7 @@
 
 use std::collections::BTreeMap;
 
-use impeccable_common::Io;
+use uie_common::Io;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -28,7 +29,7 @@ use crate::jsp;
 pub const INVENTORY_VERSION: u64 = 1;
 
 /// Where inventories live, relative to the working directory.
-pub const WIRING_DIR: &str = ".impeccable/wiring";
+pub const WIRING_DIR: &str = ".design/wiring";
 
 /// One page's inventory: each item a stable key string. Duplicates are kept
 /// (two links to `/` are two items), and both lists are sorted.
@@ -151,10 +152,9 @@ fn fnv8(text: &str) -> String {
 }
 
 /// The project inventories are kept for: the nearest directory from `cwd` up
-/// that holds `.git`, `package.json` or `.impeccable` (the design-system
-/// discovery markers) or a DESIGN.md, never `home` itself (whose `.impeccable` is the
-/// user's), else `cwd`. A run from a subdirectory then shares the project's
-/// inventories and never starts a new `.impeccable/` there, which would
+/// that holds `.git`, `package.json` or `.design` (the design-system
+/// discovery markers) or a DESIGN.md, never `home` itself, else `cwd`. A run from a subdirectory then shares the project's
+/// inventories and never starts a new `.design/` there, which would
 /// become a design-system boundary for the files under it.
 pub fn project_root(cwd: &str, home: &str) -> String {
     // Both the logical and the canonical home, as design-system discovery
@@ -167,7 +167,7 @@ pub fn project_root(cwd: &str, home: &str) -> String {
         }
         // A DESIGN.md counts too: a static site whose only marker is an
         // ancestor DESIGN.md keeps its inventories there, so the
-        // `.impeccable/` they create never becomes a boundary that cuts the
+        // `.design/` they create never becomes a boundary that cuts the
         // files below off from that DESIGN.md.
         if crate::design_system::PROJECT_ROOT_MARKERS
             .iter()
@@ -342,7 +342,7 @@ pub fn run_before(targets: &[String], json_mode: bool, io: &mut Io, engines: &En
         let inv_rel = inventory_path(&rel);
         let outcome = read_inventory(&cwd, target, engines).and_then(|inventory| {
             let dir = jsp::resolve(&root, &[WIRING_DIR]);
-            impeccable_common::git::ensure_dir_ignored(&dir, &["*"]);
+            uie_common::git::ensure_dir_ignored(&dir, &["*"]);
             let file = jsp::resolve(&root, &[&inv_rel]);
             std::fs::create_dir_all(&dir)
                 .and_then(|_| std::fs::write(&file, serialize_inventory(&rel, &inventory)))
@@ -421,7 +421,7 @@ pub fn run_kept(targets: &[String], json_mode: bool, io: &mut Io, engines: &Engi
         }
         let rel = project_relative(&cwd, &root, target);
         let inv_rel = inventory_path(&rel);
-        let rel_arg = impeccable_common::launcher::path_arg(&rel);
+        let rel_arg = uie_common::launcher::path_arg(&rel);
         let saved = match std::fs::read_to_string(jsp::resolve(&root, &[&inv_rel])) {
             Ok(text) => parse_inventory(&text, &rel).map_err(|why| {
                 (
@@ -626,14 +626,14 @@ mod tests {
     }
 
     /// Review (Cursor): a symlinked home never string-matched the physical
-    /// cwd, so the walk took `~/.impeccable` for a project marker.
+    /// cwd, so the walk took `~/.design` for a project marker.
     #[cfg(unix)]
     #[test]
     fn a_symlinked_home_is_never_the_project_root() {
-        let base = std::env::temp_dir().join(format!("impeccable-wiring-home-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("uie-wiring-home-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let real_home = base.join("real/home");
-        std::fs::create_dir_all(real_home.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(real_home.join(".design")).unwrap();
         std::fs::create_dir_all(real_home.join("site")).unwrap();
         std::os::unix::fs::symlink(base.join("real"), base.join("link")).unwrap();
         let cwd = std::fs::canonicalize(real_home.join("site")).unwrap().to_string_lossy().into_owned();
@@ -671,7 +671,7 @@ mod tests {
     /// DESIGN.md keeps its inventories beside that DESIGN.md.
     #[test]
     fn an_ancestor_design_md_is_the_project_root() {
-        let base = std::env::temp_dir().join(format!("impeccable-wiring-design-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("uie-wiring-design-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(base.join("site/pages")).unwrap();
         std::fs::write(base.join("site/DESIGN.md"), "# Design\n").unwrap();

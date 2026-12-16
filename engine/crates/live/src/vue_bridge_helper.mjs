@@ -29,13 +29,13 @@ try {
   let bindings = {};
   if (descriptor.script || descriptor.scriptSetup) {
     const script = compiler.compileScript(descriptor, {
-      id: 'impeccable-preview',
+      id: 'uie-preview',
       fs: { fileExists: existsSync, readFile: path => readFileSync(path, 'utf8') },
     });
     bindings = script.bindings || {};
   }
   const template = compiler.compileTemplate({
-    source: descriptor.template.content, filename, id: 'impeccable-preview',
+    source: descriptor.template.content, filename, id: 'uie-preview',
     compilerOptions: { bindingMetadata: bindings },
   });
   fail(template.errors);
@@ -43,7 +43,7 @@ try {
     if (style.src || style.module || (style.lang && style.lang !== 'css')) {
       throw new Error(`Vue preview requires inline CSS styles; unsupported style lang=${style.lang || 'css'}, src or module.`);
     }
-    const compiled = compiler.compileStyle({ source: style.content, filename, id: 'data-v-impeccable-preview', scoped: !!style.scoped });
+    const compiled = compiler.compileStyle({ source: style.content, filename, id: 'data-v-uie-preview', scoped: !!style.scoped });
     fail(compiled.errors);
     const root = compiled.rawResult?.root;
     if (!root) throw new Error('Vue preview could not validate the CSS structure.');

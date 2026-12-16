@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live-copy-edit-agent.mjs. Applies staged live copy-edit batches
 //! through the chat agent that is running live mode, or the deterministic mock
 //! provider used by tests. Apply never starts an agent CLI (REN-2728, #1703).
@@ -5,7 +6,7 @@
 use crate::event_validation::truthy;
 use crate::manual_edits::evidence::{arr, is_path_inside_or_equal};
 use crate::util::{exists, jsp, Env};
-use impeccable_common::proc;
+use uie_common::proc;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -41,7 +42,7 @@ pub fn run_copy_edit_batch_agent(
         return Err(message);
     }
     if provider == "mock" {
-        let delay_ms = env_number(env, "IMPECCABLE_LIVE_COPY_AGENT_MOCK_DELAY_MS");
+        let delay_ms = env_number(env, "UIE_LIVE_COPY_AGENT_MOCK_DELAY_MS");
         if delay_ms > 0.0 {
             std::thread::sleep(std::time::Duration::from_millis(delay_ms as u64));
         }
@@ -71,7 +72,7 @@ pub fn run_copy_edit_batch_agent(
 fn env_number(env: &Env, key: &str) -> f64 {
     match env.get(key) {
         Some(v) if !v.is_empty() => {
-            let n = impeccable_core::js::string_to_number(v);
+            let n = uie_core::js::string_to_number(v);
             if n.is_nan() {
                 f64::NAN
             } else {
@@ -88,12 +89,12 @@ fn env_number(env: &Env, key: &str) -> f64 {
 
 static MARKER_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
-        r"(?m)^\s*(?:<!--|\{/\*)\s*impeccable-carbonize-(?:start|end)\b|^\s*(?:<!--|\{/\*)\s*impeccable-variants-(?:start|end)\b",
+        r"(?m)^\s*(?:<!--|\{/\*)\s*uie-carbonize-(?:start|end)\b|^\s*(?:<!--|\{/\*)\s*uie-variants-(?:start|end)\b",
     )
     .unwrap()
 });
 static ATTR_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"\bdata-impeccable-(?:variants?|original-text|editable|text-wrap)\s*=").unwrap()
+    Regex::new(r"\bdata-uie-(?:variants?|original-text|editable|text-wrap)\s*=").unwrap()
 });
 
 /// JS: runCopyEditPostApplyChecks({ cwd, files })
@@ -103,7 +104,7 @@ pub fn run_copy_edit_post_apply_checks(cwd: &str, files: &[String]) -> Value {
     let mut seen: HashSet<&String> = HashSet::new();
     let unique_files: Vec<&String> = files
         .iter()
-        .filter(|f| !impeccable_context::util::js_trim(f).is_empty())
+        .filter(|f| !uie_context::util::js_trim(f).is_empty())
         .filter(|f| seen.insert(f))
         .collect();
 
@@ -120,15 +121,15 @@ pub fn run_copy_edit_post_apply_checks(cwd: &str, files: &[String]) -> Value {
                 failures.push(json!({
                     "file": relative_file,
                     "reason": "read_failed",
-                    "message": impeccable_context::util::node_read_error(&file, &e),
+                    "message": uie_context::util::node_read_error(&file, &e),
                 }));
                 continue;
             }
         };
-        if let Some(marker) = find_leftover_impeccable_marker(&content) {
+        if let Some(marker) = find_leftover_uie_marker(&content) {
             failures.push(json!({
                 "file": relative_file,
-                "reason": "leftover_impeccable_marker",
+                "reason": "leftover_uie_marker",
                 "marker": marker,
             }));
         }
@@ -168,7 +169,7 @@ pub fn run_copy_edit_post_apply_checks(cwd: &str, files: &[String]) -> Value {
                     failures.push(json!({
                         "file": relative_file,
                         "reason": "invalid_js",
-                        "message": impeccable_context::util::js_trim(&message),
+                        "message": uie_context::util::js_trim(&message),
                     }));
                 }
             }
@@ -210,12 +211,12 @@ const { createRequire } = require('node:module');
 const fs = require('node:fs');
 let parser;
 try {
-  parser = createRequire(process.env.IMPECCABLE_SYNTAX_CWD + '/noop.js')('@babel/parser');
+  parser = createRequire(process.env.UIE_SYNTAX_CWD + '/noop.js')('@babel/parser');
 } catch {
   process.exit(3);
 }
-const content = fs.readFileSync(process.env.IMPECCABLE_SYNTAX_FILE, 'utf-8');
-const plugins = JSON.parse(process.env.IMPECCABLE_SYNTAX_PLUGINS);
+const content = fs.readFileSync(process.env.UIE_SYNTAX_FILE, 'utf-8');
+const plugins = JSON.parse(process.env.UIE_SYNTAX_PLUGINS);
 try {
   parser.parse(content, { sourceType: 'module', plugins, errorRecovery: false });
   process.exit(0);
@@ -228,10 +229,10 @@ try {
         .arg("-e")
         .arg(script)
         .current_dir(cwd)
-        .env("IMPECCABLE_SYNTAX_CWD", cwd)
-        .env("IMPECCABLE_SYNTAX_FILE", absolute)
+        .env("UIE_SYNTAX_CWD", cwd)
+        .env("UIE_SYNTAX_FILE", absolute)
         .env(
-            "IMPECCABLE_SYNTAX_PLUGINS",
+            "UIE_SYNTAX_PLUGINS",
             serde_json::to_string(&plugins).unwrap_or_else(|_| "[]".into()),
         )
         .output();
@@ -258,8 +259,8 @@ try {
     }
 }
 
-/// JS: findLeftoverImpeccableMarker(content)
-fn find_leftover_impeccable_marker(content: &str) -> Option<String> {
+/// JS: findLeftoverUieMarker(content)
+fn find_leftover_uie_marker(content: &str) -> Option<String> {
     if let Some(m) = MARKER_RE.find(content) {
         return Some(m.as_str().to_string());
     }
@@ -380,7 +381,7 @@ fn run_manual_edit_validation_script(cwd: &str) -> Option<Value> {
         "failure": {
             "file": "package.json",
             "reason": "manual_edit_validation_failed",
-            "message": impeccable_context::util::js_trim(&joined.join("\n")),
+            "message": uie_context::util::js_trim(&joined.join("\n")),
         }
     }))
 }
@@ -394,9 +395,9 @@ fn read_manual_edit_validation_script(cwd: &str) -> Option<String> {
     let pkg: Value = serde_json::from_str(&String::from_utf8_lossy(&raw)).ok()?;
     let script = pkg
         .get("scripts")
-        .and_then(|s| s.get("impeccable:manual-edit-validate"))?;
+        .and_then(|s| s.get("uie:manual-edit-validate"))?;
     match script {
-        Value::String(s) if !impeccable_context::util::js_trim(s).is_empty() => Some(s.clone()),
+        Value::String(s) if !uie_context::util::js_trim(s).is_empty() => Some(s.clone()),
         _ => None,
     }
 }
@@ -500,12 +501,12 @@ fn normalize_batch_result(result: &Value) -> Value {
 /// JS: mockBatchResult(batch, env, cwd)
 fn mock_batch_result(batch: &Value, env: &Env, cwd: &str) -> Result<Value, String> {
     apply_mock_writes(env, cwd)?;
-    if let Some(raw) = env.get("IMPECCABLE_LIVE_COPY_AGENT_MOCK_RESULT") {
+    if let Some(raw) = env.get("UIE_LIVE_COPY_AGENT_MOCK_RESULT") {
         if !raw.is_empty() {
             if let Some(parsed) = parse_copy_edit_batch_result(raw) {
                 return Ok(parsed);
             }
-            return Err("Invalid IMPECCABLE_LIVE_COPY_AGENT_MOCK_RESULT JSON".to_string());
+            return Err("Invalid UIE_LIVE_COPY_AGENT_MOCK_RESULT JSON".to_string());
         }
     }
     let applied: Vec<Value> = arr(batch.get("entries"))
@@ -524,7 +525,7 @@ fn mock_batch_result(batch: &Value, env: &Env, cwd: &str) -> Result<Value, Strin
 
 /// JS: applyMockWrites(env, cwd)
 fn apply_mock_writes(env: &Env, cwd: &str) -> Result<(), String> {
-    let Some(raw) = env.get("IMPECCABLE_LIVE_COPY_AGENT_MOCK_WRITES") else {
+    let Some(raw) = env.get("UIE_LIVE_COPY_AGENT_MOCK_WRITES") else {
         return Ok(());
     };
     if raw.is_empty() {
@@ -532,7 +533,7 @@ fn apply_mock_writes(env: &Env, cwd: &str) -> Result<(), String> {
     }
     let writes: Option<Value> = serde_json::from_str(raw).ok();
     let Some(Value::Object(writes)) = writes else {
-        return Err("Invalid IMPECCABLE_LIVE_COPY_AGENT_MOCK_WRITES JSON".to_string());
+        return Err("Invalid UIE_LIVE_COPY_AGENT_MOCK_WRITES JSON".to_string());
     };
     for (relative_file, content) in writes {
         let Value::String(content) = content else {
@@ -552,7 +553,7 @@ fn apply_mock_writes(env: &Env, cwd: &str) -> Result<(), String> {
 
 /// JS: parseCopyEditAgentResult(text)
 pub fn parse_copy_edit_agent_result(text: &str) -> Option<Value> {
-    let trimmed = impeccable_context::util::js_trim(text);
+    let trimmed = uie_context::util::js_trim(text);
     if trimmed.is_empty() {
         return None;
     }
@@ -599,7 +600,7 @@ pub const NO_CHAT_SESSION: &str =
 fn removed_agent_message(provider: &str) -> Option<String> {
     matches!(provider, "codex" | "claude").then(|| {
         format!(
-            "IMPECCABLE_LIVE_COPY_AGENT={provider} was removed: Apply no longer starts an agent CLI. Unset it and start live mode in your chat."
+            "UIE_LIVE_COPY_AGENT={provider} was removed: Apply no longer starts an agent CLI. Unset it and start live mode in your chat."
         )
     })
 }
@@ -608,8 +609,8 @@ fn removed_agent_message(provider: &str) -> Option<String> {
 /// removed agent, or `auto`/`chat` with no chat session polling.
 pub fn apply_refusal(env: &Env, chat_available: &dyn Fn() -> bool) -> Option<String> {
     let mode = env
-        .get("IMPECCABLE_LIVE_COPY_AGENT")
-        .map(|raw| impeccable_context::util::js_trim(raw).to_lowercase())
+        .get("UIE_LIVE_COPY_AGENT")
+        .map(|raw| uie_context::util::js_trim(raw).to_lowercase())
         .filter(|mode| !mode.is_empty())
         .unwrap_or_else(|| "auto".to_string());
     if let Some(message) = removed_agent_message(&mode) {
@@ -626,13 +627,13 @@ pub fn choose_copy_edit_agent(
     chat_available: Option<&dyn Fn() -> bool>,
 ) -> Option<String> {
     let raw = env
-        .get("IMPECCABLE_LIVE_COPY_AGENT")
+        .get("UIE_LIVE_COPY_AGENT")
         .cloned()
         .unwrap_or_default();
     let mode = if raw.is_empty() {
         "auto".to_string()
     } else {
-        impeccable_context::util::js_trim(&raw).to_lowercase()
+        uie_context::util::js_trim(&raw).to_lowercase()
     };
     let chat = || chat_available.map(|f| f()).unwrap_or(false);
     match mode.as_str() {

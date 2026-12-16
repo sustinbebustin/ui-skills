@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/hook-lib.mjs. The shared library behind `hook`,
 //! `hook-before-edit`, and `hooks` (hook-admin): constants, config, the
 //! session cache, harness detection and event normalization, target
@@ -9,19 +10,19 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use impeccable_core::findings::Finding;
-use impeccable_core::js;
-use impeccable_detect::config::{
+use uie_core::findings::Finding;
+use uie_core::js;
+use uie_detect::config::{
     extract_finding_ignore_value, filter_detection_findings, matches_any_glob,
     normalize_ignore_rule, normalize_ignore_value, normalize_ignore_value_entries, DetectionConfig,
     IgnoreValueEntry,
 };
-pub use impeccable_detect::config::{
+pub use uie_detect::config::{
     match_configured_extension, merge_extensions, normalize_extension_entries, ExtensionEntry,
 };
-use impeccable_detect::design_system::{load_design_system_for_cwd, resolve_design_md_path, resolve_design_sidecar_path, DesignSystem};
-use impeccable_detect::detect_text::{detect_text, TextOptions};
-use impeccable_detect::engines::{HtmlEngine, ScanOptions};
+use uie_detect::design_system::{load_design_system_for_cwd, resolve_design_md_path, resolve_design_sidecar_path, DesignSystem};
+use uie_detect::detect_text::{detect_text, TextOptions};
+use uie_detect::engines::{HtmlEngine, ScanOptions};
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -31,7 +32,7 @@ use crate::util::{
     safe_read_json, slice_prefix, slice_utf16, str_field, truthy_value, utf16_len,
 };
 
-pub const ENVELOPE_PREFIX: &str = "[impeccable@1]";
+pub const ENVELOPE_PREFIX: &str = "[uie@1]";
 
 pub const ALLOWED_EXTS: &[&str] = &[
     ".tsx", ".jsx", ".html", ".htm", ".vue", ".svelte", ".astro", ".css", ".scss", ".sass",
@@ -39,34 +40,34 @@ pub const ALLOWED_EXTS: &[&str] = &[
 ];
 
 /// Plain scripts: mostly not UI (a server, a CLI, a config file), so the hook
-/// scans them only in a project that uses Impeccable (#1237). Markup, style
+/// scans them only in a project that uses uie (#1237). Markup, style
 /// and component files are UI wherever they are.
 pub const PLAIN_SCRIPT_EXTS: &[&str] = &[".ts", ".js"];
 
-/// Whether `root` uses Impeccable: a PRODUCT.md or DESIGN.md where context
-/// resolution looks (the root, `.agents/context`, `docs`), or an `.impeccable`
+/// Whether `root` uses uie: a PRODUCT.md or DESIGN.md where context
+/// resolution looks (the root, `.agents/context`, `docs`), or an `.design`
 /// folder, at `root` or at the project and repo roots context resolution
 /// inherits from (a monorepo app with its own package.json takes the
 /// workspace root's DESIGN.md). A few stats, then one project resolution,
 /// paid only for a plain script.
-pub fn uses_impeccable(root: &str, env: &HashMap<String, String>) -> bool {
-    if marks_impeccable(root) {
+pub fn uses_uie(root: &str, env: &HashMap<String, String>) -> bool {
+    if marks_uie(root) {
         return true;
     }
-    let project = impeccable_context::context::resolve_project(
+    let project = uie_context::context::resolve_project(
         root,
-        &impeccable_context::target_args::TargetOptions::default(),
+        &uie_context::target_args::TargetOptions::default(),
         env,
     );
     let inherited = [project.project_root.as_str(), project.repo_root.as_str()]
         .into_iter()
-        .any(|dir| dir != root && marks_impeccable(dir));
+        .any(|dir| dir != root && marks_uie(dir));
     inherited
 }
 
-fn marks_impeccable(root: &str) -> bool {
-    use impeccable_context::context::{DESIGN_NAMES, FALLBACK_DIRS, PRODUCT_NAMES};
-    if exists(&jsp::join(&[root, ".impeccable"])) {
+fn marks_uie(root: &str) -> bool {
+    use uie_context::context::{DESIGN_NAMES, FALLBACK_DIRS, PRODUCT_NAMES};
+    if exists(&jsp::join(&[root, ".design"])) {
         return true;
     }
     std::iter::once(root.to_string())
@@ -75,16 +76,16 @@ fn marks_impeccable(root: &str) -> bool {
 }
 
 /// False for a plain script (not claimed by a configured extension) in a
-/// project that does not use Impeccable.
+/// project that does not use uie.
 pub fn plain_script_out_of_scope(ext: &str, configured: bool, root: &str, env: &HashMap<String, String>) -> bool {
-    !configured && PLAIN_SCRIPT_EXTS.contains(&ext) && !uses_impeccable(root, env)
+    !configured && PLAIN_SCRIPT_EXTS.contains(&ext) && !uses_uie(root, env)
 }
 
 pub const ACK_EXTS: &[&str] = &[
     ".tsx", ".jsx", ".html", ".htm", ".vue", ".svelte", ".astro", ".css", ".scss", ".sass", ".less",
 ];
 
-const WS: &str = impeccable_core::js::WS;
+const WS: &str = uie_core::js::WS;
 
 macro_rules! re {
     ($name:ident, $pat:expr) => {
@@ -115,8 +116,8 @@ pub fn is_sensitive_path(p: &str) -> bool {
     SENSITIVE_PATH_RE.is_match(p)
 }
 
-/// Lives in `impeccable-detect` so `detect --changed` skips the same paths.
-pub use impeccable_detect::file_system::is_generated_path;
+/// Lives in `uie-detect` so `detect --changed` skips the same paths.
+pub use uie_detect::file_system::is_generated_path;
 
 /// JS: truthy(value) — `/^(1|true|yes|on)$/i` on a string (no trim).
 pub fn truthy(value: Option<&str>) -> bool {
@@ -141,7 +142,7 @@ pub fn depth_is_set(value: Option<&str>) -> bool {
 
 /// The immediate tier, owned by the registry so wasm consumers can read the
 /// same list without linking this native-only crate.
-pub use impeccable_core::registry::IMMEDIATE_TIER_RULES;
+pub use uie_core::registry::IMMEDIATE_TIER_RULES;
 
 /// A legacy id fallback that keeps older detector findings recognizable when
 /// they carry neither the runtime flag nor the canonical advisory severity.
@@ -158,29 +159,29 @@ pub fn is_advisory_finding(f: &Finding) -> bool {
 }
 
 pub const HOOK_LOCAL_IGNORE_PATTERNS: &[&str] = &[
-    ".impeccable/hook.cache.json",
-    ".impeccable/hook.pending.json",
-    ".impeccable/config.local.json",
+    ".design/hook.cache.json",
+    ".design/hook.pending.json",
+    ".design/config.local.json",
 ];
-const HOOK_IGNORE_MARKER_OPEN: &str = "# impeccable-hook-ignore-start";
-const HOOK_IGNORE_MARKER_CLOSE: &str = "# impeccable-hook-ignore-end";
+const HOOK_IGNORE_MARKER_OPEN: &str = "# uie-hook-ignore-start";
+const HOOK_IGNORE_MARKER_CLOSE: &str = "# uie-hook-ignore-end";
 const CACHE_MAX_SESSIONS: usize = 8;
 pub const EDIT_COUNT_THRESHOLD: u64 = 6;
 pub const MAX_SCAN_TARGETS: usize = 6;
 pub const STOP_MAX_FILES: usize = 20;
-const STEER_LINE: &str = "That does not mean the design is good: keep following the project design system and the impeccable skill guidance.";
+const STEER_LINE: &str = "That does not mean the design is good: keep following the project design system and the uie skill guidance.";
 
 // ── paths ─────────────────────────────────────────────────────────────────
 
 pub fn get_config_path(cwd: &str) -> String {
-    jsp::join(&[cwd, ".impeccable", "config.json"])
+    jsp::join(&[cwd, ".design", "config.json"])
 }
 pub fn get_local_config_path(cwd: &str) -> String {
-    jsp::join(&[cwd, ".impeccable", "config.local.json"])
+    jsp::join(&[cwd, ".design", "config.local.json"])
 }
 /// JS: hook-lib.mjs#hookStateDir (issue #422) — where mutable hook state
-/// (cache + pending) lives. Defaults to the project-local `.impeccable/`
-/// dir. When IMPECCABLE_CACHE_ROOT is set, state relocates to a per-project
+/// (cache + pending) lives. Defaults to the project-local `.design/`
+/// dir. When UIE_CACHE_ROOT is set, state relocates to a per-project
 /// subdirectory of that root instead, so project roots stay free of tool
 /// artifacts. User-authored config (config.json, config.local.json,
 /// design.json) deliberately stays project-local — only disposable state
@@ -200,8 +201,8 @@ pub fn get_local_config_path(cwd: &str) -> String {
 /// state), so the digest disambiguates while keeping the dir name
 /// human-scannable.
 fn hook_state_dir(cwd: &str) -> String {
-    let raw = std::env::var("IMPECCABLE_CACHE_ROOT").unwrap_or_default();
-    let mut root = impeccable_core::js::trim(&raw).to_string();
+    let raw = std::env::var("UIE_CACHE_ROOT").unwrap_or_default();
+    let mut root = uie_core::js::trim(&raw).to_string();
     if root.starts_with("~/") || root.starts_with("~\\") || root == "~" {
         // JS: os.homedir() || '' — HOME on unix, USERPROFILE on Windows.
         let home = if cfg!(windows) {
@@ -233,7 +234,7 @@ fn hook_state_dir(cwd: &str) -> String {
         };
         return jsp::join(&[&jsp::resolve(&proc_cwd, &[&root]), &format!("{}-{}", slug, digest)]);
     }
-    jsp::join(&[cwd, ".impeccable"])
+    jsp::join(&[cwd, ".design"])
 }
 
 pub fn get_cache_path(cwd: &str) -> String {
@@ -249,11 +250,11 @@ pub fn get_pending_path(cwd: &str) -> String {
 /// `lib/provider.mjs`: the process cwd, the environment, the command names
 /// printed in messages, and the detector engines.
 pub struct Runtime<'a> {
-    pub rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    pub rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
     pub proc_cwd: String,
     pub env: HashMap<String, String>,
-    /// `IMPECCABLE_COMMAND` (`/impeccable` or `$impeccable`).
-    pub impeccable_command: String,
+    /// The design skill command (`/ui:design`, or `$ui:design` on Codex).
+    pub design_command: String,
     /// The `HOOK_ADMIN_COMMAND` printed in the full footer
     /// (JS: `node '<abs>/hook-admin.mjs'`; here `'<self>' hooks`).
     pub hook_admin_command: String,
@@ -269,7 +270,7 @@ impl<'a> Runtime<'a> {
     pub fn new(
         proc_cwd: String,
         env: HashMap<String, String>,
-        impeccable_command: String,
+        design_command: String,
         self_cmd: &str,
         html: &'a dyn HtmlEngine,
     ) -> Self {
@@ -279,13 +280,23 @@ impl<'a> Runtime<'a> {
             rule_pack: None,
             proc_cwd,
             env,
-            impeccable_command,
+            design_command,
             hook_admin_command: format!("{self_command} hooks"),
             self_command,
             html,
             win32,
             canonical_cache: std::cell::RefCell::new(HashMap::new()),
         }
+    }
+
+    /// The design-system skill command beside `design_command`
+    /// (`/ui:design` -> `/ui:design-system`), which owns `document`.
+    pub fn system_command(&self) -> String {
+        self.design_command.replacen(
+            uie_context::provider::DESIGN_SKILL,
+            uie_context::provider::DESIGN_SYSTEM_SKILL,
+            1,
+        )
     }
 
     pub fn env(&self, key: &str) -> Option<&str> {
@@ -304,7 +315,7 @@ impl<'a> Runtime<'a> {
 
     /// `os.homedir()`.
     pub fn homedir(&self) -> String {
-        impeccable_context::util::homedir(&self.env)
+        uie_context::util::homedir(&self.env)
     }
 
     /// JS: envProjectDir(fallback) — `$CURSOR_PROJECT_DIR` when non-empty.
@@ -339,7 +350,7 @@ pub fn resolve_project_cwd(
 
 /// JS: looksLikeProjectRoot(dir)
 pub fn looks_like_project_root(dir: &str) -> bool {
-    [".git", "package.json", ".impeccable"]
+    [".git", "package.json", ".design"]
         .iter()
         .any(|m| exists(&jsp::join(&[dir, m])))
 }
@@ -413,7 +424,7 @@ impl ProjectPlatform {
     /// project. Web code there is still scanned, as context treats a web
     /// target (#1644).
     pub fn skips(&self, file: &str) -> bool {
-        self.is_native() && !impeccable_context::context::is_web_target(file, &self.repo_root)
+        self.is_native() && !uie_context::context::is_web_target(file, &self.repo_root)
     }
 }
 
@@ -422,11 +433,11 @@ impl ProjectPlatform {
 /// resolution and skips loadContext's surface-brief and visual-implementation
 /// work.
 pub fn resolve_project_platform(rt: &Runtime, cwd: &str) -> ProjectPlatform {
-    let options = impeccable_context::target_args::TargetOptions::default();
-    let resolved = impeccable_context::context::resolve_context(cwd, &options, &rt.env);
+    let options = uie_context::target_args::TargetOptions::default();
+    let resolved = uie_context::context::resolve_context(cwd, &options, &rt.env);
     let product = resolved.product_path.as_deref().and_then(safe_read);
     ProjectPlatform {
-        platform: impeccable_context::context::extract_platform(product.as_deref()),
+        platform: uie_context::context::extract_platform(product.as_deref()),
         repo_root: resolved.repo_root,
     }
 }
@@ -513,10 +524,10 @@ pub fn read_config(cwd: &str) -> HookConfig {
     config
 }
 
-/// Resolve the nearest `.impeccable/config.json` (or `config.local.json`) above
+/// Resolve the nearest `.design/config.json` (or `config.local.json`) above
 /// `file_path`, falling back to `fallback_cwd` when no closer project config exists.
 pub fn resolve_file_config(rt: &Runtime, file_path: &str, fallback_cwd: &str) -> (String, HookConfig) {
-    let root = impeccable_detect::config::find_config_root(file_path, fallback_cwd, &rt.homedir());
+    let root = uie_detect::config::find_config_root(file_path, fallback_cwd, &rt.homedir());
     let config = read_config(&root);
     (root, config)
 }
@@ -655,7 +666,7 @@ pub fn merge_ignore_values(
 
 // ── cache ─────────────────────────────────────────────────────────────────
 
-/// The `.impeccable/hook.cache.json` document, kept as ordered JSON so
+/// The `.design/hook.cache.json` document, kept as ordered JSON so
 /// insertion order (and any foreign keys) round-trip like the JS object.
 pub type Cache = Map<String, Value>;
 
@@ -727,7 +738,7 @@ pub fn persist_cache(rt: &Runtime, cwd: &str, cache: &Cache) -> bool {
     // once leave one whole cache. The shared helper keeps a symlinked cache's
     // link and the file's permissions.
     let body = serde_json::to_string(&Value::Object(cache)).unwrap_or_default();
-    impeccable_common::fsx::write_atomic(&target, body.as_bytes()).is_ok()
+    uie_common::fsx::write_atomic(&target, body.as_bytes()).is_ok()
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -858,7 +869,7 @@ fn resolve_hook_git_exclude_target(rt: &Runtime, cwd: &str) -> Option<GitExclude
         if let Some(git_dir) = resolve_git_dir(rt, &dot_git, &dir) {
             let rel_prefix = jsp::to_posix(&rt.relative(&dir, &start));
             return Some(GitExcludeTarget {
-                path: impeccable_common::git::info_exclude(&git_dir),
+                path: uie_common::git::info_exclude(&git_dir),
                 pattern_prefix: if rel_prefix.is_empty() || rel_prefix == "." {
                     String::new()
                 } else {
@@ -891,7 +902,7 @@ fn is_valid_git_dir(git_dir: &str) -> bool {
     if !std::path::Path::new(&jsp::join(&[git_dir, "HEAD"])).is_file() {
         return false;
     }
-    if let Some(common) = impeccable_common::git::common_dir(git_dir) {
+    if let Some(common) = uie_common::git::common_dir(git_dir) {
         std::path::Path::new(&jsp::join(&[&common, "HEAD"])).is_file()
             && std::path::Path::new(&jsp::join(&[&common, "objects"])).is_dir()
     } else {
@@ -1048,7 +1059,7 @@ pub fn touch_file(cache: &mut Cache, session_id: &str, file_path: &str) {
 pub fn suppression_notice(rt: &Runtime, file_path: &str) -> String {
     format!(
         "{ENVELOPE_PREFIX} Suppressing further design hints on {file_path}. More than {EDIT_COUNT_THRESHOLD} edits in this session reached. Run {} audit to revisit.",
-        rt.impeccable_command
+        rt.design_command
     )
 }
 
@@ -1118,7 +1129,7 @@ pub fn pending_label(f: &Finding) -> String {
     if !value.is_empty() {
         return format!("{}:0:{}", f.antipattern, value);
     }
-    let (uncounted, _) = impeccable_core::checks::rules::split_more_count(&f.snippet);
+    let (uncounted, _) = uie_core::checks::rules::split_more_count(&f.snippet);
     let snippet = slice_prefix(js::trim(&uncounted), 80);
     if snippet.is_empty() {
         format!("{}:0", f.antipattern)
@@ -1137,7 +1148,7 @@ fn finding_identity(f: &Finding) -> String {
     // A finding that counts the copies it speaks for is the same finding
     // when the count moves: one more link wearing a reported colour pair is
     // not a new finding to repeat.
-    let (uncounted, _) = impeccable_core::checks::rules::split_more_count(&f.snippet);
+    let (uncounted, _) = uie_core::checks::rules::split_more_count(&f.snippet);
     let snippet = slice_prefix(js::trim(&uncounted), 80);
     if snippet.is_empty() {
         f.antipattern.to_string()
@@ -1229,7 +1240,7 @@ pub fn reported_finding_key(rt: &Runtime, project_cwd: &str, file_path: &str, f:
     use sha2::{Digest, Sha256};
     let rel = relativize(rt, file_path, project_cwd);
     let rule = normalize_ignore_rule(&f.antipattern);
-    let (uncounted, _) = impeccable_core::checks::rules::split_more_count(&f.snippet);
+    let (uncounted, _) = uie_core::checks::rules::split_more_count(&f.snippet);
     let snippet = collapse_ws(js::trim(&uncounted));
     let mut h = Sha256::new();
     h.update(rel.as_bytes());
@@ -1305,7 +1316,7 @@ pub fn filter_unreported_findings(
 /// How printed hook commands spell the engine: the quoted self path, or
 /// `& '<path>'` when it is the Windows `.cmd` launcher (#744).
 pub fn self_command_spelling(self_cmd: &str, win32: bool) -> String {
-    impeccable_common::launcher::with_call_operator(self_cmd, quote_command_arg(self_cmd, win32))
+    uie_common::launcher::with_call_operator(self_cmd, quote_command_arg(self_cmd, win32))
 }
 
 pub fn quote_command_arg(value: &str, win32: bool) -> String {
@@ -1400,7 +1411,7 @@ fn extract_finding_ignore_value_raw(f: &Finding, rule: &str) -> String {
             return clean_ignore_value_display(&m[1]);
         }
         if let Some(m) = GOOGLE_PARAM_RE.captures(text) {
-            return clean_ignore_value_display(&impeccable_detect::config::decode_uri_component(
+            return clean_ignore_value_display(&uie_detect::config::decode_uri_component(
                 &m[1],
             ));
         }
@@ -1430,7 +1441,7 @@ re!(
 re!(MOTION_TOKEN_RE, "(?i:bounce|elastic|wobble|jiggle|spring)");
 re!(
     COMMA_WS_SPLIT_RE,
-    format!("[,{}]+", impeccable_core::js::WS_CHARS)
+    format!("[,{}]+", uie_core::js::WS_CHARS)
 );
 re!(EDGE_QUOTE_RE, r#"^["']|["']$"#);
 
@@ -1470,7 +1481,7 @@ fn format_finding_ignore_hint(rt: &Runtime, f: &Finding) -> String {
     if normalized.is_empty() {
         return String::new();
     }
-    let Some(value_arg) = impeccable_common::launcher::literal_arg(js::trim(&extract_finding_ignore_value_raw(f, &rule)), rt.win32) else {
+    let Some(value_arg) = uie_common::launcher::literal_arg(js::trim(&extract_finding_ignore_value_raw(f, &rule)), rt.win32) else {
         return String::new();
     };
     format!("ignore-value {rule} {value_arg}")
@@ -1617,7 +1628,7 @@ fn render_template_with_shown(
     let more = if remaining > 0 {
         Some(format!(
             "... and {remaining} more (see {} audit).",
-            rt.impeccable_command
+            rt.design_command
         ))
     } else {
         None
@@ -1658,7 +1669,7 @@ fn clamp_to_budget(
     footer: &str,
     max_chars: f64,
 ) -> (String, Vec<usize>) {
-    let more_generic = format!("... and more (see {} audit).", rt.impeccable_command);
+    let more_generic = format!("... and more (see {} audit).", rt.design_command);
     let mut last_more: Option<String> = more.map(str::to_string);
     for footer_text in footer_fallbacks(rt, footer) {
         let mut working: Vec<String> = lines.to_vec();
@@ -1792,7 +1803,7 @@ pub fn render_grouped_template_with_shown(
             entries.push((
                 format!(
                     "- ... {hidden} more in {display} (see {} audit).",
-                    rt.impeccable_command
+                    rt.design_command
                 ),
                 None,
             ));
@@ -1819,7 +1830,7 @@ fn clamp_grouped_to_budget(
     footer: &str,
     max_chars: f64,
 ) -> RenderedFindings {
-    let more_generic = format!("... and more (see {} audit).", rt.impeccable_command);
+    let more_generic = format!("... and more (see {} audit).", rt.design_command);
     let assemble = |l: &[String], omitted: bool, f: &str| -> String {
         let mut blocks: Vec<&str> = vec![header];
         blocks.extend(l.iter().map(String::as_str));
@@ -1903,7 +1914,7 @@ pub fn should_emit_ack_for_file(file_path: &str, config: &HookConfig) -> bool {
 /// The detector option object the hook builds (`{ designSystem? }`).
 #[derive(Default, Clone)]
 pub struct HookScanOptions {
-    pub rule_pack: Option<&'static dyn impeccable_core::rule_pack::RulePack>,
+    pub rule_pack: Option<&'static dyn uie_core::rule_pack::RulePack>,
     pub design_system: Option<Rc<DesignSystem>>,
     /// `ScanOptions::ignored_linked_stylesheet`, from the hook's
     /// `detector.ignoreFiles`.
@@ -1927,7 +1938,7 @@ impl HookScanOptions {
             keep_consent_banners: false,
             keep_overlays: false,
             unreported_rules: Vec::new(),
-            image_samples: impeccable_detect::engines::ImageSamples::CacheOnly,
+            image_samples: uie_detect::engines::ImageSamples::CacheOnly,
             ignored_linked_stylesheet: self.ignored_linked_stylesheet.clone(),
         }
     }
@@ -1952,9 +1963,9 @@ pub fn design_system_options(config: &HookConfig, project_cwd: &str) -> HookScan
 /// [`design_system_options_for_file`] resolves them. The turn-end claim keys
 /// on them, so a turn that only edited an inherited DESIGN.md is a new pass.
 pub fn stop_design_inputs(rt: &Runtime, root: &str) -> Vec<String> {
-    let project = impeccable_context::context::resolve_project(
+    let project = uie_context::context::resolve_project(
         root,
-        &impeccable_context::target_args::TargetOptions::default(),
+        &uie_context::target_args::TargetOptions::default(),
         &rt.env,
     );
     let mut out = Vec::new();
@@ -2074,7 +2085,7 @@ fn is_non_ui_path(rel_posix: &str) -> bool {
 /// Whether `file_path` is a UI file eligible for `design-system-*` rules.
 /// Skips tests, scripts, fixtures, native packages, non-UI packages, and plain
 /// `.ts`/`.js` files that contain no rendered markup or CSS-in-JS. Reuses
-/// `impeccable_context::context::package_ui_kind` for native and UI-framework
+/// `uie_context::context::package_ui_kind` for native and UI-framework
 /// detection.
 pub fn is_ui_file_for_design_system(
     rt: &Runtime,
@@ -2095,15 +2106,15 @@ pub fn is_ui_file_for_design_system(
         return true;
     }
     if matches!(ext.as_str(), ".tsx" | ".jsx") {
-        let kind = impeccable_context::context::package_ui_kind(file_path, repo_root);
-        return kind != impeccable_context::context::PackageUiKind::Native;
+        let kind = uie_context::context::package_ui_kind(file_path, repo_root);
+        return kind != uie_context::context::PackageUiKind::Native;
     }
     if matches!(ext.as_str(), ".ts" | ".js" | ".mjs" | ".cjs") {
-        let kind = impeccable_context::context::package_ui_kind(file_path, repo_root);
+        let kind = uie_context::context::package_ui_kind(file_path, repo_root);
         if matches!(
             kind,
-            impeccable_context::context::PackageUiKind::Native
-                | impeccable_context::context::PackageUiKind::NonUi
+            uie_context::context::PackageUiKind::Native
+                | uie_context::context::PackageUiKind::NonUi
         ) {
             return false;
         }
@@ -2144,9 +2155,9 @@ pub fn design_system_options_for_file_content(
     if !config.design_system_enabled {
         return HookScanOptions { rule_pack: rt.rule_pack, ignored_linked_stylesheet, ..HookScanOptions::default() };
     }
-    let project = impeccable_context::context::resolve_project(
+    let project = uie_context::context::resolve_project(
         project_cwd,
-        &impeccable_context::target_args::TargetOptions {
+        &uie_context::target_args::TargetOptions {
             target_path: Some(file_path.to_string()),
         },
         &rt.env,
@@ -2164,7 +2175,7 @@ pub fn design_system_options_for_file_content(
     HookScanOptions { rule_pack: rt.rule_pack, ignored_linked_stylesheet, ..design_system_options(config, root) }
 }
 
-/// The detector the hook drives: the regex engine from `impeccable-detect`
+/// The detector the hook drives: the regex engine from `uie-detect`
 /// and the static HTML engine through the `HtmlEngine` seam.
 pub fn detector_detect_text(
     content: &str,
@@ -2206,8 +2217,8 @@ pub fn detector_detect_html_source(
 
 pub fn design_stale_note(rt: &Runtime) -> String {
     format!(
-        "{ENVELOPE_PREFIX} DESIGN.md is newer than .impeccable/design.json. Run {} document to refresh the design-system sidecar.",
-        rt.impeccable_command
+        "{ENVELOPE_PREFIX} DESIGN.md is newer than .design/design.json. Run {} document to refresh the design-system sidecar.",
+        rt.system_command()
     )
 }
 
@@ -2449,7 +2460,7 @@ fn str_field_any<'a>(map: &'a Map<String, Value>, key: &str) -> Option<&'a str> 
 
 /// JS: resolveHarness(env, event)
 pub fn resolve_harness(rt: &Runtime, event: Option<&Map<String, Value>>) -> &'static str {
-    match rt.env("IMPECCABLE_HOOK_HARNESS") {
+    match rt.env("UIE_HOOK_HARNESS") {
         Some("cursor") => return "cursor",
         Some("github") => return "github",
         Some("claude") => return "claude",
@@ -2480,14 +2491,14 @@ pub fn resolve_harness(rt: &Runtime, event: Option<&Map<String, Value>>) -> &'st
         // Codex turn-scoped events carry `turn_id`. Claude Code does not.
         // Detecting it here means an already-installed Codex hook emits the
         // Codex Stop contract without rewriting the hook command to set
-        // IMPECCABLE_HOOK_HARNESS (#603).
+        // UIE_HOOK_HARNESS (#603).
         if str_field(ev, "turn_id").is_some() {
             return "codex";
         }
     }
     // The plugin manifest sets this in the handler's `env`, so it ranks below
     // the event shapes above.
-    if rt.env("IMPECCABLE_HOOK_HARNESS") == Some("vscode") {
+    if rt.env("UIE_HOOK_HARNESS") == Some("vscode") {
         return "vscode";
     }
     "claude"
@@ -2832,7 +2843,7 @@ re!(
     STATIC_STYLE_IMPORT_RE,
     format!(
         r#"(?i)import{WS}+(?:[A-Za-z0-9_*{{}}{},$]+{WS}+from{WS}+)?['"]([^'"]+\.(?:css|scss|sass|less))['"]"#,
-        impeccable_core::js::WS_CHARS
+        uie_core::js::WS_CHARS
     )
 );
 
@@ -3046,7 +3057,7 @@ pub fn expand_scan_targets(rt: &Runtime, primaries: &[String], project_cwd: &str
 /// JS: writeAuditLog(env, entry, cwd)
 pub fn write_audit_log(rt: &Runtime, entry: &Map<String, Value>, cwd: &str) -> bool {
     let base_cwd = str_field(entry, "cwd").unwrap_or(cwd).to_string();
-    let target = match rt.env("IMPECCABLE_HOOK_LOG").filter(|v| !v.is_empty()) {
+    let target = match rt.env("UIE_HOOK_LOG").filter(|v| !v.is_empty()) {
         Some(t) => Some(t.to_string()),
         None => read_config(&base_cwd).audit_log,
     };
@@ -3115,5 +3126,5 @@ pub fn js_slice(s: &str, start: usize, end: usize) -> String {
 /// so every hook entry stands down on the markers; `live-complete` verifies
 /// the file once the accepted variant is permanent.
 pub fn has_live_preview_markers(content: &str) -> bool {
-    content.contains("data-impeccable-variants=") || content.contains("impeccable-carbonize-start")
+    content.contains("data-uie-variants=") || content.contains("uie-carbonize-start")
 }

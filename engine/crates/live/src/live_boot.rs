@@ -1,4 +1,5 @@
-//! JS: live.mjs -> `impeccable live` (boot). Resolve roots, gate on context,
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: live.mjs -> `uie live` (boot). Resolve roots, gate on context,
 //! persist the roots manifest, check config, start/reuse the helper server,
 //! inject, scan for config drift, print the boot payload.
 
@@ -12,15 +13,15 @@ use crate::server;
 use crate::util::{
     exists, is_dir, json_compact, json_pretty, jsp, pid_reachable, println, read_dir_raw, safe_read,
 };
-use impeccable_common::Io;
-use impeccable_context::context::resolve_target_selection;
-use impeccable_context::surface_briefs::resolve_surface_brief;
+use uie_common::Io;
+use uie_context::context::resolve_target_selection;
+use uie_context::surface_briefs::resolve_surface_brief;
 use serde_json::{json, Map, Value};
 
-const HELP: &str = "Usage: impeccable live
+const HELP: &str = "Usage: uie live
 
 Prepare everything for live variant mode in a single command:
-  - Checks .impeccable/live/config.json (with --auto-config, created for a plain HTML or Vite page without CSP)
+  - Checks .design/live/config.json (with --auto-config, created for a plain HTML or Vite page without CSP)
   - Starts (or reuses) the live server in the background
   - Injects the browser script tag
   - Reads PRODUCT.md / DESIGN.md for project context
@@ -46,7 +47,7 @@ The agent should then:
   1. If target_selection_required, ask which app to use and rerun from that child cwd
   2. If config_missing, create the config and re-run this script
   3. Optionally open the project's dev/preview URL in the browser (see reference/live.md; not serverPort)
-  4. Enter the poll loop: impeccable live-poll";
+  4. Enter the poll loop: uie live-poll";
 
 fn rel_or_null(base: &str, p: Option<&str>) -> Value {
     match p {
@@ -85,7 +86,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
             "projectRoot": sel.project_root,
             "repoRoot": sel.repo_root,
             "targetCandidates": sel.target_candidates,
-            "hint": "Ask the user which app Impeccable should use, then rerun live from that child app cwd. Use --target <path> only as a fallback or explicit path diagnostic.",
+            "hint": "Ask the user which app uie should use, then rerun live from that child app cwd. Use --target <path> only as a fallback or explicit path diagnostic.",
         });
         if sel.skipped_non_ui > 0 {
             payload["skippedNonUiWorkspaces"] = json!(sel.skipped_non_ui);
@@ -154,7 +155,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
         && !crate::live_inject::has_framework_config(&active_cwd)
         && matches!(crate::inject::resolve_framework(&active_cwd, None).map(|r| r.name),
             Some(crate::inject::FrameworkName::StaticHtml))
-        && !impeccable_context::detect_csp::has_html_files(&active_cwd)
+        && !uie_context::detect_csp::has_html_files(&active_cwd)
     {
         println(io, &json_compact(&json!({"ok": false, "error": "no_page", "path": active_cwd})));
         return 1;
@@ -291,7 +292,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
             .map(|p| jsp::relative("/", &live_target.original_cwd, p));
         break;
     }
-    let self_cmd = impeccable_context::provider::detect(&env, &cwd).self_cmd;
+    let self_cmd = uie_context::provider::detect(&env, &cwd).self_cmd;
     // The generate lane's two opt-ins. Both are silent unless asked for, so
     // a plain boot's payload is unchanged: `--dev-url` probes which dev
     // server is serving this app right now (the page carrying our tag) and
@@ -316,7 +317,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
         None
     } else {
         crate::dev_url::probe(
-            &crate::dev_url::candidates(env.get("IMPECCABLE_DEV_URL_CANDIDATES").map(String::as_str), Some(std::path::Path::new(&roots.app_root))),
+            &crate::dev_url::candidates(env.get("UIE_DEV_URL_CANDIDATES").map(String::as_str), Some(std::path::Path::new(&roots.app_root))),
             &token_for_probe,
         )
     };
@@ -593,13 +594,13 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let root = std::env::temp_dir().join(format!(
-                "impeccable-auto-config-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+                "uie-auto-config-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
             ));
             std::fs::create_dir(&root).unwrap();
             let f = Self(root);
             f.write("index.html", "<html><body>Hello</body></html>");
             // Reuse a record for this test process; no server is spawned or needed.
-            f.write(".impeccable/live/server.json", &json!({
+            f.write(".design/live/server.json", &json!({
                 "pid": std::process::id(), "port": 19876, "token": "fixture"
             }).to_string());
             f
@@ -611,9 +612,9 @@ mod tests {
         }
         fn run(&self, verb: &str, args: &[&str], override_path: Option<&str>) -> (String, Value) {
             let mut env = crate::util::Env::new();
-            env.insert("IMPECCABLE_DEV_URL_CANDIDATES".into(), "http://127.0.0.1:1".into());
+            env.insert("UIE_DEV_URL_CANDIDATES".into(), "http://127.0.0.1:1".into());
             if let Some(p) = override_path {
-                env.insert("IMPECCABLE_LIVE_CONFIG".into(), p.into());
+                env.insert("UIE_LIVE_CONFIG".into(), p.into());
             }
             let (mut io, captured) = Io::captured("", self.0.clone(), env);
             let args = args.iter().map(|s| s.to_string()).collect::<Vec<_>>();
@@ -633,14 +634,14 @@ mod tests {
     #[test]
     fn boot_empty_folder_reports_no_page_without_writes() {
         let f = Fixture::new();
-        std::fs::remove_dir_all(f.0.join(".impeccable")).unwrap();
+        std::fs::remove_dir_all(f.0.join(".design")).unwrap();
         std::fs::remove_file(f.0.join("index.html")).unwrap();
         let (mut io, captured) = Io::captured("", f.0.clone(), crate::util::Env::new());
         let args = ["--allow-missing-context", "--dev-url", "--auto-config"].map(String::from);
         assert_eq!(run(&args, &mut io), 1);
         let out = String::from_utf8(captured.stdout.borrow().clone()).unwrap();
         assert_eq!(out, format!("{}\n", json!({"ok":false,"error":"no_page","path":f.0})));
-        assert!(!f.0.join(".impeccable").exists());
+        assert!(!f.0.join(".design").exists());
         assert_eq!(std::fs::read_dir(&f.0).unwrap().count(), 0);
     }
 
@@ -648,15 +649,15 @@ mod tests {
     fn boot_page_and_framework_signals_keep_config_missing() {
         for marker in ["index.html", "INDEX.HTML", "page.htm", "public/nested/other.html", "package.json", "vite.config.js", "remix.config.js"] {
             let f = Fixture::new();
-            std::fs::remove_dir_all(f.0.join(".impeccable")).unwrap();
+            std::fs::remove_dir_all(f.0.join(".design")).unwrap();
             std::fs::remove_file(f.0.join("index.html")).unwrap();
             f.write(marker, "{}");
             let (out, _) = f.run("live", &["--allow-missing-context", "--dev-url", "--auto-config"], None);
             let root = f.0.to_string_lossy();
-            let path = f.0.join(".impeccable").join("live").join("config.json");
+            let path = f.0.join(".design").join("live").join("config.json");
             assert_eq!(out, format!("{}\n", json!({"ok":false,"error":"config_missing","path":path,
                 "targetPath":null,"projectRoot":root,"repoRoot":root})), "{marker}");
-            assert!(f.0.join(".impeccable/live/roots.json").exists());
+            assert!(f.0.join(".design/live/roots.json").exists());
         }
     }
 
@@ -807,7 +808,7 @@ mod tests {
         assert_eq!(boot["error"], "config_missing");
         let (_, check) = f.run("check", &["--check"], None);
         assert_eq!(check["error"], "config_missing");
-        assert!(!f.0.join(".impeccable/live/config.json").exists());
+        assert!(!f.0.join(".design/live/config.json").exists());
     }
 
     #[test]
@@ -817,7 +818,7 @@ mod tests {
         assert_eq!(first["ok"], true);
         assert_eq!(first["configCreated"], true);
         assert_eq!(first["pageFiles"], json!(["index.html"]));
-        assert_eq!(std::fs::read_to_string(f.0.join(".impeccable/live/config.json")).unwrap(), CONFIG);
+        assert_eq!(std::fs::read_to_string(f.0.join(".design/live/config.json")).unwrap(), CONFIG);
         assert!(std::fs::read_to_string(f.0.join("index.html")).unwrap().contains("live.js"));
         let (_, second) = f.run("live", &["--allow-missing-context", "--auto-config"], None);
         assert_eq!(second["ok"], true);
@@ -835,7 +836,7 @@ mod tests {
             assert_eq!(first["ok"], true);
             assert_eq!(first["configCreated"], true);
             assert_eq!(std::fs::read_to_string(f.0.join("custom/live.json")).unwrap(), CONFIG);
-            assert!(!f.0.join(".impeccable/live/config.json").exists());
+            assert!(!f.0.join(".design/live/config.json").exists());
             let (_, second) = f.run("check", &["--check", "--auto-config"], Some(&path));
             assert!(second.get("configCreated").is_none());
         }
@@ -861,7 +862,7 @@ mod tests {
         let (_, check) = f.run("check", &["--check", "--auto-config"], None);
         assert_eq!(check["error"], "config_missing");
         assert!(check.get("configCreated").is_none());
-        assert!(!f.0.join(".impeccable/live/config.json").exists());
+        assert!(!f.0.join(".design/live/config.json").exists());
         assert_eq!(std::fs::read_to_string(f.0.join("index.html")).unwrap(), html);
     }
 
@@ -873,7 +874,7 @@ mod tests {
         let (_, check) = f.run("check", &["--check", "--auto-config"], None);
         assert_eq!(check["error"], "config_missing");
         assert!(check.get("configCreated").is_none());
-        assert!(!f.0.join(".impeccable/live/config.json").exists());
+        assert!(!f.0.join(".design/live/config.json").exists());
         assert_eq!(std::fs::read_to_string(f.0.join("index.html")).unwrap(), html);
     }
 
@@ -893,7 +894,7 @@ mod tests {
                 if marker == "svelte.config.js" { f.write("src/app.html", "<body>%sveltekit.body%</body>"); }
             }
             // Joined part by part: the engine prints the platform's own separators.
-            let path = f.0.join(".impeccable").join("live").join("config.json").to_string_lossy().into_owned();
+            let path = f.0.join(".design").join("live").join("config.json").to_string_lossy().into_owned();
             let (out, _) = f.run("check", &["--check", "--auto-config"], None);
             assert_eq!(out, format!("{}\n", json!({"ok":false,"error":"config_missing","path":path})), "{marker}");
             assert!(!std::path::Path::new(&path).exists());

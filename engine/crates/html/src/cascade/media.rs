@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Static scans use the default rendered environment: screen, light, 1280×800.
 //! Unknown queries never contribute styles, including when negated. Filtering
 //! keeps byte offsets/newlines and leaves the frozen rule collector unchanged.

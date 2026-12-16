@@ -1,15 +1,16 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
-name = "impeccable-live"
+name = "uie-live"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-impeccable-common = { workspace = true }
-impeccable-context = { workspace = true }
-impeccable-core = { workspace = true }
-impeccable-hook = { workspace = true }
+uie-common = { workspace = true }
+uie-context = { workspace = true }
+uie-core = { workspace = true }
+uie-hook = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["preserve_order", "float_roundtrip"] }
 regex = { workspace = true }

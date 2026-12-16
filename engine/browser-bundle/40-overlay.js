@@ -5,7 +5,7 @@
 // names and categories come from the registry it is handed. Ported from
 // cli/engine/browser/injected/index.mjs Section 7.
 //
-// createImpeccableOverlay({ extensionMode, antipatterns }) ->
+// createUieOverlay({ extensionMode, antipatterns }) ->
 //   { highlight(el, findings), showPageBanner(findings), clearOverlays(),
 //     remove(), toggleOverlays() -> visible, spotlight(target),
 //     unspotlight(), highlightSelector(selector), setFirstScanDone(),
@@ -13,7 +13,7 @@
 // Used by the in-page bundle (50-scan.js) and, as `overlay.js`, by the
 // extension's content script.
 
-function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = {}) {
+function createUieOverlay({ extensionMode = false, antipatterns = [] } = {}) {
   // Kinpaku gold — pinned to the site's brand token (see
   // site/styles/kinpaku-tokens.css --ks-kinpaku). Keep this in sync with
   // the picker's C.brand in skill/scripts/live-browser.js, the extension's
@@ -55,40 +55,40 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   // Inject hover styles via CSS (more reliable than JS event listeners)
   const styleEl = document.createElement('style');
   styleEl.textContent = `
-    @keyframes impeccable-reveal {
+    @keyframes uie-reveal {
       from { opacity: 0; }
       to { opacity: 1; }
     }
-    .impeccable-overlay:not(.impeccable-banner) {
+    .uie-overlay:not(.uie-banner) {
       pointer-events: none;
       outline: 1px solid ${OUTLINE_COLOR};
       box-shadow: ${GLOW};
       border-radius: 4px;
       transition: outline-color 0.15s ease, box-shadow 0.15s ease;
-      animation: impeccable-reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: uie-reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-play-state: paused;
       border-top-left-radius: 0;
     }
-    .impeccable-overlay.impeccable-visible {
+    .uie-overlay.uie-visible {
       animation-play-state: running;
     }
-    .impeccable-overlay.impeccable-hover {
+    .uie-overlay.uie-hover {
       outline-color: ${BRAND_COLOR_HOVER};
       box-shadow: ${GLOW_HOVER};
       z-index: 100001 !important;
     }
-    .impeccable-overlay.impeccable-hover .impeccable-label {
+    .uie-overlay.uie-hover .uie-label {
       background: ${BRAND_COLOR_HOVER};
     }
-    .impeccable-overlay.impeccable-spotlight {
+    .uie-overlay.uie-spotlight {
       z-index: 100002 !important;
     }
-    .impeccable-overlay.impeccable-spotlight-dimmed {
+    .uie-overlay.uie-spotlight-dimmed {
       opacity: 0.15 !important;
       animation: none !important;
       filter: blur(3px);
     }
-    .impeccable-spotlight-backdrop {
+    .uie-spotlight-backdrop {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
       backdrop-filter: blur(3px) brightness(0.6);
@@ -99,10 +99,10 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
       outline: none !important;
       animation: none !important;
     }
-    .impeccable-spotlight-backdrop.impeccable-visible {
+    .uie-spotlight-backdrop.uie-visible {
       opacity: 1;
     }
-    .impeccable-hidden .impeccable-overlay${extensionMode ? '' : ':not(.impeccable-banner)'} {
+    .uie-hidden .uie-overlay${extensionMode ? '' : ':not(.uie-banner)'} {
       display: none !important;
     }
   `;
@@ -117,7 +117,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   function getSpotlightBackdrop() {
     if (!spotlightBackdrop) {
       spotlightBackdrop = document.createElement('div');
-      spotlightBackdrop.className = 'impeccable-spotlight-backdrop';
+      spotlightBackdrop.className = 'uie-spotlight-backdrop';
       document.body.appendChild(spotlightBackdrop);
     }
     return spotlightBackdrop;
@@ -171,7 +171,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
 
   function updateSpotlightClipPath() {
     if (!spotlightBackdrop || !spotlightTarget) return;
-    const ov = spotlightTarget._impeccableOverlay;
+    const ov = spotlightTarget._uieOverlay;
     const r = ov && typeof ov._getRect === 'function'
       ? ov._getRect()
       : spotlightTarget.getBoundingClientRect();
@@ -192,19 +192,19 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   function showSpotlight(target) {
     if (!target || !target.getBoundingClientRect) return;
     // Respect the spotlightBlur setting: if disabled, don't show the backdrop
-    if (window.__IMPECCABLE_CONFIG__?.spotlightBlur === false) {
+    if (window.__UIE_CONFIG__?.spotlightBlur === false) {
       spotlightTarget = target;
       return;
     }
     spotlightTarget = target;
     const bd = getSpotlightBackdrop();
     updateSpotlightClipPath();
-    bd.classList.add('impeccable-visible');
+    bd.classList.add('uie-visible');
   }
 
   function hideSpotlight() {
     spotlightTarget = null;
-    if (spotlightBackdrop) spotlightBackdrop.classList.remove('impeccable-visible');
+    if (spotlightBackdrop) spotlightBackdrop.classList.remove('uie-visible');
   }
 
   function isInViewport(el) {
@@ -309,20 +309,20 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
 
   // Where an outline lives and which coordinates it takes. A modal <dialog>
   // paints over everything outside its subtree, so live mode parks a popover
-  // (#impeccable-live-top-layer) inside the topmost open one; an outline
+  // (#uie-live-top-layer) inside the topmost open one; an outline
   // whose target is in that dialog mounts there, in viewport coordinates
   // because the host is a fixed box. Live fires an event of the same name on
   // every move of the host, and every outline is placed again. Without live
   // mode the lookup misses.
   function placeOverlay(overlay) {
-    const host = document.getElementById('impeccable-live-top-layer');
+    const host = document.getElementById('uie-live-top-layer');
     const mount = host && host.parentNode.contains(overlay._targetEl) ? host : document.body;
     if (overlay.parentNode !== mount) mount.appendChild(overlay);
     overlay._isFixed = mount === host || isInFixedContext(overlay._targetEl);
     overlay.style.position = overlay._isFixed ? 'fixed' : 'absolute';
   }
 
-  document.addEventListener('impeccable-live-top-layer', () => {
+  document.addEventListener('uie-live-top-layer', () => {
     for (const o of overlays) {
       if (!o._targetEl) continue;
       placeOverlay(o);
@@ -332,7 +332,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
 
   function repositionOverlays() {
     for (const o of overlays) {
-      if (!o._targetEl || o.classList.contains('impeccable-banner')) continue;
+      if (!o._targetEl || o.classList.contains('uie-banner')) continue;
       // Skip overlays whose target is currently hidden (display: none on the overlay)
       if (o.style.display === 'none') continue;
       positionOverlay(o);
@@ -360,7 +360,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   let overlayIndex = 0;
   const visibilityObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      const overlay = entry.target._impeccableOverlay;
+      const overlay = entry.target._uieOverlay;
       if (!overlay) continue;
       if (entry.isIntersecting) {
         overlay.style.display = '';
@@ -376,7 +376,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
             overlay.style.animationDelay = `${Math.min((overlay._staggerIndex || 0) * 60, 600)}ms`;
           }
           requestAnimationFrame(() => {
-            overlay.classList.add('impeccable-visible');
+            overlay.classList.add('uie-visible');
             if (overlay._checkLabel) overlay._checkLabel();
           });
         }
@@ -391,9 +391,9 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
     if (typeof overlay._cleanup === 'function') {
       try { overlay._cleanup(); } catch { /* best effort overlay teardown */ }
     }
-    if (overlay._targetEl && overlay._targetEl._impeccableOverlay === overlay) {
+    if (overlay._targetEl && overlay._targetEl._uieOverlay === overlay) {
       visibilityObserver.unobserve(overlay._targetEl);
-      delete overlay._targetEl._impeccableOverlay;
+      delete overlay._targetEl._uieOverlay;
     }
     const idx = overlays.indexOf(overlay);
     if (idx >= 0) overlays.splice(idx, 1);
@@ -406,7 +406,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   document.addEventListener('transitionend', (e) => {
     if (e.propertyName !== 'transform') return;
     for (const o of overlays) {
-      if (!o._targetEl || o.classList.contains('impeccable-banner') || o.style.display === 'none') continue;
+      if (!o._targetEl || o.classList.contains('uie-banner') || o.style.display === 'none') continue;
       if (e.target === o._targetEl || e.target.contains(o._targetEl)) {
         positionOverlay(o);
       }
@@ -414,12 +414,12 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   });
 
   const highlight = function(el, findings) {
-    if (el._impeccableOverlay) detachOverlay(el._impeccableOverlay);
+    if (el._uieOverlay) detachOverlay(el._uieOverlay);
     const hasSlop = findings.some(f => RULE_CATEGORY[f.type || f.id] === 'slop');
     const isStragglerOnly = findings.length > 0 && findings.every(f => (f.type || f.id) === 'straggler');
 
     const outline = document.createElement('div');
-    outline.className = 'impeccable-overlay';
+    outline.className = 'uie-overlay';
     outline._targetEl = el;
     outline._isStragglerOnly = isStragglerOnly;
     outline._getRect = isStragglerOnly ? () => getStragglerLastLineRect(el) : () => el.getBoundingClientRect();
@@ -435,7 +435,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
     const allText = entries.map(e => e.name).join(', ');
 
     const label = document.createElement('div');
-    label.className = 'impeccable-label';
+    label.className = 'uie-label';
     Object.assign(label.style, {
       position: 'absolute', bottom: '100%', left: '-2px',
       display: 'flex', alignItems: 'center',
@@ -513,7 +513,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
     // Start hidden; the IntersectionObserver will show it once the target is rendered
     outline.style.display = 'none';
     outline._staggerIndex = overlayIndex++;
-    el._impeccableOverlay = outline;
+    el._uieOverlay = outline;
     visibilityObserver.observe(el);
 
     // After first paint, check label width vs outline
@@ -526,7 +526,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
     // Hover: show detail text, darken
     const onMouseEnter = () => {
       isHovered = true;
-      outline.classList.add('impeccable-hover');
+      outline.classList.add('uie-hover');
       outline.style.outlineColor = BRAND_COLOR_HOVER;
       label.style.background = BRAND_COLOR_HOVER;
       if (cycleMode) {
@@ -538,7 +538,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
     };
     const onMouseLeave = () => {
       isHovered = false;
-      outline.classList.remove('impeccable-hover');
+      outline.classList.remove('uie-hover');
       outline.style.outlineColor = '';
       label.style.background = LABEL_BG;
       if (cycleMode) {
@@ -563,7 +563,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   const showPageBanner = function(findings) {
     if (!findings.length) return;
     const banner = document.createElement('div');
-    banner.className = 'impeccable-overlay impeccable-banner';
+    banner.className = 'uie-overlay uie-banner';
     Object.assign(banner.style, {
       position: 'fixed', top: '0', left: '0', right: '0', zIndex: '100000',
       background: PAPER, color: PAPER_INK,
@@ -648,7 +648,7 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
       let overlaysVisible = true;
       toggle.addEventListener('click', () => {
         overlaysVisible = !overlaysVisible;
-        document.body.classList.toggle('impeccable-hidden', !overlaysVisible);
+        document.body.classList.toggle('uie-hidden', !overlaysVisible);
         toggle.textContent = overlaysVisible ? '\u25C9' : '\u25CB'; // filled vs empty circle
         toggle.style.opacity = overlaysVisible ? '0.85' : '0.5';
       });
@@ -683,13 +683,13 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
     clearOverlays();
     styleEl.remove();
     if (spotlightBackdrop) { spotlightBackdrop.remove(); spotlightBackdrop = null; }
-    document.body.classList.remove('impeccable-hidden');
+    document.body.classList.remove('uie-hidden');
   }
 
   // Toggle every overlay; returns the new visibility.
   function toggleOverlays() {
-    const visible = !document.body.classList.contains('impeccable-hidden');
-    document.body.classList.toggle('impeccable-hidden', visible);
+    const visible = !document.body.classList.contains('uie-hidden');
+    document.body.classList.toggle('uie-hidden', visible);
     return !visible;
   }
 
@@ -697,21 +697,21 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   // view first so positionOverlay reads the post-scroll rect).
   function highlightSelector(selector) {
     try {
-      const target = selector ? __impeccableQueryAll(selector)[0] || null : null;
+      const target = selector ? __uieQueryAll(selector)[0] || null : null;
       if (!target) return;
       if (!isInViewport(target) && target.scrollIntoView) {
         target.scrollIntoView({ behavior: 'instant', block: 'center' });
       }
       for (const o of overlays) {
-        if (o.classList.contains('impeccable-banner')) continue;
+        if (o.classList.contains('uie-banner')) continue;
         const isMatch = o._targetEl === target;
-        o.classList.toggle('impeccable-spotlight', isMatch);
-        o.classList.toggle('impeccable-spotlight-dimmed', !isMatch);
+        o.classList.toggle('uie-spotlight', isMatch);
+        o.classList.toggle('uie-spotlight-dimmed', !isMatch);
         if (isMatch) {
           // Force the matching overlay visible immediately, don't wait for IntersectionObserver
           o.style.display = '';
           o.style.animation = 'none';
-          o.classList.add('impeccable-visible');
+          o.classList.add('uie-visible');
           o._revealed = true;
           positionOverlay(o);
         }
@@ -723,8 +723,8 @@ function createImpeccableOverlay({ extensionMode = false, antipatterns = [] } = 
   function unspotlight() {
     hideSpotlight();
     for (const o of overlays) {
-      o.classList.remove('impeccable-spotlight');
-      o.classList.remove('impeccable-spotlight-dimmed');
+      o.classList.remove('uie-spotlight');
+      o.classList.remove('uie-spotlight-dimmed');
     }
   }
 

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Generated from skill/scripts/palette.mjs SEEDS by scratchpad/gen-palette.mjs. Do not edit.
 
 pub struct Seed { pub id: &'static str, pub l: f64, pub c: f64, pub h: f64, pub mood: &'static str, pub strategy: &'static str }

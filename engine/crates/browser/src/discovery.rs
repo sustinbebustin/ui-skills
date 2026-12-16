@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Find an installed Chromium-based browser. The JS engine launches
 //! puppeteer's bundled Chrome (on Windows the system `channel: 'chrome'`
 //! first, then bundled); the binary downloads nothing, so it discovers an
 //! installed browser instead. Order:
 //!
-//! 1. `IMPECCABLE_BROWSER` (explicit override)
+//! 1. `UIE_BROWSER` (explicit override)
 //! 2. `PUPPETEER_EXECUTABLE_PATH` (what puppeteer honors)
 //! 3. `CHROME_PATH` (chrome-launcher convention)
 //! 4. Cached Chrome for Testing (`~/.cache/puppeteer/chrome/<platform>-<newest>/...`,
@@ -25,13 +26,13 @@ use std::path::{Path, PathBuf};
 
 /// Env keys consulted, in order.
 pub const ENV_KEYS: [&str; 3] = [
-    "IMPECCABLE_BROWSER",
+    "UIE_BROWSER",
     "PUPPETEER_EXECUTABLE_PATH",
     "CHROME_PATH",
 ];
 
 /// Message when nothing is found (rendered by detect as `Error: ${message}`).
-pub const NOT_FOUND_MESSAGE: &str = "No Chrome, Chromium, Edge, or Brave installation found for URL scanning. Install Google Chrome, or point IMPECCABLE_BROWSER at a Chromium-based browser executable.";
+pub const NOT_FOUND_MESSAGE: &str = "No Chrome, Chromium, Edge, or Brave installation found for URL scanning. Install Google Chrome, or point UIE_BROWSER at a Chromium-based browser executable.";
 
 /// One `@puppeteer/browsers` Chrome for Testing platform directory prefix and
 /// the relative executable path inside that version directory.
@@ -425,7 +426,7 @@ mod tests {
         fn new(tag: &str) -> Self {
             static NEXT: AtomicUsize = AtomicUsize::new(0);
             let dir = std::env::temp_dir().join(format!(
-                "impeccable-discovery-{tag}-{}-{}",
+                "uie-discovery-{tag}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -444,15 +445,15 @@ mod tests {
     fn env_override_wins_and_missing_override_errors() {
         let mut env = HashMap::new();
         env.insert(
-            "IMPECCABLE_BROWSER".to_string(),
+            "UIE_BROWSER".to_string(),
             "/definitely/missing".to_string(),
         );
         let err = find_browser(&env).unwrap_err();
         assert!(err.contains("/definitely/missing"));
-        assert!(err.contains("IMPECCABLE_BROWSER"));
+        assert!(err.contains("UIE_BROWSER"));
         let me = std::env::current_exe().unwrap();
         env.insert(
-            "IMPECCABLE_BROWSER".to_string(),
+            "UIE_BROWSER".to_string(),
             me.to_string_lossy().to_string(),
         );
         assert_eq!(find_browser(&env).unwrap(), me);
@@ -543,7 +544,7 @@ mod tests {
         // Explicit env override still takes highest priority over Chrome for Testing.
         let custom = tmp.0.join("custom-chrome");
         std::fs::write(&custom, b"custom").unwrap();
-        env.insert("IMPECCABLE_BROWSER".to_string(), custom.to_string_lossy().into_owned());
+        env.insert("UIE_BROWSER".to_string(), custom.to_string_lossy().into_owned());
         assert_eq!(find_browser(&env).unwrap(), custom);
     }
 

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Helper-server touchpoints the shared model needs before the server itself
 //! (`live-server`) exists: the identity probe roots resolution runs against a
 //! recorded server, the `/status` and `/poll` calls status/complete make, and
@@ -73,7 +74,7 @@ pub fn spawn_detached_with_args(cwd: &str, env: &Env, child_args: &[String]) -> 
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    impeccable_common::proc::detach(&mut cmd);
+    uie_common::proc::detach(&mut cmd);
     let mut child = cmd.spawn().ok()?;
     let own_pid = std::process::id() as i64;
     let deadline = Instant::now() + Duration::from_secs(10);

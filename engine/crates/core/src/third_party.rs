@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Third-party vendors the detector names in its findings.
 //!
 //! A finding the site cannot fix in its own markup still reports, but it says

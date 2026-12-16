@@ -1,8 +1,9 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The host capture service as NATIVE-CAPTURE.md describes it: the engine
 //! binary's `capture-server <registered-project> <ready-file>`, a host-generated
 //! capability, and a client configured only through the port and capability.
-use impeccable::capture_service::RemoteEntryRenderer;
-use impeccable_comp_verbs::asset_capture::capture_sha256;
+use uie::capture_service::RemoteEntryRenderer;
+use uie_comp_verbs::asset_capture::capture_sha256;
 use serde_json::Value;
 use std::{
     collections::HashMap,
@@ -31,19 +32,19 @@ impl CaptureService {
         std::fs::create_dir_all(&dir).unwrap();
         let ready = dir.join("ready.json");
         let key = capture_sha256(nonce.as_bytes());
-        let mut command = Command::new(env!("CARGO_BIN_EXE_impeccable"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_uie"));
         command
             .arg("capture-server")
             .arg(project)
             .arg(&ready)
-            .env("IMPECCABLE_CAPTURE_CAPABILITY", &key)
-            .env_remove("IMPECCABLE_COMPONENT_REVIEW_PENDING")
-            .env_remove("IMPECCABLE_CAPTURE_REVIEW_SESSION")
+            .env("UIE_CAPTURE_CAPABILITY", &key)
+            .env_remove("UIE_COMPONENT_REVIEW_PENDING")
+            .env_remove("UIE_CAPTURE_REVIEW_SESSION")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::inherit());
         if let Some(session) = session {
-            command.env("IMPECCABLE_CAPTURE_REVIEW_SESSION", session);
+            command.env("UIE_CAPTURE_REVIEW_SESSION", session);
         }
         let mut child = command.spawn().expect("start capture-server");
         let started = Instant::now();
@@ -76,8 +77,8 @@ impl CaptureService {
     /// The client exactly as build-phase builds it from the host's environment.
     pub fn renderer(&self) -> RemoteEntryRenderer {
         let env = HashMap::from([
-            ("IMPECCABLE_CAPTURE_PORT".to_string(), self.port.to_string()),
-            ("IMPECCABLE_CAPTURE_CAPABILITY".to_string(), self.key.clone()),
+            ("UIE_CAPTURE_PORT".to_string(), self.port.to_string()),
+            ("UIE_CAPTURE_CAPABILITY".to_string(), self.key.clone()),
         ]);
         RemoteEntryRenderer::from_env(&env).unwrap().expect("service configured")
     }

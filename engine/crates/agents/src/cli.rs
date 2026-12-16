@@ -1,7 +1,8 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::*;
 use crate::targets::resource_matches;
 
-pub fn run(args: &[String], io: &mut impeccable_common::Io) -> i32 {
+pub fn run(args: &[String], io: &mut uie_common::Io) -> i32 {
     let Some(verb) = args.first().map(String::as_str) else {
         return fail(
             io,
@@ -57,7 +58,7 @@ pub fn run(args: &[String], io: &mut impeccable_common::Io) -> i32 {
     }
 }
 pub(super) fn fail(
-    io: &mut impeccable_common::Io,
+    io: &mut uie_common::Io,
     code: &'static str,
     message: &str,
     exit: i32,
@@ -85,7 +86,7 @@ pub(super) fn validate(s: &Spec) -> Result<(), String> {
         return Err("Account root must be an explicit absolute path".into());
     }
     if let Some(body) = &s.instruction {
-        if body.contains("impeccable:") {
+        if body.contains("uie:") {
             return Err("Instruction body contains reserved marker syntax".into());
         }
     }
@@ -188,28 +189,28 @@ pub(super) fn operate(verb: &str, s: &Spec) -> Result<Value, (&'static str, Stri
 }
 pub(super) fn agents_home() -> Result<PathBuf, (&'static str, String, i32)> {
     agents_home_from(
-        std::env::var_os("IMPECCABLE_AGENTS_HOME"),
-        std::env::var_os("IMPECCABLE_HOME"),
+        std::env::var_os("UIE_AGENTS_HOME"),
+        std::env::var_os("UIE_HOME"),
         std::env::var_os("HOME"),
     )
 }
 
 fn agents_home_from(
     agents_override: Option<std::ffi::OsString>,
-    impeccable_home: Option<std::ffi::OsString>,
+    uie_home: Option<std::ffi::OsString>,
     home: Option<std::ffi::OsString>,
 ) -> Result<PathBuf, (&'static str, String, i32)> {
     agents_override
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| {
-            impeccable_home
+            uie_home
                 .filter(|v| !v.is_empty())
                 .map(|h| PathBuf::from(h).join("agents"))
         })
         .or_else(|| {
             home.filter(|v| !v.is_empty())
-                .map(|h| PathBuf::from(h).join(".impeccable/agents"))
+                .map(|h| PathBuf::from(h).join(".uie/agents"))
         })
         .ok_or_else(|| ("io_error", "No home directory configured".into(), 1))
 }
@@ -222,17 +223,17 @@ mod home_tests {
     #[test]
     fn agents_home_respects_priority_order() {
         let os = |s: &str| Some(OsString::from(s));
-        // IMPECCABLE_AGENTS_HOME wins over IMPECCABLE_HOME and HOME.
+        // UIE_AGENTS_HOME wins over UIE_HOME and HOME.
         assert_eq!(
             agents_home_from(os("/custom-agents"), os("/scratch"), os("/real-home")).unwrap(),
             PathBuf::from("/custom-agents")
         );
-        // IMPECCABLE_HOME/agents wins over HOME/.impeccable/agents.
+        // UIE_HOME/agents wins over HOME/.uie/agents.
         assert_eq!(
             agents_home_from(None, os("/scratch"), os("/real-home")).unwrap(),
             PathBuf::from("/scratch/agents")
         );
-        // Empty IMPECCABLE_AGENTS_HOME falls through to IMPECCABLE_HOME/agents.
+        // Empty UIE_AGENTS_HOME falls through to UIE_HOME/agents.
         assert_eq!(
             agents_home_from(os(""), os("/scratch"), os("/real-home")).unwrap(),
             PathBuf::from("/scratch/agents")
@@ -240,7 +241,7 @@ mod home_tests {
         // Default fallback when only HOME is set.
         assert_eq!(
             agents_home_from(None, None, os("/real-home")).unwrap(),
-            PathBuf::from("/real-home/.impeccable/agents")
+            PathBuf::from("/real-home/.uie/agents")
         );
     }
 }

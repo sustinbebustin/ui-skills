@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/rules/checks.mjs` page-level regex-on-HTML checks:
 //! `scanHtmlForShapeAssembledIllustration`, `buildHtmlPatternCorpora`, and
 //! `checkHtmlPatterns` (the browser / static shared pattern pass).
@@ -17,7 +18,7 @@ use regex::Regex;
 
 /// The corpora type is shared; re-exported so `checks::html_patterns` stays
 /// one path.
-pub use impeccable_foundation::rules::html_patterns::*;
+pub use uie_foundation::rules::html_patterns::*;
 
 macro_rules! re {
     ($name:ident, $pat:expr) => {

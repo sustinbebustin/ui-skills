@@ -1,14 +1,15 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `all-caps-body` only fires on an uppercase run long enough to be read as a
 //! sentence. Short labels, CTAs, kickers and footer legal lines set in caps
 //! are a convention; the corpus judged every one of them harmless. The run is
 //! the element's own text, so a bar or a form control is not charged for the
 //! labels its children hold.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    if let Ok(p) = std::env::var("IMPECCABLE_PUBLIC_REPO") {
+    if let Ok(p) = std::env::var("UIE_PUBLIC_REPO") {
         return PathBuf::from(p);
     }
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

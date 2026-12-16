@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::*;
 
 pub(super) fn sync_mcp(
@@ -254,9 +255,9 @@ pub(super) fn mcp_get(
 }
 pub(super) fn mcp_binary(spec: &Spec) -> std::ffi::OsString {
     let var = if spec.harness == "claude" {
-        "IMPECCABLE_CLAUDE_BIN"
+        "UIE_CLAUDE_BIN"
     } else {
-        "IMPECCABLE_CODEX_BIN"
+        "UIE_CODEX_BIN"
     };
     std::env::var_os(var).unwrap_or_else(|| {
         if spec.harness == "claude" {

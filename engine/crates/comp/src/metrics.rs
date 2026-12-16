@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/lib/image-metrics.mjs
 //!
 //! Perceptual measures comparing a comp with a build screenshot. Pure over

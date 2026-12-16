@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of the profiler hooks the static engine emits
 //! (`cli/engine/profile/profiler.mjs`: `profileStep`, `profileFindings`,
 //! `recordProfileEvent`). The engine records events into any

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 (key) => {
   if (Object.hasOwn(globalThis,key)) throw Error('capture key collision');
   const nodes=[...document.querySelectorAll('*')];

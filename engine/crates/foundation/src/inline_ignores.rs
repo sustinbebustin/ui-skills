@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/shared/inline-ignores.mjs`: eslint-disable-style
-//! waivers that live in the scanned file (`impeccable-disable`,
-//! `impeccable-disable-line`, `impeccable-disable-next-line`).
+//! waivers that live in the scanned file (`uie-disable`,
+//! `uie-disable-line`, `uie-disable-next-line`).
 //!
 //! [`unused_directives`] names the waivers that matched nothing, which
-//! `impeccable detect --report-unused-ignores` reports. A waiver is used
+//! `uie detect --report-unused-ignores` reports. A waiver is used
 //! when [`is_inline_ignored`] would drop a finding.
 
 use std::collections::{HashMap, HashSet};
@@ -13,11 +14,11 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 
 /// JS `DIRECTIVE_RE` =
-/// `/impeccable-(disable-next-line|disable-line|disable)\b[ \t]*([^\n\r]*)/gi`.
+/// `/uie-(disable-next-line|disable-line|disable)\b[ \t]*([^\n\r]*)/gi`.
 static DIRECTIVE_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(&format!(
         r"{imp}-({dnl}|{dl}|{d})(?-u:\b)[ \t]*([^\n\r]*)",
-        imp = ci("impeccable"),
+        imp = ci("uie"),
         dnl = ci("disable-next-line"),
         dl = ci("disable-line"),
         d = ci("disable")
@@ -41,8 +42,8 @@ static REASON_SEP_RE: Lazy<Regex> =
 static TOKEN_SPLIT_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(&format!(r"[{},]+", js::WS_CHARS)).unwrap());
 
-/// Cheap bail-out `/impeccable-disable/i`.
-static HAS_DIRECTIVE_RE: Lazy<Regex> = Lazy::new(|| Regex::new(&ci("impeccable-disable")).unwrap());
+/// Cheap bail-out `/uie-disable/i`.
+static HAS_DIRECTIVE_RE: Lazy<Regex> = Lazy::new(|| Regex::new(&ci("uie-disable")).unwrap());
 
 /// An insertion-ordered set of rule ids (JS `Set<string>`).
 pub type RuleSet = Vec<String>;
@@ -97,7 +98,7 @@ fn get_set(map: &mut Vec<(usize, RuleSet)>, key: usize) -> &mut RuleSet {
     }
 }
 
-/// One `impeccable-disable*` comment, in source order.
+/// One `uie-disable*` comment, in source order.
 ///
 /// `rules` is the parsed list ([`parse_rule_list`]): one or more rule ids,
 /// or `["*"]` when the comment names none or names `*`.
@@ -394,7 +395,7 @@ mod tests {
 
     #[test]
     fn one_parse_keeps_what_apply_keeps_and_reports_what_unused_reports() {
-        let src = "a /* impeccable-disable-line overused-font, bounce-easing */\n// impeccable-disable-next-line side-tab\nb\n";
+        let src = "a /* uie-disable-line overused-font, bounce-easing */\n// uie-disable-next-line side-tab\nb\n";
         let raw = vec![
             crate::findings::finding("overused-font", "a.css", "Inter", 1.0),
             crate::findings::finding("gradient-text", "a.css", "x", 3.0),
@@ -411,12 +412,12 @@ mod tests {
 
     #[test]
     fn parses_directives() {
-        let src = "<!-- impeccable-disable low-contrast -- exported -->\nx /* impeccable-disable-line design-system-font */\n// impeccable-disable-next-line bounce-easing: reason\nfoo\n";
+        let src = "<!-- uie-disable low-contrast -- exported -->\nx /* uie-disable-line design-system-font */\n// uie-disable-next-line bounce-easing: reason\nfoo\n";
         let d = parse_inline_ignores(Some(src));
         assert_eq!(d.file, vec!["low-contrast"]);
         assert_eq!(d.line, vec![(2, vec!["design-system-font".to_string()])]);
         assert_eq!(d.next_line, vec![(4, vec!["bounce-easing".to_string()])]);
-        let bare = parse_inline_ignores(Some("<!-- impeccable-disable -->"));
+        let bare = parse_inline_ignores(Some("<!-- uie-disable -->"));
         assert_eq!(bare.file, vec!["*"]);
     }
 
@@ -426,7 +427,7 @@ mod tests {
     /// older release keeps working instead of failing the scan.
     #[test]
     fn retired_rule_id_still_parses() {
-        let d = parse_inline_ignores(Some("<!-- impeccable-disable image-hover-transform -->"));
+        let d = parse_inline_ignores(Some("<!-- uie-disable image-hover-transform -->"));
         assert_eq!(d.file, vec!["image-hover-transform"]);
 
         struct Hit(&'static str);
@@ -443,7 +444,7 @@ mod tests {
 
         // `layout-transition`, retired on 2026-10-07, named beside a live rule.
         let d = parse_inline_ignores(Some(
-            "<!-- impeccable-disable layout-transition, bounce-easing -->",
+            "<!-- uie-disable layout-transition, bounce-easing -->",
         ));
         assert_eq!(d.file, vec!["layout-transition", "bounce-easing"]);
         assert!(is_inline_ignored(&Hit("layout-transition"), &d));
@@ -467,7 +468,7 @@ mod tests {
 
     #[test]
     fn directives_keep_source_line_variant_and_target() {
-        let src = "/* impeccable-disable-line overused-font, bounce-easing */\n// impeccable-disable-next-line bounce-easing: the spring\n.hero {}\n<!-- impeccable-disable -->\n";
+        let src = "/* uie-disable-line overused-font, bounce-easing */\n// uie-disable-next-line bounce-easing: the spring\n.hero {}\n<!-- uie-disable -->\n";
         let d = parse_inline_directives(Some(src));
         assert_eq!(d.len(), 3);
         assert_eq!(d[0].source_line, 1);
@@ -489,7 +490,7 @@ mod tests {
 
     #[test]
     fn unused_line_and_next_line_are_separate_from_a_live_rule() {
-        let src = ".brand { font-family: Inter } /* impeccable-disable-line overused-font, bounce-easing */\n/* impeccable-disable-next-line bounce-easing */\n.ok { margin: 0 }\n/* impeccable-disable-next-line bounce-easing */\n.hero { animation: bounce }\n";
+        let src = ".brand { font-family: Inter } /* uie-disable-line overused-font, bounce-easing */\n/* uie-disable-next-line bounce-easing */\n.ok { margin: 0 }\n/* uie-disable-next-line bounce-easing */\n.hero { animation: bounce }\n";
         let findings = [
             At {
                 rule: "overused-font",
@@ -522,7 +523,7 @@ mod tests {
     /// a waiver that matches it was used.
     #[test]
     fn advisory_finding_counts_as_a_use() {
-        let src = "/* impeccable-disable-line bounce-easing */\n";
+        let src = "/* uie-disable-line bounce-easing */\n";
         let findings = [At {
             rule: "bounce-easing",
             line: 1.0,
@@ -532,7 +533,7 @@ mod tests {
 
     #[test]
     fn star_is_unused_only_when_it_waived_nothing() {
-        let src = "<!-- impeccable-disable * -->\n";
+        let src = "<!-- uie-disable * -->\n";
         assert_eq!(
             unused_directives(&[] as &[At], Some(src)),
             vec![UnusedDirective {
@@ -547,7 +548,7 @@ mod tests {
         }];
         assert!(unused_directives(&findings, Some(src)).is_empty());
         // A bare comment is the same `*` waiver.
-        let bare = "<!-- impeccable-disable -->\n";
+        let bare = "<!-- uie-disable -->\n";
         assert_eq!(unused_directives(&findings, Some(bare)), Vec::new());
     }
 
@@ -555,7 +556,7 @@ mod tests {
     /// them; a line-scoped one cannot, so it is unused beside them.
     #[test]
     fn lineless_finding_uses_only_a_file_directive() {
-        let src = "<!-- impeccable-disable side-tab -->\n<!-- impeccable-disable-line side-tab -->\n<div></div>\n";
+        let src = "<!-- uie-disable side-tab -->\n<!-- uie-disable-line side-tab -->\n<div></div>\n";
         let findings = [At {
             rule: "side-tab",
             line: 0.0,
@@ -572,7 +573,7 @@ mod tests {
 
     #[test]
     fn a_finding_on_the_comment_line_does_not_use_next_line() {
-        let src = "/* impeccable-disable-next-line bounce-easing */\n.hero { animation: bounce }\n";
+        let src = "/* uie-disable-next-line bounce-easing */\n.hero { animation: bounce }\n";
         let on_comment = [At {
             rule: "bounce-easing",
             line: 1.0,
@@ -589,7 +590,7 @@ mod tests {
     /// repeated id in one comment is a single waiver.
     #[test]
     fn star_line_matches_any_rule_and_duplicate_ids_collapse() {
-        let src = "/* impeccable-disable-line */\n/* impeccable-disable-next-line bounce-easing, bounce-easing */\n.x {}\n";
+        let src = "/* uie-disable-line */\n/* uie-disable-next-line bounce-easing, bounce-easing */\n.x {}\n";
         let on_star = [At {
             rule: "overused-font",
             line: 1.0,
@@ -614,7 +615,7 @@ mod tests {
                 rule: "*".into(),
             }]
         );
-        let dup = "/* impeccable-disable-line bounce-easing, bounce-easing */\n";
+        let dup = "/* uie-disable-line bounce-easing, bounce-easing */\n";
         assert_eq!(unused_directives(&[] as &[At], Some(dup)).len(), 1);
     }
 
@@ -623,14 +624,14 @@ mod tests {
     /// directive and not a line-scoped one.
     #[test]
     fn empty_rule_and_non_integer_line_match_the_ignore_check() {
-        let src = "<!-- impeccable-disable -->\n/* impeccable-disable-line */\n";
+        let src = "<!-- uie-disable -->\n/* uie-disable-line */\n";
         let empty = [At {
             rule: "",
             line: 2.0,
         }];
         assert_eq!(unused_directives(&empty, Some(src)).len(), 2);
 
-        let src = "<!-- impeccable-disable bounce-easing -->\n/* impeccable-disable-line bounce-easing */\n";
+        let src = "<!-- uie-disable bounce-easing -->\n/* uie-disable-line bounce-easing */\n";
         let fractional = [At {
             rule: "bounce-easing",
             line: 1.5,

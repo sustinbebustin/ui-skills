@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Section 6 browser page-level checks from `checks.mjs`: `checkTypography`,
 //! `isCardLikeDOM`, `checkLayout`, `checkHeadingRhythmDOM`,
 //! `checkCreamPalette` (browser path), `measureHiddenTextDOM`,
@@ -37,7 +38,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 
 /// The hidden-text measurement result type is shared.
-pub use impeccable_foundation::browser::HiddenTextMeasure;
+pub use uie_foundation::browser::HiddenTextMeasure;
 
 macro_rules! re {
     ($name:ident, $pat:expr) => {
@@ -231,8 +232,8 @@ fn face_never_loaded(dom: &dyn Dom, font: &str) -> bool {
     !faces.iter().any(|(family, status)| names_font(family) && status != "error")
 }
 
-const IMPECCABLE_OWN: &str =
-    ".impeccable-overlay, .impeccable-label, .impeccable-banner, .impeccable-tooltip";
+const UIE_OWN: &str =
+    ".uie-overlay, .uie-label, .uie-banner, .uie-tooltip";
 
 /// JS: checks.mjs#checkTypography()
 pub fn check_typography(dom: &dyn Dom) -> Vec<BrowserFinding> {
@@ -250,7 +251,7 @@ pub fn check_typography(dom: &dyn Dom) -> Vec<BrowserFinding> {
         )
         .unwrap_or_default()
     {
-        if closest_or_none(dom, el, IMPECCABLE_OWN).is_some() {
+        if closest_or_none(dom, el, UIE_OWN).is_some() {
             continue;
         }
         if !has_visible_direct_text(dom, el) {
@@ -352,7 +353,7 @@ pub fn check_typography(dom: &dyn Dom) -> Vec<BrowserFinding> {
 /// The overlay chrome `checkTypography` hands `checkFlatTypeHierarchyFromDoc`
 /// as its `skipElement` selector.
 pub const TYPE_HIERARCHY_SKIP_SELECTOR: &str =
-    ".impeccable-overlay, .impeccable-label, .impeccable-banner, .impeccable-tooltip, [id^=\"impeccable-live-\"]";
+    ".uie-overlay, .uie-label, .uie-banner, .uie-tooltip, [id^=\"uie-live-\"]";
 
 /// JS: checks.mjs#isRenderedTypeElement over a live DOM, plus the
 /// screen-reader-only utility: a heading in a 1px box its `clip` or

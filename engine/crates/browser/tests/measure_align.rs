@@ -1,4 +1,5 @@
-//! `impeccable measure align` against an installed browser, on
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie measure align` against an installed browser, on
 //! tests/fixtures/instruments/align.html. Skips cleanly when there is none.
 //!
 //! The should-flag column plants one element per card off its anchor by 1
@@ -11,10 +12,10 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use impeccable_browser::acquire::{file_url, launch, settle};
-use impeccable_browser::cdp::Viewport;
-use impeccable_browser::instruments;
-use impeccable_core::instrument::Options;
+use uie_browser::acquire::{file_url, launch, settle};
+use uie_browser::cdp::Viewport;
+use uie_browser::instruments;
+use uie_core::instrument::Options;
 use serde_json::Value;
 
 fn fixture() -> PathBuf {
@@ -58,7 +59,7 @@ fn align_finds_planted_misses_and_leaves_intentional_shapes_alone() {
     page.close();
     browser.close();
 
-    let centre = |f: &impeccable_core::instruments::InstrumentFinding| {
+    let centre = |f: &uie_core::instruments::InstrumentFinding| {
         let r = f.subject.rect;
         (r.x + r.w / 2.0, r.y + r.h / 2.0)
     };
@@ -155,7 +156,7 @@ fn emoji_text_and_pixel_object_position_measure_cleanly() {
 </body></html>"#
     );
     let tmp = std::env::temp_dir().join(format!(
-        "impeccable-measure-align-emoji-{}.html",
+        "uie-measure-align-emoji-{}.html",
         std::process::id()
     ));
     std::fs::write(&tmp, html).expect("write temp fixture");
@@ -264,7 +265,7 @@ fn chart_frame_right_edge_and_compact_legend_row_measure_cleanly() {
   </div>
 </body></html>"##;
     let tmp = std::env::temp_dir().join(format!(
-        "impeccable-measure-align-chart-legend-{}.html",
+        "uie-measure-align-chart-legend-{}.html",
         std::process::id()
     ));
     std::fs::write(&tmp, html).expect("write temp fixture");
@@ -358,7 +359,7 @@ fn pseudo_marker_box_split_header_and_scroll_reveal_measure_cleanly() {
   </script>
 </body></html>"##;
     let tmp = std::env::temp_dir().join(format!(
-        "impeccable-measure-align-marker-reveal-{}.html",
+        "uie-measure-align-marker-reveal-{}.html",
         std::process::id()
     ));
     std::fs::write(&tmp, html).expect("write temp fixture");
@@ -434,7 +435,7 @@ fn autofocused_control_focus_ring_does_not_flag_align_left() {
   </form>
 </body></html>"##;
     let tmp = std::env::temp_dir().join(format!(
-        "impeccable-measure-align-focus-ring-{}.html",
+        "uie-measure-align-focus-ring-{}.html",
         std::process::id()
     ));
     std::fs::write(&tmp, html).expect("write temp fixture");

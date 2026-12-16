@@ -1,16 +1,17 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
-name = "impeccable-hook"
+name = "uie-hook"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-impeccable-common = { workspace = true }
-impeccable-comp-verbs = { workspace = true }
-impeccable-core = { workspace = true }
-impeccable-detect = { workspace = true }
-impeccable-context = { workspace = true }
+uie-common = { workspace = true }
+uie-comp-verbs = { workspace = true }
+uie-core = { workspace = true }
+uie-detect = { workspace = true }
+uie-context = { workspace = true }
 serde_json = { workspace = true }
 regex = { workspace = true }
 once_cell = { workspace = true }

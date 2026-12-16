@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/surface-briefs.mjs
 
 use crate::jsp;
@@ -9,7 +10,7 @@ use serde_json::{Map, Value};
 pub const SURFACE_BRIEF_VERSION: u32 = 1;
 
 pub fn get_surface_brief_dir(project_root: &str) -> String {
-    jsp::join(&[project_root, ".impeccable", "surfaces"])
+    jsp::join(&[project_root, ".design", "surfaces"])
 }
 
 fn normalize_route_target(route: &str) -> Option<String> {
@@ -361,7 +362,7 @@ mod tests {
     #[test]
     fn resolves_pre_hash_long_slug_briefs() {
         let root = std::env::temp_dir().join(format!(
-            "impeccable-surface-legacy-{}-{}",
+            "uie-surface-legacy-{}-{}",
             std::process::id(),
             TMP_SEQ.fetch_add(1, Ordering::Relaxed)
         ));
@@ -393,7 +394,7 @@ mod tests {
     #[test]
     fn reads_relative_file_targets_from_cwd() {
         let tmp = std::env::temp_dir().to_string_lossy().into_owned();
-        let repo = jsp::join(&[tmp.as_str(), "impeccable-cwd-target-repo"]);
+        let repo = jsp::join(&[tmp.as_str(), "uie-cwd-target-repo"]);
         let root = jsp::join(&[repo.as_str(), "apps", "a"]);
         let src = jsp::join(&[root.as_str(), "src"]);
         let normalize = |target: &str, cwd: &str| normalize_surface_target(Some(target), &root, cwd);
@@ -405,7 +406,7 @@ mod tests {
     #[test]
     fn rejects_unmapped_pre_hash_slug_collisions() {
         let root = std::env::temp_dir().join(format!(
-            "impeccable-surface-legacy-collision-{}-{}",
+            "uie-surface-legacy-collision-{}-{}",
             std::process::id(),
             TMP_SEQ.fetch_add(1, Ordering::Relaxed)
         ));

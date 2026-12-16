@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/comp-spec.mjs
 //!
 //! Turn an approved comp into a measured build spec (region boxes, palettes,
@@ -5,10 +6,10 @@
 
 use std::path::{Path, PathBuf};
 
-use impeccable_common::Io;
-use impeccable_comp::metrics as m;
-use impeccable_comp::png_io;
-use impeccable_comp::raster::{self as r, Image};
+use uie_common::Io;
+use uie_comp::metrics as m;
+use uie_comp::png_io;
+use uie_comp::raster::{self as r, Image};
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -16,9 +17,9 @@ use sha2::{Digest, Sha256};
 
 use crate::util::{self, arg, arg_or, flag, num, r4, r4f, round};
 
-pub const BUILD_DIR: &str = ".impeccable/build";
-pub const SPEC_PATH: &str = ".impeccable/build/spec.json";
-pub const GRID_PATH: &str = ".impeccable/build/comp-grid.png";
+pub const BUILD_DIR: &str = ".design/build";
+pub const SPEC_PATH: &str = ".design/build/spec.json";
+pub const GRID_PATH: &str = ".design/build/comp-grid.png";
 pub const PLATES_DIR: &str = "assets/plates";
 
 const COLS: &[u8] = b"ABCDEFGHIJ";
@@ -1120,7 +1121,7 @@ fn resolve(io: &Io, p: &str) -> PathBuf {
 
 // ---- CLI -------------------------------------------------------------------
 
-/// `impeccable comp-spec ...`
+/// `uie comp-spec ...`
 /// A failed edit leaves the last valid measurements intact, but they cannot
 /// authorize a build against different source geometry.
 pub fn region_source_issue(io: &Io, spec: &Value) -> Option<String> {
@@ -1131,7 +1132,7 @@ pub fn region_source_issue(io: &Io, spec: &Value) -> Option<String> {
     let current = std::fs::read(resolve(io,path)).ok()
         .map(|bytes| format!("{:x}",Sha256::digest(&bytes)));
     if current.as_deref().is_some_and(|hash| Some(hash) == source["sha256"].as_str()) { return None; }
-    Some(format!("region source {path} changed or is missing since measurement; fix it and re-run comp-spec --regions {} before continuing",impeccable_common::launcher::path_arg(path)))
+    Some(format!("region source {path} changed or is missing since measurement; fix it and re-run comp-spec --regions {} before continuing",uie_common::launcher::path_arg(path)))
 }
 
 /// The comp's pixels, decoded from its own bytes first: `load_raster` may read
@@ -1152,7 +1153,7 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
     if flag(argv, "help") || argv.is_empty() {
         io.out("MAP WORKFLOW: open --grid, author regions.json, run --regions regions.json --inspect-map, inspect its crops, then correct the map. Stop here for a mapping-only task.\nSCHEMA: comp-spec --schema lists required fields, coordinates, parentId and reviewGroup. Default inspection output is concise; --json prints the full report.\n");
         io.out("REGION COORDINATES: use one of grid (coarse inclusive cells), box {x,y,w,h} (fractions of the comp, 0..1), or pixelBox {x,y,w,h} (whole pixels in the original comp). Use exact bounds when an element ends inside a grid cell; do not include neighbouring content.\n");
-        io.out("usage: comp-spec.mjs --comp <png> --grid            write .impeccable/build/comp-grid.png (10x10 labeled grid) + palette + bands\n       comp-spec.mjs --comp <png> --regions <json>  measure regions -> .impeccable/build/spec.json\n         regions json: { \"regions\": [ { \"id\": \"art\", \"kind\": \"plate|image|texture|text|control|chrome\", \"grid\": \"E0:J4\", \"note\": \"...\" } ] }\n       comp-spec.mjs --comp <png> --auto [--out f]  write a band draft; refine into elements before --regions\n       comp-spec.mjs --comp <png> --regions <json> --inspect-map [--out-dir dir] [--json]  inspect all crops and masks without writing a spec\n       comp-spec.mjs --print                        the compact spec\n       comp-spec.mjs --crop <id> [--out f] [--scale n]   reference crop of a region (never a shipping asset)\n       comp-spec.mjs --plate-prompt <id> [--background transparent|opaque|auto]  the regeneration prompt for a raster region\n");
+        io.out("usage: comp-spec.mjs --comp <png> --grid            write .design/build/comp-grid.png (10x10 labeled grid) + palette + bands\n       comp-spec.mjs --comp <png> --regions <json>  measure regions -> .design/build/spec.json\n         regions json: { \"regions\": [ { \"id\": \"art\", \"kind\": \"plate|image|texture|text|control|chrome\", \"grid\": \"E0:J4\", \"note\": \"...\" } ] }\n       comp-spec.mjs --comp <png> --auto [--out f]  write a band draft; refine into elements before --regions\n       comp-spec.mjs --comp <png> --regions <json> --inspect-map [--out-dir dir] [--json]  inspect all crops and masks without writing a spec\n       comp-spec.mjs --print                        the compact spec\n       comp-spec.mjs --crop <id> [--out f] [--scale n]   reference crop of a region (never a shipping asset)\n       comp-spec.mjs --plate-prompt <id> [--background transparent|opaque|auto]  the regeneration prompt for a raster region\n");
         return 0;
     }
     if flag(argv, "print") {
@@ -1228,9 +1229,9 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
         if let Some(parent) = out_path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let mut text = vec![("impeccable:crop-of".to_string(), format!("{comp_file}#{id}"))];
+        let mut text = vec![("uie:crop-of".to_string(), format!("{comp_file}#{id}"))];
         if let Some(audit) = reference_audit {
-            text.push(("impeccable:reference-audit".into(), audit.to_string()));
+            text.push(("uie:reference-audit".into(), audit.to_string()));
         }
         match png_io::encode_png(&c, &text) {
             Ok(bytes) => {
@@ -1305,7 +1306,7 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
             io.err("comp-spec: --auto writes a draft, not a measured spec; use --out <draft.json> instead of --spec\n");
             return 1;
         }
-        let draft_path = arg_or(argv,"out",".impeccable/build/regions.draft.json");
+        let draft_path = arg_or(argv,"out",".design/build/regions.draft.json");
         let dest = resolve(io,draft_path);
         if dest == resolve(io,SPEC_PATH) {
             io.err("comp-spec: an automatic draft cannot replace the measured spec\n");
@@ -1322,7 +1323,7 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
             io.err(&format!("comp-spec: cannot write draft {draft_path}: {error}; use a new --out path to preserve existing work\n"));
             return 1;
         }
-        io.out(&format!("DRAFT {draft_path}: {} approximate horizontal bands, not an element map.\nRefine the bands into the visible elements, remove the draft flag, then run comp-spec --comp {} --regions {}. The measured spec and build state are unchanged.\n",draft["regions"].as_array().map_or(0,Vec::len),impeccable_common::launcher::path_arg(comp_path),impeccable_common::launcher::path_arg(draft_path)));
+        io.out(&format!("DRAFT {draft_path}: {} approximate horizontal bands, not an element map.\nRefine the bands into the visible elements, remove the draft flag, then run comp-spec --comp {} --regions {}. The measured spec and build state are unchanged.\n",draft["regions"].as_array().map_or(0,Vec::len),uie_common::launcher::path_arg(comp_path),uie_common::launcher::path_arg(draft_path)));
         return 0;
     }
     let regions_source;
@@ -1351,7 +1352,7 @@ pub fn run(argv: &[String], io: &mut Io) -> i32 {
         io.err("comp-spec: this is an automatic draft, not a measured element map; refine its bands into the visible elements before removing the draft flag\n");
         return 1;
     }
-    let group_issues = impeccable_comp::review_groups::issues(regions_input["regions"].as_array().unwrap_or(&Vec::new()));
+    let group_issues = uie_comp::review_groups::issues(regions_input["regions"].as_array().unwrap_or(&Vec::new()));
     if !group_issues.is_empty() {
         for (id, message) in group_issues { io.err(&format!("comp-spec: region {id}: {message}\n")); }
         return 1;
@@ -1425,7 +1426,7 @@ mod reference_tests {
 
     #[test]
     fn crop_reads_the_comp_not_a_stale_png_cache() {
-        let dir = std::env::temp_dir().join(format!("impeccable-crop-cache-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-crop-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         // The source the spec measured: solid blue, as a GIF so load_raster

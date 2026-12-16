@@ -1,4 +1,5 @@
-//! `impeccable measure <instrument> <page or url> [--selector S]
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie measure <instrument> <page or url> [--selector S]
 //! [--viewport WxH] [--json] [--overlay out.png]`: run an instrument over a
 //! rendered page. Hidden: not in `--help` and not in the skill text until an
 //! instrument is proven.
@@ -13,15 +14,15 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use impeccable_browser::acquire::{launch_for_target, parse_viewport, resolve_page, settle};
-use impeccable_browser::cdp::Viewport;
-use impeccable_browser::instruments;
-use impeccable_comp::raster::{self, Image};
-use impeccable_common::Io;
-use impeccable_core::instrument::{Options, INSTRUMENTS};
-use impeccable_core::instruments::{Crop, DocRect, InstrumentFinding, Mark, MarkRole, Measurement, Subject};
+use uie_browser::acquire::{launch_for_target, parse_viewport, resolve_page, settle};
+use uie_browser::cdp::Viewport;
+use uie_browser::instruments;
+use uie_comp::raster::{self, Image};
+use uie_common::Io;
+use uie_core::instrument::{Options, INSTRUMENTS};
+use uie_core::instruments::{Crop, DocRect, InstrumentFinding, Mark, MarkRole, Measurement, Subject};
 
-const USAGE: &str = "Usage: impeccable measure <instrument> <page or url> [--selector S] [--viewport WxH] [--json] [--overlay out.png]\n";
+const USAGE: &str = "Usage: uie measure <instrument> <page or url> [--selector S] [--viewport WxH] [--json] [--overlay out.png]\n";
 const NAV_TIMEOUT: Duration = Duration::from_secs(30);
 
 fn colour(role: MarkRole) -> [f64; 4] {
@@ -229,7 +230,7 @@ fn frame_crop(crop_img: &Image, ctx_img: Option<&Image>, f: &InstrumentFinding) 
     out
 }
 
-fn write_overlay(page: &mut impeccable_browser::cdp::Page<'_>, m: &Measurement, out: &Path) -> Result<Vec<PathBuf>, String> {
+fn write_overlay(page: &mut uie_browser::cdp::Page<'_>, m: &Measurement, out: &Path) -> Result<Vec<PathBuf>, String> {
     if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
     }
@@ -237,13 +238,13 @@ fn write_overlay(page: &mut impeccable_browser::cdp::Page<'_>, m: &Measurement, 
     let mut items = Vec::new();
     for (i, f) in m.findings.iter().enumerate() {
         let png = instruments::crop_png(page, &f.crop)?;
-        let mut img = impeccable_comp::png_io::decode_png(&png)?.image;
+        let mut img = uie_comp::png_io::decode_png(&png)?.image;
         draw_marks(&mut img, f);
         let ctx_rect = context_rect_for(f.crop.rect, m.target.document.w, m.target.document.h);
         let ctx_crop = Crop { rect: ctx_rect, scale: 1.0 };
         let ctx_img = instruments::crop_png(page, &ctx_crop)
             .ok()
-            .and_then(|bytes| impeccable_comp::png_io::decode_png(&bytes).ok())
+            .and_then(|bytes| uie_comp::png_io::decode_png(&bytes).ok())
             .map(|d| {
                 let mut c = d.image;
                 let hx = f.crop.rect.x - ctx_rect.x;
@@ -253,13 +254,13 @@ fn write_overlay(page: &mut impeccable_browser::cdp::Page<'_>, m: &Measurement, 
             });
         let framed = frame_crop(&img, ctx_img.as_ref(), f);
         let path = crop_path(out, i + 1);
-        std::fs::write(&path, impeccable_comp::png_io::encode_png(&framed, &[])?).map_err(|e| e.to_string())?;
+        std::fs::write(&path, uie_comp::png_io::encode_png(&framed, &[])?).map_err(|e| e.to_string())?;
         written.push(path);
         let title = format!("#{} {} {}PX {} {}", i + 1, f.check, f.fix.as_ref().map(|x| x.px).unwrap_or(0.0), f.fix.as_ref().map(|x| x.direction.as_str()).unwrap_or(""), f.group);
         items.push((title, framed));
     }
     let sheet = contact_sheet(&items);
-    std::fs::write(out, impeccable_comp::png_io::encode_png(&sheet, &[])?).map_err(|e| e.to_string())?;
+    std::fs::write(out, uie_comp::png_io::encode_png(&sheet, &[])?).map_err(|e| e.to_string())?;
     written.insert(0, out.to_path_buf());
     Ok(written)
 }

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/source-lock.mjs. Per-source-file lock under
 //! `<live>/locks/<sha256(abs)[:24]>.lock`, created `wx`, stale when its
 //! owner pid is gone (or unreadable and older than 60 s), retried every

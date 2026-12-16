@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Cascade priority, specificity, the specified-declaration store, inline
 //! `style=""` parsing, and the stylesheet rule collector.
 //!
@@ -79,8 +80,8 @@ use super::shorthand::{
     background_longhands, expand_static_box_values, expand_static_declaration, Expanded,
 };
 use super::values::split_css_tokens;
-use impeccable_common::jsp;
-use impeccable_core::js;
+use uie_common::jsp;
+use uie_core::js;
 use indexmap::IndexMap;
 use once_cell::sync::Lazy;
 use regex::Regex;

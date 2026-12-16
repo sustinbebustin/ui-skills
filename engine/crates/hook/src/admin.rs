@@ -1,17 +1,18 @@
-//! JS: skill/scripts/hook-admin.mjs (`impeccable hooks` / `hook-admin`):
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: skill/scripts/hook-admin.mjs (`uie hooks` / `hook-admin`):
 //! status, on, off, ignore-rule, ignore-file, ignore-value, reset over
-//! `.impeccable/config.json` / `config.local.json`, plus the harness manifest
+//! `.design/config.json` / `config.local.json`, plus the harness manifest
 //! repair `on` performs. Manifests are written as JSON with 2-space
 //! indentation and a trailing newline, in the JS key order.
 //!
 //! Where the JS wrote `node "<skill>/scripts/hook.mjs"`, the binary writes
-//! `"<skill>/scripts/impeccable" hook`: the launcher shipped next to the
+//! `"<skill>/scripts/uie" hook`: the launcher shipped next to the
 //! skill picks the platform binary, so no Node is needed. Old `.mjs`
-//! manifests are still recognized (`impeccable_context::hook_markers`) so
+//! manifests are still recognized (`uie_context::hook_markers`) so
 //! `on` repairs them to the new form and `off` prunes either.
 
-use impeccable_core::js;
-use impeccable_context::hook_wiring::{HOOK_MANIFEST_TARGETS, claude_manifest_for_command, manifest_is_wired};
+use uie_core::js;
+use uie_context::hook_wiring::{HOOK_MANIFEST_TARGETS, claude_manifest_for_command, manifest_is_wired};
 use serde_json::{Map, Value};
 
 use crate::hook_lib::*;
@@ -38,9 +39,9 @@ const DETECTOR_CONFIG_KEYS: &[&str] = &[
 /// `~/.claude/settings.json` (the `update --user` form): POSIX single quotes,
 /// the Git Bash form on Windows.
 fn user_claude_hook_command(skill_root: &str, win32: bool) -> String {
-    let launcher = jsp::join(&[skill_root, "scripts", "impeccable"]);
+    let launcher = jsp::join(&[skill_root, "scripts", "uie"]);
     if win32 {
-        return impeccable_context::hook_markers::git_bash_launcher_hook_command(&launcher, "hook");
+        return uie_context::hook_markers::git_bash_launcher_hook_command(&launcher, "hook");
     }
     let q = format!("'{}'", launcher.replace('\'', "'\\''"));
     format!("[ ! -f {q} ] || {q} hook")
@@ -51,9 +52,9 @@ fn user_claude_hook_command(skill_root: &str, win32: bool) -> String {
 /// guarded absolute launcher on POSIX and the `cmd /c if exist` shim on
 /// Windows, where Antigravity runs commands through `cmd /c`.
 fn user_antigravity_hook_command(skill_root: &str, win32: bool) -> String {
-    let launcher = jsp::join(&[skill_root, "scripts", "impeccable"]);
+    let launcher = jsp::join(&[skill_root, "scripts", "uie"]);
     if win32 {
-        impeccable_context::hook_markers::windows_launcher_hook_command(&launcher, "hook")
+        uie_context::hook_markers::windows_launcher_hook_command(&launcher, "hook")
     } else {
         let q = format!("'{}'", launcher.replace('\'', "'\\''"));
         format!("[ ! -f {q} ] || {q} hook")
@@ -264,7 +265,7 @@ fn unique(values: Vec<String>) -> Vec<String> {
     out
 }
 
-fn ignore_values_json(entries: &[impeccable_detect::config::IgnoreValueEntry]) -> Value {
+fn ignore_values_json(entries: &[uie_detect::config::IgnoreValueEntry]) -> Value {
     Value::Array(entries.iter().map(|e| e.to_json()).collect())
 }
 
@@ -292,7 +293,7 @@ fn merge_detector_config(
         );
         out.insert(
             "ignoreValues".into(),
-            ignore_values_json(&impeccable_detect::config::normalize_ignore_value_entries(
+            ignore_values_json(&uie_detect::config::normalize_ignore_value_entries(
                 &seed_values("ignoreValues"),
             )),
         );
@@ -343,7 +344,7 @@ fn merge_detector_config(
             Some(Value::Array(a)) => a.clone(),
             _ => vec![],
         };
-        let existing_entries = impeccable_detect::config::normalize_ignore_value_entries(&cur);
+        let existing_entries = uie_detect::config::normalize_ignore_value_entries(&cur);
         let merged = merge_ignore_values(&existing_entries, incoming);
         out.insert("ignoreValues".into(), ignore_values_json(&merged));
     }
@@ -369,35 +370,35 @@ fn ignore_value_entry_key_json(entry: &Map<String, Value>) -> String {
 }
 
 fn hermes_hook_is_wired(rt: &Runtime) -> bool {
-    let home = impeccable_context::hermes::hermes_global_home(&rt.env, &rt.proc_cwd, &rt.homedir());
-    impeccable_context::hermes::plugin_enabled(&home)
+    let home = uie_context::hermes::hermes_global_home(&rt.env, &rt.proc_cwd, &rt.homedir());
+    uie_context::hermes::plugin_enabled(&home)
 }
 
 fn claude_plugin_hook_is_wired(rt: &Runtime, cwd: &str) -> bool {
-    let roots = impeccable_context::context_cli::hook_search_roots_for_dir(cwd, &rt.env);
-    let skill_dir = impeccable_context::provider::detect(&rt.env, &rt.proc_cwd).skill_dir;
-    impeccable_context::context_cli::claude_plugin_hook_active(&roots, &rt.proc_cwd, &rt.env, skill_dir.as_deref(), true)
+    let roots = uie_context::context_cli::hook_search_roots_for_dir(cwd, &rt.env);
+    let skill_dir = uie_context::provider::detect(&rt.env, &rt.proc_cwd).skill_dir;
+    uie_context::context_cli::claude_plugin_hook_active(&roots, &rt.proc_cwd, &rt.env, skill_dir.as_deref(), true)
 }
 
 fn recent_hook_cache_active(rt: &Runtime, cwd: &str) -> bool {
-    let roots = impeccable_context::context_cli::hook_search_roots_for_dir(cwd, &rt.env);
+    let roots = uie_context::context_cli::hook_search_roots_for_dir(cwd, &rt.env);
     roots
         .first()
-        .is_some_and(|active| impeccable_context::context_cli::hook_enabled_at(active, &rt.env))
+        .is_some_and(|active| uie_context::context_cli::hook_enabled_at(active, &rt.env))
         && roots.iter().any(|root| {
-            impeccable_context::context_cli::hook_enabled_at(root, &rt.env)
-                && impeccable_context::context_cli::hook_cache_has_recent_session(&get_cache_path(root))
+            uie_context::context_cli::hook_enabled_at(root, &rt.env)
+                && uie_context::context_cli::hook_cache_has_recent_session(&get_cache_path(root))
         })
 }
 
-fn target_is_wired(rt: &Runtime, cwd: &str, target: &impeccable_context::hook_wiring::ManifestTarget) -> bool {
+fn target_is_wired(rt: &Runtime, cwd: &str, target: &uie_context::hook_wiring::ManifestTarget) -> bool {
     let fresh = (target.manifest)();
     let provider_id = match target.provider {
         ".claude" => "claude-code", ".agents" => "codex", ".agent" => "antigravity", ".cursor" => "cursor", _ => "",
     };
     manifest_is_wired(&jsp::join(&[cwd, target.dest_rel]), &fresh)
         || target.shared_dest_rel.is_some_and(|rel| manifest_is_wired(&jsp::join(&[cwd, rel]), &fresh))
-        || impeccable_context::context_cli::user_hook_manifest(provider_id, &rt.proc_cwd, &rt.env)
+        || uie_context::context_cli::user_hook_manifest(provider_id, &rt.proc_cwd, &rt.env)
             .is_some_and(|path| manifest_is_wired(&path, &fresh))
 }
 
@@ -406,8 +407,8 @@ fn status_report(rt: &Runtime, cwd: &str) -> String {
     let shared = read_raw_config_file(&get_config_path(cwd));
     let local = read_raw_config_file(&get_local_config_path(cwd));
     let cfg = read_config(cwd);
-    let env_state = match rt.env("IMPECCABLE_HOOK_DISABLED").filter(|v| !v.is_empty()) {
-        Some(v) => format!("IMPECCABLE_HOOK_DISABLED={v}"),
+    let env_state = match rt.env("UIE_HOOK_DISABLED").filter(|v| !v.is_empty()) {
+        Some(v) => format!("UIE_HOOK_DISABLED={v}"),
         None => "unset".to_string(),
     };
     let rel = |p: &str, fallback: &str| -> String {
@@ -418,9 +419,9 @@ fn status_report(rt: &Runtime, cwd: &str) -> String {
             r
         }
     };
-    let cfg_path = rel(&get_config_path(cwd), ".impeccable/config.json");
-    let local_path = rel(&get_local_config_path(cwd), ".impeccable/config.local.json");
-    let cache_path = rel(&get_cache_path(cwd), ".impeccable/hook.cache.json");
+    let cfg_path = rel(&get_config_path(cwd), ".design/config.json");
+    let local_path = rel(&get_local_config_path(cwd), ".design/config.local.json");
+    let cache_path = rel(&get_cache_path(cwd), ".design/hook.cache.json");
     let file_state = |info: &RawFile, rel_path: &str, absent: &str| -> String {
         if info.malformed {
             format!("{rel_path} (malformed; ignored)")
@@ -449,7 +450,7 @@ fn status_report(rt: &Runtime, cwd: &str) -> String {
         }
     };
     let mut lines = vec![
-        "Impeccable design hook".to_string(),
+        "uie design hook".to_string(),
         format!(
             "  state:        {}",
             if cfg.enabled { "enabled" } else { "disabled" }
@@ -506,24 +507,9 @@ fn status_report(rt: &Runtime, cwd: &str) -> String {
         lines.push("  wiring plugin: active (recent hook activity in hook.cache.json)".to_string());
     }
     if cfg.enabled && !any {
-        lines.push("enabled in config, not wired in any harness; repair with: impeccable hooks on".to_string());
+        lines.push("enabled in config, not wired in any harness; repair with: uie hooks on".to_string());
     }
     lines.join("\n")
-}
-
-/// Context may restore previously consented hooks, never grant consent itself.
-pub fn repair_for_context(rt: &Runtime, cwd: &str) -> Result<Option<String>, String> {
-    if !read_config(cwd).enabled || rt.env("IMPECCABLE_HOOK_DISABLED").is_some_and(|v| !v.is_empty() && v != "0" && v != "false") {
-        return Ok(None);
-    }
-    let local = read_raw_config_file(&get_local_config_path(cwd));
-    if local.raw.as_ref().and_then(|v| v.pointer("/hook/consent")).and_then(Value::as_str) != Some("accepted") {
-        return Ok(None);
-    }
-    let result = repair_hook_manifests(rt, cwd, true)?;
-    Ok(if result.written.is_empty() { None } else {
-        Some(format!("Repaired Impeccable hook wiring for: {}.", result.written.join(", ")))
-    })
 }
 
 fn rel_or(rt: &Runtime, cwd: &str, target: &str) -> String {
@@ -546,22 +532,13 @@ fn set_enabled(rt: &Runtime, cwd: &str, value: bool) -> Result<String, String> {
             rel_or(rt, cwd, &target)
         ));
     }
-    let mut consent = Map::new();
-    consent.insert("consent".into(), Value::from("accepted"));
-    let local_target = write_hook_config(rt, cwd, &consent, true)?;
-    let repaired = repair_hook_manifests(rt, cwd, false)?;
+    let repaired = repair_hook_manifests(rt, cwd)?;
     let hermes_wired = hermes_hook_is_wired(rt);
     let claude_plugin_wired = claude_plugin_hook_is_wired(rt, cwd);
-    let mut parts = vec![
-        format!(
-            "Design hook enabled for this project (wrote {}).",
-            rel_or(rt, cwd, &target)
-        ),
-        format!(
-            "Recorded local hook consent in {}.",
-            rel_or(rt, cwd, &local_target)
-        ),
-    ];
+    let mut parts = vec![format!(
+        "Design hook enabled for this project (wrote {}).",
+        rel_or(rt, cwd, &target)
+    )];
     if !repaired.written.is_empty() {
         parts.push(format!(
             "Installed or repaired hook manifests for: {}.",
@@ -600,11 +577,11 @@ fn set_enabled(rt: &Runtime, cwd: &str, value: bool) -> Result<String, String> {
         && !claude_plugin_wired
         && !HOOK_MANIFEST_TARGETS.iter().any(|target| target.provider != ".gemini" && target_is_wired(rt, cwd, target))
     {
-        let user_dir = impeccable_context::context_cli::claude_config_dir(&rt.proc_cwd, &rt.env);
+        let user_dir = uie_context::context_cli::claude_config_dir(&rt.proc_cwd, &rt.env);
         parts.push(format!(
-            "No design harness is wired. Checked Claude Code project skill {} and user launcher {}. Install the skill for your harness or fix the skipped settings, then run impeccable hooks on.",
-            jsp::join(&[cwd, ".claude/skills/impeccable"]),
-            jsp::join(&[&user_dir, "skills/impeccable/scripts/impeccable"]),
+            "No design harness is wired. Checked Claude Code project skill {} and user launcher {}. Install the skill for your harness or fix the skipped settings, then run uie hooks on.",
+            jsp::join(&[cwd, ".claude/skills/uie"]),
+            jsp::join(&[&user_dir, "skills/uie/scripts/uie"]),
         ));
     }
     Ok(parts.join(" "))
@@ -618,7 +595,7 @@ struct Repaired {
 }
 
 /// JS: repairHookManifests(cwd)
-fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Repaired, String> {
+fn repair_hook_manifests(rt: &Runtime, cwd: &str) -> Result<Repaired, String> {
     let mut result = Repaired {
         written: vec![],
         already: vec![],
@@ -630,21 +607,14 @@ fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Rep
         if target.provider == ".claude" && claude_plugin_wired {
             continue;
         }
-        if safe_only && target_is_wired(rt, cwd, target) {
-            continue;
-        }
         let mut dest = jsp::join(&[cwd, target.dest_rel]);
-        if safe_only && exists(&dest) && read_manifest(&dest).is_none() {
-            result.skipped.push(target.dest_rel.to_string());
-            continue;
-        }
         let shared_dest = target.shared_dest_rel.map(|s| jsp::join(&[cwd, s]));
         let project_skill = jsp::join(&[cwd, target.skill_rel]);
-        let user_claude_dir = impeccable_context::context_cli::claude_config_dir(&rt.proc_cwd, &rt.env);
+        let user_claude_dir = uie_context::context_cli::claude_config_dir(&rt.proc_cwd, &rt.env);
         let user_skill = if target.provider == ".claude" {
-            jsp::join(&[&user_claude_dir, "skills", "impeccable"])
+            jsp::join(&[&user_claude_dir, "skills", "uie"])
         } else if target.provider == ".agent" {
-            jsp::join(&[&rt.homedir(), ".gemini", "config", "skills", "impeccable"])
+            jsp::join(&[&rt.homedir(), ".gemini", "config", "skills", "uie"])
         } else {
             jsp::join(&[&rt.homedir(), target.skill_rel])
         };
@@ -654,7 +624,7 @@ fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Rep
             // The launcher itself, not just the skill folder: a user hook
             // naming a missing launcher is a no-op, and switching to it would
             // prune a project hook that may still run another installation.
-            && exists(&jsp::join(&[&user_skill, "scripts", "impeccable"]))
+            && exists(&jsp::join(&[&user_skill, "scripts", "uie"]))
         {
             (user_skill, true)
         } else {
@@ -667,7 +637,7 @@ fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Rep
             // A user-scope skill gets its hook where a user-scope install
             // writes it: the active Claude config dir, with the absolute launcher.
             // In the project only the gitignored `settings.local.json` loses
-            // its Impeccable entries, and only after the user hook is written
+            // its uie entries, and only after the user hook is written
             // or already present: an unreadable user file is skipped, and the
             // project hook is then the only one the machine has. The committed
             // `settings.json` belongs to the team and is never rewritten with
@@ -684,13 +654,13 @@ fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Rep
             }
         } else if let Some(sd) = &shared_dest {
             if manifest_is_wired(sd, &(target.manifest)()) {
-                prune_impeccable_hook_from_manifest(&dest)?;
+                prune_uie_hook_from_manifest(&dest)?;
                 result.already.push(target.provider.to_string());
                 continue;
             }
         }
         let fresh = if user_scoped && target.provider == ".agent" {
-            impeccable_context::hook_wiring::antigravity_manifest_for_command(&user_antigravity_hook_command(&skill_root, rt.win32))
+            uie_context::hook_wiring::antigravity_manifest_for_command(&user_antigravity_hook_command(&skill_root, rt.win32))
         } else if user_scoped {
             claude_manifest_for_command(&user_claude_hook_command(&skill_root, rt.win32))
         } else {
@@ -724,7 +694,7 @@ fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Rep
         };
         if current.as_deref() == Some(serialized.as_str()) {
             if let Some(project_manifest) = &prune_after {
-                prune_impeccable_hook_from_manifest(project_manifest)?;
+                prune_uie_hook_from_manifest(project_manifest)?;
             }
             result.already.push(target.provider.to_string());
             continue;
@@ -732,12 +702,12 @@ fn repair_hook_manifests(rt: &Runtime, cwd: &str, safe_only: bool) -> Result<Rep
         backup_commented(&dest, had_comments)?;
         std::fs::create_dir_all(jsp::dirname(&dest)).map_err(|e| e.to_string())?;
         if user_settings {
-            impeccable_common::fsx::write_atomic(&dest, serialized.as_bytes()).map_err(|e| e.to_string())?;
+            uie_common::fsx::write_atomic(&dest, serialized.as_bytes()).map_err(|e| e.to_string())?;
         } else {
             std::fs::write(&dest, serialized).map_err(|e| e.to_string())?;
         }
         if let Some(project_manifest) = &prune_after {
-            prune_impeccable_hook_from_manifest(project_manifest)?;
+            prune_uie_hook_from_manifest(project_manifest)?;
         }
         result.written.push(target.provider.to_string());
     }
@@ -755,11 +725,11 @@ fn as_object(v: &Value) -> Map<String, Value> {
 fn merge_hook_manifests(existing: &Value, fresh: &Value) -> Value {
     let existing_object = as_object(existing);
     let fresh_object = as_object(fresh);
-    if impeccable_context::hook_markers::is_named_hook_manifest(fresh) {
-        return Value::Object(impeccable_context::hook_markers::merge_named_hooks(
+    if uie_context::hook_markers::is_named_hook_manifest(fresh) {
+        return Value::Object(uie_context::hook_markers::merge_named_hooks(
             &existing_object,
             &fresh_object,
-            strip_impeccable_hook_entries,
+            strip_uie_hook_entries,
         ));
     }
     let existing_hooks = obj_field(&existing_object, "hooks")
@@ -775,7 +745,7 @@ fn merge_hook_manifests(existing: &Value, fresh: &Value) -> Value {
     }
     if let Some(d) = fresh_object.get("description") {
         merged.insert("description".into(), d.clone());
-    } else if merged.get("description").and_then(Value::as_str) == Some(impeccable_context::hook_wiring::CLAUDE_MANIFEST_DESCRIPTION) {
+    } else if merged.get("description").and_then(Value::as_str) == Some(uie_context::hook_wiring::CLAUDE_MANIFEST_DESCRIPTION) {
         merged.shift_remove("description");
     }
     let mut events: Vec<String> = existing_hooks.keys().cloned().collect();
@@ -786,7 +756,7 @@ fn merge_hook_manifests(existing: &Value, fresh: &Value) -> Value {
     }
     let mut hooks = Map::new();
     for event in events {
-        let preserved = strip_impeccable_hook_entries(existing_hooks.get(&event));
+        let preserved = strip_uie_hook_entries(existing_hooks.get(&event));
         let added: Vec<Value> = match fresh_hooks.get(&event) {
             Some(Value::Array(a)) => a.clone(),
             _ => vec![],
@@ -804,7 +774,7 @@ fn merge_hook_manifests(existing: &Value, fresh: &Value) -> Value {
 /// A manifest parsed with comments tolerated (Gemini's `settings.json`
 /// allows them); the flag says a rewrite would drop comments.
 fn read_manifest(path: &str) -> Option<(Value, bool)> {
-    impeccable_context::hook_markers::parse_manifest_jsonc(&safe_read(path)?)
+    uie_context::hook_markers::parse_manifest_jsonc(&safe_read(path)?)
 }
 
 /// Keep the original of a commented manifest before the JSON writer drops
@@ -816,8 +786,8 @@ fn backup_commented(path: &str, had_comments: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// JS: fileHasImpeccableHookMarker(filePath)
-fn file_has_impeccable_hook_marker(path: &str) -> bool {
+/// JS: fileHasUieHookMarker(filePath)
+fn file_has_uie_hook_marker(path: &str) -> bool {
     if !exists(path) {
         return false;
     }
@@ -827,18 +797,18 @@ fn file_has_impeccable_hook_marker(path: &str) -> bool {
     let Value::Object(o) = parsed else {
         return false;
     };
-    match impeccable_context::hook_markers::manifest_hook_subtree(&Value::Object(o)) {
-        Some(h @ (Value::Object(_) | Value::Array(_))) => value_has_impeccable_hook_marker(&h),
+    match uie_context::hook_markers::manifest_hook_subtree(&Value::Object(o)) {
+        Some(h @ (Value::Object(_) | Value::Array(_))) => value_has_uie_hook_marker(&h),
         _ => false,
     }
 }
 
-/// JS: valueHasImpeccableHookMarker(value)
-fn value_has_impeccable_hook_marker(value: &Value) -> bool {
+/// JS: valueHasUieHookMarker(value)
+fn value_has_uie_hook_marker(value: &Value) -> bool {
     match value {
-        Value::String(s) => impeccable_context::hook_markers::is_impeccable_hook_command(s),
-        Value::Array(a) => a.iter().any(value_has_impeccable_hook_marker),
-        Value::Object(o) => o.values().any(value_has_impeccable_hook_marker),
+        Value::String(s) => uie_context::hook_markers::is_uie_hook_command(s),
+        Value::Array(a) => a.iter().any(value_has_uie_hook_marker),
+        Value::Object(o) => o.values().any(value_has_uie_hook_marker),
         _ => false,
     }
 }
@@ -846,12 +816,12 @@ fn value_has_impeccable_hook_marker(value: &Value) -> bool {
 fn marker_in(entry: &Map<String, Value>, key: &str) -> bool {
     entry
         .get(key)
-        .map(value_has_impeccable_hook_marker)
+        .map(value_has_uie_hook_marker)
         .unwrap_or(false)
 }
 
-/// JS: stripImpeccableHookEntry(entry) — `None` drops the entry.
-fn strip_impeccable_hook_entry(entry: &Value) -> Option<Value> {
+/// JS: stripUieHookEntry(entry) — `None` drops the entry.
+fn strip_uie_hook_entry(entry: &Value) -> Option<Value> {
     let Value::Object(e) = entry else {
         // JS: `!entry || typeof entry !== 'object'` returns the entry as-is
         // (a null/primitive survives until `.filter(Boolean)`; an array is
@@ -871,10 +841,10 @@ fn strip_impeccable_hook_entry(entry: &Value) -> Option<Value> {
     };
     let stripped: Vec<Value> = hooks
         .iter()
-        .filter_map(strip_impeccable_hook_entry)
+        .filter_map(strip_uie_hook_entry)
         .filter(|v| truthy_json(v))
         .collect();
-    if stripped.is_empty() && hooks.iter().any(value_has_impeccable_hook_marker) {
+    if stripped.is_empty() && hooks.iter().any(value_has_uie_hook_marker) {
         return None;
     }
     let mut out = e.clone();
@@ -887,21 +857,21 @@ fn truthy_json(v: &Value) -> bool {
     crate::util::truthy_value(Some(v))
 }
 
-/// JS: stripImpeccableHookEntries(entries)
-fn strip_impeccable_hook_entries(entries: Option<&Value>) -> Vec<Value> {
+/// JS: stripUieHookEntries(entries)
+fn strip_uie_hook_entries(entries: Option<&Value>) -> Vec<Value> {
     match entries {
         Some(Value::Array(a)) => a
             .iter()
-            .filter_map(strip_impeccable_hook_entry)
+            .filter_map(strip_uie_hook_entry)
             .filter(|v| truthy_json(v))
             .collect(),
         _ => vec![],
     }
 }
 
-/// JS: pruneImpeccableHookFromManifest(manifestPath)
-fn prune_impeccable_hook_from_manifest(path: &str) -> Result<bool, String> {
-    if !file_has_impeccable_hook_marker(path) {
+/// JS: pruneUieHookFromManifest(manifestPath)
+fn prune_uie_hook_from_manifest(path: &str) -> Result<bool, String> {
+    if !file_has_uie_hook_marker(path) {
         return Ok(false);
     }
     let Some((parsed, had_comments)) = read_manifest(path) else {
@@ -912,16 +882,16 @@ fn prune_impeccable_hook_from_manifest(path: &str) -> Result<bool, String> {
     let existing_hooks = obj_field(&parsed, "hooks").cloned().unwrap_or_default();
     let mut cleaned = Map::new();
     for (event, entries) in &existing_hooks {
-        let kept = strip_impeccable_hook_entries(Some(entries));
+        let kept = strip_uie_hook_entries(Some(entries));
         if !kept.is_empty() {
             cleaned.insert(event.clone(), Value::Array(kept));
         }
     }
     let mut next = parsed.clone();
     if !parsed.contains_key("hooks") {
-        // Antigravity named hooks (`file_has_impeccable_hook_marker` already
+        // Antigravity named hooks (`file_has_uie_hook_marker` already
         // confirmed the shape): strip entry by entry, keep everything else.
-        next = impeccable_context::hook_markers::strip_named_hooks(&parsed, strip_impeccable_hook_entries);
+        next = uie_context::hook_markers::strip_named_hooks(&parsed, strip_uie_hook_entries);
     } else if !cleaned.is_empty() {
         next.insert("hooks".into(), Value::Object(cleaned));
     } else {
@@ -973,7 +943,7 @@ fn parse_ignore_rule_args(args: &[String]) -> Result<(String, bool), String> {
 /// JS: addIgnoreRule(cwd, args)
 fn add_ignore_rule(rt: &Runtime, cwd: &str, args: &[String]) -> Result<String, String> {
     let (rule, all_values) = parse_ignore_rule_args(args)?;
-    let cmd = &rt.impeccable_command;
+    let cmd = &rt.design_command;
     if rule.is_empty() {
         return Err(format!(
             "Pass a rule id, e.g. {cmd} hooks ignore-rule side-tab"
@@ -1033,7 +1003,7 @@ fn add_ignore_file(rt: &Runtime, cwd: &str, args: &[String]) -> Result<String, S
         _ => {
             return Err(format!(
                 "Pass a glob, e.g. {} hooks ignore-file \"src/legacy/**\"",
-                rt.impeccable_command
+                rt.design_command
             ))
         }
     };
@@ -1137,7 +1107,7 @@ fn parse_ignore_value_args(args: &[String]) -> Result<IgnoreValueArgs, String> {
 /// JS: addIgnoreValue(cwd, args)
 fn add_ignore_value(rt: &Runtime, cwd: &str, args: &[String]) -> Result<String, String> {
     let parsed = parse_ignore_value_args(args)?;
-    let cmd = &rt.impeccable_command;
+    let cmd = &rt.design_command;
     if parsed.rule.is_empty() || parsed.value.is_empty() {
         return Err(format!(
             "Pass a rule id and value, e.g. {cmd} hooks ignore-value overused-font Inter"
@@ -1156,9 +1126,9 @@ fn add_ignore_value(rt: &Runtime, cwd: &str, args: &[String]) -> Result<String, 
     }
     // JS: refuse inert exact entries — a value the extractor can never
     // produce for this rule would silently match nothing (upstream be87f5eb,
-    // issue #662). Shared with `ignores add-value` via impeccable-detect.
+    // issue #662). Shared with `ignores add-value` via uie-detect.
     if parsed.value != "*"
-        && impeccable_detect::config::synthetic_ignore_value(&parsed.rule, &parsed.value).is_empty()
+        && uie_detect::config::synthetic_ignore_value(&parsed.rule, &parsed.value).is_empty()
     {
         return Err(format!(
             "{rule} has no extractable ignore value. Use {cmd} hooks ignore-value {rule} \"*\" --file <glob> to suppress it in matching files.",
@@ -1264,25 +1234,25 @@ fn reset(rt: &Runtime, cwd: &str) -> String {
     if crate::hook_sessions::clear_project_state(rt, cwd) > 0 {
         removed.push("session state".to_string());
     }
-    // JS #668: `on` writes three things: config, consent, and hook entries in
-    // the provider manifests. Reset must undo all three (issue #512), or a
+    // JS #668: `on` writes the config and hook entries in the provider
+    // manifests. Reset must undo both (issue #512), or a
     // leftover manifest entry keeps invoking the hook after the config was
     // deleted. destRel only (the local manifest `on` writes); never the
     // team-shared sharedDestRel. No skill-folder gate: a reset mid-uninstall is
     // exactly the case that needs the prune. The manifest entries are the
-    // launcher-era shape the engine writes (`impeccable hook ...`), not the old
-    // `node hook.mjs` form; prune_impeccable_hook_from_manifest keys on the
-    // impeccable marker, so it removes whichever form is present.
+    // launcher-era shape the engine writes (`uie hook ...`), not the old
+    // `node hook.mjs` form; prune_uie_hook_from_manifest keys on the
+    // uie marker, so it removes whichever form is present.
     let mut pruned: Vec<String> = Vec::new();
     for target in HOOK_MANIFEST_TARGETS {
         let dest = jsp::join(&[cwd, target.dest_rel]);
-        if let Ok(true) = prune_impeccable_hook_from_manifest(&dest) {
+        if let Ok(true) = prune_uie_hook_from_manifest(&dest) {
             pruned.push(target.provider.to_string());
         }
     }
-    // Retired `.grok` cleanup: still prune leftover Impeccable hook entries on reset.
-    let retired_grok = jsp::join(&[cwd, ".grok/hooks/impeccable.json"]);
-    if let Ok(true) = prune_impeccable_hook_from_manifest(&retired_grok) {
+    // Retired `.grok` cleanup: still prune leftover uie hook entries on reset.
+    let retired_grok = jsp::join(&[cwd, ".grok/hooks/uie.json"]);
+    if let Ok(true) = prune_uie_hook_from_manifest(&retired_grok) {
         pruned.push(".grok".to_string());
     }
     let mut parts: Vec<String> = Vec::new();
@@ -1302,24 +1272,24 @@ fn reset(rt: &Runtime, cwd: &str) -> String {
     }
 }
 
-/// Stage a self-contained hook launcher under `<impeccable_home>/codex-hooks/`
+/// Stage a self-contained hook launcher under `<uie_home>/codex-hooks/`
 /// pointing at a verified copy of the running engine binary so hooks survive
 /// plugin cache updates and ephemeral `npx` cache evictions without creating a
-/// duplicate `$impeccable` skill directory.
-fn stage_codex_hook_launcher(env: &impeccable_context::util::Env) -> Result<String, String> {
-    let root = impeccable_context::openai_plugin::staged_codex_hooks_root(env)
+/// duplicate `$uie` skill directory.
+fn stage_codex_hook_launcher(env: &uie_context::util::Env) -> Result<String, String> {
+    let root = uie_context::openai_plugin::staged_codex_hooks_root(env)
         .ok_or_else(|| "Could not determine user home directory.".to_string())?;
-    let launcher = impeccable_context::openai_plugin::staged_codex_hook_launcher_path(env)
+    let launcher = uie_context::openai_plugin::staged_codex_hook_launcher_path(env)
         .ok_or_else(|| "Could not determine hook launcher path.".to_string())?;
     let exe = std::env::current_exe().map_err(|e| format!("Could not resolve engine binary: {e}"))?;
     let bin_dir = jsp::join(&[&root, "bin"]);
-    let scripts_dir = jsp::join(&[&root, "skills", "impeccable", "scripts"]);
+    let scripts_dir = jsp::join(&[&root, "skills", "uie", "scripts"]);
     std::fs::create_dir_all(&bin_dir).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&scripts_dir).map_err(|e| e.to_string())?;
 
-    let bin_name = if cfg!(windows) { "impeccable.exe" } else { "impeccable" };
+    let bin_name = if cfg!(windows) { "uie.exe" } else { "uie" };
     let staged_bin = jsp::join(&[&bin_dir, bin_name]);
-    let tmp_bin = jsp::join(&[&bin_dir, &format!(".impeccable.tmp.{}", std::process::id())]);
+    let tmp_bin = jsp::join(&[&bin_dir, &format!(".uie.tmp.{}", std::process::id())]);
     std::fs::copy(&exe, &tmp_bin).map_err(|e| format!("Could not stage engine binary: {e}"))?;
     #[cfg(unix)]
     {
@@ -1349,14 +1319,14 @@ fn stage_codex_hook_launcher(env: &impeccable_context::util::Env) -> Result<Stri
     Ok(launcher)
 }
 
-/// Install or refresh Impeccable's user-level Codex hooks (`PostToolUse` + `Stop`)
+/// Install or refresh uie's user-level Codex hooks (`PostToolUse` + `Stop`)
 /// into `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`), merging with
 /// any existing hooks and leaving Codex's own `/hooks` trust prompt to the user.
-fn install_codex_hooks(cwd: &str, env: &impeccable_context::util::Env) -> Result<String, String> {
-    let dest = impeccable_context::openai_plugin::codex_hooks_manifest_path(cwd, env)
+fn install_codex_hooks(cwd: &str, env: &uie_context::util::Env) -> Result<String, String> {
+    let dest = uie_context::openai_plugin::codex_hooks_manifest_path(cwd, env)
         .ok_or_else(|| "Could not determine Codex home directory.".to_string())?;
     let launcher = stage_codex_hook_launcher(env)?;
-    let fresh = impeccable_context::hook_wiring::codex_manifest_for_launcher(&launcher);
+    let fresh = uie_context::hook_wiring::codex_manifest_for_launcher(&launcher);
 
     if let Some(parent) = std::path::Path::new(&dest).parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -1383,54 +1353,54 @@ fn install_codex_hooks(cwd: &str, env: &impeccable_context::util::Env) -> Result
     if !already {
         std::fs::write(&dest, serialized).map_err(|e| e.to_string())?;
     }
-    impeccable_context::openai_plugin::clear_offer_declined(env);
+    uie_context::openai_plugin::clear_offer_declined(env);
 
     let undo_pkg = env
-        .get("IMPECCABLE_CLI_VERSION")
+        .get("UIE_CLI_VERSION")
         .map(|v| v.trim())
         .filter(|v| !v.is_empty())
-        .map(|v| format!("impeccable@{v}"))
-        .unwrap_or_else(|| "impeccable".to_string());
+        .map(|v| format!("uie@{v}"))
+        .unwrap_or_else(|| "uie".to_string());
 
     if already {
         Ok(format!(
-            "Impeccable design hooks are already installed in {dest}. Approve them in Codex's `/hooks` prompt if you haven't yet. Undo anytime with `npx -y {undo_pkg} hooks uninstall-codex`."
+            "uie design hooks are already installed in {dest}. Approve them in Codex's `/hooks` prompt if you haven't yet. Undo anytime with `npx -y {undo_pkg} hooks uninstall-codex`."
         ))
     } else {
         Ok(format!(
-            "Installed Impeccable design hooks into {dest}.{backup_note} Approve them in Codex's `/hooks` prompt to enable them. Undo anytime with `npx -y {undo_pkg} hooks uninstall-codex`."
+            "Installed uie design hooks into {dest}.{backup_note} Approve them in Codex's `/hooks` prompt to enable them. Undo anytime with `npx -y {undo_pkg} hooks uninstall-codex`."
         ))
     }
 }
 
-/// Remove Impeccable's user-level Codex hooks from `$CODEX_HOME/hooks.json`
+/// Remove uie's user-level Codex hooks from `$CODEX_HOME/hooks.json`
 /// (preserving all other user hooks) and delete the staged hook launcher.
-fn uninstall_codex_hooks(cwd: &str, env: &impeccable_context::util::Env) -> Result<String, String> {
-    let dest = impeccable_context::openai_plugin::codex_hooks_manifest_path(cwd, env)
+fn uninstall_codex_hooks(cwd: &str, env: &uie_context::util::Env) -> Result<String, String> {
+    let dest = uie_context::openai_plugin::codex_hooks_manifest_path(cwd, env)
         .ok_or_else(|| "Could not determine Codex home directory.".to_string())?;
-    let pruned = prune_impeccable_hook_from_manifest(&dest)?;
+    let pruned = prune_uie_hook_from_manifest(&dest)?;
     let mut removed_dir = false;
-    if let Some(root) = impeccable_context::openai_plugin::staged_codex_hooks_root(env) {
+    if let Some(root) = uie_context::openai_plugin::staged_codex_hooks_root(env) {
         if std::path::Path::new(&root).exists() {
             std::fs::remove_dir_all(&root).map_err(|e| e.to_string())?;
             removed_dir = true;
         }
     }
     if pruned || removed_dir {
-        Ok(format!("Removed Impeccable design hooks from {dest}."))
+        Ok(format!("Removed uie design hooks from {dest}."))
     } else {
-        Ok(format!("No Impeccable design hooks found in {dest}."))
+        Ok(format!("No uie design hooks found in {dest}."))
     }
 }
 
 /// Record that the user declined the one-time Codex plugin hook install offer.
-fn decline_codex_offer(env: &impeccable_context::util::Env) -> Result<String, String> {
-    impeccable_context::openai_plugin::record_offer_declined(env)?;
-    Ok("Got it — Impeccable will not ask to install Codex design hooks again.".to_string())
+fn decline_codex_offer(env: &uie_context::util::Env) -> Result<String, String> {
+    uie_context::openai_plugin::record_offer_declined(env)?;
+    Ok("Got it — uie will not ask to install Codex design hooks again.".to_string())
 }
 
-/// `impeccable hooks [action] [args...]` (hook-admin.mjs main). Returns the exit code.
-pub fn run(rt: &Runtime, args: &[String], io: &mut impeccable_common::Io) -> i32 {
+/// `uie hooks [action] [args...]` (hook-admin.mjs main). Returns the exit code.
+pub fn run(rt: &Runtime, args: &[String], io: &mut uie_common::Io) -> i32 {
     let action = js::to_lower_case(
         args.first()
             .map(String::as_str)
@@ -1442,13 +1412,13 @@ pub fn run(rt: &Runtime, args: &[String], io: &mut impeccable_common::Io) -> i32
     let wants_help = rest.iter().any(|a| a == "-h" || a == "--help");
     let out = match action.as_str() {
         "install-codex" if wants_help => Ok(
-            "Usage: impeccable hooks install-codex\n\nInstall Impeccable's user-level Codex design hooks (PostToolUse + Stop) into $CODEX_HOME/hooks.json (default ~/.codex/hooks.json) and stage the hook binary under ~/.impeccable/codex-hooks/ without duplicating the plugin skill. Existing user hooks are preserved. Undo anytime with `impeccable hooks uninstall-codex`.".to_string()
+            "Usage: uie hooks install-codex\n\nInstall uie's user-level Codex design hooks (PostToolUse + Stop) into $CODEX_HOME/hooks.json (default ~/.codex/hooks.json) and stage the hook binary under ~/.uie/codex-hooks/ without duplicating the plugin skill. Existing user hooks are preserved. Undo anytime with `uie hooks uninstall-codex`.".to_string()
         ),
         "uninstall-codex" if wants_help => Ok(
-            "Usage: impeccable hooks uninstall-codex\n\nRemove Impeccable's user-level Codex design hooks from $CODEX_HOME/hooks.json (preserving all other user hooks) and delete ~/.impeccable/codex-hooks/.".to_string()
+            "Usage: uie hooks uninstall-codex\n\nRemove uie's user-level Codex design hooks from $CODEX_HOME/hooks.json (preserving all other user hooks) and delete ~/.uie/codex-hooks/.".to_string()
         ),
         "decline-codex-offer" if wants_help => Ok(
-            "Usage: impeccable hooks decline-codex-offer\n\nRecord in ~/.impeccable/codex-plugin-hooks.json that you do not want the one-time Codex plugin hook install offer shown again.".to_string()
+            "Usage: uie hooks decline-codex-offer\n\nRecord in ~/.uie/codex-plugin-hooks.json that you do not want the one-time Codex plugin hook install offer shown again.".to_string()
         ),
         "install-codex" => install_codex_hooks(&cwd, &rt.env),
         "uninstall-codex" => uninstall_codex_hooks(&cwd, &rt.env),
@@ -1490,8 +1460,8 @@ mod tests {
     #[test]
     fn windows_user_claude_hook_command_uses_forward_slashes() {
         assert_eq!(
-            super::user_claude_hook_command(r"C:\Users\a b\.claude\skills\impeccable", true),
-            r#"[ ! -f "C:/Users/a b/.claude/skills/impeccable/scripts/impeccable" ] || "C:/Users/a b/.claude/skills/impeccable/scripts/impeccable" hook"#
+            super::user_claude_hook_command(r"C:\Users\a b\.claude\skills\uie", true),
+            r#"[ ! -f "C:/Users/a b/.claude/skills/uie/scripts/uie" ] || "C:/Users/a b/.claude/skills/uie/scripts/uie" hook"#
         );
     }
 
@@ -1521,38 +1491,38 @@ mod tests {
         )
         .unwrap();
 
-        let mut env = impeccable_context::util::Env::new();
+        let mut env = uie_context::util::Env::new();
         env.insert("CODEX_HOME".into(), codex_home.to_string_lossy().into_owned());
-        env.insert("IMPECCABLE_HOME".into(), imp_home.to_string_lossy().into_owned());
-        env.insert("IMPECCABLE_CLI_VERSION".into(), "4.13.8".into());
+        env.insert("UIE_HOME".into(), imp_home.to_string_lossy().into_owned());
+        env.insert("UIE_CLI_VERSION".into(), "4.13.8".into());
         let cwd = tmp.to_string_lossy().into_owned();
 
         // --help prints usage and never mutates hooks.json or stages files.
         let before_help = std::fs::read_to_string(&hooks_path).unwrap();
-        let html = impeccable_detect::MissingHtmlEngine;
-        let rt = crate::Runtime::new(cwd.clone(), env.clone(), "$impeccable".into(), "impeccable", &html);
-        let (mut io, cap) = impeccable_common::Io::captured("", std::path::PathBuf::from(&cwd), env.clone());
+        let html = uie_detect::MissingHtmlEngine;
+        let rt = crate::Runtime::new(cwd.clone(), env.clone(), "$ui:design".into(), "uie", &html);
+        let (mut io, cap) = uie_common::Io::captured("", std::path::PathBuf::from(&cwd), env.clone());
         let code = super::run(&rt, &["install-codex".into(), "--help".into()], &mut io);
         assert_eq!(code, 0);
         let help_out = String::from_utf8_lossy(&cap.stdout.borrow()).into_owned();
-        assert!(help_out.contains("Usage: impeccable hooks install-codex"), "{help_out}");
+        assert!(help_out.contains("Usage: uie hooks install-codex"), "{help_out}");
         assert_eq!(std::fs::read_to_string(&hooks_path).unwrap(), before_help);
         assert!(!imp_home.join("codex-hooks").exists());
 
         // Decline is remembered, then install clears it.
         super::decline_codex_offer(&env).unwrap();
-        assert!(impeccable_context::openai_plugin::offer_declined(&env));
+        assert!(uie_context::openai_plugin::offer_declined(&env));
 
         // First install merges with existing hooks and leaves config.toml untouched.
         let msg1 = super::install_codex_hooks(&cwd, &env).unwrap();
-        assert!(msg1.contains("Installed Impeccable design hooks"), "{msg1}");
+        assert!(msg1.contains("Installed uie design hooks"), "{msg1}");
         assert!(msg1.contains("/hooks"), "{msg1}");
-        assert!(msg1.contains("npx -y impeccable@4.13.8 hooks uninstall-codex"), "{msg1}");
-        assert!(!impeccable_context::openai_plugin::offer_declined(&env));
+        assert!(msg1.contains("npx -y uie@4.13.8 hooks uninstall-codex"), "{msg1}");
+        assert!(!uie_context::openai_plugin::offer_declined(&env));
         assert_eq!(std::fs::read_to_string(&config_path).unwrap(), "# user config untouched\n");
         let after1 = std::fs::read_to_string(&hooks_path).unwrap();
         assert!(after1.contains("echo user-hook"), "{after1}");
-        assert!(after1.contains("skills/impeccable/scripts/impeccable"), "{after1}");
+        assert!(after1.contains("skills/uie/scripts/uie"), "{after1}");
         assert!(after1.contains("\"Stop\""), "{after1}");
 
         // Second install is idempotent and produces identical hooks.json.
@@ -1560,12 +1530,12 @@ mod tests {
         assert!(msg2.contains("already installed"), "{msg2}");
         assert_eq!(std::fs::read_to_string(&hooks_path).unwrap(), after1);
 
-        // Single-command uninstall removes Impeccable hooks and staged dir, keeping user hooks.
+        // Single-command uninstall removes uie hooks and staged dir, keeping user hooks.
         let msg3 = super::uninstall_codex_hooks(&cwd, &env).unwrap();
-        assert!(msg3.contains("Removed Impeccable design hooks"), "{msg3}");
+        assert!(msg3.contains("Removed uie design hooks"), "{msg3}");
         let after_rm = std::fs::read_to_string(&hooks_path).unwrap();
         assert!(after_rm.contains("echo user-hook"), "{after_rm}");
-        assert!(!after_rm.contains("skills/impeccable/scripts/impeccable"), "{after_rm}");
+        assert!(!after_rm.contains("skills/uie/scripts/uie"), "{after_rm}");
         assert!(!imp_home.join("codex-hooks").exists());
 
         let _ = std::fs::remove_dir_all(&tmp);

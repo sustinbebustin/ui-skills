@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `checkQuality` and its browser adapters from `checks.mjs` Section 5:
 //! `checkQuality` (every branch, including the rect-gated ones the static
 //! engine never reaches), `checkElementQualityDOM`,
@@ -6307,7 +6308,7 @@ mod tests {
     /// one-shot slide in from the right, 79px past a 390px viewport.
     #[test]
     fn text_in_a_box_mid_slide_is_not_measured_against_the_viewport() {
-        use impeccable_foundation::browser::dom::KeyframeFrame;
+        use uie_foundation::browser::dom::KeyframeFrame;
         let copy = "Our care teams meet people where they are, and that changes what health looks like.";
         let frame = |decls: &[(&str, &str)]| KeyframeFrame {
             decls: decls.iter().map(|(p, v)| (p.to_string(), v.to_string())).collect(),
@@ -6532,9 +6533,9 @@ mod tests {
         d.set_style(body, "overflowX", "visible");
 
         // An inline ignore on a paragraph leaves it out of the count.
-        d.set_attr(paras[1], "data-impeccable-ignore", "body-text-viewport-edge");
+        d.set_attr(paras[1], "data-uie-ignore", "body-text-viewport-edge");
         assert!(past(&d)[0].ends_with("text in 1 block runs past it"), "{:?}", past(&d));
-        d.set_attr(paras[0], "data-impeccable-ignore", "body-text-viewport-edge");
+        d.set_attr(paras[0], "data-uie-ignore", "body-text-viewport-edge");
         assert!(past(&d).is_empty(), "every paragraph waived");
     }
 

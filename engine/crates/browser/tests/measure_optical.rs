@@ -1,4 +1,5 @@
-//! `impeccable measure optical` against an installed browser, on
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie measure optical` against an installed browser, on
 //! `tests/fixtures/instruments/optical.html`. Skips cleanly when there is none.
 //!
 //! The should-flag column plants 10 optical-alignment defects (4 non-concentric
@@ -15,10 +16,10 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use impeccable_browser::acquire::{file_url, launch, settle};
-use impeccable_browser::cdp::Viewport;
-use impeccable_browser::instruments;
-use impeccable_core::instrument::Options;
+use uie_browser::acquire::{file_url, launch, settle};
+use uie_browser::cdp::Viewport;
+use uie_browser::instruments;
+use uie_core::instrument::Options;
 use serde_json::Value;
 
 fn fixture() -> PathBuf {
@@ -64,7 +65,7 @@ fn optical_finds_planted_defects_and_leaves_intentional_shapes_alone() {
     page.close();
     browser.close();
 
-    let centre = |f: &impeccable_core::instruments::InstrumentFinding| {
+    let centre = |f: &uie_core::instruments::InstrumentFinding| {
         let r = f.subject.rect;
         (r.x + r.w / 2.0, r.y + r.h / 2.0)
     };

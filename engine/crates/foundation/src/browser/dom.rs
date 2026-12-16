@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The DOM probe the browser rules run against.
 //!
 //! The in-page bundle keeps only measurement in JavaScript: every rule that
@@ -172,7 +173,7 @@ pub trait Dom {
         None
     }
     /// `document.documentElement.cloneNode(true)` with every
-    /// `[id^="impeccable-live-"]` node removed, serialized as `outerHTML`.
+    /// `[id^="uie-live-"]` node removed, serialized as `outerHTML`.
     fn document_html_for_patterns(&self) -> String;
     /// The CSS of every readable linked stylesheet whose rules resolve to a
     /// live element, flattened out of its grouping rules (#709). Empty when
@@ -444,7 +445,7 @@ pub trait Dom {
 
     // ── instrument geometry ───────────────────────────────────────────
     //
-    // Read only by the on-demand instruments (`impeccable measure`), never
+    // Read only by the on-demand instruments (`uie measure`), never
     // by a rule: a probe or snapshot that did not measure them answers
     // `None`, and every rule's output is unchanged by their existence.
     /// The glyph geometry of a text block's own inline content

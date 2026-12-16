@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Round 7's recall fixes and gates in the URL engine, over
 //! `tests/fixtures/antipatterns/` and `tests/fixtures/validity/`, rendered by
 //! an installed browser. Skips cleanly when there is none.
@@ -29,9 +30,9 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 
-use impeccable_browser::BrowserEngine;
-use impeccable_core::findings::Finding;
-use impeccable_detect::engines::{ScanOptions, UrlEngine};
+use uie_browser::BrowserEngine;
+use uie_core::findings::Finding;
+use uie_detect::engines::{ScanOptions, UrlEngine};
 
 fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures")
@@ -74,7 +75,7 @@ fn handle(mut stream: TcpStream) {
 
 fn engine() -> Option<BrowserEngine> {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return None;
     }

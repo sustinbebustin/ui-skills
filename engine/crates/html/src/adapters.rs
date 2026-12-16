@@ -1,8 +1,9 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Static element adapters from `checks.mjs` Section 5 (`checkElement*`) and
 //! their DOM helpers (`scopedIgnoreActive`, `isTabContextElement`,
 //! `isStatusContextElement`, `cleanInlineText`, kicker / numbered-label
 //! candidate collection, radial spotlight, clipped overflow). Every pure
-//! check comes from `impeccable_core::checks`; this file only reads the DOM
+//! check comes from `uie_core::checks`; this file only reads the DOM
 //! and the computed style and hands plain data over.
 
 use crate::background::{
@@ -18,17 +19,17 @@ use crate::image_sampling::{ground_label, layer_url, ImageSampler, ImageSource};
 use crate::quality::{
     collapse_ws, is_in_non_rendered_markup, is_visually_hidden, pf0, resolve_font_size_px,
 };
-use impeccable_core::checks::css_scan::css_length_to_px;
-use impeccable_core::checks::gradient_geometry as geo;
-use impeccable_core::checks::gradient_geometry::fold_opacity;
-use impeccable_core::checks::measures::{
+use uie_core::checks::css_scan::css_length_to_px;
+use uie_core::checks::gradient_geometry as geo;
+use uie_core::checks::gradient_geometry::fold_opacity;
+use uie_core::checks::measures::{
     self, border_colors_from_style, border_widths_from_style, check_oversized_h1,
     data_svg_intrinsic_size, gpt_border_shadow_halo_blur_px, gpt_border_shadow_lengths_close,
     gpt_border_shadow_row_finding, gpt_border_shadow_row_size, gpt_thin_border_wide_shadow_pair,
     positioned_style_implies_escape_axis, resolve_length_px, GptBorderShadowInput,
     GptBorderShadowRowTree, OversizedH1Input, StyleMap, ICON_MAX_PX,
 };
-use impeccable_core::checks::rules::{
+use uie_core::checks::rules::{
     check_colors_deduped_shaped, check_glow, check_hero_eyebrow, check_hover_contrast,
     check_icon_tile, check_italic_serif, check_kicker_above_heading, check_motion,
     check_placeholder_colors, check_stripe_child, is_close_letter_text, is_emoji_only_text,
@@ -38,20 +39,20 @@ use impeccable_core::checks::rules::{
     HoverContrastOpts, IconTileOpts, ItalicSerifOpts, KickerCandidate, MotionOpts, RuleHit,
     SafeTagTextSeen, Sides,
 };
-use impeccable_core::checks::sampled_contrast::{self, Extent, Ink, Sampled};
-use impeccable_core::checks::text_rules::{
+use uie_core::checks::sampled_contrast::{self, Extent, Ink, Sampled};
+use uie_core::checks::text_rules::{
     check_numbered_section_labels, is_kicker_candidate, is_numbered_section_label_candidate,
     parse_numbered_label_text, KickerCandidateInput, NumberedLabelCandidate,
     NumberedLabelCandidateInput, HEADING_TAGS, KICKER_CARD_CONTEXT_SELECTOR, KICKER_SKIP_SELECTOR,
     POPOVER_LAYER_SELECTOR, POSITIONED_CHILD_INTERACTIVE_SELECTOR,
 };
-use impeccable_core::color::{
+use uie_core::color::{
     composite_color_over, is_no_paint_color_value, parse_any_color, parse_rgb, split_top_level_commas, Rgba,
 };
-use impeccable_core::constants::SAFE_TAGS;
-use impeccable_core::js::{self, parse_float, parse_int};
-use impeccable_core::js_ext_a::num_truthy;
-use impeccable_core::js_ext_b::slice_utf16_prefix;
+use uie_core::constants::SAFE_TAGS;
+use uie_core::js::{self, parse_float, parse_int};
+use uie_core::js_ext_a::num_truthy;
+use uie_core::js_ext_b::slice_utf16_prefix;
 use once_cell::sync::Lazy;
 use std::rc::Rc;
 use regex::Regex;
@@ -85,7 +86,7 @@ pub fn scoped_ignore_active(el: &StaticElement<'_>, rule_id: &str) -> bool {
     let rule = js::to_lower_case(rule_id);
     let mut cur = Some(*el);
     while let Some(e) = cur {
-        if let Some(attr) = e.get_attribute("data-impeccable-ignore") {
+        if let Some(attr) = e.get_attribute("data-uie-ignore") {
             let lowered = js::to_lower_case(js::trim(attr));
             let rules: Vec<&str> = IGNORE_SPLIT_RE
                 .split(&lowered)
@@ -209,7 +210,7 @@ fn font_size_of(style: &StyleValues) -> f64 {
 
 fn strip_edge_quotes_slice(text: &str, n: usize) -> String {
     slice_utf16_prefix(
-        &impeccable_core::checks::text_rules::strip_edge_quotes(text),
+        &uie_core::checks::text_rules::strip_edge_quotes(text),
         n,
     )
 }
@@ -261,7 +262,7 @@ pub fn collect_kicker_candidates(doc: &StaticDocument) -> Vec<KickerCandidate> {
         let kicker_font_size = font_size_of(kicker_style);
         let kicker_letter_spacing =
             resolve_len_or_zero(sv(kicker_style, "letterSpacing"), kicker_font_size);
-        let kicker_font_variant = impeccable_core::checks::text_rules::kicker_caps(
+        let kicker_font_variant = uie_core::checks::text_rules::kicker_caps(
             sv(kicker_style, "fontVariant"),
             sv(kicker_style, "fontVariantCaps"),
             sv(kicker_style, "fontFamily"),
@@ -335,11 +336,11 @@ pub fn collect_numbered_section_label_candidates(
         }
         if is_kicker_card_context(&heading, &label)
             || label
-                .query_selector(impeccable_core::browser::text_collectors::NUMBERED_LABEL_MEDIA_SELECTOR)
+                .query_selector(uie_core::browser::text_collectors::NUMBERED_LABEL_MEDIA_SELECTOR)
                 .is_some()
             || label.query_selector_all("svg").iter().any(|svg| {
                 svg.parent_element().is_some_and(|box_| {
-                    impeccable_core::browser::text_collectors::holds_number_text(&box_.direct_text())
+                    uie_core::browser::text_collectors::holds_number_text(&box_.direct_text())
                 })
             })
         {
@@ -642,7 +643,7 @@ pub fn check_element_borders(
     } else {
         None
     };
-    impeccable_core::checks::side_bar::check_borders_with_side_bars(
+    uie_core::checks::side_bar::check_borders_with_side_bars(
         tag,
         &widths,
         &colors,
@@ -739,8 +740,8 @@ fn text_clipped_by_an_ancestor(el: &StaticElement<'_>) -> bool {
     for _ in 0..MAX_ANCESTORS {
         let Some(c) = cur else { return false };
         let style = c.style();
-        if impeccable_core::checks::rules::background_clips_to_text(sv(style, "webkitBackgroundClip"))
-            || impeccable_core::checks::rules::background_clips_to_text(sv(style, "backgroundClip"))
+        if uie_core::checks::rules::background_clips_to_text(sv(style, "webkitBackgroundClip"))
+            || uie_core::checks::rules::background_clips_to_text(sv(style, "backgroundClip"))
         {
             return true;
         }
@@ -794,7 +795,7 @@ fn opacity_of(style: &StyleValues) -> f64 {
 
 /// The ink a reader sees once the opacity of the boxes between the text and
 /// its surface is applied. The browser engine's fold (see
-/// `impeccable_core::browser::element_checks`) over the cascade's declared
+/// `uie_core::browser::element_checks`) over the cascade's declared
 /// opacity: only boxes below the surface take part, a faded box with no fill
 /// inside it fades the glyphs alone, and one with a fill fades both.
 fn fold_surface_opacity(
@@ -845,7 +846,7 @@ fn fold_surface_opacity(
         return None;
     }
     let base = surface.base?;
-    let (fg, bg) = impeccable_core::checks::gradient_geometry::fold_opacity(ink, &layers, &base);
+    let (fg, bg) = uie_core::checks::gradient_geometry::fold_opacity(ink, &layers, &base);
     *effective_bg = Some(bg);
     Some(fg)
 }
@@ -918,7 +919,7 @@ pub fn check_element_stripe_child(el: &StaticElement<'_>, style: &StyleValues) -
     };
     if host.tag_lower() == "body"
         || host.tag_lower() == "html"
-        || impeccable_core::browser::element_checks::is_stripe_heading_host(&host.tag_lower())
+        || uie_core::browser::element_checks::is_stripe_heading_host(&host.tag_lower())
     {
         return Vec::new();
     }
@@ -1173,7 +1174,7 @@ pub fn check_element_colors(
         }
     };
     let font_weight =
-        impeccable_core::checks::rules::contrast_font_weight(font_weight, sv(style, "fontFamily"));
+        uie_core::checks::rules::contrast_font_weight(font_weight, sv(style, "fontFamily"));
     let bg_clip = {
         let a = sv(style, "webkitBackgroundClip");
         if !a.is_empty() {
@@ -1235,7 +1236,7 @@ pub fn check_element_colors(
     // This element claims the analytic pair, so the page's count of a colour
     // pair can name the copies its report speaks for; always on screen, as
     // this engine has no layout.
-    let claim = impeccable_core::checks::rules::PairClaim { owner: element_handle(el), on_screen: true };
+    let claim = uie_core::checks::rules::PairClaim { owner: element_handle(el), on_screen: true };
     let mut findings = match &sampled {
         Some(_) => check_colors_deduped_shaped(
             &ColorOpts {
@@ -1254,7 +1255,7 @@ pub fn check_element_colors(
         if keep(&hit) {
             let mut hits = vec![hit];
             if is_decorative() {
-                impeccable_core::checks::rules::demote_low_contrast(&mut hits);
+                uie_core::checks::rules::demote_low_contrast(&mut hits);
             }
             findings.extend(hits);
         }
@@ -1301,7 +1302,7 @@ pub fn check_element_colors(
             if hits.iter().any(|h| h.id == "low-contrast")
                 && (is_decorative() || crate::field_label::field_has_visible_label(el))
             {
-                impeccable_core::checks::rules::demote_low_contrast(&mut hits);
+                uie_core::checks::rules::demote_low_contrast(&mut hits);
             }
             findings.extend(hits);
         }
@@ -1508,7 +1509,7 @@ pub(crate) fn text_may_be_sampled(el: &StaticElement<'_>) -> bool {
             a
         }
     };
-    if impeccable_core::checks::rules::background_clips_to_text(clip) {
+    if uie_core::checks::rules::background_clips_to_text(clip) {
         return false;
     }
     match placeholder {
@@ -1722,7 +1723,7 @@ pub fn check_element_hover_contrast(
         }
     };
     let font_weight =
-        impeccable_core::checks::rules::contrast_font_weight(font_weight, sv(style, "fontFamily"));
+        uie_core::checks::rules::contrast_font_weight(font_weight, sv(style, "fontFamily"));
     check_hover_contrast(&HoverContrastOpts {
         tag: tag.to_string(),
         text_color: Some(text_color),
@@ -1774,10 +1775,10 @@ pub fn check_element_icon_tile(el: &StaticElement<'_>, tag: &str) -> Vec<RuleHit
         // A ring drawn by a zero-blur box-shadow (`ring-1`) is the tile's
         // border as far as a reader can tell.
         sibling_border_width: pf0(sv(sib_style, "borderTopWidth")).max(
-            impeccable_core::checks::measures::parse_shadow_layers(sv(sib_style, "boxShadow"))
+            uie_core::checks::measures::parse_shadow_layers(sv(sib_style, "boxShadow"))
                 .iter()
                 .filter(|l| {
-                    l.alpha >= impeccable_core::checks::measures::FAINT_PAINT_ALPHA
+                    l.alpha >= uie_core::checks::measures::FAINT_PAINT_ALPHA
                         && l.x == 0.0
                         && l.y == 0.0
                         && l.blur == 0.0
@@ -1841,7 +1842,7 @@ pub fn check_element_italic_serif(
     Vec::new()
 }
 
-const STATIC_HERO_PILL_SKIP_SELECTOR: &str = "nav,form,table,thead,tbody,tfoot,figure,figcaption,ol,ul,li,header,footer,aside,article,a,button,[role=\"navigation\"],[role=\"button\"],[role=\"link\"],[role=\"listitem\"],[role=\"option\"],[aria-label*=\"breadcrumb\" i],[class*=\"breadcrumb\" i],[aria-hidden=\"true\"],[data-impeccable-allow-kickers]";
+const STATIC_HERO_PILL_SKIP_SELECTOR: &str = "nav,form,table,thead,tbody,tfoot,figure,figcaption,ol,ul,li,header,footer,aside,article,a,button,[role=\"navigation\"],[role=\"button\"],[role=\"link\"],[role=\"listitem\"],[role=\"option\"],[aria-label*=\"breadcrumb\" i],[class*=\"breadcrumb\" i],[aria-hidden=\"true\"],[data-uie-allow-kickers]";
 const STATIC_HERO_PILL_FORBIDDEN_DESCENDANTS: &str = "a,button,[role=\"button\"],[role=\"link\"],img,picture,video,canvas";
 
 fn static_known_box_length_px(raw: Option<&str>, font_size: f64) -> Option<f64> {
@@ -2111,7 +2112,7 @@ fn static_has_byline_or_date_below(heading: &StaticElement<'_>) -> bool {
         }
         let text = el.text_content();
         let collapsed: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
-        impeccable_core::checks::rules::is_byline_or_date_line(&collapsed)
+        uie_core::checks::rules::is_byline_or_date_line(&collapsed)
     };
     let mut next = heading.next_element_sibling();
     let mut steps = 0;
@@ -2143,7 +2144,7 @@ fn static_is_inner_content_page(doc: &StaticDocument) -> bool {
     if let Some(canon) = doc.query_selector("link[rel=\"canonical\"]") {
         if canon
             .get_attribute("href")
-            .is_some_and(impeccable_core::checks::rules::is_inner_content_url_path)
+            .is_some_and(uie_core::checks::rules::is_inner_content_url_path)
         {
             return true;
         }
@@ -2151,7 +2152,7 @@ fn static_is_inner_content_page(doc: &StaticDocument) -> bool {
     if let Some(og) = doc.query_selector("meta[property=\"og:url\"]") {
         if og
             .get_attribute("content")
-            .is_some_and(impeccable_core::checks::rules::is_inner_content_url_path)
+            .is_some_and(uie_core::checks::rules::is_inner_content_url_path)
         {
             return true;
         }
@@ -2174,7 +2175,7 @@ fn static_pill_matches_name_label(
         .map(|a| a.text_content())
         .filter(|t| !js::trim(t).is_empty())
         .collect();
-    impeccable_core::checks::rules::is_pill_name_label(
+    uie_core::checks::rules::is_pill_name_label(
         &pill_text,
         &heading_text,
         page_title.as_deref(),
@@ -2280,7 +2281,7 @@ pub fn check_element_hero_eyebrow(
         sibling_font_weight: Some(font_weight_raw.to_string()),
         sibling_color: Some(color_raw.to_string()),
         sibling_has_accent_dash_pseudo: el.doc.has_accent_dash_pseudo(sibling.id()),
-        sibling_tracking_floor_em: Some(impeccable_core::checks::rules::HERO_EYEBROW_TRACKING_EM),
+        sibling_tracking_floor_em: Some(uie_core::checks::rules::HERO_EYEBROW_TRACKING_EM),
         sibling_holds_time: target.tag_lower() == "time"
             || target.query_selector("time").is_some(),
         sibling_is_icon_pill,
@@ -2307,7 +2308,7 @@ pub fn check_element_motion(tag: &str, style: &StyleValues) -> Vec<RuleHit> {
 /// JS: checks.mjs#checkElementGlow(tag, style, effectiveBg)
 pub fn check_element_glow(
     style: &StyleValues,
-    effective_bg: Option<impeccable_core::color::Rgba>,
+    effective_bg: Option<uie_core::color::Rgba>,
 ) -> Vec<RuleHit> {
     let box_shadow = match sv_opt(style, "boxShadow") {
         Some(v) if !v.is_empty() && v != "none" => v,
@@ -2353,7 +2354,7 @@ fn in_inert_broken_image_ancestor(el: &StaticElement<'_>) -> bool {
         if tag == "dialog"
             && !parent
                 .attributes()
-                .any(|(name, _)| impeccable_detect::regex_matchers::is_dialog_open_attr(name))
+                .any(|(name, _)| uie_detect::regex_matchers::is_dialog_open_attr(name))
         {
             return true;
         }
@@ -2368,14 +2369,14 @@ pub fn check_element_broken_image(el: &StaticElement<'_>) -> Vec<RuleHit> {
     // or a binding of one (`:src`, `[ngSrc]`, `data-src`).
     if el.attributes().any(|(name, value)| {
         let value = js::trim(value);
-        impeccable_detect::regex_matchers::names_image_source(name)
+        uie_detect::regex_matchers::names_image_source(name)
             && !value.is_empty()
             && value != "#"
     }) {
         return Vec::new();
     }
     let has_hash_placeholder = el.attributes().any(|(name, value)| {
-        impeccable_detect::regex_matchers::names_image_source(name) && js::trim(value) == "#"
+        uie_detect::regex_matchers::names_image_source(name) && js::trim(value) == "#"
     });
     if !has_hash_placeholder && in_inert_broken_image_ancestor(el) {
         return Vec::new();
@@ -2594,9 +2595,9 @@ fn positioned_child_is_decorative(child: &StaticElement<'_>) -> bool {
         child.get_attribute("class").unwrap_or(""),
         child.get_attribute("id").unwrap_or("")
     );
-    if impeccable_core::checks::measures::ident_names_any(
+    if uie_core::checks::measures::ident_names_any(
         &ident,
-        impeccable_core::browser::element_checks::DECOR_IDENT_WORDS,
+        uie_core::browser::element_checks::DECOR_IDENT_WORDS,
         &[],
     ) && !positioned_child_has_substantive_content(child)
     {
@@ -2625,10 +2626,10 @@ fn ident_names_viewport(el: &StaticElement<'_>) -> bool {
         el.get_attribute("class").unwrap_or(""),
         el.get_attribute("id").unwrap_or("")
     );
-    impeccable_core::checks::measures::ident_names_any(
+    uie_core::checks::measures::ident_names_any(
         &ident,
-        impeccable_core::browser::element_checks::VIEWPORT_IDENT_WORDS,
-        impeccable_core::browser::element_checks::VIEWPORT_IDENT_PAIRS,
+        uie_core::browser::element_checks::VIEWPORT_IDENT_WORDS,
+        uie_core::browser::element_checks::VIEWPORT_IDENT_PAIRS,
     )
 }
 
@@ -2751,7 +2752,7 @@ pub fn check_element_clipped_overflow(el: &StaticElement<'_>, style: &StyleValue
 /// names do not establish whether a neobrutalist treatment is intentional.
 pub fn check_element_hard_offset_shadow(el: &StaticElement<'_>) -> Vec<RuleHit> {
     let box_shadow = sv(el.style(), "boxShadow");
-    if !impeccable_core::checks::hard_offset_shadow::has_shadow(box_shadow) {
+    if !uie_core::checks::hard_offset_shadow::has_shadow(box_shadow) {
         return Vec::new();
     }
     let mut current = Some(*el);
@@ -2762,7 +2763,7 @@ pub fn check_element_hard_offset_shadow(el: &StaticElement<'_>) -> Vec<RuleHit> 
         current = node.parent_element();
     }
     if matches!(sv(el.style(), "visibility"), "hidden" | "collapse") { return Vec::new(); }
-    impeccable_core::checks::hard_offset_shadow::check_hard_offset_shadow(
+    uie_core::checks::hard_offset_shadow::check_hard_offset_shadow(
         box_shadow, sv(el.style(), "color"), static_effective_opacity(el),
     )
 }

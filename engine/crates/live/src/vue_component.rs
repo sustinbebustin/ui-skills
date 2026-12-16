@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Vue acceptance is compiler-validated before any source write. Existing
 //! scripts and global styles are never reconstructed from a preview SFC.
 use crate::accept_css::{bake_param_values, parse_stylesheet, reconcile_css, CssNode};
@@ -15,14 +16,14 @@ use std::{
 pub fn enabled(file: &str, env: &crate::util::Env) -> bool {
     file.to_ascii_lowercase().ends_with(".vue")
         && env
-            .get("IMPECCABLE_LIVE_VUE_COMPONENT")
+            .get("UIE_LIVE_VUE_COMPONENT")
             .is_some_and(|v| matches!(v.as_str(), "1" | "true"))
 }
 
 fn session_directory(id: &str, cwd: &str) -> Result<PathBuf, String> {
     crate::paths::safe_session_id(id)?;
     let mut directory = PathBuf::from(cwd);
-    for part in ["node_modules", ".impeccable-live", id] {
+    for part in ["node_modules", ".uie-live", id] {
         directory.push(part);
         match std::fs::symlink_metadata(&directory) {
             Ok(metadata) => {
@@ -106,8 +107,8 @@ pub fn scaffold(
                 }
                 name
             };
-            let props_name = unique("impeccablePreviewProps");
-            let ref_name = unique("impeccablePreviewRef");
+            let props_name = unique("uiePreviewProps");
+            let ref_name = unique("uiePreviewRef");
             script = format!(
                 "import {{ ref as {ref_name} }} from 'vue';\nconst {props_name} = defineProps({});",
                 parsed["bindings"]
@@ -195,7 +196,7 @@ pub fn scaffold(
         std::fs::create_dir(&directory).map_err(|e| e.to_string())?;
         let runtime = format!("{SVELTE_COMPONENT_ROOT}/__vue_runtime.js");
         let generated = (|| -> Result<ScaffoldedSession, String> {
-            impeccable_common::fsx::write_atomic(Path::new(&jsp::join(&[cwd, &runtime])), b"import { createVNode, render } from 'vue';\nexport function mount(Component, { target, props, appContext }) { const node = createVNode(Component, props); node.appContext = appContext || null; render(node, target); return { target }; }\nexport function unmount(instance) { render(null, instance.target); }\n").map_err(|e| e.to_string())?;
+            uie_common::fsx::write_atomic(Path::new(&jsp::join(&[cwd, &runtime])), b"import { createVNode, render } from 'vue';\nexport function mount(Component, { target, props, appContext }) { const node = createVNode(Component, props); node.appContext = appContext || null; render(node, target); return { target }; }\nexport function unmount(instance) { render(null, instance.target); }\n").map_err(|e| e.to_string())?;
             let manifest = json!({"id":id,"count":count,"previewMode":"vue-component","componentExtension":"vue","sourceFile":file,
             "sourceStartLine":start,"sourceEndLine":end,"originalMarkup":markup,"previewScript":script,"propContract":props,
             "componentDir":relative,"componentDirAbs":jsp::to_posix(&directory.to_string_lossy()),"runtimeModule":format!("/{runtime}"),"runtimeModuleAbs":jsp::join(&[cwd,&runtime])});
@@ -242,7 +243,7 @@ fn analyze_with_mode(
     cwd: &str,
     behavior_only: bool,
 ) -> Result<Value, String> {
-    let mut child = Command::new(impeccable_common::proc::node_exe())
+    let mut child = Command::new(uie_common::proc::node_exe())
         .args([
             "--input-type=module",
             "-e",
@@ -530,7 +531,7 @@ pub fn inline_vue_component_accept(
     if safe_read(&source_file).as_deref() != Some(source.as_str()) {
         return Err("Vue source changed during validation; accept the current source again".into());
     }
-    impeccable_common::fsx::write_atomic(&source_path, accepted.as_bytes())
+    uie_common::fsx::write_atomic(&source_path, accepted.as_bytes())
         .map_err(|e| format!("Failed to write Vue source: {e}"))?;
     let cleanup_error = std::fs::remove_dir_all(&expected_directory)
         .err()

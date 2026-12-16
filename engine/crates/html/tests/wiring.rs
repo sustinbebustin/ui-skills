@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `detect --before` / `--kept` (#1291): the wiring inventory the static
 //! engine reads, and the CLI that saves and compares it.
 
@@ -5,12 +6,12 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use impeccable_common::Io;
-use impeccable_detect::cli::run_detect;
-use impeccable_detect::wiring::{inventory_path, short_hash};
-use impeccable_detect::Engines;
-use impeccable_html::wiring::wiring_inventory_source;
-use impeccable_html::StaticHtmlEngine;
+use uie_common::Io;
+use uie_detect::cli::run_detect;
+use uie_detect::wiring::{inventory_path, short_hash};
+use uie_detect::Engines;
+use uie_html::wiring::wiring_inventory_source;
+use uie_html::StaticHtmlEngine;
 use serde_json::Value;
 
 fn fixture(name: &str) -> String {
@@ -23,7 +24,7 @@ static SEQ: AtomicUsize = AtomicUsize::new(0);
 /// A fresh temp project per test, so parallel tests never share one.
 fn project() -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "impeccable-wiring-{}-{}",
+        "uie-wiring-{}-{}",
         std::process::id(),
         SEQ.fetch_add(1, Ordering::SeqCst)
     ));
@@ -168,7 +169,7 @@ fn before_saves_a_self_ignored_inventory() {
     assert_eq!(code, 0, "{err}");
     assert!(out.is_empty(), "{out}");
     let saved = inventory_path("page.html");
-    assert!(saved.starts_with(".impeccable/wiring/page-html-"), "{saved}");
+    assert!(saved.starts_with(".design/wiring/page-html-"), "{saved}");
     assert_eq!(
         err,
         format!("Saved the wiring of page.html to {saved} (19 wiring items, 3 content items).\n")
@@ -177,7 +178,7 @@ fn before_saves_a_self_ignored_inventory() {
     assert_eq!(file["version"], 1);
     assert_eq!(file["target"], "page.html");
     assert_eq!(file["wiring"].as_array().unwrap().len(), 19);
-    let ignore = std::fs::read_to_string(dir.join(".impeccable/wiring/.gitignore")).unwrap();
+    let ignore = std::fs::read_to_string(dir.join(".design/wiring/.gitignore")).unwrap();
     assert!(ignore.lines().any(|l| l == "*"), "{ignore}");
 
     // `./page.html` and the absolute path name the same inventory.
@@ -307,7 +308,7 @@ fn a_subdirectory_shares_the_project_inventory() {
     let (code, _, err) = run(&dir.join("web"), &["--kept", "page.html"]);
     assert_eq!(code, 0, "{err}");
     assert!(err.starts_with("web/page.html: wiring kept (19 items).\n"), "{err}");
-    // No .impeccable/ appears in the subdirectory.
-    assert!(!dir.join("web/.impeccable").exists());
+    // No .design/ appears in the subdirectory.
+    assert!(!dir.join("web/.design").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }

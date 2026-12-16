@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The pixels behind image-backed text for the static engine (#560). A
 //! `url()` resolves to bytes from a local file relative to the page (a
 //! stylesheet linked from another directory has its urls restated relative
@@ -8,7 +9,7 @@
 //! Two callers with different budgets share this module. `detect` decodes:
 //! it locates each distinct url of a document once, decodes it once per
 //! process, and writes what it sampled to a persistent cache under the
-//! user's `.impeccable` directory, one small file per image, keyed by the
+//! user's `.uie` directory, one small file per image, keyed by the
 //! file's path with its size and modification time inside. The edit hook
 //! never decodes: it stats the file, reads that entry, and takes the verdict
 //! from it; an image `detect` has not sampled yet stays silent, as every
@@ -21,11 +22,11 @@ use crate::dom::StaticDocument;
 use base64::Engine;
 use ego_tree::NodeId;
 use image::GenericImageView;
-use impeccable_core::checks::sampled_contrast::grid_points;
-use impeccable_core::color::Rgba;
+use uie_core::checks::sampled_contrast::grid_points;
+use uie_core::color::Rgba;
 pub use crate::image_url::{ground_label, layer_url};
 use crate::image_url::{is_data_uri, percent_decoded_path};
-pub use impeccable_detect::engines::ImageSamples;
+pub use uie_detect::engines::ImageSamples;
 use std::collections::HashSet;
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -63,7 +64,7 @@ const BOX_MAX: u32 = 32;
 
 /// The environment variable that moves the persistent cache, for tests and
 /// for a user who keeps caches elsewhere.
-pub const SAMPLE_CACHE_ENV: &str = "IMPECCABLE_SAMPLE_CACHE";
+pub const SAMPLE_CACHE_ENV: &str = "UIE_SAMPLE_CACHE";
 
 /// What the verdict reads of an image: its intrinsic size and one color per
 /// grid point, row-major over [`grid_points`], each the alpha-weighted mean
@@ -143,7 +144,7 @@ pub struct ImageSampler {
 
 impl ImageSampler {
     /// `cache_dir` is the persistent cache to use; `None` resolves the
-    /// default ([`SAMPLE_CACHE_ENV`], else `<home>/.impeccable/sample-cache`).
+    /// default ([`SAMPLE_CACHE_ENV`], else `<home>/.uie/sample-cache`).
     pub fn new(html_dir: &str, mode: ImageSamples, cache_dir: Option<&Path>) -> Self {
         ImageSampler {
             base: html_dir.to_string(),
@@ -433,7 +434,7 @@ impl DecodeJob {
     }
 }
 
-/// `<home>/.impeccable/sample-cache`, or [`SAMPLE_CACHE_ENV`] when set.
+/// `<home>/.uie/sample-cache`, or [`SAMPLE_CACHE_ENV`] when set.
 /// `None` without a home directory: the engine then samples without a
 /// persistent cache, and the hook stays silent on every image.
 fn default_cache_dir() -> Option<PathBuf> {
@@ -448,7 +449,7 @@ fn default_cache_dir() -> Option<PathBuf> {
     let home = std::env::var_os(first)
         .or_else(|| std::env::var_os(second))
         .filter(|v| !v.is_empty())?;
-    Some(PathBuf::from(home).join(".impeccable").join("sample-cache"))
+    Some(PathBuf::from(home).join(".uie").join("sample-cache"))
 }
 
 /// FNV-1a over `bytes`, as hex: a stable file name for a path or a data
@@ -756,7 +757,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-sampler-{name}-{}",
+            "uie-sampler-{name}-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();

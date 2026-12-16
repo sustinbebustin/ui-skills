@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live-inject.mjs `ensureLiveGitIgnores` / `resolveIgnoreTarget`: the
 //! marker-delimited ignore block written to `.git/info/exclude` (or
 //! `.gitignore` outside git).
@@ -7,41 +8,41 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{json, Value};
 
-pub const IGNORE_MARKER_OPEN: &str = "# impeccable-live-ignore-start";
-pub const IGNORE_MARKER_CLOSE: &str = "# impeccable-live-ignore-end";
+pub const IGNORE_MARKER_OPEN: &str = "# uie-live-ignore-start";
+pub const IGNORE_MARKER_CLOSE: &str = "# uie-live-ignore-end";
 
 /// JS: LIVE_IGNORE_PATTERNS (order matters: it is the written order).
 pub const LIVE_IGNORE_PATTERNS: [&str; 30] = [
-    ".impeccable/hook.cache.json",
-    ".impeccable/hook.pending.json",
-    ".impeccable/config.local.json",
-    ".impeccable/live/server.json",
-    ".impeccable/live/roots.json",
-    ".impeccable/live/app-root.json",
-    ".impeccable/live/inject-journal.json",
-    ".impeccable/live/sessions/",
-    ".impeccable/live/previews/",
-    ".impeccable/live/annotations/",
-    ".impeccable/live/artifacts/",
-    ".impeccable/live/accept-receipts/",
-    ".impeccable/live/locks/",
-    ".impeccable/live/cache/",
-    ".impeccable/live/manual-edit-apply-transaction.json",
-    ".impeccable/live/manual-edit-events.jsonl",
-    ".impeccable/live/manual-edit-evidence/",
-    ".impeccable/live/pending-manual-edits.json",
-    ".impeccable/live/deferred-svelte-component-accepts.json",
-    ".impeccable-live.json",
-    ".impeccable-live/",
-    "app/.impeccable-live/",
-    "src/.impeccable-live/",
-    "node_modules/.impeccable-live/",
-    "src/lib/impeccable/ImpeccableLiveRoot.svelte",
-    "src/lib/impeccable/__runtime.js",
-    "src/lib/impeccable/[0-9a-f]*/",
-    "plugins/impeccable-live.client.ts",
-    "app/plugins/impeccable-live.client.ts",
-    "src/plugins/impeccable-live.client.ts",
+    ".design/hook.cache.json",
+    ".design/hook.pending.json",
+    ".design/config.local.json",
+    ".design/live/server.json",
+    ".design/live/roots.json",
+    ".design/live/app-root.json",
+    ".design/live/inject-journal.json",
+    ".design/live/sessions/",
+    ".design/live/previews/",
+    ".design/live/annotations/",
+    ".design/live/artifacts/",
+    ".design/live/accept-receipts/",
+    ".design/live/locks/",
+    ".design/live/cache/",
+    ".design/live/manual-edit-apply-transaction.json",
+    ".design/live/manual-edit-events.jsonl",
+    ".design/live/manual-edit-evidence/",
+    ".design/live/pending-manual-edits.json",
+    ".design/live/deferred-svelte-component-accepts.json",
+    ".uie-live.json",
+    ".uie-live/",
+    "app/.uie-live/",
+    "src/.uie-live/",
+    "node_modules/.uie-live/",
+    "src/lib/uie/UieLiveRoot.svelte",
+    "src/lib/uie/__runtime.js",
+    "src/lib/uie/[0-9a-f]*/",
+    "plugins/uie-live.client.ts",
+    "app/plugins/uie-live.client.ts",
+    "src/plugins/uie-live.client.ts",
 ];
 
 /// The `gitIgnore` result object.
@@ -151,7 +152,7 @@ pub fn resolve_git_info_exclude_path(cwd: &str) -> Option<String> {
         return None;
     }
     let body = safe_read(&dot_git)?;
-    let body = impeccable_context::util::js_trim(&body);
+    let body = uie_context::util::js_trim(&body);
     let m = GITDIR_RE.captures(body)?;
     let git_dir_raw = m.get(1)?.as_str();
     let git_dir = if jsp::is_absolute(git_dir_raw) {
@@ -159,7 +160,7 @@ pub fn resolve_git_info_exclude_path(cwd: &str) -> Option<String> {
     } else {
         jsp::resolve(cwd, &[git_dir_raw])
     };
-    Some(impeccable_common::git::info_exclude(&git_dir))
+    Some(uie_common::git::info_exclude(&git_dir))
 }
 
 #[cfg(test)]
@@ -169,7 +170,7 @@ mod tests {
     #[test]
     fn linked_worktree_resolves_to_the_common_dir_exclude() {
         let base = std::env::temp_dir().join(format!(
-            "impeccable-live-gitignore-{}-{:?}",
+            "uie-live-gitignore-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

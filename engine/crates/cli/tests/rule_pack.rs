@@ -1,13 +1,14 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Exercise the same router downstream binaries call, with and without hooks.
-use impeccable::{run, InstalledPack};
-use impeccable_common::Io;
-use impeccable_core::{
+use uie::{run, InstalledPack};
+use uie_common::Io;
+use uie_core::{
     browser::{BrowserFinding, Dom, ElId},
     findings::{finding_for, Finding},
     registry::Antipattern,
     rule_pack::RulePack,
 };
-use impeccable_html::{dom::StaticDocument, StaticRulePack};
+use uie_html::{dom::StaticDocument, StaticRulePack};
 use std::{collections::HashMap, fs, path::PathBuf};
 
 const fn row(id: &'static str) -> Antipattern {
@@ -159,10 +160,10 @@ fn cli_html_falls_back_to_source_hook_without_static_hook() {
 
 #[test]
 fn cli_url_runs_browser_hook() {
-    if impeccable_browser::discovery::find_browser(&std::env::vars().collect()).is_err() {
+    if uie_browser::discovery::find_browser(&std::env::vars().collect()).is_err() {
         return;
     }
-    let engine = impeccable_browser::BrowserEngine::from_process_env();
+    let engine = uie_browser::BrowserEngine::from_process_env();
     match engine.launch() {
         Ok(browser) => drop(browser),
         Err(error) => {
@@ -214,9 +215,9 @@ fn cli_url_runs_browser_hook() {
 #[test]
 fn cli_hooks_receive_source_and_static_hooks() {
     let f = Fixture::new();
-    fs::create_dir_all(f.0.join(".impeccable")).unwrap();
+    fs::create_dir_all(f.0.join(".design")).unwrap();
     fs::write(
-        f.0.join(".impeccable/config.json"),
+        f.0.join(".design/config.json"),
         r#"{"hook":{"perEditRules":"all"}}"#,
     )
     .unwrap();

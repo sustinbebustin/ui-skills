@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The corpora the HTML-pattern scan is run against. Building them and
 //! scanning them lives in the detector.
 

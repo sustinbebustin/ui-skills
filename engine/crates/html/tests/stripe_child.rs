@@ -1,4 +1,5 @@
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn raw_side_tab_snippets(html: &str) -> Vec<String> {

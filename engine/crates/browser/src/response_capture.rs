@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Opt-in, bounded CDP response evidence. This proves observed bytes, not paint.
 use base64::Engine;
 use serde_json::Value;

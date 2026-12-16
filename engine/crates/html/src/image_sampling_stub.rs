@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The sampled-contrast path (#560) without the image decoders: a build
 //! with the `image-sampling` feature off (the wasm `detect` export, which
 //! has no filesystem and could only ever sample data URIs) locates no
@@ -5,11 +6,11 @@
 //! existed. The API is the real module's.
 
 pub use crate::image_url::{ground_label, layer_url};
-pub use impeccable_detect::engines::ImageSamples;
+pub use uie_detect::engines::ImageSamples;
 use crate::background::{ImageLayer, LevelCache};
 use crate::dom::StaticDocument;
 use ego_tree::NodeId;
-use impeccable_core::color::Rgba;
+use uie_core::color::Rgba;
 use std::path::Path;
 use std::rc::Rc;
 

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Find the dev server that is serving this app right now: the page that
 //! carries our injected `live.js?token=<token>` tag is ours, whatever port
 //! it answers on. Saves the agent a terminal-reading detour before it can
@@ -11,7 +12,7 @@ use std::time::Duration;
 /// SvelteKit, Nuxt, CRA, Angular, and the usual static servers.
 const DEFAULT_PORTS: &[u16] = &[5173, 3000, 4321, 8080, 4173, 3001, 5174, 8000, 4200, 5000, 1234];
 
-/// Candidate origins, in probe order. `IMPECCABLE_DEV_URL_CANDIDATES`
+/// Candidate origins, in probe order. `UIE_DEV_URL_CANDIDATES`
 /// (comma-separated) replaces the default list, for tests and unusual hosts.
 /// The ports the project names for its dev server come first, ahead of the
 /// usual ones: a Vite on 5199 is found without a terminal-reading detour.
@@ -239,7 +240,7 @@ mod tests {
     // live boot answered devUrl null although the page was being served.
     #[test]
     fn the_projects_own_dev_port_is_probed_first() {
-        let root = std::env::temp_dir().join(format!("impeccable-devport-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("uie-devport-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("package.json"), r#"{"scripts":{"dev":"vite --port 5199 --host","start":"serve -p '80'"}}"#).unwrap();
@@ -272,7 +273,7 @@ mod tests {
             }
         });
         assert!(TcpStream::connect(("127.0.0.1", port)).is_err(), "the listener must be IPv6 only");
-        let root = std::env::temp_dir().join(format!("impeccable-devport-v6-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("uie-devport-v6-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("package.json"), format!(r#"{{"scripts":{{"dev":"vite --port {port}"}}}}"#)).unwrap();

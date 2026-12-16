@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The static DOM: `StaticDocument` / `StaticElement` from
 //! `cli/engine/engines/static-html/css-cascade.mjs`, over an html5ever tree.
 //!
@@ -40,8 +41,8 @@ use ego_tree::{NodeId, NodeRef};
 use html5ever::tendril::{StrTendril, TendrilSink};
 use html5ever::tree_builder::{ElementFlags, NodeOrText, QuirksMode, TreeBuilderOpts, TreeSink};
 use html5ever::{Attribute, ParseOpts, QualName};
-use impeccable_core::color::Rgba;
-use impeccable_core::js;
+use uie_core::color::Rgba;
+use uie_core::js;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use scraper::{Html, HtmlTreeSink, Node};
@@ -816,7 +817,7 @@ impl<'a> StaticElement<'a> {
     pub fn has_direct_text_longer_than(&self, min_len: usize) -> bool {
         self.node.children().any(|c| match c.value() {
             Node::Text(t) => {
-                impeccable_core::js_ext_b::utf16_len(impeccable_core::js::trim(&t.text)) > min_len
+                uie_core::js_ext_b::utf16_len(uie_core::js::trim(&t.text)) > min_len
             }
             _ => false,
         })

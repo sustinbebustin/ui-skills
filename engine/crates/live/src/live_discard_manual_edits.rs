@@ -1,4 +1,5 @@
-//! JS: live-discard-manual-edits.mjs -> `impeccable
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: live-discard-manual-edits.mjs -> `uie
 //! live-discard-manual-edits`. Drops pending manual edits from the buffer
 //! without touching source files.
 
@@ -6,14 +7,14 @@ use crate::event_validation::truthy;
 use crate::live_commit_manual_edits::arg_val;
 use crate::manual_edits::buffer::{read_buffer, remove_entries, truncate_buffer};
 use crate::util::{json_compact, println};
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::{json, Map, Value};
 
 pub fn run(args: &[String], io: &mut Io) -> i32 {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println(
             io,
-            "Usage: impeccable live-discard-manual-edits [--page-url=<url>]",
+            "Usage: uie live-discard-manual-edits [--page-url=<url>]",
         );
         return 0;
     }

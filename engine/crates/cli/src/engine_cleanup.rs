@@ -1,22 +1,23 @@
-//! First-run macOS engine seeding and monotonic refresh under `~/.impeccable`.
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! First-run macOS engine seeding and monotonic refresh under `~/.uie`.
 //!
-//! Strictly additive / in-place under `<IMPECCABLE_HOME>` only:
-//! - Never deletes any older `<IMPECCABLE_HOME>/bin/<ver>/` directory or legacy
+//! Strictly additive / in-place under `<UIE_HOME>` only:
+//! - Never deletes any older `<UIE_HOME>/bin/<ver>/` directory or legacy
 //!   binary (so nothing that still points at one can ever break).
 //! - Never rewrites any harness config or project/user skill directory.
 //!
-//! Under a cross-version OS lock (`<IMPECCABLE_HOME>/bin/.consolidate.lock`):
-//! 1. Verifies `<IMPECCABLE_HOME>/bin/<VERSION>/impeccable` + `.verified` is
+//! Under a cross-version OS lock (`<UIE_HOME>/bin/.consolidate.lock`):
+//! 1. Verifies `<UIE_HOME>/bin/<VERSION>/uie` + `.verified` is
 //!    present, seeding it from the running binary only when its SHA-256
 //!    matches a committed `engine-checksums.txt` manifest (or keeping an
 //!    already-verified cache entry written by `cli/bin/cli.js`).
 //! 2. Monotonically refreshes an existing
-//!    `<IMPECCABLE_HOME>/codex-hooks/bin/impeccable`, preserving the existing
+//!    `<UIE_HOME>/codex-hooks/bin/uie`, preserving the existing
 //!    copy when a version probe fails, times out, or reports `>= VERSION`.
 //! 3. Writes `.consolidated-<VERSION>` only when every step succeeded.
 
-use impeccable_common::Io;
-use impeccable_skills::providers::{Sys, PROVIDER_DIRS};
+use uie_common::Io;
+use uie_skills::providers::{Sys, PROVIDER_DIRS};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::fs;
@@ -29,7 +30,7 @@ use std::time::{Duration, Instant};
 /// Only release builds run consolidation automatically so local `cargo`
 /// development builds and test binaries never touch a developer's installed
 /// engines.
-const RELEASE_BUILD: bool = option_env!("IMPECCABLE_RELEASE_BUILD").is_some();
+const RELEASE_BUILD: bool = option_env!("UIE_RELEASE_BUILD").is_some();
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -64,7 +65,7 @@ pub(crate) fn consolidate_once(io: &Io, verb: &str, rest: &[String]) {
     if !enabled(io) || !should_trigger(verb, rest) {
         return;
     }
-    let Some(home) = io.impeccable_home() else {
+    let Some(home) = io.uie_home() else {
         return;
     };
     let stamp = stamp_path(&home, crate::VERSION);
@@ -85,7 +86,7 @@ pub(crate) fn consolidate_force(io: &Io, rest: &[String]) {
     if !enabled(io) || has_help_flag(rest) {
         return;
     }
-    let Some(home) = io.impeccable_home() else {
+    let Some(home) = io.uie_home() else {
         return;
     };
     let Ok(exe) = std::env::current_exe() else {
@@ -106,7 +107,7 @@ fn enabled(io: &Io) -> bool {
     }
     let forced = io
         .env
-        .get("IMPECCABLE_FORCE_ENGINE_CONSOLIDATION")
+        .get("UIE_FORCE_ENGINE_CONSOLIDATION")
         .is_some_and(|v| v == "1");
     if !RELEASE_BUILD && !forced {
         return false;
@@ -114,7 +115,7 @@ fn enabled(io: &Io) -> bool {
     if (!forced && io.env.get("CI").is_some_and(|v| !v.is_empty()))
         || io
             .env
-            .get("IMPECCABLE_NO_ENGINE_CONSOLIDATION")
+            .get("UIE_NO_ENGINE_CONSOLIDATION")
             .is_some_and(|v| !v.is_empty())
     {
         return false;
@@ -122,12 +123,12 @@ fn enabled(io: &Io) -> bool {
     true
 }
 
-fn stamp_path(impeccable_home: &Path, version: &str) -> PathBuf {
-    impeccable_home.join("bin").join(format!(".consolidated-{version}"))
+fn stamp_path(uie_home: &Path, version: &str) -> PathBuf {
+    uie_home.join("bin").join(format!(".consolidated-{version}"))
 }
 
 fn platform_tag() -> Option<(&'static str, &'static str)> {
-    impeccable_skills::engine_binary::platform_tag()
+    uie_skills::engine_binary::platform_tag()
 }
 
 /// Strict `major.minor.patch` semver parser (digits and dots only, no
@@ -160,7 +161,7 @@ pub(crate) fn has_symlink_ancestor(root: &Path, target: &Path) -> bool {
     false
 }
 
-/// An older `impeccable` executable discovered on `PATH`.
+/// An older `uie` executable discovered on `PATH`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct StalePathBinary {
     pub path: PathBuf,
@@ -184,7 +185,7 @@ fn unix_now_secs() -> u64 {
         .unwrap_or(0)
 }
 
-/// Pure-`stat` walk of `PATH` collecting trusted `impeccable` candidates and a
+/// Pure-`stat` walk of `PATH` collecting trusted `uie` candidates and a
 /// SHA-256 fingerprint of `(current_version, current_exe, PATH, candidate
 /// metadata)`. Spawns zero subprocesses.
 fn collect_path_candidates(
@@ -194,9 +195,9 @@ fn collect_path_candidates(
 ) -> (String, Vec<(PathBuf, PathBuf)>) {
     let current_canon = current_exe.and_then(|p| fs::canonicalize(p).ok());
     let exe_name = if cfg!(windows) {
-        "impeccable.exe"
+        "uie.exe"
     } else {
-        "impeccable"
+        "uie"
     };
     let mut seen_dirs: HashSet<PathBuf> = HashSet::new();
     let mut seen_canon: HashSet<PathBuf> = HashSet::new();
@@ -275,11 +276,11 @@ fn collect_path_candidates(
 
 const STALE_PATH_CACHE_MAX_BYTES: u64 = 64 * 1024;
 
-fn read_stale_path_cache(impeccable_home: &Path, fingerprint: &str) -> Option<Vec<StalePathBinary>> {
-    if is_symlink(impeccable_home) || !impeccable_home.is_dir() {
+fn read_stale_path_cache(uie_home: &Path, fingerprint: &str) -> Option<Vec<StalePathBinary>> {
+    if is_symlink(uie_home) || !uie_home.is_dir() {
         return None;
     }
-    let path = impeccable_home.join(STALE_PATH_CACHE_FILE);
+    let path = uie_home.join(STALE_PATH_CACHE_FILE);
     #[cfg(not(unix))]
     {
         let lmeta = fs::symlink_metadata(&path).ok()?;
@@ -340,13 +341,13 @@ fn read_stale_path_cache(impeccable_home: &Path, fingerprint: &str) -> Option<Ve
     Some(out)
 }
 
-fn write_stale_path_cache(impeccable_home: &Path, fingerprint: &str, stale: &[StalePathBinary]) {
-    // Only write into an existing non-symlink `<IMPECCABLE_HOME>` directory so
-    // read-only invocations like `doctor` never create `~/.impeccable`.
-    if is_symlink(impeccable_home) || !impeccable_home.is_dir() {
+fn write_stale_path_cache(uie_home: &Path, fingerprint: &str, stale: &[StalePathBinary]) {
+    // Only write into an existing non-symlink `<UIE_HOME>` directory so
+    // read-only invocations like `doctor` never create `~/.uie`.
+    if is_symlink(uie_home) || !uie_home.is_dir() {
         return;
     }
-    let path = impeccable_home.join(STALE_PATH_CACHE_FILE);
+    let path = uie_home.join(STALE_PATH_CACHE_FILE);
     if is_symlink(&path) {
         return;
     }
@@ -377,7 +378,7 @@ struct ProbeScan {
 
 enum ProbeResult {
     Version(semver::Version),
-    NotImpeccable,
+    NotUie,
     Incomplete,
 }
 
@@ -411,7 +412,7 @@ fn probe_candidates(
                     });
                 }
             }
-            ProbeResult::NotImpeccable => {}
+            ProbeResult::NotUie => {}
             ProbeResult::Incomplete => {
                 complete = false;
             }
@@ -420,15 +421,15 @@ fn probe_candidates(
     ProbeScan { stale, complete }
 }
 
-/// Scan `io.env["PATH"]` for older `impeccable` executables (bounded timeout
+/// Scan `io.env["PATH"]` for older `uie` executables (bounded timeout
 /// via `engine-probe`, symlink-safe, skipping relative entries and
 /// `current_exe`). Always probes fresh (for `update`) and refreshes the
-/// fingerprint cache when the scan completed cleanly and `<IMPECCABLE_HOME>`
+/// fingerprint cache when the scan completed cleanly and `<UIE_HOME>`
 /// already exists. Never deletes or modifies anything on `PATH`.
 pub(crate) fn find_stale_path_binaries(io: &Io) -> Vec<StalePathBinary> {
     if io
         .env
-        .get("IMPECCABLE_NO_PATH_PROBE")
+        .get("UIE_NO_PATH_PROBE")
         .is_some_and(|v| !v.is_empty() && v != "0")
     {
         return Vec::new();
@@ -452,7 +453,7 @@ pub(crate) fn find_stale_path_binaries(io: &Io) -> Vec<StalePathBinary> {
         )
     };
     if scan.complete {
-        if let Some(home) = io.impeccable_home() {
+        if let Some(home) = io.uie_home() {
             write_stale_path_cache(&home, &fp, &scan.stale);
         }
     }
@@ -465,7 +466,7 @@ pub(crate) fn find_stale_path_binaries(io: &Io) -> Vec<StalePathBinary> {
 pub(crate) fn find_stale_path_binaries_cached(io: &Io) -> Vec<StalePathBinary> {
     if io
         .env
-        .get("IMPECCABLE_NO_PATH_PROBE")
+        .get("UIE_NO_PATH_PROBE")
         .is_some_and(|v| !v.is_empty() && v != "0")
     {
         return Vec::new();
@@ -474,7 +475,7 @@ pub(crate) fn find_stale_path_binaries_cached(io: &Io) -> Vec<StalePathBinary> {
         return Vec::new();
     };
     let current_exe = std::env::current_exe().ok();
-    let home = io.impeccable_home();
+    let home = io.uie_home();
     find_stale_path_binaries_cached_in(
         path_env,
         current_exe.as_deref(),
@@ -487,13 +488,13 @@ pub(crate) fn find_stale_path_binaries_cached_in(
     path_env: &str,
     current_exe: Option<&Path>,
     current_version: &str,
-    impeccable_home: Option<&Path>,
+    uie_home: Option<&Path>,
 ) -> Vec<StalePathBinary> {
     let (fp, candidates) = collect_path_candidates(path_env, current_exe, current_version);
     if candidates.is_empty() {
         return Vec::new();
     }
-    if let Some(home) = impeccable_home {
+    if let Some(home) = uie_home {
         if let Some(cached) = read_stale_path_cache(home, &fp) {
             return cached;
         }
@@ -505,7 +506,7 @@ pub(crate) fn find_stale_path_binaries_cached_in(
         Duration::from_millis(750),
     );
     if scan.complete {
-        if let Some(home) = impeccable_home {
+        if let Some(home) = uie_home {
             write_stale_path_cache(home, &fp, &scan.stale);
         }
     }
@@ -550,7 +551,7 @@ fn trusted_path_candidate(cand: &Path, canon: &Path) -> bool {
                 return false;
             }
             // Reject any world-writable direct parent (even sticky /tmp, where
-            // another user could plant `impeccable`). Higher ancestors may be
+            // another user could plant `uie`). Higher ancestors may be
             // root-owned sticky dirs (e.g. /tmp on Linux) because the sticky bit
             // prevents other non-root users from replacing owned subdirs.
             if (mode & 0o002) != 0 {
@@ -599,7 +600,7 @@ fn trusted_path_candidate(cand: &Path, canon: &Path) -> bool {
     }
 }
 
-/// Emit plain warnings on stderr for any older `impeccable` executables found
+/// Emit plain warnings on stderr for any older `uie` executables found
 /// on `PATH` after `update` (skipped for `--help`, `--quiet`, `--json`).
 pub(crate) fn warn_stale_path_binaries(rest: &[String], io: &mut Io) {
     if rest
@@ -611,7 +612,7 @@ pub(crate) fn warn_stale_path_binaries(rest: &[String], io: &mut Io) {
     let stale = find_stale_path_binaries(io);
     for b in stale {
         io.err(&format!(
-            "Warning: older impeccable binary found on PATH: {} (engine {}, current is {}). Remove or update it so tools don't run the older version.\n",
+            "Warning: older uie binary found on PATH: {} (engine {}, current is {}). Remove or update it so tools don't run the older version.\n",
             b.path.display(),
             b.version,
             crate::VERSION
@@ -620,7 +621,7 @@ pub(crate) fn warn_stale_path_binaries(rest: &[String], io: &mut Io) {
 }
 
 /// Bounded read-only `engine-probe` for a `PATH` candidate (follows validated
-/// symlinks such as Homebrew/npm shims, strips `IMPECCABLE_BIN`, and blocks
+/// symlinks such as Homebrew/npm shims, strips `UIE_BIN`, and blocks
 /// consolidation/recursion, and keeps an upstream build offline).
 fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
     struct Remove(PathBuf);
@@ -631,7 +632,7 @@ fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
     }
     let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let out_path = std::env::temp_dir().join(format!(
-        "impeccable-path-probe-{}-{seq}.out",
+        "uie-path-probe-{}-{seq}.out",
         std::process::id()
     ));
     let mut opts = fs::OpenOptions::new();
@@ -651,20 +652,20 @@ fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
 
     let mut cmd = Command::new(path);
     cmd.arg("engine-probe")
-        .env_remove("IMPECCABLE_BIN")
-        .env("IMPECCABLE_LAUNCHER_PROBE", "1")
-        .env("IMPECCABLE_NO_PATH_PROBE", "1")
-        .env("IMPECCABLE_NO_ENGINE_CONSOLIDATION", "1")
+        .env_remove("UIE_BIN")
+        .env("UIE_LAUNCHER_PROBE", "1")
+        .env("UIE_NO_PATH_PROBE", "1")
+        .env("UIE_NO_ENGINE_CONSOLIDATION", "1")
         // The probed binary may be an upstream build that still phones
         // home; these keep it offline. This engine reads none of them.
-        .env("IMPECCABLE_NO_TELEMETRY", "1")
-        .env("IMPECCABLE_NO_UPDATE_CHECK", "1")
-        .env("IMPECCABLE_OFFLINE", "1")
-        .env("IMPECCABLE_DOWNLOAD_BASE", "http://127.0.0.1:1")
+        .env("UIE_NO_TELEMETRY", "1")
+        .env("UIE_NO_UPDATE_CHECK", "1")
+        .env("UIE_OFFLINE", "1")
+        .env("UIE_DOWNLOAD_BASE", "http://127.0.0.1:1")
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout_handle))
         .stderr(Stdio::null());
-    impeccable_common::proc::detach(&mut cmd);
+    uie_common::proc::detach(&mut cmd);
     let Ok(mut child) = cmd.spawn() else {
         return ProbeResult::Incomplete;
     };
@@ -673,7 +674,7 @@ fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
         match child.try_wait() {
             Ok(Some(status)) => {
                 if !status.success() {
-                    return ProbeResult::NotImpeccable;
+                    return ProbeResult::NotUie;
                 }
                 break;
             }
@@ -692,12 +693,12 @@ fn probe_path_candidate(path: &Path, timeout: Duration) -> ProbeResult {
         return ProbeResult::Incomplete;
     }
     let text = String::from_utf8_lossy(&buf);
-    let Some(ver) = text.trim().strip_prefix("impeccable-engine ") else {
-        return ProbeResult::NotImpeccable;
+    let Some(ver) = text.trim().strip_prefix("uie-engine ") else {
+        return ProbeResult::NotUie;
     };
     match semver::Version::parse(ver.trim()) {
         Ok(v) => ProbeResult::Version(v),
-        Err(_) => ProbeResult::NotImpeccable,
+        Err(_) => ProbeResult::NotUie,
     }
 }
 
@@ -718,7 +719,7 @@ fn kill_probe_tree(child: &mut std::process::Child) {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
-        impeccable_common::proc::hide_window(&mut cmd);
+        uie_common::proc::hide_window(&mut cmd);
         if let Ok(mut killer) = cmd.spawn() {
             let end = Instant::now() + Duration::from_secs(2);
             while matches!(killer.try_wait(), Ok(None)) && Instant::now() < end {
@@ -733,7 +734,7 @@ fn kill_probe_tree(child: &mut std::process::Child) {
 }
 
 /// Probe an engine binary's reported version using the `engine-probe`
-/// handshake (`impeccable-engine <semver>`), capturing stdout to a private
+/// handshake (`uie-engine <semver>`), capturing stdout to a private
 /// temp file so one 2-second deadline bounds both execution and output
 /// collection without any pipe-buffer or inherited-fd deadlock.
 pub(crate) fn probe_engine_version(path: &Path) -> Option<semver::Version> {
@@ -749,7 +750,7 @@ pub(crate) fn probe_engine_version(path: &Path) -> Option<semver::Version> {
     }
     let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let out_path = std::env::temp_dir().join(format!(
-        "impeccable-probe-{}-{seq}.out",
+        "uie-probe-{}-{seq}.out",
         std::process::id()
     ));
     let mut opts = fs::OpenOptions::new();
@@ -765,7 +766,7 @@ pub(crate) fn probe_engine_version(path: &Path) -> Option<semver::Version> {
 
     let mut cmd = Command::new(path);
     cmd.arg("engine-probe")
-        .env("IMPECCABLE_LAUNCHER_PROBE", "1")
+        .env("UIE_LAUNCHER_PROBE", "1")
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout_handle))
         .stderr(Stdio::null());
@@ -791,16 +792,16 @@ pub(crate) fn probe_engine_version(path: &Path) -> Option<semver::Version> {
     let mut buf = Vec::new();
     file.take(256).read_to_end(&mut buf).ok()?;
     let text = String::from_utf8_lossy(&buf);
-    let ver = text.trim().strip_prefix("impeccable-engine ")?;
+    let ver = text.trim().strip_prefix("uie-engine ")?;
     semver::Version::parse(ver.trim()).ok()
 }
 
 /// Core consolidation pass: seed verified current cache + monotonically
-/// refresh the existing shared Codex hooks binary under `<impeccable_home>/`.
+/// refresh the existing shared Codex hooks binary under `<uie_home>/`.
 /// Returns `true` ONLY when every step succeeded cleanly (gating `.consolidated-<VERSION>`).
 pub(crate) fn consolidate_with_exe(
     io: &Io,
-    impeccable_home: &Path,
+    uie_home: &Path,
     current_exe: &Path,
     current_version: &str,
     platform: Option<(&str, &str)>,
@@ -808,8 +809,8 @@ pub(crate) fn consolidate_with_exe(
     let Some(current_ver) = parse_plain_semver(current_version) else {
         return false;
     };
-    let bin_root = impeccable_home.join("bin");
-    if has_symlink_ancestor(impeccable_home, &bin_root) {
+    let bin_root = uie_home.join("bin");
+    if has_symlink_ancestor(uie_home, &bin_root) {
         return false;
     }
     if fs::create_dir_all(&bin_root).is_err() {
@@ -826,15 +827,15 @@ pub(crate) fn consolidate_with_exe(
         return false;
     }
     let digest = sha256_hex(&exe_bytes);
-    let exe_name = if cfg!(windows) { "impeccable.exe" } else { "impeccable" };
+    let exe_name = if cfg!(windows) { "uie.exe" } else { "uie" };
 
-    // 1. Ensure `<impeccable_home>/bin/<current_version>/impeccable` + `.verified`
+    // 1. Ensure `<uie_home>/bin/<current_version>/uie` + `.verified`
     //    is in place using ONLY an independently trusted manifest digest (or an
     //    already-verified cache entry written by `cli.js` or a launcher).
     let trusted_digest =
         platform.and_then(|(os, arch)| find_trusted_digest(io, current_version, os, arch));
     if !ensure_verified_current_cache(
-        impeccable_home,
+        uie_home,
         &bin_root,
         current_version,
         exe_name,
@@ -845,14 +846,14 @@ pub(crate) fn consolidate_with_exe(
         return false;
     }
 
-    // 2. Monotonically refresh `codex-hooks/bin/impeccable` (when present), so the
+    // 2. Monotonically refresh `codex-hooks/bin/uie` (when present), so the
     //    stamp is only written when that refresh succeeded cleanly.
-    let codex_hooks_bin = impeccable_home
+    let codex_hooks_bin = uie_home
         .join("codex-hooks")
         .join("bin")
         .join(exe_name);
     fs::symlink_metadata(&codex_hooks_bin).is_err()
-        || (!has_symlink_ancestor(impeccable_home, &codex_hooks_bin)
+        || (!has_symlink_ancestor(uie_home, &codex_hooks_bin)
             && refresh_existing_copy_monotonic(&codex_hooks_bin, &exe_bytes, &current_ver).is_ok())
 }
 
@@ -881,22 +882,22 @@ fn acquire_lock(path: &Path, wait: Duration) -> Option<fs::File> {
 }
 
 /// Read-only lookup of a committed `engine-checksums.txt` manifest (passed via
-/// `IMPECCABLE_ENGINE_MANIFEST` by `cli/bin/cli.js` or present in a user-level
+/// `UIE_ENGINE_MANIFEST` by `cli/bin/cli.js` or present in a user-level
 /// installed skill dir). Never modifies any file.
 fn find_trusted_digest(io: &Io, version: &str, os: &str, arch: &str) -> Option<String> {
-    let asset = format!("impeccable-{os}-{arch}{}", if os == "windows" { ".exe" } else { "" });
+    let asset = format!("uie-{os}-{arch}{}", if os == "windows" { ".exe" } else { "" });
     let mut manifests = Vec::new();
-    if let Some(m) = io.env.get("IMPECCABLE_ENGINE_MANIFEST").filter(|s| !s.is_empty()) {
+    if let Some(m) = io.env.get("UIE_ENGINE_MANIFEST").filter(|s| !s.is_empty()) {
         manifests.push(PathBuf::from(m));
     }
-    if !io.own_impeccable_home() {
+    if !io.own_uie_home() {
         let sys = Sys::new(io.env.clone(), io.cwd.to_string_lossy().into_owned());
         if !sys.home.is_empty() {
             for provider in PROVIDER_DIRS {
                 for skills_dir in sys.provider_skills_dir_candidates(&sys.home, provider, None) {
                     manifests.push(
                         PathBuf::from(&skills_dir)
-                            .join("impeccable")
+                            .join("uie")
                             .join("scripts")
                             .join("engine-checksums.txt"),
                     );
@@ -921,7 +922,7 @@ fn find_trusted_digest(io: &Io, version: &str, os: &str, arch: &str) -> Option<S
 }
 
 fn ensure_verified_current_cache(
-    impeccable_home: &Path,
+    uie_home: &Path,
     bin_root: &Path,
     version: &str,
     exe_name: &str,
@@ -932,8 +933,8 @@ fn ensure_verified_current_cache(
     let ver_dir = bin_root.join(version);
     let cached = ver_dir.join(exe_name);
     let stamp = ver_dir.join(format!("{exe_name}.verified"));
-    if has_symlink_ancestor(impeccable_home, &cached)
-        || has_symlink_ancestor(impeccable_home, &stamp)
+    if has_symlink_ancestor(uie_home, &cached)
+        || has_symlink_ancestor(uie_home, &stamp)
     {
         return false;
     }
@@ -953,7 +954,7 @@ fn ensure_verified_current_cache(
     if fs::create_dir_all(&ver_dir).is_err() {
         return false;
     }
-    if has_symlink_ancestor(impeccable_home, &cached) {
+    if has_symlink_ancestor(uie_home, &cached) {
         return false;
     }
     if write_atomic(&cached, exe_bytes, 0o755).is_err() {
@@ -1064,7 +1065,7 @@ mod tests {
     fn temp_root(tag: &str) -> PathBuf {
         let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-engine-cleanup-{tag}-{}-{seq}",
+            "uie-engine-cleanup-{tag}-{}-{seq}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);
@@ -1078,7 +1079,7 @@ mod tests {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).unwrap();
         }
-        let body = format!("#!/bin/sh\necho 'impeccable-engine {version}'\n");
+        let body = format!("#!/bin/sh\necho 'uie-engine {version}'\n");
         fs::write(path, &body).unwrap();
         fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
         body.into_bytes()
@@ -1102,48 +1103,48 @@ mod tests {
     fn seeds_current_and_refreshes_shared_bins_without_deleting_older_versions() {
         let base = temp_root("seed-and-refresh");
         let home = base.join("home");
-        let imp_home = home.join(".impeccable");
+        let imp_home = home.join(".uie");
         let bin = imp_home.join("bin");
 
         fs::create_dir_all(bin.join("0.1.36")).unwrap();
         fs::create_dir_all(bin.join("0.1.41")).unwrap();
-        fs::write(bin.join("0.1.36/impeccable"), b"old-36").unwrap();
-        fs::write(bin.join("0.1.41/impeccable"), b"old-41").unwrap();
-        write_probe_script(&bin.join("impeccable"), "0.1.36");
-        let codex_hooks_bin = imp_home.join("codex-hooks/bin/impeccable");
+        fs::write(bin.join("0.1.36/uie"), b"old-36").unwrap();
+        fs::write(bin.join("0.1.41/uie"), b"old-41").unwrap();
+        write_probe_script(&bin.join("uie"), "0.1.36");
+        let codex_hooks_bin = imp_home.join("codex-hooks/bin/uie");
         write_probe_script(&codex_hooks_bin, "0.1.42");
 
-        let fake_exe = base.join("npx-cache/impeccable");
+        let fake_exe = base.join("npx-cache/uie");
         let new_bytes = write_probe_script(&fake_exe, "0.1.45");
         let expected_digest = sha256_hex(&new_bytes);
         let manifest_path = base.join("engine-checksums.txt");
         fs::write(
             &manifest_path,
-            format!("0.1.45 impeccable-darwin-arm64 {expected_digest}\n"),
+            format!("0.1.45 uie-darwin-arm64 {expected_digest}\n"),
         )
         .unwrap();
 
         let env = HashMap::from([
             ("HOME".into(), home.display().to_string()),
             ("USERPROFILE".into(), home.display().to_string()),
-            ("IMPECCABLE_ENGINE_MANIFEST".into(), manifest_path.display().to_string()),
+            ("UIE_ENGINE_MANIFEST".into(), manifest_path.display().to_string()),
         ]);
         let (io, _) = Io::captured("", base.clone(), env);
 
         assert!(consolidate_with_exe(&io, &imp_home, &fake_exe, "0.1.45", Some(("darwin", "arm64"))));
 
         // Current version seeded + verified.
-        assert_eq!(fs::read(bin.join("0.1.45/impeccable")).unwrap(), new_bytes);
+        assert_eq!(fs::read(bin.join("0.1.45/uie")).unwrap(), new_bytes);
         assert_eq!(
-            fs::read_to_string(bin.join("0.1.45/impeccable.verified")).unwrap(),
+            fs::read_to_string(bin.join("0.1.45/uie.verified")).unwrap(),
             format!("{expected_digest} {}\n", new_bytes.len())
         );
         // Shared binary monotonically refreshed.
         assert_eq!(fs::read(&codex_hooks_bin).unwrap(), new_bytes);
         // Zero deletion: older version dirs and legacy bin remain untouched on disk.
-        assert!(bin.join("0.1.36/impeccable").is_file());
-        assert!(bin.join("0.1.41/impeccable").is_file());
-        assert!(bin.join("impeccable").is_file());
+        assert!(bin.join("0.1.36/uie").is_file());
+        assert!(bin.join("0.1.41/uie").is_file());
+        assert!(bin.join("uie").is_file());
 
         let _ = fs::remove_dir_all(&base);
     }
@@ -1154,11 +1155,11 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let base = temp_root("failed-probe");
         let home = base.join("home");
-        let imp_home = home.join(".impeccable");
+        let imp_home = home.join(".uie");
         let bin = imp_home.join("bin");
         fs::create_dir_all(&bin).unwrap();
 
-        let codex_hooks = imp_home.join("codex-hooks/bin/impeccable");
+        let codex_hooks = imp_home.join("codex-hooks/bin/uie");
         fs::create_dir_all(codex_hooks.parent().unwrap()).unwrap();
         let broken_bytes = b"#!/bin/sh\nexit 1\n";
         fs::write(&codex_hooks, broken_bytes).unwrap();
@@ -1169,19 +1170,19 @@ mod tests {
         let manifest = base.join("engine-checksums.txt");
         fs::write(
             &manifest,
-            format!("0.1.45 impeccable-darwin-arm64 {}\n", sha256_hex(&new_bytes)),
+            format!("0.1.45 uie-darwin-arm64 {}\n", sha256_hex(&new_bytes)),
         )
         .unwrap();
 
         let env = HashMap::from([
             ("HOME".into(), home.display().to_string()),
-            ("IMPECCABLE_ENGINE_MANIFEST".into(), manifest.display().to_string()),
+            ("UIE_ENGINE_MANIFEST".into(), manifest.display().to_string()),
         ]);
         let (io, _) = Io::captured("", base.clone(), env);
 
         assert!(!consolidate_with_exe(&io, &imp_home, &fake_exe, "0.1.45", Some(("darwin", "arm64"))));
         assert_eq!(fs::read(&codex_hooks).unwrap(), broken_bytes, "failed probe must preserve existing copy");
-        assert!(bin.join("0.1.45/impeccable").is_file(), "current version cache still seeded");
+        assert!(bin.join("0.1.45/uie").is_file(), "current version cache still seeded");
 
         let _ = fs::remove_dir_all(&base);
     }
@@ -1191,8 +1192,8 @@ mod tests {
     fn older_cli_never_downgrades_newer_shared_binaries() {
         let base = temp_root("monotonic");
         let home = base.join("home");
-        let imp_home = home.join(".impeccable");
-        let codex_hooks = imp_home.join("codex-hooks/bin/impeccable");
+        let imp_home = home.join(".uie");
+        let codex_hooks = imp_home.join("codex-hooks/bin/uie");
         let newer_bytes = write_probe_script(&codex_hooks, "0.1.50");
 
         let older_exe = base.join("exe-0.1.45");
@@ -1200,13 +1201,13 @@ mod tests {
         let manifest = base.join("engine-checksums.txt");
         fs::write(
             &manifest,
-            format!("0.1.45 impeccable-darwin-arm64 {}\n", sha256_hex(&older_bytes)),
+            format!("0.1.45 uie-darwin-arm64 {}\n", sha256_hex(&older_bytes)),
         )
         .unwrap();
 
         let env = HashMap::from([
             ("HOME".into(), home.display().to_string()),
-            ("IMPECCABLE_ENGINE_MANIFEST".into(), manifest.display().to_string()),
+            ("UIE_ENGINE_MANIFEST".into(), manifest.display().to_string()),
         ]);
         let (io, _) = Io::captured("", base.clone(), env);
 
@@ -1222,12 +1223,12 @@ mod tests {
         use std::os::unix::fs::symlink;
         let base = temp_root("trust-and-symlink");
         let home = base.join("home");
-        let imp_home = home.join(".impeccable");
+        let imp_home = home.join(".uie");
         let bin = imp_home.join("bin");
         let victim = base.join("victim");
         fs::create_dir_all(&bin).unwrap();
         fs::write(&victim, b"precious").unwrap();
-        let codex_hooks = imp_home.join("codex-hooks/bin/impeccable");
+        let codex_hooks = imp_home.join("codex-hooks/bin/uie");
         fs::create_dir_all(codex_hooks.parent().unwrap()).unwrap();
         symlink(&victim, &codex_hooks).unwrap();
 
@@ -1235,7 +1236,7 @@ mod tests {
         let bytes = write_probe_script(&fake_exe, "0.1.45");
         let env_no_manifest = HashMap::from([
             ("HOME".into(), home.display().to_string()),
-            ("IMPECCABLE_HOME".into(), imp_home.display().to_string()),
+            ("UIE_HOME".into(), imp_home.display().to_string()),
         ]);
         let (io_no_manifest, _) = Io::captured("", base.clone(), env_no_manifest);
         assert!(!consolidate_with_exe(&io_no_manifest, &imp_home, &fake_exe, "0.1.45", Some(("darwin", "arm64"))));
@@ -1243,13 +1244,13 @@ mod tests {
         let manifest = base.join("engine-checksums.txt");
         fs::write(
             &manifest,
-            format!("0.1.45 impeccable-darwin-arm64 {}\n", sha256_hex(&bytes)),
+            format!("0.1.45 uie-darwin-arm64 {}\n", sha256_hex(&bytes)),
         )
         .unwrap();
         let env = HashMap::from([
             ("HOME".into(), home.display().to_string()),
-            ("IMPECCABLE_HOME".into(), imp_home.display().to_string()),
-            ("IMPECCABLE_ENGINE_MANIFEST".into(), manifest.display().to_string()),
+            ("UIE_HOME".into(), imp_home.display().to_string()),
+            ("UIE_ENGINE_MANIFEST".into(), manifest.display().to_string()),
         ]);
         let (io, _) = Io::captured("", base.clone(), env);
 
@@ -1285,19 +1286,19 @@ mod tests {
             fs::create_dir_all(d).unwrap();
         }
 
-        // 0.1.30 stale binary (like ~/.local/bin/impeccable)
-        let old_bin = dir_old.join("impeccable");
+        // 0.1.30 stale binary (like ~/.local/bin/uie)
+        let old_bin = dir_old.join("uie");
         write_probe_script(&old_bin, "0.1.30");
         // Duplicate symlink pointing at the same 0.1.30 target should be deduped.
-        symlink(&old_bin, dir_symlink.join("impeccable")).unwrap();
+        symlink(&old_bin, dir_symlink.join("uie")).unwrap();
         // Current executable (older version script, but skipped because it IS current_exe).
-        let cur_bin = dir_cur.join("impeccable");
+        let cur_bin = dir_cur.join("uie");
         write_probe_script(&cur_bin, "0.1.30");
         // Newer binary (0.1.50) must NOT be flagged.
-        write_probe_script(&dir_newer.join("impeccable"), "0.1.50");
+        write_probe_script(&dir_newer.join("uie"), "0.1.50");
         // Hanging binary spawning a child must time out AND kill its descendant group.
         let hang_pid_file = base.join("hang-child.pid");
-        let hang_bin = dir_hang.join("impeccable");
+        let hang_bin = dir_hang.join("uie");
         fs::write(
             &hang_bin,
             format!("#!/bin/sh\nsleep 30 &\necho $! > '{}'\nwait\n", hang_pid_file.display()),
@@ -1305,20 +1306,20 @@ mod tests {
         .unwrap();
         fs::set_permissions(&hang_bin, fs::Permissions::from_mode(0o755)).unwrap();
         // World-writable binary must be skipped rather than executed.
-        let writable_bin = dir_writable.join("impeccable");
+        let writable_bin = dir_writable.join("uie");
         write_probe_script(&writable_bin, "0.1.20");
         fs::set_permissions(&writable_bin, fs::Permissions::from_mode(0o777)).unwrap();
         // Mode-0755 binary inside a world-writable parent dir (and a symlink to it) must be skipped.
         let planted_marker = base.join("planted-ran");
-        let planted_bin = dir_shared_parent.join("impeccable");
+        let planted_bin = dir_shared_parent.join("uie");
         fs::write(
             &planted_bin,
-            format!("#!/bin/sh\ntouch '{}'\necho 'impeccable-engine 0.1.20'\n", planted_marker.display()),
+            format!("#!/bin/sh\ntouch '{}'\necho 'uie-engine 0.1.20'\n", planted_marker.display()),
         )
         .unwrap();
         fs::set_permissions(&planted_bin, fs::Permissions::from_mode(0o755)).unwrap();
         fs::set_permissions(&dir_shared_parent, fs::Permissions::from_mode(0o777)).unwrap();
-        symlink(&planted_bin, dir_link_to_shared.join("impeccable")).unwrap();
+        symlink(&planted_bin, dir_link_to_shared.join("uie")).unwrap();
 
         let path_env = std::env::join_paths([
             Path::new("."),
@@ -1389,7 +1390,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let base = temp_root("stale-path-cache");
-        let home = base.join("impeccable-home");
+        let home = base.join("uie-home");
         let dir_old = base.join("bin-old");
         let dir_cur = base.join("bin-cur");
         fs::create_dir_all(&home).unwrap();
@@ -1397,15 +1398,15 @@ mod tests {
         fs::create_dir_all(&dir_cur).unwrap();
 
         let count_file = base.join("probe-count.txt");
-        let old_bin = dir_old.join("impeccable");
-        let cur_bin = dir_cur.join("impeccable");
+        let old_bin = dir_old.join("uie");
+        let cur_bin = dir_cur.join("uie");
         let script = format!(
-            "#!/bin/sh\necho x >> '{}'\necho 'impeccable-engine 0.1.30'\n",
+            "#!/bin/sh\necho x >> '{}'\necho 'uie-engine 0.1.30'\n",
             count_file.display()
         );
         fs::write(&old_bin, &script).unwrap();
         fs::set_permissions(&old_bin, fs::Permissions::from_mode(0o755)).unwrap();
-        fs::write(&cur_bin, "#!/bin/sh\necho 'impeccable-engine 0.1.48'\n").unwrap();
+        fs::write(&cur_bin, "#!/bin/sh\necho 'uie-engine 0.1.48'\n").unwrap();
         fs::set_permissions(&cur_bin, fs::Permissions::from_mode(0o755)).unwrap();
 
         let path_env = std::env::join_paths([dir_old.as_path(), dir_cur.as_path()])
@@ -1430,7 +1431,7 @@ mod tests {
 
         // 3. Updating the binary in place changes size/mtime -> invalidates cache immediately.
         let upgraded = format!(
-            "#!/bin/sh\necho x >> '{}'\necho 'impeccable-engine 0.1.48' # upgraded\n",
+            "#!/bin/sh\necho x >> '{}'\necho 'uie-engine 0.1.48' # upgraded\n",
             count_file.display()
         );
         fs::write(&old_bin, &upgraded).unwrap();
@@ -1454,7 +1455,7 @@ mod tests {
         // 5. An incomplete scan (timed-out candidate) must NOT be cached as clean.
         let dir_hang = base.join("bin-hang");
         fs::create_dir_all(&dir_hang).unwrap();
-        let hang_bin = dir_hang.join("impeccable");
+        let hang_bin = dir_hang.join("uie");
         fs::write(&hang_bin, "#!/bin/sh\nsleep 5\n").unwrap();
         fs::set_permissions(&hang_bin, fs::Permissions::from_mode(0o755)).unwrap();
         let hang_path_env = std::env::join_paths([dir_hang.as_path(), dir_cur.as_path()])

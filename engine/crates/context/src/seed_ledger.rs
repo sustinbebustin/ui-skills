@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The seed reference and the seed ledger, shared by `concept-seed` and
 //! `serve-question`.
 //!
-//! The reference, `seed:<16 hex of sha256("impeccable-seed:" + key)>`, is what
+//! The reference, `seed:<16 hex of sha256("uie-seed:" + key)>`, is what
 //! committed files (the surface brief's FORM line) record instead of the key.
-//! The ledger, `.impeccable/questions/seeds/<those 16 hex>.json`, is the local,
+//! The ledger, `.design/questions/seeds/<those 16 hex>.json`, is the local,
 //! self-ignored record that resolves a reference back to its key on this
 //! machine (`{"key"}`, written for every roll).
 
@@ -54,17 +55,17 @@ fn dir_writable_or_creatable(dir: &std::path::Path) -> bool {
 }
 
 /// Whether this machine already holds a seed salt or can create one in either
-/// `~/.impeccable` or `<cwd>/.impeccable/questions`, checked without writing
+/// `~/.uie` or `<cwd>/.design/questions`, checked without writing
 /// any file (so `--check-seed none` never creates `seed-salt`).
 pub fn can_make_seed_salt(env: &Env, cwd: &str) -> bool {
     if !seed_salts(env, cwd).is_empty() {
         return true;
     }
     let home = crate::util::homedir(env);
-    if !home.is_empty() && dir_writable_or_creatable(std::path::Path::new(&jsp::join(&[&home, ".impeccable"]))) {
+    if !home.is_empty() && dir_writable_or_creatable(std::path::Path::new(&jsp::join(&[&home, ".uie"]))) {
         return true;
     }
-    dir_writable_or_creatable(std::path::Path::new(&jsp::join(&[cwd, ".impeccable", "questions"])))
+    dir_writable_or_creatable(std::path::Path::new(&jsp::join(&[cwd, ".design", "questions"])))
 }
 
 /// Writes a sibling temp file and renames it over `path`, so a reader never sees a
@@ -93,20 +94,20 @@ pub(crate) fn replace_file(path: &str, contents: &str) -> std::io::Result<()> {
     }
 }
 
-/// The salt seed references are computed under (`impeccable_common::seed`).
+/// The salt seed references are computed under (`uie_common::seed`).
 /// `None` when no valid salt can be persisted on this machine: then there
 /// is no seed reference at all, never an unsalted one.
 pub fn seed_salt(env: &Env, cwd: &str) -> Option<String> {
-    impeccable_common::seed::salt(&crate::util::homedir(env), Some(cwd), env.get("IMPECCABLE_SEED_SALT").map(String::as_str))
+    uie_common::seed::salt(&crate::util::homedir(env), Some(cwd), env.get("UIE_SEED_SALT").map(String::as_str))
 }
 
 /// Every valid salt this machine keeps (home and project): a reference made
 /// under any of them resolves.
 pub fn seed_salts(env: &Env, cwd: &str) -> Vec<String> {
-    impeccable_common::seed::existing_salts(&crate::util::homedir(env), Some(cwd), env.get("IMPECCABLE_SEED_SALT").map(String::as_str))
+    uie_common::seed::existing_salts(&crate::util::homedir(env), Some(cwd), env.get("UIE_SEED_SALT").map(String::as_str))
 }
 
-/// The seed ledger of one project directory: `.impeccable/questions/seeds/
+/// The seed ledger of one project directory: `.design/questions/seeds/
 /// <reference hex>.json`, `{"key"}`. The key entry is what lets a reference
 /// stand for its key on this machine. Every update is a read-modify-write
 /// under a per-file lock, so concurrent rolls never lose each other's writes.
@@ -184,21 +185,21 @@ impl Ledger {
     }
 
     fn dir(&self) -> String {
-        jsp::join(&[&self.cwd, ".impeccable", "questions", "seeds"])
+        jsp::join(&[&self.cwd, ".design", "questions", "seeds"])
     }
 
     /// The key's ledger, located once by the shared rule
-    /// (`impeccable_common::seed::locate`): every operation, the printed
+    /// (`uie_common::seed::locate`): every operation, the printed
     /// reference and resolution all derive from this one answer.
-    fn locate(&self, key: &str) -> impeccable_common::seed::Located {
+    fn locate(&self, key: &str) -> uie_common::seed::Located {
         if self.fresh.as_deref() == Some(key) {
-            return impeccable_common::seed::locate_fresh(&self.cwd, self.salt.as_deref(), key);
+            return uie_common::seed::locate_fresh(&self.cwd, self.salt.as_deref(), key);
         }
-        impeccable_common::seed::locate(&self.cwd, self.salt.as_deref(), &self.salts, key)
+        uie_common::seed::locate(&self.cwd, self.salt.as_deref(), &self.salts, key)
     }
 
     /// Marks `key` as one this run just generated (no `--from`, no
-    /// `IMPECCABLE_CONCEPT_SEED`): 128 random bits have no ledger, so no
+    /// `UIE_CONCEPT_SEED`): 128 random bits have no ledger, so no
     /// name check or folder scan is spent on it.
     pub fn for_fresh_key(mut self, key: &str, fresh: bool) -> Ledger {
         if fresh {
@@ -230,7 +231,7 @@ impl Ledger {
         if std::fs::create_dir_all(self.dir()).is_err() {
             return None;
         }
-        crate::serve_question::ignore_questions_dir(&jsp::join(&[&self.cwd, ".impeccable", "questions"]));
+        crate::serve_question::ignore_questions_dir(&jsp::join(&[&self.cwd, ".design", "questions"]));
         let located = self.locate(key);
         let path = located.path.to_string_lossy().into_owned();
         let _guard = lock(&path)?;
@@ -252,11 +253,11 @@ impl Ledger {
     /// names a reference this machine has no record of. Does not touch or
     /// create `seed-salt`.
     pub fn resolve_key(cwd: &str, v: &str) -> Result<String, String> {
-        if impeccable_common::seed::parse_reference(v).is_none() {
+        if uie_common::seed::parse_reference(v).is_none() {
             return Ok(v.to_string());
         }
         // The ledger is named by the reference itself, whatever salt made it.
-        impeccable_common::seed::resolve(cwd, v).ok_or_else(|| v.to_string())
+        uie_common::seed::resolve(cwd, v).ok_or_else(|| v.to_string())
     }
 
     pub fn resolve(&self, v: &str) -> Result<String, String> {
@@ -277,7 +278,7 @@ mod tests {
     use super::*;
 
     fn temp_dir(name: &str) -> String {
-        let dir = std::env::temp_dir().join(format!("impeccable-seed-ledger-{}-{}", name, std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-seed-ledger-{}-{}", name, std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir.to_string_lossy().into_owned()
@@ -288,7 +289,7 @@ mod tests {
     }
 
     fn test_ledger(cwd: &str) -> Ledger {
-        Ledger::new(&env(&[("IMPECCABLE_SEED_SALT", "test-salt")]), cwd)
+        Ledger::new(&env(&[("UIE_SEED_SALT", "test-salt")]), cwd)
     }
 
     #[test]
@@ -296,24 +297,24 @@ mod tests {
         let cwd = temp_dir("ledger");
         let l = test_ledger(&cwd);
         l.record_key("../Evil Key");
-        for e in std::fs::read_dir(format!("{}/.impeccable/questions/seeds", cwd)).unwrap().flatten() {
+        for e in std::fs::read_dir(format!("{}/.design/questions/seeds", cwd)).unwrap().flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             assert!(name.len() == 21 && name.ends_with(".json") && !name.contains("Evil"), "{name}");
             assert!(!std::fs::read_to_string(e.path()).unwrap().contains("\"at\""));
         }
         assert_eq!(l.resolve(&l.reference("../Evil Key").unwrap()).unwrap(), "../Evil Key");
-        assert_eq!(std::fs::read_to_string(format!("{}/.impeccable/questions/.gitignore", cwd)).unwrap(), format!("{}\n*\n", impeccable_common::git::RUNTIME_IGNORE_HEADER));
+        assert_eq!(std::fs::read_to_string(format!("{}/.design/questions/.gitignore", cwd)).unwrap(), format!("{}\n*\n", uie_common::git::RUNTIME_IGNORE_HEADER));
     }
 
     #[test]
     fn no_salt_means_no_reference_never_an_unsalted_one() {
         let cwd = temp_dir("no-salt");
         let home = format!("{}/home", cwd);
-        std::fs::create_dir_all(format!("{}/.impeccable", home)).unwrap();
-        std::fs::write(format!("{}/.impeccable/seed-salt", home), "corrupt").unwrap();
+        std::fs::create_dir_all(format!("{}/.uie", home)).unwrap();
+        std::fs::write(format!("{}/.uie/seed-salt", home), "corrupt").unwrap();
         let l = Ledger::new(&env(&[("HOME", home.as_str()), ("USERPROFILE", home.as_str())]), &cwd);
         assert_eq!(l.reference("k1"), None);
-        assert_eq!(l.resolve(&impeccable_common::seed::reference("", "k1")), Err(impeccable_common::seed::reference("", "k1")), "an unsalted hash resolves to nothing");
+        assert_eq!(l.resolve(&uie_common::seed::reference("", "k1")), Err(uie_common::seed::reference("", "k1")), "an unsalted hash resolves to nothing");
     }
 
     #[test]
@@ -334,7 +335,7 @@ mod tests {
             let key = format!("k{n}");
             assert_eq!(l.resolve(&l.reference(&key).unwrap()).unwrap(), key);
         }
-        let leftovers: Vec<String> = std::fs::read_dir(format!("{}/.impeccable/questions/seeds", cwd)).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.contains(".tmp-") || n.ends_with(".lock")).collect();
+        let leftovers: Vec<String> = std::fs::read_dir(format!("{}/.design/questions/seeds", cwd)).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.contains(".tmp-") || n.ends_with(".lock")).collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
     }
 
@@ -343,7 +344,7 @@ mod tests {
         let cwd = temp_dir("ledger-stale");
         let l = test_ledger(&cwd);
         let lock_path = format!("{}.lock", l.file("k1"));
-        std::fs::create_dir_all(format!("{}/.impeccable/questions/seeds", cwd)).unwrap();
+        std::fs::create_dir_all(format!("{}/.design/questions/seeds", cwd)).unwrap();
         std::fs::write(&lock_path, "").unwrap();
         let old = std::time::SystemTime::now() - Duration::from_secs(60);
         std::fs::File::options().write(true).open(&lock_path).unwrap().set_modified(old).unwrap();
@@ -356,9 +357,9 @@ mod tests {
         let cwd = temp_dir("reference");
         let l = test_ledger(&cwd);
         let r = l.reference("3f9a1c2e").unwrap();
-        assert!(impeccable_common::seed::parse_reference(&r).is_some() && r.len() == 21 && !r.contains("3f9a1c2e"), "{r}");
+        assert!(uie_common::seed::parse_reference(&r).is_some() && r.len() == 21 && !r.contains("3f9a1c2e"), "{r}");
         assert_eq!(l.reference("3f9a1c2e").unwrap(), r, "stable");
-        assert_ne!(Ledger::new(&env(&[("IMPECCABLE_SEED_SALT", "another")]), &cwd).reference("3f9a1c2e").unwrap(), r, "salted");
+        assert_ne!(Ledger::new(&env(&[("UIE_SEED_SALT", "another")]), &cwd).reference("3f9a1c2e").unwrap(), r, "salted");
         // A key resolves to itself; a reference only once this machine recorded its key.
         assert_eq!(l.resolve("k1").unwrap(), "k1");
         assert_eq!(l.resolve(&r), Err(r.clone()));
@@ -379,11 +380,11 @@ mod tests {
         let old = sandboxed.reference("k1").unwrap();
         sandboxed.record_key("k1");
         // A stray home salt appears later (another tool, a restored backup).
-        std::fs::create_dir_all(format!("{}/.impeccable", home)).unwrap();
-        std::fs::write(format!("{}/.impeccable/seed-salt", home), "0123456789abcdef0123456789abcdef\n").unwrap();
+        std::fs::create_dir_all(format!("{}/.uie", home)).unwrap();
+        std::fs::write(format!("{}/.uie/seed-salt", home), "0123456789abcdef0123456789abcdef\n").unwrap();
         let l = Ledger::new(&e, &cwd);
         let new = l.reference("k2").unwrap();
-        assert_ne!(impeccable_common::seed::parse_reference(&new), None);
+        assert_ne!(uie_common::seed::parse_reference(&new), None);
         l.record_key("k2");
         assert_eq!(l.resolve(&old).unwrap(), "k1", "the project salt's reference still resolves");
         assert_eq!(l.resolve(&new).unwrap(), "k2");

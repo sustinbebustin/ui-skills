@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Premise round 4 on the static engine: three contexts in which a
 //! typography finding reports as advisory (visible, outside the failure
 //! count), and the neighbours that keep failing.
@@ -14,12 +15,12 @@
 //! There is no layout here, so the rows that need rects keep failing: a
 //! label drawn over a plot and labels lined up along an axis.
 
-use impeccable_core::findings::Finding;
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_core::findings::Finding;
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }

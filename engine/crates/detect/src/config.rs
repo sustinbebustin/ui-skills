@@ -1,11 +1,12 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/lib/impeccable-config.mjs`: the CLI-side reader/writer for
-//! the unified `.impeccable` config (`config.json` shared, `config.local.json`
+//! the unified `.design` config (`config.json` shared, `config.local.json`
 //! per developer), detector ignore semantics, glob matching, and the
 //! `.git/info/exclude` handling.
 
-use impeccable_core::findings::Finding;
-use impeccable_core::js::{self, math_round, number_to_string, parse_float, parse_int};
-use impeccable_core::js_ext_b::utf16_len;
+use uie_core::findings::Finding;
+use uie_core::js::{self, math_round, number_to_string, parse_float, parse_int};
+use uie_core::js_ext_b::utf16_len;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -15,16 +16,16 @@ use crate::util::{as_plain_object, js_string, re, read_json, D, DOT, WS};
 
 /// JS: impeccable-config.mjs#getConfigPath
 pub fn get_config_path(root: &str) -> String {
-    jsp::join(&[root, ".impeccable", "config.json"])
+    jsp::join(&[root, ".design", "config.json"])
 }
 
 /// JS: impeccable-config.mjs#getLocalConfigPath
 pub fn get_local_config_path(root: &str) -> String {
-    jsp::join(&[root, ".impeccable", "config.local.json"])
+    jsp::join(&[root, ".design", "config.local.json"])
 }
 
-/// Nearest directory at or above `target_path` that carries `.impeccable/config.json`
-/// or `.impeccable/config.local.json`, stopping before `home` and at a `.git`
+/// Nearest directory at or above `target_path` that carries `.design/config.json`
+/// or `.design/config.local.json`, stopping before `home` and at a `.git`
 /// repository boundary (after checking the `.git` directory itself). Falls back
 /// to `cwd` when no closer config exists.
 pub fn find_config_root(target_path: &str, cwd: &str, home: &str) -> String {
@@ -1061,7 +1062,7 @@ fn extract_finding_ignore_value_raw(finding: &Finding, rule: &str) -> String {
 
 /// JS `decodeURIComponent` with the source's `try { } catch { raw }` fallback.
 pub fn decode_uri_component(s: &str) -> String {
-    impeccable_core::browser::driver::decode_uri_component(s).unwrap_or_else(|| s.to_string())
+    uie_core::browser::driver::decode_uri_component(s).unwrap_or_else(|| s.to_string())
 }
 
 re!(
@@ -1075,7 +1076,7 @@ re!(
 );
 re!(MOTION_TOKEN_RE, "(?i:bounce|elastic|wobble|jiggle|spring)");
 static COMMA_WS_SPLIT_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(&format!("[,{}]+", impeccable_core::js::WS_CHARS)).unwrap());
+    Lazy::new(|| Regex::new(&format!("[,{}]+", uie_core::js::WS_CHARS)).unwrap());
 
 fn extract_motion_ignore_value(text: &str) -> String {
     if let Some(m) = ANIMATE_BOUNCE_RE.find(text) {
@@ -1102,25 +1103,23 @@ fn clean_ignore_value_display(value: &str) -> String {
     WS_RUN_RE.replace_all(&t, " ").into_owned()
 }
 
-/// JS: impeccable-config.mjs#getHookConsent
-pub fn get_hook_consent(root: &str) -> Option<String> {
-    let mut consent = None;
+/// Whether the project's design hooks are on. They are by default; a
+/// project turns them off with `hook.enabled: false` in `config.json` or
+/// `config.local.json`, and the local file wins.
+pub fn hook_enabled(root: &str) -> bool {
+    let mut enabled = true;
     for file_path in [get_config_path(root), get_local_config_path(root)] {
         let raw = safe_read_json(&file_path);
-        if let Some(hook) = hook_section(raw.as_ref()) {
-            if let Some(Value::String(c)) = hook.get("consent") {
-                if c == "accepted" || c == "declined" {
-                    consent = Some(c.clone());
-                }
-            }
+        if let Some(Value::Bool(value)) = hook_section(raw.as_ref()).and_then(|hook| hook.get("enabled")) {
+            enabled = *value;
         }
     }
-    consent
+    enabled
 }
 
-const EXCLUDE_OPEN: &str = "# impeccable-config-ignore-start";
-const EXCLUDE_CLOSE: &str = "# impeccable-config-ignore-end";
-const EXCLUDE_PATTERNS: &[&str] = &[".impeccable/config.local.json"];
+const EXCLUDE_OPEN: &str = "# uie-config-ignore-start";
+const EXCLUDE_CLOSE: &str = "# uie-config-ignore-end";
+const EXCLUDE_PATTERNS: &[&str] = &[".design/config.local.json"];
 
 /// JS: impeccable-config.mjs#ensureConfigGitExclude. Best effort; false when
 /// there is no resolvable git dir.
@@ -1128,7 +1127,7 @@ pub fn ensure_config_git_exclude(root: &str) -> bool {
     let Some(git_dir) = resolve_git_dir(root) else {
         return false;
     };
-    let target = impeccable_common::git::info_exclude(&git_dir);
+    let target = uie_common::git::info_exclude(&git_dir);
     let existing = crate::util::read_text(&target).unwrap_or_default();
     let mut block_lines = vec![EXCLUDE_OPEN];
     block_lines.extend(EXCLUDE_PATTERNS);
@@ -1240,13 +1239,13 @@ mod tests {
     #[test]
     fn detection_extensions() {
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-detect-ext-{}",
+            "uie-detect-ext-{}",
             std::process::id()
         ));
-        let impeccable = dir.join(".impeccable");
-        std::fs::create_dir_all(&impeccable).unwrap();
+        let uie = dir.join(".design");
+        std::fs::create_dir_all(&uie).unwrap();
         std::fs::write(
-            impeccable.join("config.json"),
+            uie.join("config.json"),
             r#"{"detector":{"extensions":[{"ext":".html.erb","engine":"html"},"blade.php"]}}"#,
         )
         .unwrap();
@@ -1260,7 +1259,7 @@ mod tests {
             vec![entry(".html.erb", "html"), entry(".blade.php", "html")]
         );
         std::fs::write(
-            impeccable.join("config.local.json"),
+            uie.join("config.local.json"),
             r#"{"detector":{"extensions":[{"ext":".html.erb","engine":"text"}]}}"#,
         )
         .unwrap();

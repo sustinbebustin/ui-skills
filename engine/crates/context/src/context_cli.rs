@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: context.mjs `cli()` and its directive builders.
 
 use crate::context::*;
@@ -8,7 +9,7 @@ use crate::staleness::{collect_boot_findings, design_sidecar_candidates_for, fin
 use crate::staleness_notice::{build_staleness_directive, filter_fresh_findings, staleness_check_disabled};
 use crate::target_args::{has_target_option, parse_target_options, TargetOptions};
 use crate::util::*;
-use impeccable_common::Io;
+use uie_common::Io;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use serde_json::{Map, Value};
@@ -22,13 +23,13 @@ pub fn hook_manifests_for(provider_id: &str) -> &'static [&'static str] {
         "claude-code" => &[".claude/settings.local.json", ".claude/settings.json"],
         "codex" | "agents" => &[".codex/hooks.json"],
         "cursor" => &[".cursor/hooks.json"],
-        "github" => &[".github/hooks/impeccable.json"],
+        "github" => &[".github/hooks/uie.json"],
         "gemini" => &[".gemini/settings.json"],
         _ => &[],
     }
 }
 
-/// The project skill folder `impeccable hooks on` needs before it writes this
+/// The project skill folder `uie hooks on` needs before it writes this
 /// provider's manifest. `None`: that verb has no target for the provider.
 fn hooks_on_skill_folder(provider_id: &str) -> Option<&'static str> {
     let dir = match provider_id {
@@ -85,9 +86,8 @@ const STOP_REVIEW_PROVIDERS: [&str; 4] = ["antigravity", "claude-code", "codex",
 // Only the launcher-era design hook counts as an active automatic hook. A
 // manifest that still names the JS-era `.mjs` script (a pre-launcher install
 // that has since been updated) points at a file that no longer exists, so the
-// hook is dead; treating it as active would wrongly suppress the manual
-// detector fallback and leave the detector dark. Install/update repair such a
-// manifest; until then `MANUAL_DETECTOR_REQUIRED` fires.
+// hook is dead and must not count as active. Install/update repair such a
+// manifest.
 fn value_has_hook_marker(v: &Value) -> bool {
     match v {
         Value::String(s) => crate::hook_markers::is_launcher_design_hook_command(s),
@@ -98,11 +98,11 @@ fn value_has_hook_marker(v: &Value) -> bool {
 }
 
 pub fn hook_enabled_at(root: &str, env: &Env) -> bool {
-    if truthy_env(env, "IMPECCABLE_HOOK_DISABLED") {
+    if truthy_env(env, "UIE_HOOK_DISABLED") {
         return false;
     }
     let mut enabled = true;
-    for name in [".impeccable/config.json", ".impeccable/config.local.json"] {
+    for name in [".design/config.json", ".design/config.local.json"] {
         if let Some(raw) = read_json(&jsp::join(&[root, name])) {
             if let Some(hook) = raw.get("hook") {
                 if crate::staleness::js_truthy(hook) {
@@ -133,14 +133,14 @@ fn optional_claude_config_dir(cwd: &str, env: &Env) -> Option<String> {
     Some(jsp::join(&[&home, ".claude"]))
 }
 
-fn is_impeccable_plugin_key(key: &str) -> bool {
-    key == "impeccable" || key.starts_with("impeccable@")
+fn is_uie_plugin_key(key: &str) -> bool {
+    key == "uie" || key.starts_with("uie@")
 }
 
 fn plugin_launcher_exists(plugin_root: &str) -> bool {
-    let posix = jsp::join(&[plugin_root, "skills", "impeccable", "scripts", "impeccable"]);
+    let posix = jsp::join(&[plugin_root, "skills", "uie", "scripts", "uie"]);
     if cfg!(windows) {
-        let cmd = jsp::join(&[plugin_root, "skills", "impeccable", "scripts", "impeccable.cmd"]);
+        let cmd = jsp::join(&[plugin_root, "skills", "uie", "scripts", "uie.cmd"]);
         exists(&cmd) || exists(&posix)
     } else {
         exists(&posix)
@@ -213,9 +213,9 @@ fn plugin_cache_has_design_hook(claude_dir: &str, key: &str) -> bool {
     false
 }
 
-/// Whether an Impeccable Claude Code plugin (e.g. `impeccable@impeccable`) is
+/// Whether an uie Claude Code plugin (e.g. `uie@uie`) is
 /// enabled in project or user `enabledPlugins` settings and backed by a plugin
-/// `hooks/hooks.json` carrying a live Impeccable launcher design hook whose
+/// `hooks/hooks.json` carrying a live uie launcher design hook whose
 /// launcher exists on disk (#2137).
 ///
 /// Higher-precedence settings (`settings.local.json` over `settings.json`,
@@ -251,7 +251,7 @@ pub fn claude_plugin_hook_active(
         }
         if let Some(enabled) = raw.get("enabledPlugins").and_then(Value::as_object) {
             for (key, val) in enabled {
-                if is_impeccable_plugin_key(key) {
+                if is_uie_plugin_key(key) {
                     if let Some(b) = val.as_bool() {
                         states.insert(key.clone(), b);
                     }
@@ -354,8 +354,8 @@ pub fn automatic_hook_mode(ctx: &Ctx, cwd: &str, env: &Env, provider: &Provider)
 ///
 /// Harness project settings are discovered by walking up from the resolved
 /// project root. Its hook manifest can live at an enclosing git root, so
-/// checking only projectRoot produces a false MANUAL_DETECTOR_REQUIRED
-/// directive. Starting from projectRoot also prevents an explicit target from
+/// checking only projectRoot misses it and reports the hook as not
+/// installed. Starting from projectRoot also prevents an explicit target from
 /// borrowing an unrelated manifest near the caller. The walk itself is the
 /// authority: do not append repoRoot afterward, because `resolve_project` can
 /// retain an outer workspace root for a target inside an independent nested
@@ -377,7 +377,7 @@ pub fn hook_search_roots_for_dir(dir: &str, env: &Env) -> Vec<String> {
             roots.push(current.clone());
         }
         if crate::context::has_git_boundary(&current)
-            && !impeccable_common::git::linked_worktree_checkout(&current)
+            && !uie_common::git::linked_worktree_checkout(&current)
                 .is_some_and(|checkout| crate::context::is_path_inside(&current, &checkout))
         {
             break;
@@ -399,10 +399,10 @@ fn hook_manifest_search_roots(ctx: &Ctx, cwd: &str, env: &Env) -> Vec<String> {
 fn read_build_path_at(root: &str) -> Option<(String, String)> {
     let mut found: Option<(String, String)> = None;
     for name in ["config.json", "config.local.json"] {
-        if let Some(raw) = read_json(&jsp::join(&[root, ".impeccable", name])) {
+        if let Some(raw) = read_json(&jsp::join(&[root, ".design", name])) {
             if let Some(bp) = raw.get("buildPath").and_then(|v| v.as_str()) {
                 if bp == "comp" || bp == "code" {
-                    found = Some((bp.to_string(), format!(".impeccable/{}", name)));
+                    found = Some((bp.to_string(), format!(".design/{}", name)));
                 }
             }
         }
@@ -461,7 +461,7 @@ fn parse_bool_flag(raw: &str) -> Option<bool> {
 fn read_polish_align_at(root: &str) -> Option<bool> {
     let mut found: Option<bool> = None;
     for name in ["config.json", "config.local.json"] {
-        if let Some(raw) = read_json(&jsp::join(&[root, ".impeccable", name])) {
+        if let Some(raw) = read_json(&jsp::join(&[root, ".design", name])) {
             if let Some(v) = raw.get("polishAlign").and_then(|v| v.as_bool()) {
                 found = Some(v);
             }
@@ -471,10 +471,10 @@ fn read_polish_align_at(root: &str) -> Option<bool> {
 }
 
 /// Whether `polish` should run `measure align` + `shot --view guides`.
-/// `IMPECCABLE_POLISH_ALIGN` in env overrides project/repo/user config;
+/// `UIE_POLISH_ALIGN` in env overrides project/repo/user config;
 /// within a root `config.local.json` overrides `config.json`.
 fn polish_align_enabled(ctx: &Ctx, cwd: &str, env: &Env) -> bool {
-    if let Some(raw) = env.get("IMPECCABLE_POLISH_ALIGN") {
+    if let Some(raw) = env.get("UIE_POLISH_ALIGN") {
         if let Some(flag) = parse_bool_flag(raw) {
             return flag;
         }
@@ -494,7 +494,7 @@ fn polish_align_enabled(ctx: &Ctx, cwd: &str, env: &Env) -> bool {
     }
     let home = crate::util::homedir(env);
     if !home.is_empty() {
-        if let Some(raw) = read_json(&jsp::join(&[&home, ".impeccable", "config.json"])) {
+        if let Some(raw) = read_json(&jsp::join(&[&home, ".uie", "config.json"])) {
             if let Some(v) = raw.get("polishAlign").and_then(|v| v.as_bool()) {
                 return v;
             }
@@ -532,12 +532,12 @@ fn append_seeded_world_directive(parts: &mut Parts, ctx: &Ctx) {
     let Some(id) = seeded_world(ctx.design.as_deref()) else { return };
     if ctx.has_visual_implementation {
         parts.push(format!(
-            "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (from `impeccable world`). It outranks existing styles such as starter CSS: build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
+            "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (from `uie world`). It outranks existing styles such as starter CSS: build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
         ));
         return;
     }
     parts.push(format!(
-        "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (from `impeccable world`), and no code carries it yet. Build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
+        "SEEDED_WORLD: DESIGN.md names the catalog world `{id}` (from `uie world`), and no code carries it yet. Build inside it per reference/new-work.md, and download and inspect its `Reference image:` before designing (on code-led builds too). Never roll, re-pick, or replace it on your own initiative; an explicit request from the person for a redesign or a different world overrides this (follow the redesign flow in reference/new-work.md with `--replace-world`)."
     ));
 }
 
@@ -554,161 +554,15 @@ pub fn hook_cache_has_recent_session(cache_path: &str) -> bool {
 }
 
 /// A plugin or app-bundled hook leaves no manifest in reach, but every hook era
-/// records its sessions in `.impeccable/hook.cache.json`: a session updated in the
+/// records its sessions in `.design/hook.cache.json`: a session updated in the
 /// last 7 days counts as an installed hook, a removed one included (#1392).
 /// The first root is the active project, whose own config turns the hook off
 /// for it even when an enclosing root's cache is recent.
 pub fn hook_ran_recently(roots: &[String], env: &Env) -> bool {
     roots.first().is_some_and(|active| hook_enabled_at(active, env)) && roots.iter().any(|root| {
         hook_enabled_at(root, env)
-            && hook_cache_has_recent_session(&jsp::join(&[root, ".impeccable", "hook.cache.json"]))
+            && hook_cache_has_recent_session(&jsp::join(&[root, ".design", "hook.cache.json"]))
     })
-}
-
-fn current_hook_wiring(ctx: &Ctx, cwd: &str, env: &Env, provider: &Provider) -> bool {
-    let roots = hook_manifest_search_roots(ctx, cwd, env);
-    let active_enabled = roots.first().is_some_and(|active| hook_enabled_at(active, env));
-    let provider_dir = match provider.id.as_str() {
-        "claude-code" => ".claude", "codex" | "agents" => ".agents",
-        "cursor" => ".cursor", "github" => ".github",
-        // A plugin install resolves to `source`: recognize an enabled Claude Code
-        // plugin with a live `hooks/hooks.json` immediately, before any cache exists (#2137),
-        // and keep recent cache evidence as fallback (#1392).
-        "source" => {
-            return active_enabled
-                && (claude_plugin_hook_active(&roots, cwd, env, provider.skill_dir.as_deref(), false)
-                    || hook_ran_recently(&roots, env));
-        }
-        _ => return automatic_hook_mode(ctx, cwd, env, provider) != "none",
-    };
-    if provider.id == "claude-code"
-        && active_enabled
-        && claude_plugin_hook_active(&roots, cwd, env, provider.skill_dir.as_deref(), false)
-    {
-        return true;
-    }
-    let target = crate::hook_wiring::HOOK_MANIFEST_TARGETS.iter().find(|t| t.provider == provider_dir).unwrap();
-    let expected = (target.manifest)();
-    automatic_hook_mode(ctx, cwd, env, provider) != "none" &&
-        (roots.iter().any(|root|
-            hook_enabled_at(root, env) && hook_manifests_for(&provider.id).iter().any(|rel|
-                crate::hook_wiring::manifest_is_wired(&jsp::join(&[root, rel]), &expected)))
-        || user_hook_manifest(&provider.id, cwd, env).is_some_and(|path|
-            crate::hook_wiring::manifest_is_wired(&path, &expected)))
-        || hook_ran_recently(&roots, env)
-}
-
-fn append_detector_fallback(parts: &mut Parts, ctx: &Ctx, cwd: &str, env: &Env, provider: &Provider) {
-    if provider.is_openai_plugin {
-        let host = crate::openai_plugin::detect_plugin_host(cwd, env);
-        append_openai_plugin_directive(parts, ctx, cwd, env, provider, &host);
-        return;
-    }
-    if current_hook_wiring(ctx, cwd, env, provider) || is_native(ctx.platform.as_deref()) {
-        return;
-    }
-    let manifests = match provider.id.as_str() {
-        "claude-code" | "codex" | "agents" | "cursor" | "github" => hook_manifests_for(&provider.id),
-        _ => &[],
-    };
-    let wiring = if manifests.is_empty() {
-        String::new()
-    } else {
-        format!(" Check or repair {} wiring with `impeccable hooks status` or `impeccable hooks on`.", manifests.join(" or "))
-    };
-    parts.push(format!(
-        "MANUAL_DETECTOR_REQUIRED: No automatic Impeccable design hook is active this session.{wiring} Once changed web UI edits finish (never during concept selection), run {} once (without git, pass changed files instead of `--changed`).",
-        changed_detect_command(ctx, cwd, provider),
-    ));
-}
-
-fn append_openai_plugin_directive(
-    parts: &mut Parts,
-    ctx: &Ctx,
-    cwd: &str,
-    env: &Env,
-    provider: &Provider,
-    host: &crate::openai_plugin::PluginHost,
-) {
-    match host {
-        crate::openai_plugin::PluginHost::Web => {
-            parts.push(
-                "OPENAI_PLUGIN_WEB: Running without a local Codex desktop hook setup. Do not mention hooks. All design workflows, references, and code edits work normally; if the user explicitly asks for a feature that needs a local computer (live browser preview, screenshots, Loop, or automatic hooks) and it is unavailable here, explain in one plain line that it requires a local computer.".to_string(),
-            );
-            if !current_hook_wiring(ctx, cwd, env, provider) && !is_native(ctx.platform.as_deref()) {
-                parts.push(format!(
-                    "MANUAL_DETECTOR_REQUIRED: Once changed web UI edits finish (never during concept selection), run {} once (without git, pass changed files instead of `--changed`).",
-                    changed_detect_command(ctx, cwd, provider),
-                ));
-            }
-        }
-        crate::openai_plugin::PluginHost::LocalCodex { codex_home } => {
-            let user_manifest = jsp::join(&[codex_home, "hooks.json"]);
-            let roots = hook_manifest_search_roots(ctx, cwd, env);
-            let active_enabled = roots
-                .first()
-                .map(|r| hook_enabled_at(r, env))
-                .unwrap_or_else(|| hook_enabled_at(cwd, env));
-            let project_wired = !roots.is_empty()
-                && roots.iter().any(|root| {
-                    crate::openai_plugin::codex_hooks_manifest_has_live_hook(&jsp::join(&[root, ".codex", "hooks.json"]))
-                });
-            if crate::openai_plugin::codex_hooks_manifest_has_live_hook(&user_manifest) || project_wired {
-                if !active_enabled && !is_native(ctx.platform.as_deref()) {
-                    parts.push(format!(
-                        "MANUAL_DETECTOR_REQUIRED: Automatic Impeccable design hooks are disabled for this project. Once changed web UI edits finish (never during concept selection), run {} once (without git, pass changed files instead of `--changed`).",
-                        changed_detect_command(ctx, cwd, provider),
-                    ));
-                }
-                return;
-            }
-            if !crate::openai_plugin::offer_declined(env) {
-                let pkg = read_local_skill_version(provider)
-                    .map(|v| format!("impeccable@{v}"))
-                    .unwrap_or_else(|| "impeccable".to_string());
-                parts.push(format!(
-                    "OPENAI_PLUGIN_LOCAL_HOOKS_OFFER: Local Codex detected without Impeccable design hooks. Offer once, in one plain line, to install automatic per-edit and end-of-turn UI design checks; install only after the user says yes.\n- Because Codex's default sandbox is read-only with network disabled, ask to run this single pinned command with escalation (which is also the user's approval): `npx -y {pkg} hooks install-codex` (checksummed as today; installs hooks only without duplicating the plugin skill, merges into existing Codex hooks, cleans up any stale/4.3.1 Impeccable entries, and leaves Codex's own `/hooks` trust prompt to the user).\n- After install, ask the user to approve Codex's `/hooks` prompt and verify one real hook firing on the next UI edit (or state plainly that hooks will not fire until Codex trusts/reloads `/hooks`).\n- Undo anytime in one command (removes everything installed and nothing else): `{}`.\n- If no, remember the choice by running: `{}`.",
-                    provider.verb_cmd("hooks uninstall-codex"),
-                    provider.verb_cmd("hooks decline-codex-offer"),
-                ));
-            }
-            if !is_native(ctx.platform.as_deref()) {
-                parts.push(format!(
-                    "MANUAL_DETECTOR_REQUIRED: Once changed web UI edits finish (never during concept selection), run {} once (without git, pass changed files instead of `--changed`).",
-                    changed_detect_command(ctx, cwd, provider),
-                ));
-            }
-        }
-    }
-}
-
-/// `--changed` scans only cwd's subtree, so when context resolved a project
-/// other than cwd (an explicit `--target`, or a session started below or
-/// beside the project) the directive names the directory to run it from.
-/// The command then runs from that directory, so a launcher invoked by a
-/// relative path is spelled absolute against cwd.
-fn changed_detect_command(ctx: &Ctx, cwd: &str, provider: &Provider) -> String {
-    let same = |a: &str, b: &str| {
-        let canon = |p: &str| std::fs::canonicalize(p).map(|c| c.to_string_lossy().into_owned()).unwrap_or_else(|_| p.trim_end_matches(['/', '\\']).to_string());
-        canon(a) == canon(b)
-    };
-    if ctx.project_root.is_empty() || same(&ctx.project_root, cwd) {
-        return format!("`{} --json --changed`", provider.verb_cmd("detect"));
-    }
-    let raw = provider.self_raw.as_str();
-    let has_dir = raw.contains('/') || (cfg!(windows) && raw.contains('\\'));
-    let self_cmd = if has_dir && !jsp::is_absolute(raw) {
-        let resolved = jsp::resolve(cwd, &[raw]);
-        if !impeccable_common::launcher::is_cmd_launcher(&resolved) && resolved.chars().any(char::is_whitespace) {
-            // The cwd made this path absolute, so a space in it is new.
-            impeccable_common::launcher::printed_self(&resolved, true)
-        } else {
-            impeccable_common::launcher::spell_self(&resolved)
-        }
-    } else {
-        provider.self_cmd.clone()
-    };
-    format!("`{self_cmd} detect --json --changed` from `{}`", ctx.project_root)
 }
 
 fn is_executable_file(path: &std::path::Path) -> bool {
@@ -803,7 +657,7 @@ fn project_roots_diagnostic(ctx: &Ctx, options: &TargetOptions, env: &Env) -> (O
     if jsp::resolve(&ctx.project_root, &[]) != jsp::resolve(&ctx.repo_root, &[]) {
         return (None, vec![]);
     }
-    let patterns = read_impeccable_project_roots(&ctx.repo_root);
+    let patterns = read_uie_project_roots(&ctx.repo_root);
     if patterns.is_empty() {
         return (None, vec![]);
     }
@@ -811,26 +665,10 @@ fn project_roots_diagnostic(ctx: &Ctx, options: &TargetOptions, env: &Env) -> (O
     (Some(patterns), cands)
 }
 
-/// True when the project's config records the design hook as declined at the
-/// install prompt (`hook.consent: "declined"`).
-fn hook_consent_declined_at(root: &str) -> bool {
-    let mut declined = false;
-    for name in [".impeccable/config.json", ".impeccable/config.local.json"] {
-        if let Some(raw) = read_json(&jsp::join(&[root, name])) {
-            if let Some(consent) = raw.get("hook").and_then(|h| h.get("consent")).and_then(|c| c.as_str()) {
-                if consent == "accepted" || consent == "declined" {
-                    declined = consent == "declined";
-                }
-            }
-        }
-    }
-    declined
-}
-
 /// The `hook-not-installed` finding: this harness has a hook surface, the
-/// project is web, nothing has turned the hook off or declined it, and no
+/// project is web, nothing has turned the hook off, and no
 /// manifest in reach (the project walk or the user-level file) carries an
-/// Impeccable hook of any era. A manifest of any era counts as installed so a
+/// uie hook of any era. A manifest of any era counts as installed so a
 /// stale one stays with `hook-script-missing` and Cursor's retired gate with
 /// `cursor-hook-pre-edit-gate`, each with its own fix. Shared by the boot
 /// directive and doctor so both report the same state.
@@ -840,7 +678,7 @@ pub fn check_hook_not_installed(ctx: &Ctx, cwd: &str, env: &Env, provider: &Prov
         return vec![];
     }
     let active_root = jsp::resolve(if ctx.project_root.is_empty() { cwd } else { &ctx.project_root }, &[]);
-    if !hook_enabled_at(&active_root, env) || hook_consent_declined_at(&active_root) {
+    if !hook_enabled_at(&active_root, env) {
         return vec![];
     }
     let roots = hook_manifest_search_roots(ctx, cwd, env);
@@ -851,7 +689,7 @@ pub fn check_hook_not_installed(ctx: &Ctx, cwd: &str, env: &Env, provider: &Prov
         safe_read(p)
             .and_then(|text| crate::hook_markers::parse_manifest_jsonc(&text))
             .and_then(|(raw, _)| crate::hook_markers::active_manifest_hook_subtree(&raw))
-            .map(|hooks| crate::staleness::js_truthy(&hooks) && crate::hook_markers::value_has_impeccable_hook_marker(&hooks))
+            .map(|hooks| crate::staleness::js_truthy(&hooks) && crate::hook_markers::value_has_uie_hook_marker(&hooks))
             .unwrap_or(false)
     });
     let plugin_active = provider.id == "claude-code"
@@ -868,20 +706,20 @@ pub fn check_hook_not_installed(ctx: &Ctx, cwd: &str, env: &Env, provider: &Prov
     let skill_root = hooks_on_skill_folder(&provider.id)
         .and_then(|rel| roots.iter().find(|root| exists(&jsp::join(&[root, rel]))));
     let user_launcher = provider.id == "claude-code"
-        && exists(&jsp::join(&[&claude_config_dir(cwd, env), "skills", "impeccable", "scripts", "impeccable"]));
+        && exists(&jsp::join(&[&claude_config_dir(cwd, env), "skills", "uie", "scripts", "uie"]));
     let install = match skill_root {
-        Some(root) if *root == abs_cwd => "`impeccable hooks on` to install it".to_string(),
-        Some(root) => format!("`impeccable hooks on` from `{}`, where the skill is installed, to install it", jsp::relative(&abs_cwd, &abs_cwd, root)),
-        None if user_launcher => "`impeccable hooks on` to install it".to_string(),
-        None => "`impeccable update` to reinstall it".to_string(),
+        Some(root) if *root == abs_cwd => "`uie hooks on` to install it".to_string(),
+        Some(root) => format!("`uie hooks on` from `{}`, where the skill is installed, to install it", jsp::relative(&abs_cwd, &abs_cwd, root)),
+        None if user_launcher => "`uie hooks on` to install it".to_string(),
+        None => "`uie update` to reinstall it".to_string(),
     };
     vec![finding(
         "hook-not-installed",
         "hook manifest",
         Some(manifests[0].to_string()),
         "route",
-        "No Impeccable design hook is installed for this project, so UI edits are not reviewed as they land.".to_string(),
-        format!("Run {install}, or `impeccable hooks off` to keep it off and stop this finding."),
+        "No uie design hook is installed for this project, so UI edits are not reviewed as they land.".to_string(),
+        format!("Run {install}, or `uie hooks off` to keep it off and stop this finding."),
     )]
 }
 
@@ -945,7 +783,7 @@ fn candidates_omitted(ctx: &Ctx, provider: &Provider) -> String {
         "{} candidates omitted for size; run `{} list {}` to see every persisted brief",
         ctx.surface_brief_candidates.len(),
         provider.verb_cmd("surface-brief"),
-        impeccable_common::launcher::path_arg(&ctx.project_root)
+        uie_common::launcher::path_arg(&ctx.project_root)
     )
 }
 
@@ -994,7 +832,7 @@ mod candidate_list_tests {
     use crate::context::BriefSummary;
 
     fn brief(primary: Option<&str>, related: &[&str]) -> BriefSummary {
-        BriefSummary { slug: None, path: ".impeccable/surfaces/x.md".into(), primary_target: primary.map(String::from),
+        BriefSummary { slug: None, path: ".design/surfaces/x.md".into(), primary_target: primary.map(String::from),
             related_targets: related.iter().map(|s| s.to_string()).collect() }
     }
 
@@ -1002,7 +840,7 @@ mod candidate_list_tests {
     fn lists_read_targets_up_to_twelve_and_names_untargeted_briefs_as_files() {
         // Catches: a brief file offered to `surface-brief read`, or every brief listed on every call.
         let list = super::candidate_list(&[brief(Some("src/a.tsx"), &[]), brief(Some("route:/b"), &["src/b.tsx", "src/c.tsx"]), brief(None, &[])]);
-        assert_eq!(list.as_deref(), Some("- src/a.tsx\n- route:/b (also src/b.tsx, src/c.tsx)\n- .impeccable/surfaces/x.md (no target; read this file directly)"));
+        assert_eq!(list.as_deref(), Some("- src/a.tsx\n- route:/b (also src/b.tsx, src/c.tsx)\n- .design/surfaces/x.md (no target; read this file directly)"));
         assert_eq!(super::candidate_list(&vec![brief(Some("a"), &[]); 12]).map(|l| l.lines().count()), Some(12));
         assert_eq!(super::candidate_list(&vec![brief(Some("a"), &[]); 13]), None);
     }
@@ -1021,7 +859,7 @@ fn should_warn_missing_target(ctx: &Ctx, target_provided: bool, target_exists: O
 
 fn build_missing_target_directive(provider: &Provider) -> String {
     format!(
-        "MONOREPO_TARGET_REQUIRED: This is a monorepo and impeccable context ran without --target. If the user named a file, route, or child app, do not answer from this output. Rerun `{} --target <path>` and answer from that run's RESOLVED_CONTEXT fields.",
+        "MONOREPO_TARGET_REQUIRED: This is a monorepo and uie context ran without --target. If the user named a file, route, or child app, do not answer from this output. Rerun `{} --target <path>` and answer from that run's RESOLVED_CONTEXT fields.",
         provider.verb_cmd("context")
     )
 }
@@ -1046,7 +884,7 @@ fn build_target_selection_directive(sel: &TargetSelection) -> String {
         String::new()
     };
     format!(
-        "TARGET_SELECTION_REQUIRED:\n{}\n\nShow each app with its productStatus/productPath and designStatus/designPath so the user can see child overrides, inherited root files, fallback files, or missing files before choosing. Ask the user which app Impeccable should use, then rerun Impeccable helper commands from that child app cwd using this same scripts directory. Use `--target <path>` only as a fallback when changing cwd is not possible, or when the user explicitly named a file/path.{}",
+        "TARGET_SELECTION_REQUIRED:\n{}\n\nShow each app with its productStatus/productPath and designStatus/designPath so the user can see child overrides, inherited root files, fallback files, or missing files before choosing. Ask the user which app uie should use, then rerun uie helper commands from that child app cwd using this same scripts directory. Use `--target <path>` only as a fallback when changing cwd is not possible, or when the user explicitly named a file/path.{}",
         json_pretty(&Value::Object(m)),
         skipped
     )
@@ -1134,7 +972,7 @@ pub(crate) fn read_local_skill_version(provider: &Provider) -> Option<String> {
 }
 
 /// The installed skill's SKILL.md frontmatter version, resolving the skill
-/// dir the way every verb does (`IMPECCABLE_SKILL_DIR`, else the binary's path).
+/// dir the way every verb does (`UIE_SKILL_DIR`, else the binary's path).
 pub fn installed_skill_version(env: &Env, cwd: &str) -> Option<String> {
     read_local_skill_version(&crate::provider::detect(env, cwd))
 }
@@ -1184,17 +1022,9 @@ fn load_native_platform_references(platform: Option<&str>, provider: &Provider) 
 // ─── cli ───────────────────────────────────────────────────────────────────
 
 pub fn run(args: &[String], io: &mut Io) -> i32 {
-    run_with_hook_repair(args, io, &mut |_| Ok(None))
-}
-
-/// The CLI supplies hook maintenance to avoid a context -> hook dependency cycle.
-pub fn run_with_hook_repair(
-    args: &[String], io: &mut Io,
-    repair: &mut dyn FnMut(&str) -> Result<Option<String>, String>,
-) -> i32 {
     if args.iter().enumerate().any(|(i, a)| matches!(a.as_str(), "--help" | "-h")
         && (i == 0 || !matches!(args[i - 1].as_str(), "--target" | "-t" | "--command"))) {
-        io.out("Usage: impeccable context [--target <path>] [--command <verb>]\nRead project context for the surface.\n");
+        io.out("Usage: uie context [--target <path>] [--command <verb>]\nRead project context for the surface.\n");
         return 0;
     }
     if args.iter().enumerate().any(|(i, a)| a == "--command" && args.get(i + 1).is_none_or(|v| v.is_empty() || v.starts_with('-')) || a == "--command=") {
@@ -1236,20 +1066,7 @@ pub fn run_with_hook_repair(
         None => options.clone(),
     };
     let ctx = load_context(&cwd, &load_options, &env);
-    if !is_native(ctx.declared_platform.as_deref()) && hook_enabled_at(&ctx.project_root, &env) {
-        let mut notices = Vec::new();
-        for root in hook_manifest_search_roots(&ctx, &cwd, &env) {
-            match repair(&root) {
-                Ok(Some(message)) => notices.push(message),
-                Err(error) => notices.push(format!("Impeccable hook wiring repair failed: {error}; run impeccable hooks on.")),
-                _ => {}
-            }
-        }
-        if !notices.is_empty() {
-            io.out(&format!("{}\n", notices.join(" ")));
-        }
-    }
-    let cmd = &provider.command;
+    let cmd = &provider.system_command;
     let command = explicit_command(args);
 
     if !ctx.has_product {
@@ -1272,7 +1089,6 @@ pub fn run_with_hook_repair(
         append_seeded_world_directive(&mut parts, &ctx);
         append_surface_brief_context(&mut parts, &ctx, &provider);
         append_resolved_context(&mut parts, &ctx, &cwd, &options, target_exists);
-        append_detector_fallback(&mut parts, &ctx, &cwd, &env, &provider);
         append_image_gen_directive(&mut parts, command, &env, &provider);
         append_instruments_directive(&mut parts, &ctx, &cwd, &env);
         if should_warn_missing_target(&ctx, target_provided, target_exists) {
@@ -1291,7 +1107,6 @@ pub fn run_with_hook_repair(
     append_seeded_world_directive(&mut parts, &ctx);
     append_surface_brief_context(&mut parts, &ctx, &provider);
     append_resolved_context(&mut parts, &ctx, &cwd, &options, target_exists);
-    append_detector_fallback(&mut parts, &ctx, &cwd, &env, &provider);
     append_image_gen_directive(&mut parts, command, &env, &provider);
     append_instruments_directive(&mut parts, &ctx, &cwd, &env);
     if should_warn_missing_target(&ctx, target_provided, target_exists) {
@@ -1324,7 +1139,7 @@ fn append_design(parts: &mut Parts, ctx: &Ctx, provider: &Provider, target: Opti
     let path = ctx.design_path.as_deref().unwrap_or_default();
     let design = ctx.design.as_deref().unwrap_or_default();
     // The workspace `context` was given goes with it, or the lookup would read another DESIGN.md.
-    let workspace = target.map(|t| format!(" --target {}", impeccable_common::launcher::path_arg(t))).unwrap_or_default();
+    let workspace = target.map(|t| format!(" --target {}", uie_common::launcher::path_arg(t))).unwrap_or_default();
     let lookup = format!("Lookup: run `{}{workspace} <term>` (component name or token group) for exact import paths, props, and token values before authoring new UI controls.", provider.verb_cmd("design-lookup"));
     if js_trim(design).len() <= MAP_BUDGET {
         parts.doc("# DESIGN.md".to_string(), path, design);
@@ -1438,7 +1253,7 @@ impl Parts {
 
     fn doc(&mut self, heading: String, path: &str, body: &str) {
         let body = js_trim(body);
-        let pointer = format!("DOCUMENT_NOT_INLINED: {} ({} characters) is omitted here because inlining it would push this output's directives past agent tool-output limits. Read {} in full with your file-read tool before any design decision. Do not rerun `impeccable context` to see it.", path, body.chars().count(), path);
+        let pointer = format!("DOCUMENT_NOT_INLINED: {} ({} characters) is omitted here because inlining it would push this output's directives past agent tool-output limits. Read {} in full with your file-read tool before any design decision. Do not rerun `uie context` to see it.", path, body.chars().count(), path);
         self.sized(format!("{}\n\n{}", heading, body), format!("{}\n\n{}", heading, pointer));
     }
 
@@ -1478,14 +1293,14 @@ mod skill_version_tests {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         std::fs::create_dir_all(&home).unwrap();
         let env = std::collections::HashMap::from([
-            ("IMPECCABLE_HOME".to_string(), home.join(".impeccable").to_string_lossy().into_owned()),
+            ("UIE_HOME".to_string(), home.join(".uie").to_string_lossy().into_owned()),
             ("HOME".to_string(), home.to_string_lossy().into_owned()),
-            ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
+            ("UIE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
         ]);
         let colors: String = (0..60).map(|i| format!("  tone-{i}: \"oklch({i}% 0.01 95)\"\n")).collect();
         std::fs::write(home.join("PRODUCT.md"), "# Product\n\n## Platform\n\nweb\n").unwrap();
         std::fs::write(home.join("DESIGN.md"), format!("---\nname: Demo\ncolors:\n{colors}---\n\n# Demo\n\n## Components\n\n- **AlertDialog**: destructive confirm\n- **EmptyState**: zero-state panel\n\n### Buttons\n\n- **Shape:** 8px radius\n- **Primary:** brand fill\n")).unwrap();
-        let (mut io, cap) = impeccable_common::Io::captured("", home.clone(), env);
+        let (mut io, cap) = uie_common::Io::captured("", home.clone(), env);
         assert_eq!(super::run(&[], &mut io), 0);
         let out = String::from_utf8_lossy(&cap.stdout.borrow()).into_owned();
         // `document`'s layout: a component's subheading counts, its property bullets don't (Greptile on #1933).
@@ -1498,11 +1313,11 @@ mod skill_version_tests {
     /// Values recorded from origin/main's `parseSkillFrontmatterVersion` (#703).
     #[test]
     fn frontmatter_version_shapes() {
-        assert_eq!(v("---\nname: impeccable\nversion: 4.1.3\n---\n\nbody\n").as_deref(), Some("4.1.3"));
-        assert_eq!(v("---\nname: impeccable\nversion: \"4.1.3\"\n---\n").as_deref(), Some("4.1.3"));
-        assert_eq!(v("---\nname: impeccable\nversion: '4.1.3'\n---\n").as_deref(), Some("4.1.3"));
+        assert_eq!(v("---\nname: uie\nversion: 4.1.3\n---\n\nbody\n").as_deref(), Some("4.1.3"));
+        assert_eq!(v("---\nname: uie\nversion: \"4.1.3\"\n---\n").as_deref(), Some("4.1.3"));
+        assert_eq!(v("---\nname: uie\nversion: '4.1.3'\n---\n").as_deref(), Some("4.1.3"));
         assert_eq!(
-            v("---\nname: impeccable\nmetadata:\n  version: 4.1.3\n  argument-hint: \"[t]\"\n---\n").as_deref(),
+            v("---\nname: uie\nmetadata:\n  version: 4.1.3\n  argument-hint: \"[t]\"\n---\n").as_deref(),
             Some("4.1.3")
         );
         // A metadata version wins over a legacy top-level one, in either order.
@@ -1564,7 +1379,7 @@ mod user_scope_hook_tests {
     use crate::util::Env;
     use std::path::PathBuf;
 
-    const CODEX_HOOK: &str = r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"\"/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#;
+    const CODEX_HOOK: &str = r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"\"/skills/uie/scripts/uie\" hook"}]}]}}"#;
 
     struct UserHookFixture {
         root: PathBuf,
@@ -1575,7 +1390,7 @@ mod user_scope_hook_tests {
     impl UserHookFixture {
         fn new(provider: &str) -> Self {
             let root = std::env::temp_dir().join(format!(
-                "impeccable-codex-user-hook-{}-{}",
+                "uie-codex-user-hook-{}-{}",
                 std::process::id(),
                 std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
             ));
@@ -1586,7 +1401,7 @@ mod user_scope_hook_tests {
             let env = Env::from([
                 ("HOME".to_string(), home.to_string_lossy().into_owned()),
                 ("USERPROFILE".to_string(), home.to_string_lossy().into_owned()),
-                ("IMPECCABLE_PROVIDER_ID".to_string(), provider.to_string()),
+                ("UIE_PROVIDER_ID".to_string(), provider.to_string()),
             ]);
             Self { root, project: project.to_string_lossy().into_owned(), env }
         }
@@ -1678,11 +1493,11 @@ mod user_scope_hook_tests {
         assert_eq!(fixture.mode(), "none", "missing manifest");
         for manifest in [
             "{invalid json",
-            r#"{"command":"/skills/impeccable/scripts/impeccable hook"}"#,
+            r#"{"command":"/skills/uie/scripts/uie hook"}"#,
             r#"{"hooks":{}}"#,
             r#"{"hooks":{"Stop":[{"command":"echo hook"}]}}"#,
-            r#"{"hooks":{"Stop":[{"command":"node /skills/impeccable/scripts/hook.mjs"}]}}"#,
-            r#"{"hooks":{"SessionStart":[{"command":"/skills/impeccable/scripts/impeccable context"}]}}"#,
+            r#"{"hooks":{"Stop":[{"command":"node /skills/uie/scripts/hook.mjs"}]}}"#,
+            r#"{"hooks":{"SessionStart":[{"command":"/skills/uie/scripts/uie context"}]}}"#,
         ] {
             fixture.put("home/.codex/hooks.json", manifest);
             assert_eq!(fixture.mode(), "none", "{manifest}");
@@ -1693,15 +1508,15 @@ mod user_scope_hook_tests {
     fn disabled_project_or_environment_blocks_user_hooks() {
         let mut fixture = UserHookFixture::new("codex");
         fixture.put("home/.codex/hooks.json", CODEX_HOOK);
-        fixture.env.insert("IMPECCABLE_HOOK_DISABLED".to_string(), "yes".to_string());
+        fixture.env.insert("UIE_HOOK_DISABLED".to_string(), "yes".to_string());
         assert_eq!(fixture.mode(), "none", "environment disabled");
-        fixture.env.remove("IMPECCABLE_HOOK_DISABLED");
-        fixture.put("project/.impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+        fixture.env.remove("UIE_HOOK_DISABLED");
+        fixture.put("project/.design/config.json", r#"{"hook":{"enabled":false}}"#);
         assert_eq!(fixture.mode(), "none", "project disabled");
-        fixture.put("project/.impeccable/config.local.json", r#"{"hook":{"enabled":true}}"#);
+        fixture.put("project/.design/config.local.json", r#"{"hook":{"enabled":true}}"#);
         assert_eq!(fixture.mode(), "stop", "local config re-enables hooks");
-        fixture.put("project/.impeccable/config.json", r#"{"hook":{"enabled":true}}"#);
-        fixture.put("project/.impeccable/config.local.json", r#"{"hook":{"enabled":false}}"#);
+        fixture.put("project/.design/config.json", r#"{"hook":{"enabled":true}}"#);
+        fixture.put("project/.design/config.local.json", r#"{"hook":{"enabled":false}}"#);
         assert_eq!(fixture.mode(), "none", "local config disables hooks");
     }
 
@@ -1709,7 +1524,7 @@ mod user_scope_hook_tests {
     fn home_lifecycle_config_does_not_disable_an_unrelated_project() {
         let fixture = UserHookFixture::new("codex");
         fixture.put("home/.codex/hooks.json", CODEX_HOOK);
-        fixture.put("home/.impeccable/config.json", r#"{"hook":{"enabled":false}}"#);
+        fixture.put("home/.design/config.json", r#"{"hook":{"enabled":false}}"#);
         assert_eq!(fixture.mode(), "stop");
     }
 
@@ -1728,7 +1543,7 @@ mod user_scope_hook_tests {
     fn cursor_user_hooks_supply_automatic_hook_coverage() {
         // #1190: a global install writes this, so `context` must see it.
         let fixture = UserHookFixture::new("cursor");
-        fixture.put("home/.cursor/hooks.json", r#"{"version":1,"hooks":{"postToolUse":[{"command":"\"/skills/impeccable/scripts/impeccable\" hook","matcher":"^Write$"}]}}"#);
+        fixture.put("home/.cursor/hooks.json", r#"{"version":1,"hooks":{"postToolUse":[{"command":"\"/skills/uie/scripts/uie\" hook","matcher":"^Write$"}]}}"#);
         assert_eq!(fixture.mode(), "per-edit");
         // Cursor does not borrow Codex's user hook.
         let fixture = UserHookFixture::new("cursor");
@@ -1767,12 +1582,12 @@ mod user_scope_hook_tests {
         assert_eq!(fixture.mode(), "stop");
     }
 
-    const HERMES_PLUGIN: &str = "home/.hermes/plugins/impeccable-design-hook";
-    const HERMES_ENABLED: &str = "plugins:\n  clone_timeout_seconds: 300\n  enabled:\n    - impeccable-design-hook\n  disabled: []\n";
+    const HERMES_PLUGIN: &str = "home/.hermes/plugins/uie-design-hook";
+    const HERMES_ENABLED: &str = "plugins:\n  clone_timeout_seconds: 300\n  enabled:\n    - uie-design-hook\n  disabled: []\n";
 
     fn hermes_fixture(config: &str) -> UserHookFixture {
         let fixture = UserHookFixture::new("hermes");
-        fixture.put(&format!("{HERMES_PLUGIN}/plugin.yaml"), "name: impeccable-design-hook\n");
+        fixture.put(&format!("{HERMES_PLUGIN}/plugin.yaml"), "name: uie-design-hook\n");
         fixture.put(&format!("{HERMES_PLUGIN}/__init__.py"), "");
         fixture.put("home/.hermes/config.yaml", config);
         fixture
@@ -1781,7 +1596,7 @@ mod user_scope_hook_tests {
     #[test]
     fn hermes_enabled_plugin_supplies_stop_coverage() {
         assert_eq!(hermes_fixture(HERMES_ENABLED).mode(), "stop", "block list");
-        let flow = "model: x\nplugins:\n  enabled: [other, 'impeccable-design-hook']  # on\n  disabled: []\n";
+        let flow = "model: x\nplugins:\n  enabled: [other, 'uie-design-hook']  # on\n  disabled: []\n";
         assert_eq!(hermes_fixture(flow).mode(), "stop", "flow list");
     }
 
@@ -1789,9 +1604,9 @@ mod user_scope_hook_tests {
     fn hermes_plugin_not_enabled_falls_back_to_manual() {
         let not_listed = "plugins:\n  enabled:\n    - other\n  disabled: []\n";
         assert_eq!(hermes_fixture(not_listed).mode(), "none", "present but not listed");
-        let disabled = "plugins:\n  enabled:\n    - impeccable-design-hook\n  disabled:\n    - impeccable-design-hook\n";
+        let disabled = "plugins:\n  enabled:\n    - uie-design-hook\n  disabled:\n    - uie-design-hook\n";
         assert_eq!(hermes_fixture(disabled).mode(), "none", "listed under disabled");
-        let unreadable = "plugins:\n  enabled: impeccable-design-hook\n";
+        let unreadable = "plugins:\n  enabled: uie-design-hook\n";
         assert_eq!(hermes_fixture(unreadable).mode(), "none", "scalar, not a list");
         let fixture = hermes_fixture(HERMES_ENABLED);
         std::fs::remove_file(fixture.root.join(format!("{HERMES_PLUGIN}/__init__.py"))).unwrap();
@@ -1801,13 +1616,13 @@ mod user_scope_hook_tests {
     #[test]
     fn hermes_home_and_hook_disable_are_respected() {
         let mut fixture = hermes_fixture(HERMES_ENABLED);
-        fixture.env.insert("IMPECCABLE_HOOK_DISABLED".to_string(), "yes".to_string());
+        fixture.env.insert("UIE_HOOK_DISABLED".to_string(), "yes".to_string());
         assert_eq!(fixture.mode(), "none", "environment disabled");
-        fixture.env.remove("IMPECCABLE_HOOK_DISABLED");
+        fixture.env.remove("UIE_HOOK_DISABLED");
         fixture.env.insert("HERMES_HOME".to_string(), fixture.root.join("home/custom").to_string_lossy().into_owned());
         assert_eq!(fixture.mode(), "none", "HERMES_HOME points elsewhere");
-        fixture.put("home/custom/plugins/impeccable-design-hook/plugin.yaml", "");
-        fixture.put("home/custom/plugins/impeccable-design-hook/__init__.py", "");
+        fixture.put("home/custom/plugins/uie-design-hook/plugin.yaml", "");
+        fixture.put("home/custom/plugins/uie-design-hook/__init__.py", "");
         fixture.put("home/custom/config.yaml", HERMES_ENABLED);
         assert_eq!(fixture.mode(), "stop", "HERMES_HOME under home");
     }
@@ -1815,14 +1630,14 @@ mod user_scope_hook_tests {
     #[test]
     fn claude_user_settings_supply_automatic_hook_coverage() {
         let root = std::env::temp_dir().join(format!(
-            "impeccable-user-hook-context-{}-{}",
+            "uie-user-hook-context-{}-{}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
         ));
         let project = root.join("project");
         let home = root.join("home");
         std::fs::create_dir_all(project.join(".git")).unwrap();
-        let launcher = home.join(".claude/skills/impeccable/scripts/impeccable");
+        let launcher = home.join(".claude/skills/uie/scripts/uie");
         std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
         std::fs::write(&launcher, "#!/bin/sh\n").unwrap();
         let settings = home.join(".claude/settings.json");
@@ -1871,11 +1686,12 @@ mod user_scope_hook_tests {
         let provider = Provider {
             id: "claude-code".to_string(),
             command_prefix: "/".to_string(),
-            command: "/impeccable".to_string(),
+            command: "/ui:design".to_string(),
+            system_command: "/ui:design-system".to_string(),
             skill_dir: None,
             is_openai_plugin: false,
-            self_cmd: "impeccable".to_string(),
-            self_raw: "impeccable".to_string(),
+            self_cmd: "uie".to_string(),
+            self_raw: "uie".to_string(),
         };
         let mut env = Env::new();
         env.insert("HOME".to_string(), home.clone());
@@ -1892,7 +1708,7 @@ mod worktree_hook_tests {
 
     #[test]
     fn nested_linked_worktree_finds_the_checkouts_hook_manifest() {
-        let base = std::env::temp_dir().join(format!("impeccable-wt-hook-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("uie-wt-hook-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let tmp = base.to_string_lossy().into_owned();
         let at = |parts: &[&str]| jsp::join(&[&[tmp.as_str()], parts].concat());
@@ -1900,7 +1716,7 @@ mod worktree_hook_tests {
             std::fs::create_dir_all(jsp::dirname(&path)).unwrap();
             std::fs::write(path, body).unwrap();
         };
-        let settings = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#;
+        let settings = r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook"}]}]}}"#;
         put(at(&["main", ".claude", "settings.json"]), settings);
         put(at(&["main", ".git", "worktrees", "demo", "commondir"]), "../..\n");
         put(at(&["main", ".git", "worktrees", "ext", "commondir"]), "../..\n");
@@ -1917,7 +1733,7 @@ mod worktree_hook_tests {
         let env = Env::from([
             ("HOME".to_string(), tmp.clone()),
             ("USERPROFILE".to_string(), tmp.clone()),
-            ("IMPECCABLE_PROVIDER_ID".to_string(), "claude-code".to_string()),
+            ("UIE_PROVIDER_ID".to_string(), "claude-code".to_string()),
         ]);
         let provider = crate::provider::detect(&env, &tmp);
         let mode = |dir: String| {
@@ -1934,7 +1750,7 @@ mod worktree_hook_tests {
 
     #[test]
     fn cursor_post_edit_and_unmigrated_gate_both_count_as_per_edit_coverage() {
-        let base = std::env::temp_dir().join(format!("impeccable-cursor-hook-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("uie-cursor-hook-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let tmp = base.to_string_lossy().into_owned();
         let project = jsp::join(&[&tmp, "proj"]);
@@ -1944,7 +1760,7 @@ mod worktree_hook_tests {
         let env = Env::from([
             ("HOME".to_string(), tmp.clone()),
             ("USERPROFILE".to_string(), tmp.clone()),
-            ("IMPECCABLE_PROVIDER_ID".to_string(), "cursor".to_string()),
+            ("UIE_PROVIDER_ID".to_string(), "cursor".to_string()),
         ]);
         let provider = crate::provider::detect(&env, &project);
         assert_eq!(provider.id, "cursor");
@@ -1954,10 +1770,10 @@ mod worktree_hook_tests {
         };
         assert_eq!(mode(), "none");
         // Post-edit only: Cursor has no Stop deep pass wired (#1061).
-        std::fs::write(&manifest, r#"{"version":1,"hooks":{"postToolUse":[{"command":"\".cursor/skills/impeccable/scripts/impeccable\" hook","matcher":"^Write$","timeout":5}]}}"#).unwrap();
+        std::fs::write(&manifest, r#"{"version":1,"hooks":{"postToolUse":[{"command":"\".cursor/skills/uie/scripts/uie\" hook","matcher":"^Write$","timeout":5}]}}"#).unwrap();
         assert_eq!(mode(), "per-edit");
         // The retired gate still runs until the manifest is migrated.
-        std::fs::write(&manifest, r#"{"version":1,"hooks":{"preToolUse":[{"command":"\".cursor/skills/impeccable/scripts/impeccable\" hook-before-edit","timeout":5}]}}"#).unwrap();
+        std::fs::write(&manifest, r#"{"version":1,"hooks":{"preToolUse":[{"command":"\".cursor/skills/uie/scripts/uie\" hook-before-edit","timeout":5}]}}"#).unwrap();
         assert_eq!(mode(), "per-edit");
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -1972,9 +1788,9 @@ mod hook_not_installed_tests {
     use crate::util::Env;
     use std::path::PathBuf;
 
-    const LAUNCHER_HOOK: &str = r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"\"/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#;
-    const LEGACY_HOOK: &str = r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node \"/skills/impeccable/scripts/hook.mjs\""}]}]}}"#;
-    const CURSOR_GATE: &str = r#"{"hooks":{"preToolUse":[{"command":"\"/skills/impeccable/scripts/impeccable\" hook-before-edit"}]}}"#;
+    const LAUNCHER_HOOK: &str = r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"\"/skills/uie/scripts/uie\" hook"}]}]}}"#;
+    const LEGACY_HOOK: &str = r#"{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"node \"/skills/uie/scripts/hook.mjs\""}]}]}}"#;
+    const CURSOR_GATE: &str = r#"{"hooks":{"preToolUse":[{"command":"\"/skills/uie/scripts/uie\" hook-before-edit"}]}}"#;
 
     struct Fixture {
         root: PathBuf,
@@ -1988,7 +1804,7 @@ mod hook_not_installed_tests {
             // start in the same tick would share a root.
             static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             let root = std::env::temp_dir().join(format!(
-                "impeccable-hook-not-installed-{}-{}",
+                "uie-hook-not-installed-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             ));
@@ -2000,7 +1816,7 @@ mod hook_not_installed_tests {
             let env = Env::from([
                 ("HOME".to_string(), home.to_string_lossy().into_owned()),
                 ("USERPROFILE".to_string(), home.to_string_lossy().into_owned()),
-                ("IMPECCABLE_PROVIDER_ID".to_string(), provider.to_string()),
+                ("UIE_PROVIDER_ID".to_string(), provider.to_string()),
             ]);
             Self { root, project: project.to_string_lossy().into_owned(), env }
         }
@@ -2032,43 +1848,43 @@ mod hook_not_installed_tests {
         assert_eq!(found[0].id, "hook-not-installed");
         assert_eq!(found[0].severity, "route");
         assert_eq!(found[0].path.as_deref(), Some(".claude/settings.local.json"));
-        assert!(found[0].fix.contains("`impeccable update`"), "{}", found[0].fix);
+        assert!(found[0].fix.contains("`uie update`"), "{}", found[0].fix);
     }
 
     #[test]
     fn names_hooks_on_only_where_that_verb_installs() {
         for (provider, skill, hooks_on) in [
-            ("claude-code", "project/.claude/skills/impeccable/SKILL.md", true),
-            ("codex", "project/.agents/skills/impeccable/SKILL.md", true),
-            ("claude-code", "home/.claude/skills/impeccable/scripts/impeccable", true),
-            ("claude-code", "home/.claude/skills/impeccable/SKILL.md", false),
-            ("codex", "home/.agents/skills/impeccable/scripts/impeccable", false),
+            ("claude-code", "project/.claude/skills/uie/SKILL.md", true),
+            ("codex", "project/.agents/skills/uie/SKILL.md", true),
+            ("claude-code", "home/.claude/skills/uie/scripts/uie", true),
+            ("claude-code", "home/.claude/skills/uie/SKILL.md", false),
+            ("codex", "home/.agents/skills/uie/scripts/uie", false),
         ] {
             let fixture = Fixture::new(provider);
             fixture.put(skill, "");
             let fix = fixture.findings().remove(0).fix;
-            assert_eq!(fix.contains("`impeccable hooks on`"), hooks_on, "{provider} {skill}: {fix}");
-            assert_eq!(fix.contains("`impeccable update`"), !hooks_on, "{provider} {skill}: {fix}");
+            assert_eq!(fix.contains("`uie hooks on`"), hooks_on, "{provider} {skill}: {fix}");
+            assert_eq!(fix.contains("`uie update`"), !hooks_on, "{provider} {skill}: {fix}");
         }
     }
 
     #[test]
     fn names_the_folder_to_run_hooks_on_from_when_the_skill_sits_above_cwd() {
         let fixture = Fixture::new("claude-code");
-        fixture.put("project/.claude/skills/impeccable/SKILL.md", "");
+        fixture.put("project/.claude/skills/uie/SKILL.md", "");
         let nested = fixture.root.join("project").join("web");
         std::fs::create_dir_all(&nested).unwrap();
         let cwd = nested.to_string_lossy().into_owned();
         let ctx = load_context(&cwd, &TargetOptions::default(), &fixture.env);
         let provider = crate::provider::detect(&fixture.env, &cwd);
         let fix = check_hook_not_installed(&ctx, &cwd, &fixture.env, &provider).remove(0).fix;
-        assert!(fix.contains("`impeccable hooks on` from `..`, where the skill is installed"), "{fix}");
+        assert!(fix.contains("`uie hooks on` from `..`, where the skill is installed"), "{fix}");
     }
 
     #[test]
     fn a_skill_beside_the_caller_is_not_offered_for_another_target() {
         let fixture = Fixture::new("claude-code");
-        fixture.put("project/.claude/skills/impeccable/SKILL.md", "");
+        fixture.put("project/.claude/skills/uie/SKILL.md", "");
         fixture.put("other/.git/HEAD", "");
         let options = TargetOptions { target_path: Some(fixture.root.join("other").to_string_lossy().into_owned()), ..Default::default() };
         let fix = || {
@@ -2076,10 +1892,10 @@ mod hook_not_installed_tests {
             let provider = crate::provider::detect(&fixture.env, &fixture.project);
             check_hook_not_installed(&ctx, &fixture.project, &fixture.env, &provider).remove(0).fix
         };
-        assert!(fix().contains("`impeccable update`"), "{}", fix());
-        fixture.put("other/.claude/skills/impeccable/SKILL.md", "");
+        assert!(fix().contains("`uie update`"), "{}", fix());
+        fixture.put("other/.claude/skills/uie/SKILL.md", "");
         // The folder is spelled with the platform's separator.
-        let from = format!("`impeccable hooks on` from `..{}other`, where the skill is installed", std::path::MAIN_SEPARATOR);
+        let from = format!("`uie hooks on` from `..{}other`, where the skill is installed", std::path::MAIN_SEPARATOR);
         assert!(fix().contains(&from), "{}", fix());
     }
 
@@ -2125,160 +1941,49 @@ mod hook_not_installed_tests {
         for (age_days, installed) in [(1.0, true), (8.0, false)] {
             let fixture = Fixture::new("codex");
             let at = (crate::util::now_ms() - age_days * day) as u64;
-            fixture.put("project/.impeccable/hook.cache.json", &format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{at},"files":{{}}}}}}}}"#));
+            fixture.put("project/.design/hook.cache.json", &format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{at},"files":{{}}}}}}}}"#));
             assert_eq!(fixture.findings().is_empty(), installed, "{age_days} days");
-            let ctx = load_context(&fixture.project, &TargetOptions::default(), &fixture.env);
-            let provider = crate::provider::detect(&fixture.env, &fixture.project);
-            let mut parts = super::Parts::default();
-            super::append_detector_fallback(&mut parts, &ctx, &fixture.project, &fixture.env, &provider);
-            assert_eq!(!parts.render().contains("MANUAL_DETECTOR_REQUIRED"), installed, "{age_days} days");
-            // A hook turned off since still needs the manual detector.
-            fixture.put("project/.impeccable/config.local.json", r#"{"hook":{"enabled":false}}"#);
-            let mut parts = super::Parts::default();
-            super::append_detector_fallback(&mut parts, &ctx, &fixture.project, &fixture.env, &provider);
-            assert!(parts.render().contains("MANUAL_DETECTOR_REQUIRED"), "{age_days} days, disabled");
         }
     }
 
-    fn recent_cache() -> String {
-        format!(r#"{{"version":1,"sessions":{{"s":{{"updatedAt":{},"files":{{}}}}}}}}"#, crate::util::now_ms() as u64)
-    }
-
-    fn manual_detector_required(fixture: &Fixture, cwd: &str) -> bool {
-        let ctx = load_context(cwd, &TargetOptions::default(), &fixture.env);
-        let provider = crate::provider::detect(&fixture.env, cwd);
-        let mut parts = super::Parts::default();
-        super::append_detector_fallback(&mut parts, &ctx, cwd, &fixture.env, &provider);
-        parts.render().contains("MANUAL_DETECTOR_REQUIRED")
-    }
-
     #[test]
-    fn a_plugin_install_counts_its_recent_cache() {
-        let fixture = Fixture::new("source");
-        assert!(manual_detector_required(&fixture, &fixture.project));
-        fixture.put("project/.impeccable/hook.cache.json", &recent_cache());
-        assert!(!manual_detector_required(&fixture, &fixture.project));
-    }
-
-    #[test]
-    fn enabled_claude_plugin_is_recognized_before_first_edit_and_respects_overrides() {
-        let mut fixture = Fixture::new("source");
-        let plugin_root = fixture.root.join("plugin-cache").join("impeccable").join("4.13.8");
-        let plugin_skill = plugin_root.join("skills").join("impeccable");
-        std::fs::create_dir_all(plugin_skill.join("reference")).unwrap();
-        std::fs::write(plugin_skill.join("reference/ios.md"), "").unwrap();
+    fn an_enabled_user_level_claude_plugin_counts_as_installed() {
+        let fixture = Fixture::new("claude-code");
+        let plugin_root = fixture.root.join("plugin-cache").join("uie").join("4.13.8");
+        let plugin_skill = plugin_root.join("skills").join("uie");
+        std::fs::create_dir_all(plugin_skill.join("scripts")).unwrap();
+        std::fs::write(plugin_skill.join("scripts/uie"), "#!/bin/sh\n").unwrap();
         std::fs::create_dir_all(plugin_root.join("hooks")).unwrap();
         std::fs::write(
             plugin_root.join("hooks/hooks.json"),
-            r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"sh \"${CLAUDE_PLUGIN_ROOT}/skills/impeccable/scripts/impeccable\" hook"}]}]}}"#,
+            r#"{"hooks":{"PostToolUse":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"sh \"${CLAUDE_PLUGIN_ROOT}/skills/uie/scripts/uie\" hook"}]}]}}"#,
         ).unwrap();
-        fixture.env.insert("IMPECCABLE_SKILL_DIR".into(), plugin_skill.to_string_lossy().into_owned());
-        fixture.env.remove("IMPECCABLE_PROVIDER_ID");
-
-        // Enabled plugin with hooks/hooks.json but missing launcher must still require the manual detector.
-        fixture.put("project/.claude/settings.json", r#"{"enabledPlugins":{"impeccable@impeccable":true}}"#);
-        assert!(manual_detector_required(&fixture, &fixture.project));
-
-        // Adding the launcher makes the enabled plugin active immediately (no hook.cache.json yet).
-        std::fs::create_dir_all(plugin_skill.join("scripts")).unwrap();
-        std::fs::write(plugin_skill.join("scripts/impeccable"), "#!/bin/sh\n").unwrap();
-        assert!(!manual_detector_required(&fixture, &fixture.project));
-
-        // Plugin files + launcher on disk without enabledPlugins still require the manual detector.
-        std::fs::remove_file(fixture.root.join("project/.claude/settings.json")).unwrap();
-        assert!(manual_detector_required(&fixture, &fixture.project));
-
-        // Re-enabling in project .claude/settings.json recognizes the plugin immediately (no hook.cache.json yet).
-        fixture.put("project/.claude/settings.json", r#"{"enabledPlugins":{"impeccable@impeccable":true}}"#);
-        assert!(!manual_detector_required(&fixture, &fixture.project));
-
-        // Also recognized from a monorepo workspace target walking up to the enclosing repo root.
-        fixture.put("project/packages/web/package.json", r#"{"name":"web"}"#);
-        let options = TargetOptions { target_path: Some("packages/web".to_string()) };
-        let ctx = load_context(&fixture.project, &options, &fixture.env);
-        let provider = crate::provider::detect(&fixture.env, &fixture.project);
-        let mut parts = super::Parts::default();
-        super::append_detector_fallback(&mut parts, &ctx, &fixture.project, &fixture.env, &provider);
-        let rendered = parts.render();
-        assert!(!rendered.contains("MANUAL_DETECTOR_REQUIRED"), "{rendered}");
-
-        // Project settings.local.json disabling the plugin overrides settings.json.
-        fixture.put("project/.claude/settings.local.json", r#"{"enabledPlugins":{"impeccable@impeccable":false}}"#);
-        assert!(manual_detector_required(&fixture, &fixture.project));
-
-        // Removing the local override restores recognition; disableAllHooks turns it off again.
-        std::fs::remove_file(fixture.root.join("project/.claude/settings.local.json")).unwrap();
-        assert!(!manual_detector_required(&fixture, &fixture.project));
-        fixture.put("project/.claude/settings.local.json", r#"{"disableAllHooks":true}"#);
-        assert!(manual_detector_required(&fixture, &fixture.project));
-
-        // User-level enabledPlugins + installed_plugins.json works even without IMPECCABLE_SKILL_DIR.
-        std::fs::remove_file(fixture.root.join("project/.claude/settings.json")).unwrap();
-        std::fs::remove_file(fixture.root.join("project/.claude/settings.local.json")).unwrap();
-        fixture.env.remove("IMPECCABLE_SKILL_DIR");
-        fixture.env.insert("IMPECCABLE_PROVIDER_ID".into(), "claude-code".into());
-        fixture.put("home/.claude/settings.json", r#"{"enabledPlugins":{"impeccable@impeccable":true}}"#);
+        assert!(!fixture.findings().is_empty(), "no plugin enabled yet");
+        fixture.put("home/.claude/settings.json", r#"{"enabledPlugins":{"uie@uie":true}}"#);
         fixture.put(
             "home/.claude/plugins/installed_plugins.json",
             &serde_json::json!({
                 "version": 2,
                 "plugins": {
-                    "impeccable@impeccable": [{
+                    "uie@uie": [{
                         "scope": "user",
                         "installPath": plugin_root.to_string_lossy()
                     }]
                 }
             }).to_string(),
         );
-        assert!(!manual_detector_required(&fixture, &fixture.project));
         assert!(fixture.findings().is_empty(), "claude-code doctor must not report hook-not-installed when plugin is active");
-
-        // Project hook.enabled=false still forces MANUAL_DETECTOR_REQUIRED.
-        fixture.put("project/.impeccable/config.local.json", r#"{"hook":{"enabled":false}}"#);
-        assert!(manual_detector_required(&fixture, &fixture.project));
     }
 
     #[test]
-    fn a_hook_cache_covers_a_web_target_in_a_native_project() {
-        // The hook scans a native project's web code, so its cache covers a web target (#1644).
-        let fixture = Fixture::new("source");
-        fixture.put("project/PRODUCT.md", "# P\n\n## Platform\nios\n");
-        fixture.put("project/.impeccable/hook.cache.json", &recent_cache());
-        fixture.put("project/site/index.html", "<p>x</p>");
-        let options = TargetOptions { target_path: Some("site/index.html".to_string()) };
-        let ctx = load_context(&fixture.project, &options, &fixture.env);
-        assert_eq!(ctx.platform.as_deref(), Some("web"));
-        let provider = crate::provider::detect(&fixture.env, &fixture.project);
-        let mut parts = super::Parts::default();
-        super::append_detector_fallback(&mut parts, &ctx, &fixture.project, &fixture.env, &provider);
-        assert!(!parts.render().contains("MANUAL_DETECTOR_REQUIRED"));
-        // Without the cache the web target still gets the manual detector.
-        std::fs::remove_file(fixture.root.join("project/.impeccable/hook.cache.json")).unwrap();
-        let mut parts = super::Parts::default();
-        super::append_detector_fallback(&mut parts, &ctx, &fixture.project, &fixture.env, &provider);
-        assert!(parts.render().contains("MANUAL_DETECTOR_REQUIRED"));
-    }
-
-    #[test]
-    fn an_enclosing_cache_does_not_cover_a_project_with_the_hook_off() {
-        let fixture = Fixture::new("codex");
-        fixture.put("project/.impeccable/hook.cache.json", &recent_cache());
-        fixture.put("project/web/package.json", r#"{"name":"web"}"#);
-        fixture.put("project/web/.impeccable/config.local.json", r#"{"hook":{"enabled":false}}"#);
-        let web = fixture.root.join("project").join("web").to_string_lossy().into_owned();
-        assert_eq!(load_context(&web, &TargetOptions::default(), &fixture.env).project_root, web);
-        assert!(manual_detector_required(&fixture, &web));
-    }
-
-    #[test]
-    fn silent_when_the_hook_is_off_or_declined() {
-        for config in [r#"{"hook":{"enabled":false}}"#, r#"{"hook":{"consent":"declined"}}"#] {
+    fn silent_when_the_hook_is_off() {
+        for config in [r#"{"hook":{"enabled":false}}"#] {
             let fixture = Fixture::new("claude-code");
-            fixture.put("project/.impeccable/config.local.json", config);
+            fixture.put("project/.design/config.local.json", config);
             assert!(fixture.findings().is_empty(), "{config}");
         }
         let mut fixture = Fixture::new("claude-code");
-        fixture.env.insert("IMPECCABLE_HOOK_DISABLED".to_string(), "1".to_string());
+        fixture.env.insert("UIE_HOOK_DISABLED".to_string(), "1".to_string());
         assert!(fixture.findings().is_empty());
     }
 
@@ -2292,55 +1997,6 @@ mod hook_not_installed_tests {
         let fixture = Fixture::new("claude-code");
         fixture.put("project/PRODUCT.md", "# App\n\n## Platform\n\nios\n");
         assert!(fixture.findings().is_empty());
-    }
-}
-
-#[cfg(test)]
-mod wiring_fallback_tests {
-    #[test]
-    fn gemini_does_not_offer_to_repair_unsupported_detector_hooks() {
-        let mut parts = super::Parts::default();
-        let env = crate::util::Env::from([
-            ("IMPECCABLE_PROVIDER_ID".to_string(), "gemini".to_string()),
-        ]);
-        let provider = crate::provider::detect(&env, "/missing-project");
-        let ctx = crate::context::load_context("/missing-project", &crate::target_args::TargetOptions::default(), &env);
-        super::append_detector_fallback(&mut parts, &ctx, "/missing-project", &env, &provider);
-        let output = parts.render();
-        assert!(output.contains("MANUAL_DETECTOR_REQUIRED"));
-        assert!(!output.contains("repair with impeccable hooks on"));
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn a_relative_launcher_is_spelled_absolute_when_run_from_another_dir() {
-        let env = crate::util::Env::from([
-            ("IMPECCABLE_SELF".to_string(), ".claude/skills/impeccable/scripts/impeccable".to_string()),
-        ]);
-        let provider = crate::provider::detect(&env, "/repo/apps/b");
-        let mut ctx = crate::context::load_context("/repo/apps/b", &crate::target_args::TargetOptions::default(), &env);
-        ctx.project_root = "/repo/apps/a".to_string();
-        assert_eq!(
-            super::changed_detect_command(&ctx, "/repo/apps/b", &provider),
-            "`/repo/apps/b/.claude/skills/impeccable/scripts/impeccable detect --json --changed` from `/repo/apps/a`"
-        );
-        // Run from cwd itself, the command is printed as given.
-        ctx.project_root = "/repo/apps/b".to_string();
-        assert_eq!(
-            super::changed_detect_command(&ctx, "/repo/apps/b", &provider),
-            "`.claude/skills/impeccable/scripts/impeccable detect --json --changed`"
-        );
-        // A bare name resolves on PATH from anywhere.
-        let bare = crate::provider::detect(&crate::util::Env::from([("IMPECCABLE_SELF".to_string(), "impeccable".to_string())]), "/repo/apps/b");
-        ctx.project_root = "/repo/apps/a".to_string();
-        assert_eq!(super::changed_detect_command(&ctx, "/repo/apps/b", &bare), "`impeccable detect --json --changed` from `/repo/apps/a`");
-        // A cwd with a space is quoted once it lands in the absolute path.
-        let spaced = crate::provider::detect(&env, "/work/My Apps/b");
-        ctx.project_root = "/work/My Apps/a".to_string();
-        assert_eq!(
-            super::changed_detect_command(&ctx, "/work/My Apps/b", &spaced),
-            "`'/work/My Apps/b/.claude/skills/impeccable/scripts/impeccable' detect --json --changed` from `/work/My Apps/a`"
-        );
     }
 }
 
@@ -2365,11 +2021,11 @@ mod seeded_world_tests {
     const STARTER_CSS: &str = ":root {\n  --background: #ffffff;\n  --foreground: #171717;\n  --font-mono: ui-monospace;\n}\n\nbody {\n  color: var(--foreground);\n  background: var(--background);\n}\n";
 
     fn boot(product: bool, starter: bool) -> String {
-        boot_with(SEED, product.then_some("# P\n\n<!-- impeccable:product-schema 1 -->\n\n## Positioning\nA starter.\n"), starter)
+        boot_with(SEED, product.then_some("# P\n\n<!-- uie:product-schema 1 -->\n\n## Positioning\nA starter.\n"), starter)
     }
 
     fn boot_with(design: &str, product: Option<&str>, starter: bool) -> String {
-        let root = std::env::temp_dir().join(format!("impeccable-seeded-starter-{}-{}-{starter}-{}", std::process::id(), product.is_some(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let root = std::env::temp_dir().join(format!("uie-seeded-starter-{}-{}-{starter}-{}", std::process::id(), product.is_some(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let _ = std::fs::remove_dir_all(&root);
         let project = root.join("project");
         std::fs::create_dir_all(project.join(".git")).unwrap();
@@ -2385,10 +2041,10 @@ mod seeded_world_tests {
         assert_eq!(crate::context::has_visual_implementation(&project.to_string_lossy()), starter);
         let home = root.join("home").to_string_lossy().into_owned();
         let mut env = crate::util::Env::new();
-        for (k, v) in [("HOME", home.as_str()), ("USERPROFILE", home.as_str()), ("IMPECCABLE_NO_STALENESS_CHECK", "1")] {
+        for (k, v) in [("HOME", home.as_str()), ("USERPROFILE", home.as_str()), ("UIE_NO_STALENESS_CHECK", "1")] {
             env.insert(k.to_string(), v.to_string());
         }
-        let (mut io, cap) = impeccable_common::Io::captured("", project.clone(), env);
+        let (mut io, cap) = uie_common::Io::captured("", project.clone(), env);
         assert_eq!(super::run(&[], &mut io), 0);
         let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
         let _ = std::fs::remove_dir_all(&root);
@@ -2453,15 +2109,15 @@ mod instruments_flag_tests {
 
     #[test]
     fn polish_align_flag_prints_instruments_directive_for_env_and_config_on_web_only() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-polish-align-flag-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("uie-polish-align-flag-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         let home = tmp.join("home");
         let repo = tmp.join("repo");
         let project = repo.join("apps/web");
-        std::fs::create_dir_all(home.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(home.join(".uie")).unwrap();
         std::fs::create_dir_all(repo.join(".git")).unwrap();
-        std::fs::create_dir_all(repo.join(".impeccable")).unwrap();
-        std::fs::create_dir_all(project.join(".impeccable")).unwrap();
+        std::fs::create_dir_all(repo.join(".design")).unwrap();
+        std::fs::create_dir_all(project.join(".design")).unwrap();
         std::fs::write(repo.join("package.json"), r#"{"workspaces":["apps/*"]}"#).unwrap();
         std::fs::write(project.join("package.json"), r#"{"name":"web"}"#).unwrap();
         let boot = |extra: &[(&str, &str)]| -> String {
@@ -2469,12 +2125,12 @@ mod instruments_flag_tests {
             let mut env = Env::from([
                 ("HOME".to_string(), h.clone()),
                 ("USERPROFILE".to_string(), h),
-                ("IMPECCABLE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
+                ("UIE_NO_STALENESS_CHECK".to_string(), "1".to_string()),
             ]);
             for (k, v) in extra {
                 env.insert((*k).to_string(), (*v).to_string());
             }
-            let (mut io, cap) = impeccable_common::Io::captured("", repo.clone(), env);
+            let (mut io, cap) = uie_common::Io::captured("", repo.clone(), env);
             assert_eq!(super::run(&["--target".to_string(), "apps/web".to_string()], &mut io), 0);
             let out = String::from_utf8(cap.stdout.borrow().clone()).unwrap();
             out
@@ -2488,15 +2144,15 @@ mod instruments_flag_tests {
 
         // 2. All supported env truthy spellings enable it on web; falsy spellings disable it.
         for truthy in ["1", "true", "TRUE", "yes", "on"] {
-            let out = boot(&[("IMPECCABLE_POLISH_ALIGN", truthy)]);
+            let out = boot(&[("UIE_POLISH_ALIGN", truthy)]);
             assert!(has_line(&out), "expected INSTRUMENTS for env={truthy:?}: {out}");
         }
 
-        // 3. Separate user config (~/.impeccable/config.json) enables it when repo & project are unset.
-        let home_cfg = home.join(".impeccable/config.json");
-        let repo_cfg = repo.join(".impeccable/config.json");
-        let proj_cfg = project.join(".impeccable/config.json");
-        let proj_local = project.join(".impeccable/config.local.json");
+        // 3. Separate user config (~/.uie/config.json) enables it when repo & project are unset.
+        let home_cfg = home.join(".uie/config.json");
+        let repo_cfg = repo.join(".design/config.json");
+        let proj_cfg = project.join(".design/config.json");
+        let proj_local = project.join(".design/config.local.json");
         std::fs::write(&home_cfg, r#"{"polishAlign": true}"#).unwrap();
         assert!(has_line(&boot(&[])), "user-only config should enable INSTRUMENTS");
 
@@ -2516,19 +2172,19 @@ mod instruments_flag_tests {
         // 6. Env falsy spellings override config; unrecognized env falls back to config.
         for falsy in ["0", "false", "FALSE", "no", "off"] {
             assert!(
-                !boot(&[("IMPECCABLE_POLISH_ALIGN", falsy)]).contains("INSTRUMENTS:"),
+                !boot(&[("UIE_POLISH_ALIGN", falsy)]).contains("INSTRUMENTS:"),
                 "env={falsy:?} should override config true"
             );
         }
         assert!(
-            has_line(&boot(&[("IMPECCABLE_POLISH_ALIGN", "maybe")])),
+            has_line(&boot(&[("UIE_POLISH_ALIGN", "maybe")])),
             "unrecognized env spelling should fall back to config"
         );
         std::fs::remove_file(&proj_local).unwrap();
 
         // 7. Native platform stays silent even with flag on.
         std::fs::write(project.join("PRODUCT.md"), "# Native App\n\n## Platform\n\nios\n").unwrap();
-        assert!(!boot(&[("IMPECCABLE_POLISH_ALIGN", "1")]).contains("INSTRUMENTS:"));
+        assert!(!boot(&[("UIE_POLISH_ALIGN", "1")]).contains("INSTRUMENTS:"));
 
         let _ = std::fs::remove_dir_all(&tmp);
     }
@@ -2552,17 +2208,17 @@ mod boot_directive_budget_tests {
 
     #[test]
     fn context_boot_omits_image_tools_and_build_path_essay_and_gates_by_command() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-boot-budget-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("uie-boot-budget-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
-        std::fs::create_dir_all(tmp.join(".impeccable")).unwrap();
-        std::fs::write(tmp.join(".impeccable/config.json"), r#"{"buildPath":"code"}"#).unwrap();
+        std::fs::create_dir_all(tmp.join(".design")).unwrap();
+        std::fs::write(tmp.join(".design/config.json"), r#"{"buildPath":"code"}"#).unwrap();
         std::fs::write(tmp.join("PRODUCT.md"), "# App\n\n## Platform\nweb\n").unwrap();
         std::fs::write(tmp.join("DESIGN.md"), "# Design\n").unwrap();
 
         let default_out = boot_in(&tmp, &[], &[("OPENAI_API_KEY", "sk-test")]);
         assert!(!default_out.contains("IMAGE_TOOLS:"), "IMAGE_TOOLS should not print at boot: {default_out}");
         assert!(!default_out.contains("BUILD_PATH_DEFAULT:"), "BUILD_PATH_DEFAULT essay should not print at boot: {default_out}");
-        assert!(default_out.contains(r#""buildPath":"code (.impeccable/config.json)""#), "RESOLVED_CONTEXT should carry compact buildPath: {default_out}");
+        assert!(default_out.contains(r#""buildPath":"code (.design/config.json)""#), "RESOLVED_CONTEXT should carry compact buildPath: {default_out}");
         assert!(default_out.contains("IMAGE_GEN_AVAILABLE: Prefer a harness-native image tool whenever one exists."), "{default_out}");
         assert!(default_out.contains("Visualizing a direction before building it measurably strengthens the result."), "{default_out}");
         assert!(!default_out.contains("AUTONOMY_DIRECTIVE_CHECK:"), "AUTONOMY_DIRECTIVE_CHECK must not be emitted: {default_out}");
@@ -2594,7 +2250,7 @@ mod boot_directive_budget_tests {
 
     #[test]
     fn probe_image_tools_checks_path_in_process() {
-        let tmp = std::env::temp_dir().join(format!("impeccable-probe-tools-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("uie-probe-tools-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).unwrap();
 
@@ -2626,115 +2282,6 @@ mod boot_directive_budget_tests {
                 ]
             );
         }
-
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    #[test]
-    fn openai_plugin_context_offers_local_hooks_once_and_degrades_cleanly_on_web() {
-        let tmp = std::env::temp_dir().join(format!("imp-openai-ctx-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&tmp);
-        let plugin_root = tmp.join("plugin-cache/impeccable/4.13.7");
-        let skill_dir = plugin_root.join("skills/impeccable");
-        let project = tmp.join("project");
-        let codex_home = tmp.join("codex-home");
-        let imp_home = tmp.join("imp-home");
-        let bin_dir = tmp.join("bin");
-        std::fs::create_dir_all(plugin_root.join(".codex-plugin")).unwrap();
-        std::fs::create_dir_all(skill_dir.join("reference")).unwrap();
-        std::fs::create_dir_all(&project).unwrap();
-        std::fs::create_dir_all(codex_home.join("plugins")).unwrap();
-        std::fs::create_dir_all(&bin_dir).unwrap();
-        std::fs::write(plugin_root.join(".codex-plugin/plugin.json"), r#"{"name":"impeccable","skills":"./skills/"}"#).unwrap();
-        std::fs::write(skill_dir.join("SKILL.md"), "---\nname: impeccable\nmetadata:\n  version: 4.13.7\n---\n").unwrap();
-        std::fs::write(skill_dir.join("reference/ios.md"), "# ios\n").unwrap();
-        let fake_npx = bin_dir.join(if cfg!(windows) { "npx.cmd" } else { "npx" });
-        std::fs::write(&fake_npx, "#!/bin/sh\n").unwrap();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let _ = std::fs::set_permissions(&fake_npx, std::fs::Permissions::from_mode(0o755));
-        }
-
-        // 1. Local Codex machine without hooks -> offers once with pinned version + decline + undo.
-        let local_env = Env::from([
-            ("IMPECCABLE_SKILL_DIR".into(), skill_dir.to_string_lossy().into_owned()),
-            ("IMPECCABLE_SELF".into(), "/plugin/impeccable".into()),
-            ("CODEX_HOME".into(), codex_home.to_string_lossy().into_owned()),
-            ("IMPECCABLE_HOME".into(), imp_home.to_string_lossy().into_owned()),
-            ("PATH".into(), bin_dir.to_string_lossy().into_owned()),
-        ]);
-        let local_host = crate::openai_plugin::PluginHost::LocalCodex {
-            codex_home: codex_home.to_string_lossy().into_owned(),
-        };
-        let provider = crate::provider::detect(&local_env, &project.to_string_lossy());
-        assert_eq!(provider.id, "codex");
-        assert!(provider.is_openai_plugin);
-        let ctx = load_context(&project.to_string_lossy(), &TargetOptions::default(), &local_env);
-        let mut parts = Parts::default();
-        append_openai_plugin_directive(&mut parts, &ctx, &project.to_string_lossy(), &local_env, &provider, &local_host);
-        let out = parts.render();
-        assert!(out.contains("OPENAI_PLUGIN_LOCAL_HOOKS_OFFER"), "{out}");
-        assert!(out.contains("npx -y impeccable@4.13.7 hooks install-codex"), "{out}");
-        assert!(out.contains("hooks uninstall-codex"), "{out}");
-        assert!(out.contains("hooks decline-codex-offer"), "{out}");
-        assert!(!out.contains("impeccable hooks on"), "{out}");
-
-        // 2. Dangling 4.3.1 hook pointing to a missing launcher STILL triggers the offer.
-        let dangling = crate::hook_wiring::codex_manifest_for_launcher(
-            &tmp.join("4.3.1/skills/impeccable/scripts/impeccable").to_string_lossy(),
-        );
-        std::fs::write(codex_home.join("hooks.json"), serde_json::to_string_pretty(&dangling).unwrap()).unwrap();
-        let mut parts_dangling = Parts::default();
-        append_openai_plugin_directive(&mut parts_dangling, &ctx, &project.to_string_lossy(), &local_env, &provider, &local_host);
-        assert!(parts_dangling.render().contains("OPENAI_PLUGIN_LOCAL_HOOKS_OFFER"));
-
-        // 3. After declining -> offer is not shown again.
-        crate::openai_plugin::record_offer_declined(&local_env).unwrap();
-        let mut parts_declined = Parts::default();
-        append_openai_plugin_directive(&mut parts_declined, &ctx, &project.to_string_lossy(), &local_env, &provider, &local_host);
-        let out_declined = parts_declined.render();
-        assert!(!out_declined.contains("OPENAI_PLUGIN_LOCAL_HOOKS_OFFER"), "{out_declined}");
-        crate::openai_plugin::clear_offer_declined(&local_env);
-
-        // 4. Once wired with a live launcher in $CODEX_HOME/hooks.json -> completely silent when enabled.
-        let live_launcher = tmp.join("live/skills/impeccable/scripts/impeccable");
-        std::fs::create_dir_all(live_launcher.parent().unwrap()).unwrap();
-        std::fs::write(&live_launcher, "#!/bin/sh\n").unwrap();
-        let wired = crate::hook_wiring::codex_manifest_for_launcher(&live_launcher.to_string_lossy());
-        std::fs::write(codex_home.join("hooks.json"), serde_json::to_string_pretty(&wired).unwrap()).unwrap();
-        let mut parts_wired = Parts::default();
-        append_openai_plugin_directive(&mut parts_wired, &ctx, &project.to_string_lossy(), &local_env, &provider, &local_host);
-        let out_wired = parts_wired.render();
-        assert!(out_wired.trim().is_empty(), "{out_wired:?}");
-
-        // 4b. Wired hook disabled via IMPECCABLE_HOOK_DISABLED=1 -> no offer, but keeps MANUAL_DETECTOR_REQUIRED.
-        let mut disabled_env = local_env.clone();
-        disabled_env.insert("IMPECCABLE_HOOK_DISABLED".into(), "1".into());
-        let mut parts_disabled = Parts::default();
-        append_openai_plugin_directive(&mut parts_disabled, &ctx, &project.to_string_lossy(), &disabled_env, &provider, &local_host);
-        let out_disabled = parts_disabled.render();
-        assert!(!out_disabled.contains("OPENAI_PLUGIN_LOCAL_HOOKS_OFFER"), "{out_disabled}");
-        assert!(out_disabled.contains("MANUAL_DETECTOR_REQUIRED"), "{out_disabled}");
-
-        // 5. Web / non-local host with native engine and no wired hook -> emits OPENAI_PLUGIN_WEB
-        //    and keeps hook-free MANUAL_DETECTOR_REQUIRED so real Linux desktops still run the design check.
-        let _ = std::fs::remove_file(codex_home.join("hooks.json"));
-        let mut parts_web = Parts::default();
-        append_openai_plugin_directive(
-            &mut parts_web,
-            &ctx,
-            &project.to_string_lossy(),
-            &local_env,
-            &provider,
-            &crate::openai_plugin::PluginHost::Web,
-        );
-        let out_web = parts_web.render();
-        assert!(out_web.contains("OPENAI_PLUGIN_WEB"), "{out_web}");
-        assert!(!out_web.contains("OPENAI_PLUGIN_LOCAL_HOOKS_OFFER"), "{out_web}");
-        assert!(out_web.contains("MANUAL_DETECTOR_REQUIRED"), "{out_web}");
-        assert!(!out_web.contains("design hook"), "{out_web}");
-        assert!(!out_web.contains("hooks on"), "{out_web}");
 
         let _ = std::fs::remove_dir_all(&tmp);
     }

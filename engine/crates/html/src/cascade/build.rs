@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The DOM half of `css-cascade.mjs`: `collectStaticCssText`,
 //! `buildStaticStyleMap` (rule matching, inline styles, the pseudo-element
 //! accent-dash / surface marking, the computed-style pass and the hover
@@ -21,11 +22,11 @@ use super::{
 use crate::dom::{StaticDocument, StaticElement};
 use crate::profile::{self, Meta, ProfileSink};
 use ego_tree::NodeId;
-use impeccable_core::checks::css_scan::{collect_css_custom_props, css_length_to_px};
-use impeccable_core::checks::measures::{self, ROOT_FONT_SIZE_PX};
-use impeccable_core::color::parse_any_color;
-use impeccable_common::jsp;
-use impeccable_core::js;
+use uie_core::checks::css_scan::{collect_css_custom_props, css_length_to_px};
+use uie_core::checks::measures::{self, ROOT_FONT_SIZE_PX};
+use uie_core::color::parse_any_color;
+use uie_common::jsp;
+use uie_core::js;
 use indexmap::IndexMap;
 use once_cell::sync::Lazy;
 use regex::Regex;
@@ -285,7 +286,7 @@ pub fn collect_static_css_text(
                 if warned_missing_stylesheets.insert(css_path.clone()) {
                     if let Some(warn) = warn {
                         warn(&format!(
-                            "impeccable detect: could not read linked stylesheet {href} (resolved to {css_path}); color and custom-property rules will be incomplete\n"
+                            "uie detect: could not read linked stylesheet {href} (resolved to {css_path}); color and custom-property rules will be incomplete\n"
                         ));
                     }
                 }
@@ -348,7 +349,7 @@ static IMAGE_PAINT_RE: Lazy<Regex> = Lazy::new(|| {
         .expect("IMAGE_PAINT_RE")
 });
 
-fn resolve_root(raw: &str, root: &impeccable_core::checks::css_scan::CustomProps) -> String {
+fn resolve_root(raw: &str, root: &uie_core::checks::css_scan::CustomProps) -> String {
     let lookup = |name: &str| root.get(name).cloned();
     measures::resolve_var_refs(raw, &lookup, 0)
 }
@@ -513,7 +514,7 @@ fn mark_pseudo_analytic(
     doc: &mut StaticDocument,
     decls: &IndexMap<String, String>,
     base_selector: &str,
-    root_custom_props: &impeccable_core::checks::css_scan::CustomProps,
+    root_custom_props: &uie_core::checks::css_scan::CustomProps,
 ) {
     let get = |k: &str| decls.get(k).map(|s| s.as_str());
     let first_of = |a: &str, b: &str| -> String {
@@ -654,7 +655,7 @@ fn pseudo_paints_a_box(decls: &IndexMap<String, String>) -> bool {
     }
     match get("opacity") {
         Some(opacity) => {
-            impeccable_core::checks::sampled_contrast::opacity_value(&opacity).map_or(true, |v| v > 0.02)
+            uie_core::checks::sampled_contrast::opacity_value(&opacity).map_or(true, |v| v > 0.02)
         }
         None => true,
     }
@@ -1121,8 +1122,8 @@ fn mark_side_accent_radius_blind_spots(
     specified: &SpecifiedStore<NodeId>,
     refused: &[String],
 ) {
-    use impeccable_core::checks::css_scan::{pseudo_stripped_selector, CssHostIndex};
-    use impeccable_core::checks::rules::SIDE_ACCENT_MIN_RADIUS_PX;
+    use uie_core::checks::css_scan::{pseudo_stripped_selector, CssHostIndex};
+    use uie_core::checks::rules::SIDE_ACCENT_MIN_RADIUS_PX;
 
     let declared: Vec<NodeId> = specified
         .iter()
@@ -1324,12 +1325,12 @@ fn compute_styles(
                     };
                     if let Some(parent_px) = values
                         .get("fontSize")
-                        .map(|v| impeccable_core::js::parse_float(v))
+                        .map(|v| uie_core::js::parse_float(v))
                         .filter(|n| n.is_finite() && *n > 0.0)
                     {
                         values.insert(
                             "fontSize".to_string(),
-                            format!("{}px", impeccable_core::js::number_to_string(parent_px * factor)),
+                            format!("{}px", uie_core::js::number_to_string(parent_px * factor)),
                         );
                     }
                 }
@@ -1387,7 +1388,7 @@ fn compute_styles(
             values.insert("backgroundLayersUnknown".to_string(), "1".to_string());
         }
         if parent.is_none() && doc.element(node).is_some_and(|el| el.tag_lower() == "html") {
-            if let Some(px) = values.get("fontSize").map(|v| impeccable_core::js::parse_float(v)) {
+            if let Some(px) = values.get("fontSize").map(|v| uie_core::js::parse_float(v)) {
                 if px.is_finite() && px > 0.0 {
                     root_font_px = px;
                     for prop in ["letterSpacing", "lineHeight"] {

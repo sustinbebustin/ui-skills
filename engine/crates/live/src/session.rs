@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: live/session-store.mjs. Append-only per-session journal
 //! (`<id>.jsonl`) with a derived snapshot (`<id>.snapshot.json`), replayed
 //! through the same reducer the server uses.
@@ -354,7 +355,7 @@ pub fn rebuild_snapshot_from_journal(journal_path: &str, id: &str) -> (Map<Strin
         return (snapshot, next_seq);
     };
     for (i, line) in text.split('\n').enumerate() {
-        if impeccable_context::util::js_trim(line).is_empty() {
+        if uie_context::util::js_trim(line).is_empty() {
             continue;
         }
         match serde_json::from_str::<Value>(line) {

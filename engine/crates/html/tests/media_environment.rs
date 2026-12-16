@@ -1,4 +1,5 @@
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+// Derived from pbakaus/impeccable@c28cabf, modified
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn contrast_count(css: &str) -> usize {
@@ -100,7 +101,7 @@ fn inactive_variables_do_not_reach_the_root_cascade() {
 
 #[test]
 fn media_attributes_on_inline_and_linked_stylesheets_are_respected() {
-    let dir = std::env::temp_dir().join(format!("impeccable-media-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-media-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("print.css"), "body{color:#eee}").unwrap();
     let html = "<html><head><style>body{color:#111;background:#fff;font:16px Georgia}</style><style media='print'>body{color:#eee}</style><link rel='stylesheet' media='print' href='print.css'></head><body><p>Readable paragraph text.</p></body></html>";
@@ -252,7 +253,7 @@ fn browser_default_media_features_match_values_and_boolean_forms() {
 
 #[test]
 fn linked_stylesheets_use_media_assigned_by_simple_onload_handlers() {
-    let dir = std::env::temp_dir().join(format!("impeccable-media-onload-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-media-onload-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("async.css"), "body{color:#eee}").unwrap();
     for (handler, expected) in [
@@ -339,7 +340,7 @@ fn no_preference_keeps_recording_dot_animation() {
 
 #[test]
 fn only_active_links_count_as_unread_stylesheets() {
-    use impeccable_html::{cascade::has_unread_stylesheet, dom::StaticDocument};
+    use uie_html::{cascade::has_unread_stylesheet, dom::StaticDocument};
     for href in ["missing.css", "https://example.invalid/theme.css"] {
         for (attributes, expected) in [
             ("media='print'", false),

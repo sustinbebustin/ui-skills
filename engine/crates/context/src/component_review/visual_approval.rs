@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Visual decisions bind reviewed pixels and scope; source integrity remains separate.
 use super::manifest::digest;
 use serde_json::{json, Value};

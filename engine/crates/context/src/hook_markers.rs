@@ -1,14 +1,15 @@
-//! How an Impeccable-owned hook command is recognized inside a harness
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! How an uie-owned hook command is recognized inside a harness
 //! manifest. Two generations coexist in the wild:
 //!
-//! * the JS era, `node "<...>/skills/impeccable/scripts/hook.mjs"` (and the
+//! * the JS era, `node "<...>/skills/uie/scripts/hook.mjs"` (and the
 //!   `hook-before-edit` / `hook-probe` / `hook-after-edit` / `hook-stop`
 //!   siblings), and
-//! * the binary era, `"<...>/skills/impeccable/scripts/impeccable" hook`
-//!   (`impeccable.cmd` on Windows; Cursor manifests written before the
+//! * the binary era, `"<...>/skills/uie/scripts/uie" hook`
+//!   (`uie.cmd` on Windows; Cursor manifests written before the
 //!   post-edit hook ran `hook-before-edit` on `preToolUse`).
 //!
-//! `impeccable hooks on` repairs the old form to the new one, so pruning and
+//! `uie hooks on` repairs the old form to the new one, so pruning and
 //! merging must recognize both; `doctor` and `context`'s automatic-hook scan
 //! must accept either as "installed".
 
@@ -18,22 +19,22 @@ use regex::Regex;
 /// The JS-era script markers, still recognized so old installs are pruned
 /// and repaired rather than duplicated.
 pub const LEGACY_HOOK_SCRIPT_MARKERS: &[&str] = &[
-    "skills/impeccable/scripts/hook-probe.mjs",
-    "skills/impeccable/scripts/hook.mjs",
-    "skills/impeccable/scripts/hook-before-edit.mjs",
-    "skills/impeccable/scripts/hook-after-edit.mjs",
-    "skills/impeccable/scripts/hook-stop.mjs",
+    "skills/uie/scripts/hook-probe.mjs",
+    "skills/uie/scripts/hook.mjs",
+    "skills/uie/scripts/hook-before-edit.mjs",
+    "skills/uie/scripts/hook-after-edit.mjs",
+    "skills/uie/scripts/hook-stop.mjs",
 ];
 
-/// Matches the launcher path (`.../skills/impeccable/scripts/impeccable` or
-/// `impeccable.cmd`), the closing quote if any, then the hook verb.
+/// Matches the launcher path (`.../skills/uie/scripts/uie` or
+/// `uie.cmd`), the closing quote if any, then the hook verb.
 static LAUNCHER_HOOK_MARKER: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r#"skills/impeccable/scripts/impeccable(?:\.cmd|\.exe)?["']?\s+hook(?:-before-edit|-probe|-after-edit|-stop)?(?:\s|$|["'&|;)])"#).unwrap()
+    Regex::new(r#"skills/uie/scripts/uie(?:\.cmd|\.exe)?["']?\s+hook(?:-before-edit|-probe|-after-edit|-stop)?(?:\s|$|["'&|;)])"#).unwrap()
 });
 
 /// User-scope Windows commands embed a JSON-quoted path whose backslashes are
 /// doubled in the command string (#784). #604's single `\`→`/` replace is not
-/// enough: `\\` becomes `//`, which breaks `skills/impeccable` matching.
+/// enough: `\\` becomes `//`, which breaks `skills/uie` matching.
 /// A leading `//` after a quote (or at the start of the string) is a UNC
 /// prefix and stays two slashes, so doctor still probes `//server/share/...`.
 fn normalize_hook_separators(command: &str) -> String {
@@ -60,13 +61,13 @@ fn normalize_hook_separators(command: &str) -> String {
     out
 }
 
-/// True when `command` invokes an Impeccable hook in either generation's spelling.
-pub fn is_impeccable_hook_command(command: &str) -> bool {
+/// True when `command` invokes an uie hook in either generation's spelling.
+pub fn is_uie_hook_command(command: &str) -> bool {
     let command = normalize_hook_separators(command);
     LEGACY_HOOK_SCRIPT_MARKERS.iter().any(|m| command.contains(m)) || LAUNCHER_HOOK_MARKER.is_match(&command)
 }
 
-/// True when `command` invokes an Impeccable hook in the launcher generation
+/// True when `command` invokes an uie hook in the launcher generation
 /// only (any hook verb). Tells a repaired manifest from a stale `.mjs`-only
 /// one: install/update use this to decide which manifests still need
 /// migrating to the launcher form.
@@ -126,7 +127,7 @@ pub fn gemini_windows_launcher_hook_command(launcher: &str, verb: &str) -> Strin
 /// proper (the per-edit hook and Cursor's before-edit gate). Legacy siblings
 /// like `hook-probe` are admin-only and do not count as an installed hook.
 static LAUNCHER_DESIGN_HOOK: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r#"skills/impeccable/scripts/impeccable(?:\.cmd|\.exe)?["']?\s+hook(?:-before-edit)?(?:\s|$|["'&|;)])"#).unwrap()
+    Regex::new(r#"skills/uie/scripts/uie(?:\.cmd|\.exe)?["']?\s+hook(?:-before-edit)?(?:\s|$|["'&|;)])"#).unwrap()
 });
 
 /// True when `command` runs the design hook itself (`hook` or
@@ -134,8 +135,8 @@ static LAUNCHER_DESIGN_HOOK: Lazy<Regex> = Lazy::new(|| {
 /// `staleness-deep` HOOK_SCRIPT_MARKERS both meant exactly these two.
 pub fn is_design_hook_command(command: &str) -> bool {
     let command = normalize_hook_separators(command);
-    command.contains("skills/impeccable/scripts/hook.mjs")
-        || command.contains("skills/impeccable/scripts/hook-before-edit.mjs")
+    command.contains("skills/uie/scripts/hook.mjs")
+        || command.contains("skills/uie/scripts/hook-before-edit.mjs")
         || LAUNCHER_DESIGN_HOOK.is_match(&command)
 }
 
@@ -143,7 +144,7 @@ pub fn is_design_hook_command(command: &str) -> bool {
 /// the launcher spelling only. `context`'s automatic-hook scan uses this, not
 /// `is_design_hook_command`: a manifest that still names only the JS-era
 /// `.mjs` path is a stale pre-launcher install whose script no longer exists,
-/// so the hook is dead and `MANUAL_DETECTOR_REQUIRED` must fire until an
+/// so the hook is dead until an
 /// install/update repairs it.
 pub fn is_launcher_design_hook_command(command: &str) -> bool {
     LAUNCHER_DESIGN_HOOK.is_match(&normalize_hook_separators(command))
@@ -162,13 +163,13 @@ pub fn hook_program_token(command: &str) -> Option<String> {
         return None;
     }
     static QUOTED: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r#""([^"]*skills/impeccable/scripts/(?:hook(?:-before-edit)?\.mjs|impeccable(?:\.cmd|\.exe)?))""#).unwrap()
+        Regex::new(r#""([^"]*skills/uie/scripts/(?:hook(?:-before-edit)?\.mjs|uie(?:\.cmd|\.exe)?))""#).unwrap()
     });
     static SINGLE: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r"'([^']*skills/impeccable/scripts/(?:hook(?:-before-edit)?\.mjs|impeccable(?:\.cmd|\.exe)?))'").unwrap()
+        Regex::new(r"'([^']*skills/uie/scripts/(?:hook(?:-before-edit)?\.mjs|uie(?:\.cmd|\.exe)?))'").unwrap()
     });
     static BARE: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r#"([^\s"'|&;()]*skills/impeccable/scripts/(?:hook(?:-before-edit)?\.mjs|impeccable(?:\.cmd|\.exe)?))"#).unwrap()
+        Regex::new(r#"([^\s"'|&;()]*skills/uie/scripts/(?:hook(?:-before-edit)?\.mjs|uie(?:\.cmd|\.exe)?))"#).unwrap()
     });
     if let Some(m) = QUOTED.captures(&command) {
         return Some(m[1].to_string());
@@ -191,7 +192,7 @@ pub const CURSOR_HOOK_MATCHER: &str = "^Write$";
 /// The event the retired before-edit gate (`hook-before-edit`) ran on.
 pub const CURSOR_RETIRED_HOOK_EVENT: &str = "preToolUse";
 
-/// The Impeccable part of a Cursor `.cursor/hooks.json`, for a given hook
+/// The uie part of a Cursor `.cursor/hooks.json`, for a given hook
 /// command. `hooks on` and install/update both build the manifest here so
 /// the two writers cannot drift (`transformers/hooks.js`
 /// `buildCursorHooksManifest` is the build's twin).
@@ -208,7 +209,7 @@ pub fn cursor_hook_manifest(command: &str, timeout_seconds: i64) -> serde_json::
     serde_json::json!({ "version": 1, "hooks": hooks })
 }
 
-/// True when a Cursor manifest still runs an Impeccable hook on
+/// True when a Cursor manifest still runs an uie hook on
 /// `preToolUse`: the before-edit write gate, retired in favor of the
 /// post-edit hook. The gate verb keeps working, so this is a migration, not
 /// a broken hook.
@@ -216,16 +217,16 @@ pub fn cursor_manifest_has_retired_gate(manifest: &serde_json::Value) -> bool {
     manifest
         .get("hooks")
         .and_then(|h| h.get(CURSOR_RETIRED_HOOK_EVENT))
-        .is_some_and(value_has_impeccable_hook_marker)
+        .is_some_and(value_has_uie_hook_marker)
 }
 
-/// True when any string under `v` is an Impeccable hook command of either
+/// True when any string under `v` is an uie hook command of either
 /// era and any verb.
-pub fn value_has_impeccable_hook_marker(v: &serde_json::Value) -> bool {
+pub fn value_has_uie_hook_marker(v: &serde_json::Value) -> bool {
     match v {
-        serde_json::Value::String(s) => is_impeccable_hook_command(s),
-        serde_json::Value::Array(a) => a.iter().any(value_has_impeccable_hook_marker),
-        serde_json::Value::Object(o) => o.values().any(value_has_impeccable_hook_marker),
+        serde_json::Value::String(s) => is_uie_hook_command(s),
+        serde_json::Value::Array(a) => a.iter().any(value_has_uie_hook_marker),
+        serde_json::Value::Object(o) => o.values().any(value_has_uie_hook_marker),
         _ => false,
     }
 }
@@ -277,8 +278,8 @@ pub fn active_manifest_hook_subtree(root: &serde_json::Value) -> Option<serde_js
     named_hook_subtree(root, true)
 }
 
-/// Strips Impeccable entries from every Antigravity named hook in `root`
-/// with `strip` (the caller's `strip_impeccable_hook_entries`), entry by
+/// Strips uie entries from every Antigravity named hook in `root`
+/// with `strip` (the caller's `strip_uie_hook_entries`), entry by
 /// entry. An emptied event is dropped, a named hook left with no event is
 /// dropped, and everything else (other hooks, their `enabled`, non-hook
 /// keys) is kept as it was.
@@ -312,7 +313,7 @@ pub fn strip_named_hooks(
 }
 
 /// Merges a fresh Antigravity named-hook manifest into `existing`: strips
-/// Impeccable entries everywhere first, then appends each fresh hook's event
+/// uie entries everywhere first, then appends each fresh hook's event
 /// entries to a surviving hook of the same name (keeping its `enabled` and
 /// any user entries) or inserts the fresh hook whole.
 pub fn merge_named_hooks(
@@ -360,14 +361,14 @@ pub fn merge_named_hooks(
 /// post-edit hook in place: the same launcher command with `hook-before-edit`
 /// swapped for `hook`, under `postToolUse` with the `^Write$` matcher. Other
 /// tools' entries are kept, an emptied `preToolUse` is dropped, and an
-/// existing Impeccable `postToolUse` entry is not duplicated. `None` when
+/// existing uie `postToolUse` entry is not duplicated. `None` when
 /// there is no gate, or when a gate entry is in the JS-era `.mjs` spelling
-/// (its script is gone; `impeccable hooks on` rewrites those). `doctor --fix`
+/// (its script is gone; `uie hooks on` rewrites those). `doctor --fix`
 /// uses this; install/update and `hooks on` rebuild the manifest instead.
 pub fn migrate_cursor_gate_in_place(manifest: &serde_json::Value) -> Option<serde_json::Value> {
     use serde_json::Value;
     static GATE_VERB: Lazy<Regex> = Lazy::new(|| {
-        Regex::new(r#"(skills[/\\]+impeccable[/\\]+scripts[/\\]+impeccable(?:\.cmd|\.exe)?["']?\s+)hook-before-edit"#).unwrap()
+        Regex::new(r#"(skills[/\\]+uie[/\\]+scripts[/\\]+uie(?:\.cmd|\.exe)?["']?\s+)hook-before-edit"#).unwrap()
     });
     if !cursor_manifest_has_retired_gate(manifest) {
         return None;
@@ -380,7 +381,7 @@ pub fn migrate_cursor_gate_in_place(manifest: &serde_json::Value) -> Option<serd
     for entry in pre {
         let command = entry.get("command").and_then(Value::as_str);
         match command {
-            Some(c) if is_impeccable_hook_command(c) => {
+            Some(c) if is_uie_hook_command(c) => {
                 if !is_launcher_hook_command(c) {
                     return None;
                 }
@@ -393,7 +394,7 @@ pub fn migrate_cursor_gate_in_place(manifest: &serde_json::Value) -> Option<serd
         }
     }
     // A gate nested somewhere other than a top-level `command` is not a
-    // shape any Impeccable writer produced; leave it to `hooks on`.
+    // shape any uie writer produced; leave it to `hooks on`.
     let (command, timeout) = moved?;
     if kept.is_empty() {
         hooks.remove(CURSOR_RETIRED_HOOK_EVENT);
@@ -405,7 +406,7 @@ pub fn migrate_cursor_gate_in_place(manifest: &serde_json::Value) -> Option<serd
         _ => Vec::new(),
     };
     let has_post = post.iter().any(|e| {
-        e.get("command").and_then(Value::as_str).is_some_and(is_impeccable_hook_command)
+        e.get("command").and_then(Value::as_str).is_some_and(is_uie_hook_command)
     });
     if !has_post {
         post.push(serde_json::json!({
@@ -425,26 +426,26 @@ mod tests {
 
     #[test]
     fn recognizes_legacy_script_forms() {
-        assert!(is_impeccable_hook_command("node \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs\""));
-        assert!(is_impeccable_hook_command("[ ! -f '/x/.cursor/skills/impeccable/scripts/hook-before-edit.mjs' ] || node '/x/.cursor/skills/impeccable/scripts/hook-before-edit.mjs'"));
-        assert!(is_impeccable_hook_command("node .agents/skills/impeccable/scripts/hook-probe.mjs"));
-        assert!(is_design_hook_command("node \".agents/skills/impeccable/scripts/hook.mjs\""));
-        assert!(!is_design_hook_command("node .agents/skills/impeccable/scripts/hook-probe.mjs"));
+        assert!(is_uie_hook_command("node \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs\""));
+        assert!(is_uie_hook_command("[ ! -f '/x/.cursor/skills/uie/scripts/hook-before-edit.mjs' ] || node '/x/.cursor/skills/uie/scripts/hook-before-edit.mjs'"));
+        assert!(is_uie_hook_command("node .agents/skills/uie/scripts/hook-probe.mjs"));
+        assert!(is_design_hook_command("node \".agents/skills/uie/scripts/hook.mjs\""));
+        assert!(!is_design_hook_command("node .agents/skills/uie/scripts/hook-probe.mjs"));
     }
 
     #[test]
     fn recognizes_launcher_forms() {
         for cmd in [
-            "\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
-            "\".agents/skills/impeccable/scripts/impeccable\" hook",
-            "\".agents/skills/impeccable/scripts/impeccable.cmd\" hook",
-            "\".cursor/skills/impeccable/scripts/impeccable\" hook-before-edit",
-            "\"$(git rev-parse --show-toplevel)/.github/skills/impeccable/scripts/impeccable\" hook",
-            "[ ! -f '/x/.claude/skills/impeccable/scripts/impeccable' ] || '/x/.claude/skills/impeccable/scripts/impeccable' hook",
-            "if exist \".agents/skills/impeccable/scripts/impeccable.cmd\" (\".agents/skills/impeccable/scripts/impeccable.cmd\" hook & exit /b)",
-            r#"cmd /c if exist ".agents\skills\impeccable\scripts\impeccable.cmd" ".agents\skills\impeccable\scripts\impeccable.cmd" hook"#,
+            "\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook",
+            "\".agents/skills/uie/scripts/uie\" hook",
+            "\".agents/skills/uie/scripts/uie.cmd\" hook",
+            "\".cursor/skills/uie/scripts/uie\" hook-before-edit",
+            "\"$(git rev-parse --show-toplevel)/.github/skills/uie/scripts/uie\" hook",
+            "[ ! -f '/x/.claude/skills/uie/scripts/uie' ] || '/x/.claude/skills/uie/scripts/uie' hook",
+            "if exist \".agents/skills/uie/scripts/uie.cmd\" (\".agents/skills/uie/scripts/uie.cmd\" hook & exit /b)",
+            r#"cmd /c if exist ".agents\skills\uie\scripts\uie.cmd" ".agents\skills\uie\scripts\uie.cmd" hook"#,
         ] {
-            assert!(is_impeccable_hook_command(cmd), "{cmd}");
+            assert!(is_uie_hook_command(cmd), "{cmd}");
             assert!(is_design_hook_command(cmd), "{cmd}");
         }
     }
@@ -454,18 +455,18 @@ mod tests {
         // A stale `.mjs`-only manifest is still "ours" (so it is pruned and
         // repaired) but no longer counts as an active launcher hook.
         for cmd in [
-            "node \".claude/skills/impeccable/scripts/hook.mjs\"",
-            "[ ! -f '/x/.cursor/skills/impeccable/scripts/hook-before-edit.mjs' ] || node '/x/.cursor/skills/impeccable/scripts/hook-before-edit.mjs'",
+            "node \".claude/skills/uie/scripts/hook.mjs\"",
+            "[ ! -f '/x/.cursor/skills/uie/scripts/hook-before-edit.mjs' ] || node '/x/.cursor/skills/uie/scripts/hook-before-edit.mjs'",
         ] {
-            assert!(is_impeccable_hook_command(cmd), "{cmd}");
+            assert!(is_uie_hook_command(cmd), "{cmd}");
             assert!(is_design_hook_command(cmd), "{cmd}");
             assert!(!is_launcher_hook_command(cmd), "{cmd}");
             assert!(!is_launcher_design_hook_command(cmd), "{cmd}");
         }
         // The launcher form counts as active exactly as before.
         for cmd in [
-            "\".claude/skills/impeccable/scripts/impeccable\" hook",
-            "'/x/.cursor/skills/impeccable/scripts/impeccable' hook-before-edit",
+            "\".claude/skills/uie/scripts/uie\" hook",
+            "'/x/.cursor/skills/uie/scripts/uie' hook-before-edit",
         ] {
             assert!(is_launcher_hook_command(cmd), "{cmd}");
             assert!(is_launcher_design_hook_command(cmd), "{cmd}");
@@ -476,37 +477,37 @@ mod tests {
     fn rejects_unrelated_commands() {
         for cmd in [
             "node \"${CLAUDE_PROJECT_DIR}/.claude/skills/other/scripts/hook.mjs\"",
-            "\".claude/skills/impeccable/scripts/impeccable\" context",
-            "impeccable hook",
-            "echo skills/impeccable/scripts/impeccable-hook",
+            "\".claude/skills/uie/scripts/uie\" context",
+            "uie hook",
+            "echo skills/uie/scripts/uie-hook",
         ] {
-            assert!(!is_impeccable_hook_command(cmd), "{cmd}");
+            assert!(!is_uie_hook_command(cmd), "{cmd}");
         }
     }
 
     #[test]
     fn extracts_program_token() {
         assert_eq!(
-            hook_program_token("node \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs\"").as_deref(),
-            Some("${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/hook.mjs")
+            hook_program_token("node \"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs\"").as_deref(),
+            Some("${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/hook.mjs")
         );
         assert_eq!(
-            hook_program_token("\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook").as_deref(),
-            Some("${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable")
+            hook_program_token("\"${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie\" hook").as_deref(),
+            Some("${CLAUDE_PROJECT_DIR}/.claude/skills/uie/scripts/uie")
         );
         assert_eq!(
-            hook_program_token("'/x/.cursor/skills/impeccable/scripts/impeccable' hook-before-edit").as_deref(),
-            Some("/x/.cursor/skills/impeccable/scripts/impeccable")
+            hook_program_token("'/x/.cursor/skills/uie/scripts/uie' hook-before-edit").as_deref(),
+            Some("/x/.cursor/skills/uie/scripts/uie")
         );
         assert_eq!(
-            hook_program_token(".agents/skills/impeccable/scripts/impeccable hook").as_deref(),
-            Some(".agents/skills/impeccable/scripts/impeccable")
+            hook_program_token(".agents/skills/uie/scripts/uie hook").as_deref(),
+            Some(".agents/skills/uie/scripts/uie")
         );
         assert_eq!(
-            hook_program_token(&windows_launcher_hook_command(r"C:\Users\a b\.agents\skills\impeccable\scripts\impeccable", "hook")).as_deref(),
-            Some("C:/Users/a b/.agents/skills/impeccable/scripts/impeccable.cmd")
+            hook_program_token(&windows_launcher_hook_command(r"C:\Users\a b\.agents\skills\uie\scripts\uie", "hook")).as_deref(),
+            Some("C:/Users/a b/.agents/skills/uie/scripts/uie.cmd")
         );
-        assert_eq!(hook_program_token("'/x/it'\\''s/.claude/skills/impeccable/scripts/impeccable' hook"), None);
+        assert_eq!(hook_program_token("'/x/it'\\''s/.claude/skills/uie/scripts/uie' hook"), None);
         assert_eq!(hook_program_token("echo hi"), None);
     }
 
@@ -515,7 +516,7 @@ mod tests {
         let gate = serde_json::json!({"version": 1, "hooks": {
             "preToolUse": [
                 {"command": "./audit.sh", "matcher": "Shell"},
-                {"command": "[ ! -f '/x/.cursor/skills/impeccable/scripts/impeccable' ] || '/x/.cursor/skills/impeccable/scripts/impeccable' hook-before-edit", "timeout": 7},
+                {"command": "[ ! -f '/x/.cursor/skills/uie/scripts/uie' ] || '/x/.cursor/skills/uie/scripts/uie' hook-before-edit", "timeout": 7},
             ],
         }});
         assert!(cursor_manifest_has_retired_gate(&gate));
@@ -523,7 +524,7 @@ mod tests {
         assert_eq!(next, serde_json::json!({"version": 1, "hooks": {
             "preToolUse": [{"command": "./audit.sh", "matcher": "Shell"}],
             "postToolUse": [{
-                "command": "[ ! -f '/x/.cursor/skills/impeccable/scripts/impeccable' ] || '/x/.cursor/skills/impeccable/scripts/impeccable' hook",
+                "command": "[ ! -f '/x/.cursor/skills/uie/scripts/uie' ] || '/x/.cursor/skills/uie/scripts/uie' hook",
                 "matcher": "^Write$",
                 "timeout": 7,
             }],
@@ -531,13 +532,13 @@ mod tests {
         assert!(!cursor_manifest_has_retired_gate(&next));
         assert_eq!(migrate_cursor_gate_in_place(&next), None);
         // The JS-era spelling has no launcher to keep; `hooks on` rewrites it.
-        let mjs = serde_json::json!({"hooks": {"preToolUse": [{"command": "node \".cursor/skills/impeccable/scripts/hook-before-edit.mjs\""}]}});
+        let mjs = serde_json::json!({"hooks": {"preToolUse": [{"command": "node \".cursor/skills/uie/scripts/hook-before-edit.mjs\""}]}});
         assert!(cursor_manifest_has_retired_gate(&mjs));
         assert_eq!(migrate_cursor_gate_in_place(&mjs), None);
         // An existing post-edit entry is not duplicated.
         let both = serde_json::json!({"hooks": {
-            "preToolUse": [{"command": "\".cursor/skills/impeccable/scripts/impeccable\" hook-before-edit"}],
-            "postToolUse": [{"command": "\".cursor/skills/impeccable/scripts/impeccable\" hook", "matcher": "^Write$"}],
+            "preToolUse": [{"command": "\".cursor/skills/uie/scripts/uie\" hook-before-edit"}],
+            "postToolUse": [{"command": "\".cursor/skills/uie/scripts/uie\" hook", "matcher": "^Write$"}],
         }});
         let next = migrate_cursor_gate_in_place(&both).unwrap();
         assert_eq!(next["hooks"].as_object().unwrap().len(), 1);
@@ -546,15 +547,15 @@ mod tests {
 
     #[test]
     fn named_hook_subtree_is_shape_gated() {
-        let cmd = "\"../.agent/skills/impeccable/scripts/impeccable\" hook";
+        let cmd = "\"../.agent/skills/uie/scripts/uie\" hook";
         let m = serde_json::json!({
-            "impeccable": {"PostToolUse": [{"matcher": "write_to_file", "hooks": [{"type": "command", "command": cmd}]}]},
+            "uie": {"PostToolUse": [{"matcher": "write_to_file", "hooks": [{"type": "command", "command": cmd}]}]},
             "off": {"enabled": false, "Stop": [{"type": "command", "command": cmd}]},
             "permissions": {"allow": [cmd]},
         });
         assert!(is_named_hook_manifest(&m));
         let all = manifest_hook_subtree(&m).unwrap();
-        assert!(all.get("impeccable").is_some() && all.get("off").is_some() && all.get("permissions").is_none());
+        assert!(all.get("uie").is_some() && all.get("off").is_some() && all.get("permissions").is_none());
         let active = active_manifest_hook_subtree(&m).unwrap();
         assert!(active.get("off").is_none());
         // A Claude settings file with no `hooks` key is not a named-hook
@@ -567,67 +568,67 @@ mod tests {
 
     #[test]
     fn strip_and_merge_named_hooks_keep_user_entries() {
-        let ours = serde_json::json!({"type": "command", "command": "\"../.agent/skills/impeccable/scripts/impeccable\" hook"});
+        let ours = serde_json::json!({"type": "command", "command": "\"../.agent/skills/uie/scripts/uie\" hook"});
         let strip = |v: Option<&serde_json::Value>| -> Vec<serde_json::Value> {
-            v.and_then(|v| v.as_array()).map(|a| a.iter().filter(|e| !value_has_impeccable_hook_marker(e)).cloned().collect()).unwrap_or_default()
+            v.and_then(|v| v.as_array()).map(|a| a.iter().filter(|e| !value_has_uie_hook_marker(e)).cloned().collect()).unwrap_or_default()
         };
         let existing = serde_json::json!({
-            "impeccable": {"enabled": false, "Stop": [ours.clone(), {"type": "command", "command": "./mine.sh"}]},
+            "uie": {"enabled": false, "Stop": [ours.clone(), {"type": "command", "command": "./mine.sh"}]},
             "lint": {"PostToolUse": [{"matcher": "write_to_file", "hooks": [{"type": "command", "command": "./lint.sh"}]}]},
             "only-ours": {"Stop": [ours.clone()]},
             "settings": {"x": 1},
         });
         let stripped = strip_named_hooks(existing.as_object().unwrap(), strip);
         assert_eq!(serde_json::Value::Object(stripped.clone()), serde_json::json!({
-            "impeccable": {"enabled": false, "Stop": [{"type": "command", "command": "./mine.sh"}]},
+            "uie": {"enabled": false, "Stop": [{"type": "command", "command": "./mine.sh"}]},
             "lint": {"PostToolUse": [{"matcher": "write_to_file", "hooks": [{"type": "command", "command": "./lint.sh"}]}]},
             "settings": {"x": 1},
         }));
-        let fresh = serde_json::json!({"impeccable": {"Stop": [ours.clone()]}});
+        let fresh = serde_json::json!({"uie": {"Stop": [ours.clone()]}});
         let merged = merge_named_hooks(existing.as_object().unwrap(), fresh.as_object().unwrap(), strip);
-        assert_eq!(merged["impeccable"], serde_json::json!({"enabled": false, "Stop": [{"type": "command", "command": "./mine.sh"}, ours]}));
+        assert_eq!(merged["uie"], serde_json::json!({"enabled": false, "Stop": [{"type": "command", "command": "./mine.sh"}, ours]}));
         assert!(merged.get("only-ours").is_none());
         assert_eq!(merged["lint"], existing["lint"]);
     }
 
     #[test]
     fn recognizes_json_escaped_windows_launcher_path() {
-        let launcher = r"C:\Users\alice\.claude\skills\impeccable\scripts\impeccable";
+        let launcher = r"C:\Users\alice\.claude\skills\uie\scripts\uie";
         let quoted = serde_json::to_string(launcher).unwrap();
         let cmd = format!("[ ! -f {quoted} ] || {quoted} hook");
-        assert!(is_impeccable_hook_command(&cmd), "{cmd}");
+        assert!(is_uie_hook_command(&cmd), "{cmd}");
         assert!(is_launcher_hook_command(&cmd), "{cmd}");
         assert!(is_design_hook_command(&cmd), "{cmd}");
         assert_eq!(
             hook_program_token(&cmd).as_deref(),
-            Some("C:/Users/alice/.claude/skills/impeccable/scripts/impeccable")
+            Some("C:/Users/alice/.claude/skills/uie/scripts/uie")
         );
     }
 
     #[test]
     fn recognizes_single_backslash_windows_path() {
-        let cmd = r#"[ ! -f "C:\Users\alice\.claude\skills\impeccable\scripts\impeccable" ] || "C:\Users\alice\.claude\skills\impeccable\scripts\impeccable" hook"#;
-        assert!(is_impeccable_hook_command(cmd), "{cmd}");
+        let cmd = r#"[ ! -f "C:\Users\alice\.claude\skills\uie\scripts\uie" ] || "C:\Users\alice\.claude\skills\uie\scripts\uie" hook"#;
+        assert!(is_uie_hook_command(cmd), "{cmd}");
         assert!(is_launcher_hook_command(cmd), "{cmd}");
         assert!(is_design_hook_command(cmd), "{cmd}");
     }
 
     #[test]
     fn preserves_unc_prefix_in_program_token() {
-        let launcher = r"\\server\share\.claude\skills\impeccable\scripts\impeccable";
+        let launcher = r"\\server\share\.claude\skills\uie\scripts\uie";
         let quoted = serde_json::to_string(launcher).unwrap();
         let json_escaped = format!("[ ! -f {quoted} ] || {quoted} hook");
-        assert!(is_impeccable_hook_command(&json_escaped), "{json_escaped}");
+        assert!(is_uie_hook_command(&json_escaped), "{json_escaped}");
         assert_eq!(
             hook_program_token(&json_escaped).as_deref(),
-            Some("//server/share/.claude/skills/impeccable/scripts/impeccable")
+            Some("//server/share/.claude/skills/uie/scripts/uie")
         );
 
-        let single = r#"[ ! -f "\\server\share\.claude\skills\impeccable\scripts\impeccable" ] || "\\server\share\.claude\skills\impeccable\scripts\impeccable" hook"#;
-        assert!(is_impeccable_hook_command(single), "{single}");
+        let single = r#"[ ! -f "\\server\share\.claude\skills\uie\scripts\uie" ] || "\\server\share\.claude\skills\uie\scripts\uie" hook"#;
+        assert!(is_uie_hook_command(single), "{single}");
         assert_eq!(
             hook_program_token(single).as_deref(),
-            Some("//server/share/.claude/skills/impeccable/scripts/impeccable")
+            Some("//server/share/.claude/skills/uie/scripts/uie")
         );
     }
 }
@@ -669,7 +670,7 @@ pub fn strip_json_comments(text: &str) -> (String, bool) {
 /// and trailing commas (the dialect Gemini CLI reads its `settings.json` in).
 /// `None` when it is not valid JSON even after JSONC normalization.
 pub fn parse_manifest_jsonc(text: &str) -> Option<(serde_json::Value, bool)> {
-    let (stripped, had_jsonc) = impeccable_common::jsonc::strip_jsonc(text).ok()?;
+    let (stripped, had_jsonc) = uie_common::jsonc::strip_jsonc(text).ok()?;
     if stripped.trim().is_empty() {
         return Some((serde_json::json!({}), had_jsonc));
     }

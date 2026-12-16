@@ -1,15 +1,16 @@
-//! Rendering of `--view` abstractions for `impeccable shot`:
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! Rendering of `--view` abstractions for `uie shot`:
 //! - pixel views (`squint`, `gray`, `notan`, `weight`, `mirror`) delegate to
-//!   [`impeccable_comp::views`] over [`impeccable_comp::metrics`];
-//! - layout views (`boxes`, `guides`, `gaps`) are drawn by [`impeccable_shot`]
+//!   [`uie_comp::views`] over [`uie_comp::metrics`];
+//! - layout views (`boxes`, `guides`, `gaps`) are drawn by [`uie_shot`]
 //!   from the page's layout geometry in a [`Dom`] captured through the shared
-//!   acquisition adapter (`impeccable_browser::instruments::capture_instrument_dom`)
+//!   acquisition adapter (`uie_browser::instruments::capture_instrument_dom`)
 //!   without mutating source files or the live page.
 
-use impeccable_comp::raster::Image;
-use impeccable_comp::views;
-use impeccable_core::browser::dom::Dom;
-use impeccable_shot::{render_boxes, render_gaps, render_guides, render_guides_hairlines};
+use uie_comp::raster::Image;
+use uie_comp::views;
+use uie_core::browser::dom::Dom;
+use uie_shot::{render_boxes, render_gaps, render_guides, render_guides_hairlines};
 
 /// Every supported view name, in canonical sheet order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

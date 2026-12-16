@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 // document.fonts.ready/check alone do not detect a removed @font-face: the
 // browser considers a system fallback successful. Probe each visible text
 // run's primary family against distinct generic fallbacks without changing DOM.

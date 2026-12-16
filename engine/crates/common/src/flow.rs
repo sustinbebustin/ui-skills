@@ -1,4 +1,5 @@
-//! How a verb leaves a prompt (moved from impeccable-skills with `prompt`).
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! How a verb leaves a prompt (moved from uie-skills with `prompt`).
 
 /// How a JS code path leaves the verb: `process.exit(code)`, a thrown
 /// `PromptAbortError` (cli.js prints `\nAborted.` and exits 130), or any

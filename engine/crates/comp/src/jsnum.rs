@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS number semantics the comp libs rely on, reimplemented locally so the
 //! crate stays self-contained (no dependency on the closed `core::js`).
 //!

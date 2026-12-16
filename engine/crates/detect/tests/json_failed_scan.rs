@@ -1,12 +1,13 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `--json` prints `[]` only for a scan that ran: a target that could not be
 //! scanned leaves stdout empty, so the run cannot read as zero findings
 //! (#1713). A partial scan still prints the findings it has.
 
 use std::collections::HashMap;
 
-use impeccable_common::Io;
-use impeccable_detect::cli::run_detect;
-use impeccable_detect::{Engines, MissingHtmlEngine};
+use uie_common::Io;
+use uie_detect::cli::run_detect;
+use uie_detect::{Engines, MissingHtmlEngine};
 
 fn run(dir: &std::path::Path, targets: &[&str]) -> (i32, String) {
     let args: Vec<String> = ["--no-config", "--no-design-system", "--json"]
@@ -26,7 +27,7 @@ fn run(dir: &std::path::Path, targets: &[&str]) -> (i32, String) {
 
 #[test]
 fn failed_json_scan_prints_no_findings_array() {
-    let dir = std::env::temp_dir().join(format!("impeccable-json-failed-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("uie-json-failed-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("clean.css"), ".a { color: inherit; }\n").unwrap();
     std::fs::write(

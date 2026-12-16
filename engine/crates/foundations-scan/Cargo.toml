@@ -1,5 +1,6 @@
+# Derived from pbakaus/impeccable@c28cabf, modified
 [package]
-name = "impeccable-foundations-scan"
+name = "uie-foundations-scan"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
@@ -10,7 +11,7 @@ publish.workspace = true
 # wasm32-unknown-unknown.
 
 [dependencies]
-impeccable-html = { workspace = true }
+uie-html = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 regex = { workspace = true }

@@ -1,10 +1,11 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Side bars through the static cascade: a left or right bar reports only on
 //! a box the cascade rounds, at any width, by the
 //! `border-radius` shorthand, the corner longhands a utility framework emits,
 //! or a utility class. A radius the cascade cannot read is not known to round
 //! the box.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn side_tab_snippets(card_css: &str) -> Vec<String> {

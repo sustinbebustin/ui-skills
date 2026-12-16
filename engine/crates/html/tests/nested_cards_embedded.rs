@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The file scan's half of decision r4-p17-nested-cards-embedded-content: a
 //! box that frames embedded content, and any box whose outer card is a
 //! dialog, is not a nested card.
@@ -14,7 +15,7 @@
 //! nothing here: this engine has only ever counted a box with a four-sided
 //! border or a shadow as a card.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn nested(body: &str) -> usize {

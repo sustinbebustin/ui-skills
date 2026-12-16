@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use super::*;
 use crate::cli::list;
 use crate::render::{render_codex_config, render_rule};
@@ -19,18 +20,18 @@ fn fake_claude(root: &Path) -> (PathBuf, PathBuf) {
 }
 #[cfg(unix)]
 fn set_fake_claude(script: &Path, state: &Path) {
-    std::env::set_var("IMPECCABLE_CLAUDE_BIN", script);
+    std::env::set_var("UIE_CLAUDE_BIN", script);
     std::env::set_var("MCP_STATE", state);
 }
 #[cfg(unix)]
 fn clear_fake_claude() {
-    std::env::remove_var("IMPECCABLE_CLAUDE_BIN");
+    std::env::remove_var("UIE_CLAUDE_BIN");
     std::env::remove_var("MCP_STATE");
 }
 fn spec(harness: &str, root: PathBuf) -> Spec {
     Spec {
         version: 1,
-        owner: "impeccable-loop".into(),
+        owner: "uie-loop".into(),
         harness: harness.into(),
         root,
         hooks: vec![],
@@ -44,7 +45,7 @@ fn spec(harness: &str, root: PathBuf) -> Spec {
 fn temp() -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     let p = std::env::temp_dir().join(format!(
-        "impeccable-agents-test-{}-{}",
+        "uie-agents-test-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -58,21 +59,21 @@ fn rule_render_preserves_crlf_and_outside_bytes() {
     let out = render_rule(&s, Some(before)).unwrap();
     assert!(String::from_utf8(out)
         .unwrap()
-        .starts_with("Keep\r\n\r\n<!-- impeccable:impeccable-loop start -->"));
+        .starts_with("Keep\r\n\r\n<!-- uie:uie-loop start -->"));
 }
 #[test]
 fn marker_body_and_ambiguous_markers_refused() {
     let mut s = spec("claude", temp());
-    s.instruction = Some("bad <!-- impeccable:x -->".into());
+    s.instruction = Some("bad <!-- uie:x -->".into());
     assert!(validate(&s).is_err());
     s.instruction = Some("valid".into());
     assert_eq!(
-        render_rule(&s, Some(b"<!-- impeccable:impeccable-loop start -->\nx\n"))
+        render_rule(&s, Some(b"<!-- uie:uie-loop start -->\nx\n"))
             .unwrap_err()
             .0,
         "ambiguous_markers"
     );
-    assert_eq!(render_rule(&s,Some(b"<!-- impeccable:impeccable-loop start -->\na\n<!-- impeccable:impeccable-loop end -->\n<!-- impeccable:impeccable-loop start -->\nb\n<!-- impeccable:impeccable-loop end -->\n")).unwrap_err().0,"ambiguous_markers");
+    assert_eq!(render_rule(&s,Some(b"<!-- uie:uie-loop start -->\na\n<!-- uie:uie-loop end -->\n<!-- uie:uie-loop start -->\nb\n<!-- uie:uie-loop end -->\n")).unwrap_err().0,"ambiguous_markers");
 }
 #[test]
 fn rule_block_removal_preserves_outside_crlf_and_blank_lines() {
@@ -344,7 +345,7 @@ fn two_owners_can_undo_in_either_order_and_keep_the_other_hook() {
         let home = temp();
         fs::write(root.join("settings.json"), b"{}\n").unwrap();
         let mut a = spec("claude", root.clone());
-        a.owner = "impeccable-design".into();
+        a.owner = "uie-design".into();
         a.hooks.push(Hook {
             event: "PreToolUse".into(),
             matcher: None,
@@ -354,7 +355,7 @@ fn two_owners_can_undo_in_either_order_and_keep_the_other_hook() {
             async_rewake: None,
         });
         let mut b = spec("claude", root.clone());
-        b.owner = "impeccable-loop".into();
+        b.owner = "uie-loop".into();
         b.hooks.push(Hook {
             event: "PreToolUse".into(),
             matcher: None,
@@ -494,7 +495,7 @@ fn shared_codex_features_claim_is_restored_after_last_installation() {
         async_rewake: None,
     });
     let mut b = spec("codex", root_b.clone());
-    b.owner = "impeccable-design".into();
+    b.owner = "uie-design".into();
     b.hooks = a.hooks.clone();
     let ja = apply(&a, None, &home, &home.join("a"), None).unwrap();
     let pa = home.join(format!("{}.json", installation_id(&a)));
@@ -523,7 +524,7 @@ fn non_regular_target_is_refused() {
 fn private_state_directory_and_lock_have_restricted_modes() {
     use std::os::unix::fs::PermissionsExt;
     let root = temp();
-    let home = root.join(".impeccable").join("agents");
+    let home = root.join(".uie").join("agents");
     ensure_private_home(&home).unwrap();
     assert_eq!(
         fs::metadata(&home).unwrap().permissions().mode() & 0o777,
@@ -738,7 +739,7 @@ fn apply_then_undo_restores_original_bytes() {
     let j = apply(&s, None, &home, &journal, None).unwrap();
     assert!(String::from_utf8(fs::read(root.join("CLAUDE.md")).unwrap())
         .unwrap()
-        .contains("impeccable:impeccable-loop"));
+        .contains("uie:uie-loop"));
     let result = undo(&s, Some(&j), &home).unwrap();
     assert!(result["conflicts"].as_array().unwrap().is_empty());
     assert_eq!(
@@ -758,7 +759,7 @@ fn no_op_reapply_keeps_compact_settings_byte_exact_undo_eligibility() {
     desired.hooks.push(Hook {
         event: "PreToolUse".into(),
         matcher: Some("Write".into()),
-        command: "impeccable-hook".into(),
+        command: "uie-hook".into(),
         timeout: None,
         run_async: None,
         async_rewake: None,
@@ -796,7 +797,7 @@ fn changed_spec_reapply_uses_surgical_undo_and_keeps_personal_hook() {
     initial.hooks.push(Hook {
         event: "PreToolUse".into(),
         matcher: Some("Write".into()),
-        command: "impeccable-hook-v1".into(),
+        command: "uie-hook-v1".into(),
         timeout: None,
         run_async: None,
         async_rewake: None,
@@ -807,7 +808,7 @@ fn changed_spec_reapply_uses_surgical_undo_and_keeps_personal_hook() {
     write_journal(&journal_path, &first).unwrap();
 
     let mut changed = initial.clone();
-    changed.hooks[0].command = "impeccable-hook-v2".into();
+    changed.hooks[0].command = "uie-hook-v2".into();
     let second = apply(
         &changed,
         Some(&first),
@@ -851,7 +852,7 @@ fn reapply_uses_user_edited_file_as_new_baseline() {
     let final_text = String::from_utf8(fs::read(&path).unwrap()).unwrap();
     assert!(final_text.contains("User addition"));
     assert!(
-        !final_text.contains("impeccable:impeccable-loop"),
+        !final_text.contains("uie:uie-loop"),
         "{final_text:?}"
     );
 }
@@ -918,7 +919,7 @@ fn hook_options_reach_the_harness_and_undo_removes_them() {
     let home = temp();
     let parse = |harness: &str| -> Spec {
         serde_json::from_value(json!({
-            "version": 1, "owner": "impeccable-loop", "harness": harness, "root": root,
+            "version": 1, "owner": "uie-loop", "harness": harness, "root": root,
             "hooks": [{"event":"Stop","command":"loop wake","async":true,"asyncRewake":true,"timeout":86400}]
         }))
         .unwrap()
@@ -960,12 +961,12 @@ fn codex_mcp_approval_is_set_on_the_existing_server_and_restored_on_undo() {
         let root = temp();
         let home = temp();
         let config = root.join("config.toml");
-        let original = format!("model = 'x'\n\n[mcp_servers.impeccable]\n{line}url = \"https://example.test/mcp\" # keep\n\n[mcp_servers.other]\nurl = \"o\"\n");
+        let original = format!("model = 'x'\n\n[mcp_servers.uie]\n{line}url = \"https://example.test/mcp\" # keep\n\n[mcp_servers.other]\nurl = \"o\"\n");
         fs::write(&config, &original).unwrap();
         let mut s = spec("codex", root.clone());
         s.instruction = None;
         s.mcp_approvals = vec![McpApproval {
-            server: "impeccable".into(),
+            server: "uie".into(),
             mode: "approve".into(),
         }];
         s.hooks = vec![Hook {
@@ -980,7 +981,7 @@ fn codex_mcp_approval_is_set_on_the_existing_server_and_restored_on_undo() {
         let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
         let written = fs::read_to_string(&config).unwrap();
         assert_eq!(
-            render::approval_value(&written, "impeccable").as_deref(),
+            render::approval_value(&written, "uie").as_deref(),
             Some("approve")
         );
         assert_eq!(render::approval_value(&written, "other"), None);
@@ -1000,13 +1001,13 @@ fn codex_mcp_approval_is_set_on_the_existing_server_and_restored_on_undo() {
     let root = temp();
     let mut s = spec("codex", root.clone());
     s.mcp_approvals = vec![McpApproval {
-        server: "impeccable".into(),
+        server: "uie".into(),
         mode: "approve".into(),
     }];
     for (text, code) in [
         ("model = 'x'\n", "server_missing"),
         (
-            "mcp_servers = { impeccable = { url = 'u' } }\n",
+            "mcp_servers = { uie = { url = 'u' } }\n",
             "invalid_settings",
         ),
     ] {
@@ -1026,11 +1027,11 @@ fn undo_removes_what_the_journal_recorded_not_the_callers_spec() {
     let root = temp();
     let home = temp();
     let config = root.join("config.toml");
-    let original = "[mcp_servers.impeccable]\nurl = \"u\"\n";
+    let original = "[mcp_servers.uie]\nurl = \"u\"\n";
     fs::write(&config, original).unwrap();
     let mut s = spec("codex", root.clone());
     s.mcp_approvals = vec![McpApproval {
-        server: "impeccable".into(),
+        server: "uie".into(),
         mode: "approve".into(),
     }];
     let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
@@ -1051,7 +1052,7 @@ fn undo_removes_what_the_journal_recorded_not_the_callers_spec() {
     );
     assert!(!fs::read_to_string(root.join("AGENTS.md"))
         .unwrap_or_default()
-        .contains("impeccable:"));
+        .contains("uie:"));
 }
 #[test]
 fn reapply_refuses_an_approval_the_person_changed_and_undo_keeps_an_edited_block() {
@@ -1060,10 +1061,10 @@ fn reapply_refuses_an_approval_the_person_changed_and_undo_keeps_an_edited_block
     let root = temp();
     let home = temp();
     let config = root.join("config.toml");
-    fs::write(&config, "[mcp_servers.impeccable]\nurl = \"u\"\n").unwrap();
+    fs::write(&config, "[mcp_servers.uie]\nurl = \"u\"\n").unwrap();
     let mut s = spec("codex", root.clone());
     s.mcp_approvals = vec![McpApproval {
-        server: "impeccable".into(),
+        server: "uie".into(),
         mode: "approve".into(),
     }];
     let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
@@ -1094,7 +1095,7 @@ fn list_reports_every_installation_without_paths_and_marks_edited_entries() {
     let root = temp();
     let home = temp();
     let s: Spec = serde_json::from_value(json!({
-        "version": 1, "owner": "impeccable-loop", "harness": "claude", "root": root,
+        "version": 1, "owner": "uie-loop", "harness": "claude", "root": root,
         "hooks": [{"event":"Stop","command":"secret-command /Users/someone","timeout":10},
                   {"event":"PreToolUse","matcher":"AskUserQuestion","command":"ask"}]
     }))
@@ -1115,7 +1116,7 @@ fn list_reports_every_installation_without_paths_and_marks_edited_entries() {
     let install = &report["installations"][0];
     assert_eq!(
         (install["owner"].as_str(), install["harness"].as_str()),
-        (Some("impeccable-loop"), Some("claude"))
+        (Some("uie-loop"), Some("claude"))
     );
     assert_eq!(
         install["hooks"],
@@ -1142,11 +1143,11 @@ fn list_reports_every_installation_without_paths_and_marks_edited_entries() {
         let home = temp();
         let mut s = spec(harness, temp());
         s.instruction = None;
-        s.mcp_entries.insert("impeccable".into(), "https://example/mcp".into());
+        s.mcp_entries.insert("uie".into(), "https://example/mcp".into());
         let path = home.join("http.json");
         let j = apply(&s, None, &home, &path, None).unwrap();
         write_journal(&path, &j).unwrap();
-        assert_eq!(list(&home).unwrap()["installations"][0]["mcpServers"], json!(["impeccable"]));
+        assert_eq!(list(&home).unwrap()["installations"][0]["mcpServers"], json!(["uie"]));
     }
 
 }
@@ -1194,7 +1195,7 @@ fn undo_of_one_codex_owner_restores_its_approvals_in_a_shared_config() {
     a.mcp_approvals = approve(&["one"], "approve");
     let mut b = spec("codex", root_b);
     b.instruction = None;
-    b.owner = "impeccable-design".into();
+    b.owner = "uie-design".into();
     b.mcp_approvals = approve(&["two"], "approve");
     let ja = apply(&a, None, &home, &home.join("a"), None).unwrap();
     let pa = home.join(format!("{}.json", installation_id(&a)));
@@ -1312,13 +1313,13 @@ fn list_reports_every_installation_past_a_bad_journal_or_an_unchecked_resource()
         }
         j
     };
-    let loop_journal = committed("impeccable-loop", "loop.json");
+    let loop_journal = committed("uie-loop", "loop.json");
     fs::write(
         home.join("loop.json"),
         serde_json::to_vec(&loop_journal).unwrap(),
     )
     .unwrap();
-    let mut design = committed("impeccable-design", "design.json");
+    let mut design = committed("uie-design", "design.json");
     // A resource only the harness CLI can check, with that CLI gone.
     design.resources.push(ResourceRecord {
         resource_id: "mcp:design".into(),
@@ -1326,7 +1327,7 @@ fn list_reports_every_installation_past_a_bad_journal_or_an_unchecked_resource()
         path: PathBuf::from("claude:design"),
         state: ResourceState::Created,
         original_value: None,
-        last_written_value: json!({"name":"impeccable"}),
+        last_written_value: json!({"name":"uie"}),
         claims: vec![],
     });
     fs::write(
@@ -1336,9 +1337,9 @@ fn list_reports_every_installation_past_a_bad_journal_or_an_unchecked_resource()
     .unwrap();
     fs::write(home.join("broken.json"), b"not json").unwrap();
     fs::write(home.join("newer.json"), br#"{"version":999}"#).unwrap();
-    std::env::set_var("IMPECCABLE_CLAUDE_BIN", home.join("no-such-claude"));
+    std::env::set_var("UIE_CLAUDE_BIN", home.join("no-such-claude"));
     let report = list(&home);
-    std::env::remove_var("IMPECCABLE_CLAUDE_BIN");
+    std::env::remove_var("UIE_CLAUDE_BIN");
     let report = report.unwrap();
     assert_eq!(report["unreadableJournals"], 2);
     let owners: Vec<_> = report["installations"]
@@ -1347,7 +1348,7 @@ fn list_reports_every_installation_past_a_bad_journal_or_an_unchecked_resource()
         .iter()
         .map(|i| i["owner"].as_str().unwrap().to_owned())
         .collect();
-    assert_eq!(owners, ["impeccable-design", "impeccable-loop"]);
+    assert_eq!(owners, ["uie-design", "uie-loop"]);
     assert!(report["installations"][0]["resources"]
         .as_array()
         .unwrap()
@@ -1432,14 +1433,14 @@ fn staged_enable_still_restores_the_original_config_bytes() {
     let root = temp();
     let home = temp();
     let config = root.join("config.toml");
-    let original = "[mcp_servers.impeccable]\nurl = 'u'\ndefault_tools_approval_mode = 'prompt' # personal";
+    let original = "[mcp_servers.uie]\nurl = 'u'\ndefault_tools_approval_mode = 'prompt' # personal";
     fs::write(&config, original).unwrap();
     let mut s = spec("codex", root.clone());
     s.instruction = None;
     s.hooks = vec![hook("SessionStart", "loop lifecycle")];
     let journal = home.join("journal.json");
     let first = apply(&s, None, &home, &journal, None).unwrap();
-    s.mcp_approvals = vec![McpApproval { server: "impeccable".into(), mode: "approve".into() }];
+    s.mcp_approvals = vec![McpApproval { server: "uie".into(), mode: "approve".into() }];
     let second = apply(&s, Some(&first), &home, &journal, None).unwrap();
     let result = undo(&s, Some(&second), &home).unwrap();
     assert!(result["conflicts"].as_array().unwrap().is_empty(), "{result}");
@@ -1557,9 +1558,9 @@ fn cursor_json_resources_restore_exactly_and_preserve_later_edits() {
     let mut s = spec("cursor", root.clone());
     s.instruction = None;
     s.mcp_entries
-        .insert("impeccable".into(), "https://example/mcp".into());
+        .insert("uie".into(), "https://example/mcp".into());
     s.mcp_approvals.push(McpApproval {
-        server: "impeccable".into(),
+        server: "uie".into(),
         mode: "approve".into(),
     });
     s.hooks = vec![hook("stop", "loop-hook cursor lifecycle")];
@@ -1609,7 +1610,7 @@ fn copilot_hooks_and_mcp_are_journaled_including_the_created_directory() {
         let root = temp();
         let mut s = spec("copilot", root.clone());
         s.instruction = None;
-        s.mcp_entries.insert("impeccable".into(), "https://example/mcp".into());
+        s.mcp_entries.insert("uie".into(), "https://example/mcp".into());
         s.hooks = vec![hook("agentStop", "loop-hook copilot lifecycle")];
         s.hooks[0].timeout = Some(3600);
         validate(&s).unwrap();
@@ -1621,14 +1622,14 @@ fn copilot_hooks_and_mcp_are_journaled_including_the_created_directory() {
         assert_eq!(root.join("hooks").exists(), existing_dir, "plan is read-only");
         let journal_path = home.join("journal.json");
         let j = apply(&s, None, &home, &journal_path, None).unwrap();
-        let hooks: Value = serde_json::from_slice(&fs::read(root.join("hooks/impeccable-loop.json")).unwrap()).unwrap();
+        let hooks: Value = serde_json::from_slice(&fs::read(root.join("hooks/uie-loop.json")).unwrap()).unwrap();
         assert_eq!(hooks, json!({"version":1,"hooks":{"agentStop":[{"type":"command","bash":"loop-hook copilot lifecycle","timeoutSec":3600}]}}));
         let config: Value = serde_json::from_slice(&fs::read(&mcp).unwrap()).unwrap();
-        assert_eq!(config["mcpServers"]["impeccable"], json!({"type":"http","url":"https://example/mcp","tools":["*"]}));
+        assert_eq!(config["mcpServers"]["uie"], json!({"type":"http","url":"https://example/mcp","tools":["*"]}));
         let j = apply(&s, Some(&j), &home, &journal_path, None).unwrap();
         assert!(undo(&s, Some(&j), &home).unwrap()["conflicts"].as_array().unwrap().is_empty());
         assert_eq!(fs::read(&mcp).unwrap(), original);
-        assert!(!root.join("hooks/impeccable-loop.json").exists());
+        assert!(!root.join("hooks/uie-loop.json").exists());
         assert_eq!(root.join("hooks").exists(), existing_dir);
         if !existing_dir {
             for point in ["journal_intent", "after_rename", "mcp_synced"] {
@@ -1650,13 +1651,13 @@ fn opencode_plugin_is_owned_as_a_file_and_its_directory_recovers() {
     let home = temp();
     let mut s = spec("opencode", root.clone());
     s.instruction = None;
-    s.wake_plugin = Some("export const ImpeccableLoop = async () => ({});\n".into());
-    s.mcp_entries.insert("impeccable".into(), "https://example/mcp".into());
+    s.wake_plugin = Some("export const UieLoop = async () => ({});\n".into());
+    s.mcp_entries.insert("uie".into(), "https://example/mcp".into());
     validate(&s).unwrap();
     let config = root.join("opencode.json");
     let before = br#"{"$schema":"schema","mcp":{"other":{"url":"other"}}}"#;
     fs::write(&config, before).unwrap();
-    let path = root.join("plugin/impeccable-loop.ts");
+    let path = root.join("plugin/uie-loop.ts");
     let journal_path = home.join("journal.json");
     plan(&s, None, &home).unwrap();
     assert!(!root.join("plugin").exists());
@@ -1711,7 +1712,7 @@ fn antigravity_hooks_are_one_named_hook_beside_the_persons_and_undo_takes_only_i
     let root = temp();
     fs::create_dir_all(root.join("config")).unwrap();
     let file = root.join("config/hooks.json");
-    let theirs = json!({"impeccable": {"Stop": [{"type": "command", "command": "detector", "timeout": 30}]}});
+    let theirs = json!({"uie": {"Stop": [{"type": "command", "command": "detector", "timeout": 30}]}});
     fs::write(&file, serde_json::to_vec_pretty(&theirs).unwrap()).unwrap();
     let mut s = spec("antigravity", root.clone());
     s.instruction = None;
@@ -1724,10 +1725,10 @@ fn antigravity_hooks_are_one_named_hook_beside_the_persons_and_undo_takes_only_i
     validate(&s).unwrap();
     let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
     let written: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
-    assert_eq!(written["impeccable"], theirs["impeccable"]);
+    assert_eq!(written["uie"], theirs["uie"]);
     assert!(written.get("hooks").is_none());
     assert_eq!(
-        written["impeccable-loop"],
+        written["uie-loop"],
         json!({
             "PostToolUse": [{"matcher": "call_mcp_tool|mcp_.*", "hooks": [{"type": "command", "command": "loop-hook antigravity register", "timeout": 10}]}],
             "Stop": [{"type": "command", "command": "loop-hook antigravity lifecycle", "timeout": 3600}]
@@ -1742,17 +1743,17 @@ fn antigravity_hooks_are_one_named_hook_beside_the_persons_and_undo_takes_only_i
 #[test]
 fn antigravity_server_and_line_install_into_a_fresh_root_and_undo_keeps_the_persons_servers() {
     // Catches (Greptile on #1700): a missing `config` folder failing the plan, GEMINI.md parsed as
-    // JSON, undo leaving `impeccable` behind once the person added a server, and a URL entry
+    // JSON, undo leaving `uie` behind once the person added a server, and a URL entry
     // reaching a harness that has no URL shape.
     let home = temp();
     let root = temp();
     fs::write(root.join("GEMINI.md"), b"My notes\n").unwrap();
     let mut s = spec("antigravity", root.clone());
-    s.mcp_entries.insert("impeccable".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {}, "disabled": false}));
+    s.mcp_entries.insert("uie".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {}, "disabled": false}));
     validate(&s).unwrap();
     let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
     let rules = fs::read_to_string(root.join("GEMINI.md")).unwrap();
-    assert!(rules.starts_with("My notes") && rules.contains(&format!("impeccable:{}", s.owner)), "{rules}");
+    assert!(rules.starts_with("My notes") && rules.contains(&format!("uie:{}", s.owner)), "{rules}");
     let file = root.join("config/mcp_config.json");
     let mut config: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
     config["mcpServers"]["mine"] = json!({"command": "mine"});
@@ -1764,7 +1765,7 @@ fn antigravity_server_and_line_install_into_a_fresh_root_and_undo_keeps_the_pers
     assert_eq!(fs::read_to_string(root.join("GEMINI.md")).unwrap(), "My notes\n");
 
     let mut url = spec("antigravity", temp());
-    url.mcp_entries.insert("impeccable".into(), json!("https://example.test/mcp"));
+    url.mcp_entries.insert("uie".into(), json!("https://example.test/mcp"));
     assert!(validate(&url).is_err());
 }
 
@@ -1776,7 +1777,7 @@ fn a_reapply_takes_an_agents_own_rewrite_of_its_mcp_file_but_refuses_an_edit_to_
     let home = temp();
     let root = temp();
     let mut s = spec("antigravity", root.clone());
-    s.mcp_entries.insert("impeccable".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {}, "disabled": false}));
+    s.mcp_entries.insert("uie".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {}, "disabled": false}));
     let journal = home.join("journal.json");
     let j = apply(&s, None, &home, &journal, None).unwrap();
     let file = root.join("config/mcp_config.json");
@@ -1786,28 +1787,28 @@ fn a_reapply_takes_an_agents_own_rewrite_of_its_mcp_file_but_refuses_an_edit_to_
     let j = apply(&s, Some(&j), &home, &journal, None).unwrap();
     let mut config: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
     assert_eq!(config["mcpServers"]["mine"], json!({"command": "mine"}));
-    config["mcpServers"]["impeccable"]["command"] = json!("/usr/local/bin/my-wrapper");
+    config["mcpServers"]["uie"]["command"] = json!("/usr/local/bin/my-wrapper");
     fs::write(&file, serde_json::to_vec_pretty(&config).unwrap()).unwrap();
     let refused = apply(&s, Some(&j), &home, &journal, None).unwrap_err();
     assert_eq!(refused.0, "mcp_file_drift", "{refused:?}");
-    // Another Impeccable install's entry (another mcp binary, the same env keys) is ours to update; the
+    // Another uie install's entry (another mcp binary, the same env keys) is ours to update; the
     // person turning it off or adding an env key of their own is not.
-    s.mcp_entries.insert("impeccable".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {"IMPECCABLE_ACCOUNT_URL": "https://a.test"}, "disabled": false}));
+    s.mcp_entries.insert("uie".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {"UIE_ACCOUNT_URL": "https://a.test"}, "disabled": false}));
     fs::remove_file(&file).unwrap();
     let j = apply(&s, Some(&j), &home, &journal, None).unwrap();
-    let other = json!({"command": "/u/p/.impeccable/bin/mcp", "args": ["mcp"], "env": {"IMPECCABLE_ACCOUNT_URL": "https://b.test"}, "disabled": false});
-    for (person, edit) in [(false, other.clone()), (true, json!({"disabled": true})), (true, json!({"env": {"IMPECCABLE_ACCOUNT_URL": "https://b.test", "MINE": "1"}}))] {
+    let other = json!({"command": "/u/p/.uie/bin/mcp", "args": ["mcp"], "env": {"UIE_ACCOUNT_URL": "https://b.test"}, "disabled": false});
+    for (person, edit) in [(false, other.clone()), (true, json!({"disabled": true})), (true, json!({"env": {"UIE_ACCOUNT_URL": "https://b.test", "MINE": "1"}}))] {
         let mut entry = other.clone();
         for (k, v) in edit.as_object().unwrap() { entry[k] = v.clone(); }
-        fs::write(&file, serde_json::to_vec_pretty(&json!({"mcpServers": {"impeccable": entry}})).unwrap()).unwrap();
+        fs::write(&file, serde_json::to_vec_pretty(&json!({"mcpServers": {"uie": entry}})).unwrap()).unwrap();
         let result = apply(&s, Some(&j), &home, &journal, None);
         assert_eq!(result.as_ref().err().map(|e| e.0), person.then_some("mcp_file_drift"), "{edit}");
-        if !person { fs::write(&file, serde_json::to_vec_pretty(&json!({"mcpServers": {"impeccable": s.mcp_entries["impeccable"]}})).unwrap()).unwrap(); }
+        if !person { fs::write(&file, serde_json::to_vec_pretty(&json!({"mcpServers": {"uie": s.mcp_entries["uie"]}})).unwrap()).unwrap(); }
     }
     fs::remove_file(&file).unwrap();
     apply(&s, Some(&j), &home, &journal, None).unwrap();
     let config: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
-    assert_eq!(config["mcpServers"]["impeccable"]["command"], json!("/x/mcp"));
+    assert_eq!(config["mcpServers"]["uie"]["command"], json!("/x/mcp"));
 }
 
 #[cfg(unix)]
@@ -1821,7 +1822,7 @@ fn antigravity_status_sees_a_removed_server_through_a_linked_config_folder() {
     std::os::unix::fs::symlink(&dotfiles, root.join("config")).unwrap();
     let mut s = spec("antigravity", root.clone());
     s.instruction = None;
-    s.mcp_entries.insert("impeccable".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {}, "disabled": false}));
+    s.mcp_entries.insert("uie".into(), json!({"command": "/x/mcp", "args": ["mcp"], "env": {}, "disabled": false}));
     validate(&s).unwrap();
     let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
     let conflicts = |s: &Spec| -> usize {
@@ -1840,7 +1841,7 @@ fn antigravity_mcp_approvals_write_settings_and_preserve_existing_permissions() 
     let root = temp();
     let mut s = spec("antigravity", root.clone());
     s.instruction = None;
-    s.mcp_approvals.push(McpApproval { server: "impeccable".into(), mode: "approve".into() });
+    s.mcp_approvals.push(McpApproval { server: "uie".into(), mode: "approve".into() });
     validate(&s).unwrap();
     plan(&s, None, &home).unwrap();
     assert!(!root.join("antigravity-cli").exists(), "plan must not create antigravity-cli");
@@ -1848,7 +1849,7 @@ fn antigravity_mcp_approvals_write_settings_and_preserve_existing_permissions() 
     let j = apply(&s, None, &home, &journal, None).unwrap();
     let settings = root.join("antigravity-cli/settings.json");
     let after: Value = serde_json::from_slice(&fs::read(&settings).unwrap()).unwrap();
-    assert_eq!(after["permissions"]["allow"], json!(["mcp(impeccable/*)"]));
+    assert_eq!(after["permissions"]["allow"], json!(["mcp(uie/*)"]));
     let st = status(&s, Some(&j)).unwrap();
     assert_eq!(st["installed"], true);
     assert!(st["resources"].as_array().unwrap().iter().all(|r| r["state"] != "conflict"), "{st}");
@@ -1866,11 +1867,11 @@ fn antigravity_mcp_approvals_write_settings_and_preserve_existing_permissions() 
     fs::write(&settings2, br#"{"gcp":{"project":"demo"},"permissions":{"allow":["command(ls)"]}}"#).unwrap();
     let mut s2 = spec("antigravity", root2.clone());
     s2.instruction = None;
-    s2.mcp_approvals.push(McpApproval { server: "impeccable".into(), mode: "approve".into() });
+    s2.mcp_approvals.push(McpApproval { server: "uie".into(), mode: "approve".into() });
     let j2 = apply(&s2, None, &home2, &home2.join("journal.json"), None).unwrap();
     let mut doc: Value = serde_json::from_slice(&fs::read(&settings2).unwrap()).unwrap();
     assert_eq!(doc["gcp"], json!({"project": "demo"}));
-    assert_eq!(doc["permissions"]["allow"], json!(["command(ls)", "mcp(impeccable/*)"]));
+    assert_eq!(doc["permissions"]["allow"], json!(["command(ls)", "mcp(uie/*)"]));
     doc["permissions"]["allow"].as_array_mut().unwrap().push(json!("read_file(/tmp)"));
     fs::write(&settings2, serde_json::to_vec(&doc).unwrap()).unwrap();
     let j2 = apply(&s2, Some(&j2), &home2, &home2.join("journal.json"), None).unwrap();
@@ -1902,7 +1903,7 @@ fn antigravity_symlinked_settings_to_other_name_checks_approval_status() {
 
     let mut s = spec("antigravity", root.clone());
     s.instruction = None;
-    s.mcp_approvals.push(McpApproval { server: "impeccable".into(), mode: "approve".into() });
+    s.mcp_approvals.push(McpApproval { server: "uie".into(), mode: "approve".into() });
     let j = apply(&s, None, &home, &home.join("journal.json"), None).unwrap();
 
     // Clean immediately after apply.
@@ -1919,7 +1920,7 @@ fn antigravity_symlinked_settings_to_other_name_checks_approval_status() {
     );
 
     // Restoring the approval with an extra user permission is clean, and undo removes only ours.
-    fs::write(&real_file, br#"{"permissions":{"allow":["command(ls)","mcp(impeccable/*)","read_file(/tmp)"]}}"#).unwrap();
+    fs::write(&real_file, br#"{"permissions":{"allow":["command(ls)","mcp(uie/*)","read_file(/tmp)"]}}"#).unwrap();
     let clean_again = status(&s, Some(&j)).unwrap();
     assert!(clean_again["resources"].as_array().unwrap().iter().all(|r| r["state"] != "conflict"), "{clean_again}");
 
@@ -1945,7 +1946,7 @@ fn empty_and_whitespace_json_files_are_treated_as_empty_object() {
             let mut s = spec(harness, root.clone());
             if is_mcp {
                 s.mcp_entries.insert(
-                    "impeccable".into(),
+                    "uie".into(),
                     json!({"command": "/x/mcp", "args": ["mcp"]}),
                 );
             } else {
@@ -1977,7 +1978,7 @@ fn jsonc_comments_and_trailing_commas_supported_where_agent_reads_them() {
         let root = temp();
         let mut s = spec(harness, root.clone());
         s.mcp_entries.insert(
-            "impeccable".into(),
+            "uie".into(),
             json!({"command": "/x/mcp", "args": ["mcp"]}),
         );
         let jsonc = format!(
@@ -1993,7 +1994,7 @@ fn jsonc_comments_and_trailing_commas_supported_where_agent_reads_them() {
         let doc = render::parse_unique_json_for(&rendered, true).unwrap();
         assert_eq!(doc[section]["mine"]["command"], json!("mine"));
         assert_eq!(doc[section]["mine"]["args"], json!(["a,}"]));
-        assert_eq!(doc[section]["impeccable"]["command"], json!("/x/mcp"));
+        assert_eq!(doc[section]["uie"]["command"], json!("/x/mcp"));
 
         // Undo removes only our entry while keeping every user comment intact.
         let undone = render::remove_owned(&s, &p, &rendered, Some(jsonc.as_bytes()))
@@ -2005,14 +2006,14 @@ fn jsonc_comments_and_trailing_commas_supported_where_agent_reads_them() {
         assert!(undone_text.contains("// comment right before closing brace"), "{undone_text}");
         let undone_doc = render::parse_unique_json_for(&undone, true).unwrap();
         assert_eq!(undone_doc[section]["mine"]["command"], json!("mine"));
-        assert!(undone_doc[section].get("impeccable").is_none());
+        assert!(undone_doc[section].get("uie").is_none());
 
         // CR-only line comments must end at `\r` so the following servers survive.
         let cr_only = format!("// servers\r{{\"{section}\":{{\"mine\":{{\"command\":\"mine\"}}}}}}");
         let cr_rendered = render(&s, &p, Some(cr_only.as_bytes())).unwrap();
         let cr_doc = render::parse_unique_json_for(&cr_rendered, true).unwrap();
         assert_eq!(cr_doc[section]["mine"]["command"], json!("mine"));
-        assert_eq!(cr_doc[section]["impeccable"]["command"], json!("/x/mcp"));
+        assert_eq!(cr_doc[section]["uie"]["command"], json!("/x/mcp"));
 
         // Unterminated block comment and duplicate keys must still be refused.
         assert_eq!(

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The shared half of decision r4-p17-nested-cards-embedded-content: how both
 //! engines read the controls inside a box that might frame embedded content
 //! (a figure with its caption, a monospace output block, a media player).

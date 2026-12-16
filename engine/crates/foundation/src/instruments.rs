@@ -1,4 +1,5 @@
-//! The instrument schema: what every `impeccable measure` instrument hands
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! The instrument schema: what every `uie measure` instrument hands
 //! back, whichever engine took the page (CDP, the extension, the live
 //! overlay) and whichever instrument measured it.
 //!

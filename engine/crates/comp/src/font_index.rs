@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/lib/font-index.mjs
 //!
 //! The fingerprint index of the Google Fonts catalog that font-match `--rank`

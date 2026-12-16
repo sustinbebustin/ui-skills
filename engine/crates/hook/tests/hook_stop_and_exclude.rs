@@ -1,11 +1,12 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use impeccable_common::jsp;
-use impeccable_detect::MissingHtmlEngine;
-use impeccable_hook::hook;
-use impeccable_hook::hook_lib::{
+use uie_common::jsp;
+use uie_detect::MissingHtmlEngine;
+use uie_hook::hook;
+use uie_hook::hook_lib::{
     bump_edit_count, edited_files, ensure_file, ensure_hook_git_excludes, read_cache, Runtime,
 };
 use serde_json::{json, Value};
@@ -20,7 +21,7 @@ impl Tmp {
     fn new() -> Self {
         let n = SEQ.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-hook-se-{}-{n}",
+            "uie-hook-se-{}-{n}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -62,18 +63,18 @@ fn rt(cwd: &str, home: &PathBuf) -> Runtime<'static> {
     env.insert("HOME".into(), h.clone());
     env.insert("USERPROFILE".into(), h);
     env.insert(
-        "IMPECCABLE_HOOK_CLAIM_DIR".into(),
+        "UIE_HOOK_CLAIM_DIR".into(),
         home.join("claims").to_string_lossy().into_owned(),
     );
     env.insert(
-        "IMPECCABLE_HOOK_SESSION_DIR".into(),
+        "UIE_HOOK_SESSION_DIR".into(),
         home.join("sessions").to_string_lossy().into_owned(),
     );
     Runtime::new(
         cwd.to_string(),
         env,
-        "impeccable".into(),
-        "impeccable hook",
+        "uie".into(),
+        "uie hook",
         &HTML,
     )
 }
@@ -126,7 +127,7 @@ fn git_exclude_ignores_non_repo_dot_git_dir_and_keeps_walking_upward() {
     );
     let parent_ex = t.read("real/.git/info/exclude");
     assert!(
-        parent_ex.contains("nested/.impeccable/hook.cache.json"),
+        parent_ex.contains("nested/.design/hook.cache.json"),
         "expected parent repo exclude with nested prefix, got:\n{parent_ex}"
     );
 }
@@ -155,7 +156,7 @@ fn git_exclude_validates_gitdir_pointer_files_and_worktrees() {
     let submod = jsp::join(&[&t.path(), "submod"]);
     let res = ensure_hook_git_excludes(&rt(&submod, &home), &submod);
     assert_eq!(res.mode, "git-info-exclude");
-    assert!(t.read("sep-git/info/exclude").contains(".impeccable/hook.cache.json"));
+    assert!(t.read("sep-git/info/exclude").contains(".design/hook.cache.json"));
 
     // 3. Valid linked worktree pointer file writes to common dir's info/exclude.
     t.write("main/.git/HEAD", "ref: refs/heads/main\n");
@@ -167,7 +168,7 @@ fn git_exclude_validates_gitdir_pointer_files_and_worktrees() {
     let wt_res = ensure_hook_git_excludes(&rt(&wt1, &home), &wt1);
     assert_eq!(wt_res.mode, "git-info-exclude");
     assert!(!t.exists("main/.git/worktrees/wt1/info/exclude"));
-    assert!(t.read("main/.git/info/exclude").contains(".impeccable/hook.cache.json"));
+    assert!(t.read("main/.git/info/exclude").contains(".design/hook.cache.json"));
 }
 
 #[test]
@@ -198,7 +199,7 @@ fn edited_files_and_stop_hook_skip_zero_edit_count_entries() {
 
     // End-to-end Stop check: session cache with only editCount: 0 stays completely silent.
     t.write(
-        ".impeccable/hook.cache.json",
+        ".design/hook.cache.json",
         &serde_json::to_string_pretty(&Value::Object(cache.clone())).unwrap(),
     );
     let r = rt(&cwd, &home);
@@ -225,7 +226,7 @@ fn edited_files_and_stop_hook_skip_zero_edit_count_entries() {
         Value::Array(vec![Value::from("side-tab:1#1")]),
     );
     t.write(
-        ".impeccable/hook.cache.json",
+        ".design/hook.cache.json",
         &serde_json::to_string_pretty(&Value::Object(cache.clone())).unwrap(),
     );
     let stop_mixed = json!({

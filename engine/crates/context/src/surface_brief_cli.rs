@@ -1,11 +1,12 @@
-//! JS: surface-brief.mjs -> `impeccable surface-brief`
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! JS: surface-brief.mjs -> `uie surface-brief`
 
 use crate::context::resolve_project_root;
 use crate::jsp;
 use crate::surface_briefs::*;
 use crate::target_args::TargetOptions;
 use crate::util::{json_pretty, node_read_error};
-use impeccable_common::Io;
+use uie_common::Io;
 use serde_json::{Map, Value};
 
 fn summary(brief: &SurfaceBrief, project_root: &str) -> Value {
@@ -62,7 +63,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
         }
         Some("write") => {
             let (Some(t), Some(bf)) = (target, body_file) else {
-                io.err("usage: impeccable surface-brief write <primary-target> <body-file>\n");
+                io.err("usage: uie surface-brief write <primary-target> <body-file>\n");
                 return 1;
             };
             let body = match std::fs::read(bf) {
@@ -75,7 +76,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
             match write_surface_brief(&project_root, &cwd, t, &related, &body) {
                 Ok(fp) => {
                     // Every new surface records its brief before code, so its captures start ignored.
-                    impeccable_common::git::ignore_runtime_output(&cwd);
+                    uie_common::git::ignore_runtime_output(&cwd);
                     io.out(&format!("{}\n", rel_out(&fp)));
                     0
                 }
@@ -86,7 +87,7 @@ pub fn run(args: &[String], io: &mut Io) -> i32 {
             }
         }
         _ => {
-            io.err("usage: impeccable surface-brief <path|list|read|write> [target] [body-file] [related-target ...]\n");
+            io.err("usage: uie surface-brief <path|list|read|write> [target] [body-file] [related-target ...]\n");
             1
         }
     }
@@ -98,7 +99,7 @@ mod tests {
 
     #[test]
     fn write_keeps_the_surface_captures_out_of_git() {
-        let dir = std::env::temp_dir().join(format!("impeccable-brief-ignore-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("uie-brief-ignore-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("body.md"), "# Pricing\n").unwrap();
@@ -106,7 +107,7 @@ mod tests {
         let body = dir.join("body.md").to_string_lossy().into_owned();
         let args: Vec<String> = ["write", "src/pricing.html", &body].iter().map(|s| s.to_string()).collect();
         assert_eq!(run(&args, &mut io), 0);
-        assert!(dir.join(".impeccable/mocks/.gitignore").is_file() && dir.join(".impeccable/review/.gitignore").is_file());
+        assert!(dir.join(".design/mocks/.gitignore").is_file() && dir.join(".design/review/.gitignore").is_file());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

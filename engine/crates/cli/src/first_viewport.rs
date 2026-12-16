@@ -1,4 +1,5 @@
-//! `impeccable first-viewport <url> --thesis <selector> --action <selector>`:
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie first-viewport <url> --thesis <selector> --action <selector>`:
 //! the build's own first-viewport check, run before the finish review.
 //!
 //! At each viewport (390x844 and 1440x900 unless `--viewport WxH` names
@@ -15,9 +16,9 @@
 
 use std::time::Duration;
 
-use impeccable_browser::cdp::{Browser, EvalOutcome, Page, Viewport};
-use impeccable_browser::fullpage;
-use impeccable_common::Io;
+use uie_browser::cdp::{Browser, EvalOutcome, Page, Viewport};
+use uie_browser::fullpage;
+use uie_common::Io;
 use serde_json::Value;
 
 const NAV_TIMEOUT: Duration = Duration::from_secs(30);
@@ -28,7 +29,7 @@ const BLANK_MAX_SHARE: f64 = 0.6;
 /// Full-page captures stop here.
 const MAX_CAPTURE_HEIGHT: f64 = 20000.0;
 
-const USAGE: &str = "Usage: impeccable first-viewport <url> --thesis <selector> --action <selector> [--viewport WxH ...] [--capture <dir>] [--figures-supplied]\n";
+const USAGE: &str = "Usage: uie first-viewport <url> --thesis <selector> --action <selector> [--viewport WxH ...] [--capture <dir>] [--figures-supplied]\n";
 
 /// Each selector's share of its painted area inside the first viewport, and
 /// whether its box sits wholly inside it, clipped by every ancestor that
@@ -208,10 +209,10 @@ const CLICK_JS: &str = r#"((sel) => new Promise((resolve) => {
 }))"#;
 
 pub(crate) fn launch_for_target(io: &Io, target_url: &str) -> Result<Browser, String> {
-    impeccable_browser::acquire::launch_for_target(&io.env, target_url)
+    uie_browser::acquire::launch_for_target(&io.env, target_url)
 }
 
-pub(crate) use impeccable_browser::acquire::{file_url, parse_viewport, settle};
+pub(crate) use uie_browser::acquire::{file_url, parse_viewport, settle};
 
 fn js_string(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
@@ -239,8 +240,8 @@ fn capture_name(vp: Viewport) -> String {
 /// A decoded full-page capture as PNG bytes.
 pub(crate) fn full_page_png(width: u32, height: u32, rgb: &[u8]) -> Result<Vec<u8>, String> {
     let rgba: Vec<u8> = rgb.chunks(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect();
-    impeccable_comp::png_io::encode_png(
-        &impeccable_comp::raster::Image { width: width as usize, height: height as usize, data: rgba },
+    uie_comp::png_io::encode_png(
+        &uie_comp::raster::Image { width: width as usize, height: height as usize, data: rgba },
         &[],
     )
 }

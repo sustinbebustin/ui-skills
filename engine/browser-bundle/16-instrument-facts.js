@@ -1,17 +1,17 @@
 // --- browser-bundle/16-instrument-facts.js ---
 // The instrument pass: the geometry only the instruments read
 // (Dom::glyph_edges, Dom::drawn_bounds, Dom::centred_x), measured over the
-// elements of a capture `__impeccableSnapshot.capture()` just made and keyed
+// elements of a capture `__uieSnapshot.capture()` just made and keyed
 // by their snapshot ids. Pure measurement in client coordinates; every
 // decision lives in crates/core/src/instrument.
 //
-// Exposed as `__impeccableSnapshot.instrumentFacts(capture)` ->
+// Exposed as `__uieSnapshot.instrumentFacts(capture)` ->
 // `{ dpr, glyphs, drawn, centred_x }` | `{ error }`. One source for both
-// callers: `impeccable measure` (crates/browser/src/instruments.rs) and the
+// callers: `uie measure` (crates/browser/src/instruments.rs) and the
 // extension's align run (extension/content/content-script.js). Run only by
 // the instruments, after a capture and with no scroll in between, so a detect
 // scan's capture and output are untouched. Not part of the in-page bundle.
-__impeccableSnapshot.instrumentFacts = function (cap) {
+__uieSnapshot.instrumentFacts = function (cap) {
   if (!cap || !cap.elements) return { error: 'no snapshot capture to measure' };
   const els = cap.elements;
   const idOf = new Map();

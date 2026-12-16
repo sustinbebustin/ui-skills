@@ -1,6 +1,7 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Offline diagnostic using a frozen static entry. Not a production CLI verb.
-//! cargo run -p impeccable --example capture_snapshot -- request.json new-output-dir
-use impeccable::{
+//! cargo run -p uie --example capture_snapshot -- request.json new-output-dir
+use uie::{
     asset_capture::CdpAssetRenderer,
     capture_snapshot::{HtmlSnapshot, SnapshotSelection},
 };

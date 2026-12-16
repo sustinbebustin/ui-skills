@@ -1,12 +1,13 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! `foundations` left the CLI: Foundations lives in the app for
-//! GitHub-connected repositories. Running `impeccable foundations` answers as
+//! GitHub-connected repositories. Running `uie foundations` answers as
 //! an unknown command and `--help` does not list it.
 use std::process::{Command, Stdio};
 
 #[test]
 fn foundations_is_an_unknown_command() {
     let dir = std::env::temp_dir().join(format!(
-        "impeccable-foundations-removed-{}",
+        "uie-foundations-removed-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
@@ -17,7 +18,7 @@ fn foundations_is_an_unknown_command() {
         &["foundations", "--help"],
         &["foundations", "."],
     ] {
-        let out = Command::new(env!("CARGO_BIN_EXE_impeccable"))
+        let out = Command::new(env!("CARGO_BIN_EXE_uie"))
             .args(args)
             .current_dir(&dir)
             .env_clear()
@@ -27,8 +28,8 @@ fn foundations_is_an_unknown_command() {
                     .filter_map(|k| std::env::var(k).ok().map(|v| (*k, v))),
             )
             .env("HOME", &dir)
-            .env("IMPECCABLE_HOME", &dir)
-            .env("IMPECCABLE_NO_UPDATE_CHECK", "1")
+            .env("UIE_HOME", &dir)
+            .env("UIE_NO_UPDATE_CHECK", "1")
             .stdin(Stdio::null())
             .output()
             .unwrap();

@@ -2,7 +2,7 @@
 // The in-page scan/detect API, the WASM core bridge (group-map
 // marshalling), and the extension-mode message loop of the standalone
 // bundle. Ported from cli/engine/browser/injected/index.mjs Section 7; every
-// rule decision is a call into the WASM core (`__impeccable.*`), the DOM
+// rule decision is a call into the WASM core (`__uie.*`), the DOM
 // reads it needs go through the probe, the overlay UI is 40-overlay.js and
 // the visual-contrast sampling 35-visual.js.
 
@@ -10,52 +10,52 @@ const IS_BROWSER = typeof window !== 'undefined';
 
 // ─── Section 7: Browser UI (IS_BROWSER only) ────────────────────────────────
 
-if (IS_BROWSER && !__impeccable) {
+if (IS_BROWSER && !__uie) {
   // The core could not start (in practice: a Content-Security-Policy whose
   // script-src lacks 'wasm-unsafe-eval'). Keep the API surface so callers get
-  // one clear error instead of "impeccableDetect is not a function".
-  const reason = __impeccableInitError && __impeccableInitError.message
-    ? __impeccableInitError.message
-    : String(__impeccableInitError);
-  const message = `[impeccable] detector core unavailable: ${reason} (a Content-Security-Policy without 'wasm-unsafe-eval' blocks WebAssembly)`;
+  // one clear error instead of "uieDetect is not a function".
+  const reason = __uieInitError && __uieInitError.message
+    ? __uieInitError.message
+    : String(__uieInitError);
+  const message = `[uie] detector core unavailable: ${reason} (a Content-Security-Policy without 'wasm-unsafe-eval' blocks WebAssembly)`;
   const fail = () => { throw new Error(message); };
   const _myScript = document.currentScript;
-  const EXTENSION_MODE = (_myScript && _myScript.dataset.impeccableExtension === 'true')
-    || document.documentElement.dataset.impeccableExtension === 'true';
+  const EXTENSION_MODE = (_myScript && _myScript.dataset.uieExtension === 'true')
+    || document.documentElement.dataset.uieExtension === 'true';
   console.warn(message);
-  window.impeccableDetect = fail;
-  window.impeccableDetectAsync = async () => fail();
-  window.impeccableScan = fail;
-  window.impeccableScanAsync = async () => fail();
-  window.impeccableMeasureHiddenText = fail;
-  window.impeccableCollectVisualContrastCandidates = fail;
-  window.impeccableAnalyzeVisualContrast = async () => fail();
-  window.impeccableGetLastVisualContrastAnalyses = () => [];
-  window.__impeccableCoreError = message;
+  window.uieDetect = fail;
+  window.uieDetectAsync = async () => fail();
+  window.uieScan = fail;
+  window.uieScanAsync = async () => fail();
+  window.uieMeasureHiddenText = fail;
+  window.uieCollectVisualContrastCandidates = fail;
+  window.uieAnalyzeVisualContrast = async () => fail();
+  window.uieGetLastVisualContrastAnalyses = () => [];
+  window.__uieCoreError = message;
   if (EXTENSION_MODE) {
     window.addEventListener('message', (e) => {
-      if (e.source !== window || !e.data || e.data.source !== 'impeccable-command') return;
-      if (e.data.action === 'scan') window.postMessage({ source: 'impeccable-error', message }, '*');
+      if (e.source !== window || !e.data || e.data.source !== 'uie-command') return;
+      if (e.data.action === 'scan') window.postMessage({ source: 'uie-error', message }, '*');
     });
-    window.postMessage({ source: 'impeccable-ready' }, '*');
+    window.postMessage({ source: 'uie-ready' }, '*');
   }
 } else if (IS_BROWSER) {
   // Detect extension mode via the script tag's data attribute or the document element fallback.
   // currentScript is reliable for synchronously-executing scripts (which our IIFE is).
   const _myScript = document.currentScript;
-  const EXTENSION_MODE = (_myScript && _myScript.dataset.impeccableExtension === 'true')
-    || document.documentElement.dataset.impeccableExtension === 'true';
+  const EXTENSION_MODE = (_myScript && _myScript.dataset.uieExtension === 'true')
+    || document.documentElement.dataset.uieExtension === 'true';
 
-  const ui = createImpeccableOverlay({
+  const ui = createUieOverlay({
     extensionMode: EXTENSION_MODE,
-    antipatterns: JSON.parse(__impeccable.antipatterns_json()),
+    antipatterns: JSON.parse(__uie.antipatterns_json()),
   });
   const {
     collectVisualContrastCandidates,
     analyzeVisualContrastCandidate,
     analyzeVisualContrast,
     waitForVisualPaint,
-  } = createVisualContrast(createInPageVisualIO(__impeccable));
+  } = createVisualContrast(createInPageVisualIO(__uie));
 
   // ── WASM core bridge ──────────────────────────────────────────────────────
   // The rule core runs collectBrowserFindings in WASM and hands back element
@@ -64,7 +64,7 @@ if (IS_BROWSER && !__impeccable) {
   // core so selectors/labels/severities come from one place.
 
   function collectConfigJson() {
-    const config = window.__IMPECCABLE_CONFIG__ || {};
+    const config = window.__UIE_CONFIG__ || {};
     return JSON.stringify({
       extensionMode: EXTENSION_MODE,
       disabledRules: Array.isArray(config.disabledRules) ? config.disabledRules : [],
@@ -87,21 +87,21 @@ if (IS_BROWSER && !__impeccable) {
   // forwards the verdict as config.skipScan. The core repeats this guard on
   // the parsed config so the snapshot route answers empty too.
   function skipScanActive() {
-    return EXTENSION_MODE && window.__IMPECCABLE_CONFIG__?.skipScan === true;
+    return EXTENSION_MODE && window.__UIE_CONFIG__?.skipScan === true;
   }
 
   function serializeFindings(allFindings) {
     const groups = allFindings.map(({ el, findings }) => ({ el: __intern(el), findings }));
-    return JSON.parse(__impeccable.serialize_findings(JSON.stringify(groups)));
+    return JSON.parse(__uie.serialize_findings(JSON.stringify(groups)));
   }
 
   const printSummary = function(allFindings) {
     if (allFindings.length === 0) {
-      console.log('%c[impeccable] No anti-patterns found.', 'color: #22c55e; font-weight: bold');
+      console.log('%c[uie] No anti-patterns found.', 'color: #22c55e; font-weight: bold');
       return;
     }
     console.group(
-      `%c[impeccable] ${allFindings.length} anti-pattern${allFindings.length === 1 ? '' : 's'} found`,
+      `%c[uie] ${allFindings.length} anti-pattern${allFindings.length === 1 ? '' : 's'} found`,
       'color: oklch(84% 0.19 80.46); font-weight: bold'
     );
     for (const { el, findings } of allFindings) {
@@ -122,7 +122,7 @@ if (IS_BROWSER && !__impeccable) {
       return { groupMap: new Map(), allFindings: [], pageLevelFindings: [] };
     }
     __resetRegistry();
-    const collected = JSON.parse(__impeccable.collect_browser_findings(collectConfigJson()));
+    const collected = JSON.parse(__uie.collect_browser_findings(collectConfigJson()));
     const groupMap = new Map();
     for (const g of collected.groups) {
       // Handle 0 is the JS `document.body` null key (a bare document).
@@ -139,8 +139,8 @@ if (IS_BROWSER && !__impeccable) {
   }
 
   // Config plumbing shared with the extension's offscreen document lives in
-  // 30-scan-common.js; here the config is the page's __IMPECCABLE_CONFIG__.
-  const pageConfig = () => window.__IMPECCABLE_CONFIG__ || {};
+  // 30-scan-common.js; here the config is the page's __UIE_CONFIG__.
+  const pageConfig = () => window.__UIE_CONFIG__ || {};
   const visualContrastMode = (options = {}) => __visualContrastMode(options, pageConfig());
   const shouldRunVisualContrast = (options = {}) => visualContrastMode(options) !== false;
   const visualContrastOptions = (options = {}) => __visualContrastOptions(options, pageConfig());
@@ -171,12 +171,12 @@ if (IS_BROWSER && !__impeccable) {
   }
 
   function addVisualContrastResult(groupMap, result, options = {}) {
-    const elId = __impeccable.visual_contrast_result_el(JSON.stringify(result));
+    const elId = __uie.visual_contrast_result_el(JSON.stringify(result));
     const el = __el(elId);
     if (!el) return false;
     if (groupMap.collapsed && groupMap.collapsed.has(el)) return false;
     const existing = groupMap.get(el) || [];
-    const finding = JSON.parse(__impeccable.visual_contrast_result_finding(elId, JSON.stringify(existing), JSON.stringify(result)));
+    const finding = JSON.parse(__uie.visual_contrast_result_finding(elId, JSON.stringify(existing), JSON.stringify(result)));
     if (!finding) return false;
     if (groupMap.has(el)) groupMap.get(el).push(finding);
     else groupMap.set(el, [finding]);
@@ -191,7 +191,7 @@ if (IS_BROWSER && !__impeccable) {
     if (!EXTENSION_MODE) return;
     const allFindings = browserFindingsFromMap(groupMap);
     window.postMessage({
-      source: 'impeccable-results',
+      source: 'uie-results',
       findings: serializeFindings(allFindings),
       count: allFindings.length,
       ...scanResultMeta(options),
@@ -201,13 +201,13 @@ if (IS_BROWSER && !__impeccable) {
   function postExtensionError(err) {
     if (!EXTENSION_MODE) return;
     window.postMessage({
-      source: 'impeccable-error',
+      source: 'uie-error',
       message: err?.message || String(err),
     }, '*');
   }
 
   function reportVisualContrastError(err, detail = {}) {
-    window.dispatchEvent(new CustomEvent('impeccable-visual-contrast-error', {
+    window.dispatchEvent(new CustomEvent('uie-visual-contrast-error', {
       detail: {
         ...detail,
         message: err?.message || String(err),
@@ -216,7 +216,7 @@ if (IS_BROWSER && !__impeccable) {
     if (EXTENSION_MODE) {
       postExtensionError(err);
     } else {
-      console.warn('[impeccable] visual contrast scan failed', err);
+      console.warn('[uie] visual contrast scan failed', err);
     }
   }
 
@@ -245,7 +245,7 @@ if (IS_BROWSER && !__impeccable) {
             const added = addVisualContrastResult(groupMap, result, { decorate: true });
             if (added) {
               postSerializedFindings(groupMap, options);
-              window.dispatchEvent(new CustomEvent('impeccable-visual-contrast-resolved', {
+              window.dispatchEvent(new CustomEvent('uie-visual-contrast-resolved', {
                 detail: {
                   selector: result.selector,
                   status: result.status,
@@ -266,7 +266,7 @@ if (IS_BROWSER && !__impeccable) {
     for (const candidate of unresolved) {
       let el = null;
       try {
-        el = __impeccableQueryAll(candidate.selector)[0] || null;
+        el = __uieQueryAll(candidate.selector)[0] || null;
       } catch {
         el = null;
       }
@@ -333,7 +333,7 @@ if (IS_BROWSER && !__impeccable) {
     // In extension mode, post serialized results for the DevTools panel
     if (EXTENSION_MODE) {
       window.postMessage({
-        source: 'impeccable-results',
+        source: 'uie-results',
         findings: serializeFindings(allFindings),
         count: allFindings.length,
         ...scanResultMeta(options),
@@ -394,9 +394,9 @@ if (IS_BROWSER && !__impeccable) {
   if (EXTENSION_MODE) {
     // Extension mode: listen for commands, don't auto-scan
     window.addEventListener('message', (e) => {
-      if (e.source !== window || !e.data || e.data.source !== 'impeccable-command') return;
+      if (e.source !== window || !e.data || e.data.source !== 'uie-command') return;
       if (e.data.action === 'scan') {
-        if (e.data.config) window.__IMPECCABLE_CONFIG__ = e.data.config;
+        if (e.data.config) window.__UIE_CONFIG__ = e.data.config;
         try {
           scan(e.data.config || {});
         } catch (err) {
@@ -405,7 +405,7 @@ if (IS_BROWSER && !__impeccable) {
       }
       if (e.data.action === 'toggle-overlays') {
         const visible = ui.toggleOverlays();
-        window.postMessage({ source: 'impeccable-overlays-toggled', visible }, '*');
+        window.postMessage({ source: 'uie-overlays-toggled', visible }, '*');
       }
       if (e.data.action === 'remove') {
         clearOverlays();
@@ -418,14 +418,14 @@ if (IS_BROWSER && !__impeccable) {
         ui.unspotlight();
       }
     });
-    window.postMessage({ source: 'impeccable-ready' }, '*');
+    window.postMessage({ source: 'uie-ready' }, '*');
   } else {
-    if (window.__IMPECCABLE_CONFIG__?.autoScan !== false) {
+    if (window.__UIE_CONFIG__?.autoScan !== false) {
       const runAutoScan = () => {
         try {
           scan();
         } catch (err) {
-          console.warn('[impeccable] scan failed', err);
+          console.warn('[uie] scan failed', err);
         }
       };
       if (document.readyState === 'loading') {
@@ -436,16 +436,16 @@ if (IS_BROWSER && !__impeccable) {
     }
   }
 
-  window.impeccableDetect = detect;
-  window.impeccableDetectAsync = detectAsync;
-  window.impeccableScan = scan;
-  window.impeccableScanAsync = scanAsync;
+  window.uieDetect = detect;
+  window.uieDetectAsync = detectAsync;
+  window.uieScan = scan;
+  window.uieScanAsync = scanAsync;
   // Raw measurement for the URL engine's content-hidden-at-rest pass: it
   // drives a reveal sweep from Node and thresholds the result itself.
-  window.impeccableMeasureHiddenText = () => JSON.parse(__impeccable.measure_hidden_text());
-  window.impeccableCollectVisualContrastCandidates = collectVisualContrastCandidates;
-  window.impeccableAnalyzeVisualContrast = analyzeVisualContrast;
-  window.impeccableGetLastVisualContrastAnalyses = () => lastVisualContrastAnalyses.slice();
+  window.uieMeasureHiddenText = () => JSON.parse(__uie.measure_hidden_text());
+  window.uieCollectVisualContrastCandidates = collectVisualContrastCandidates;
+  window.uieAnalyzeVisualContrast = analyzeVisualContrast;
+  window.uieGetLastVisualContrastAnalyses = () => lastVisualContrastAnalyses.slice();
 
   // The snapshot route (what the extension runs when the page's CSP keeps
   // WebAssembly out of every world it can reach), exposed here so the two
@@ -453,23 +453,23 @@ if (IS_BROWSER && !__impeccable) {
   // the snapshot (answering its hit-test needs from the live page), and
   // serialize through it. Deterministic findings only; the visual-contrast
   // pass over a snapshot is the extension's (see 60-offscreen.js).
-  window.impeccableSnapshotCapture = (options) => __impeccableSnapshot.capture(options);
-  window.impeccableDetectFromSnapshot = function (options = {}) {
+  window.uieSnapshotCapture = (options) => __uieSnapshot.capture(options);
+  window.uieDetectFromSnapshot = function (options = {}) {
     const t0 = performance.now();
-    const cap = __impeccableSnapshot.capture(options);
+    const cap = __uieSnapshot.capture(options);
     if (cap.error) throw new Error(cap.error);
     const t1 = performance.now();
-    let out = JSON.parse(__impeccable.collect_findings_from_snapshot(cap.json, collectConfigJson()));
+    let out = JSON.parse(__uie.collect_findings_from_snapshot(cap.json, collectConfigJson()));
     let rounds = 1;
     while (out.needs) {
-      __impeccable.snapshot_add_facts(JSON.stringify(__impeccableSnapshot.answer(out.needs, cap)));
-      out = JSON.parse(__impeccable.collect_browser_findings(collectConfigJson()));
-      if (__impeccable.snapshot_has_needs()) out = { needs: JSON.parse(__impeccable.snapshot_take_needs()) };
+      __uie.snapshot_add_facts(JSON.stringify(__uieSnapshot.answer(out.needs, cap)));
+      out = JSON.parse(__uie.collect_browser_findings(collectConfigJson()));
+      if (__uie.snapshot_has_needs()) out = { needs: JSON.parse(__uie.snapshot_take_needs()) };
       rounds++;
     }
-    const serialized = JSON.parse(__impeccable.serialize_findings(JSON.stringify(out.groups)));
-    const unknownStyleProps = JSON.parse(__impeccable.snapshot_unknown_style_props());
-    __impeccable.snapshot_clear();
+    const serialized = JSON.parse(__uie.serialize_findings(JSON.stringify(out.groups)));
+    const unknownStyleProps = JSON.parse(__uie.snapshot_unknown_style_props());
+    __uie.snapshot_clear();
     return {
       findings: serialized,
       pageLevel: out.pageLevel,

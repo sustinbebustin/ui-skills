@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Section 4 of `cli/engine/rules/checks.mjs`: the unified background walk
 //! (`readOwnBackgroundColor`, `readCascadeBackgroundColor`,
 //! `resolveBackgroundInfo`, `resolveBackground`, `resolveGradientStops`,
@@ -9,20 +10,20 @@ use crate::cascade::values::{css_call_end, css_string_end, extract_static_color}
 use crate::cascade::StyleValues;
 use crate::dom::StaticElement;
 use ego_tree::NodeId;
-use impeccable_core::checks::gradient_geometry as geo;
-use impeccable_core::checks::measures::{
+use uie_core::checks::gradient_geometry as geo;
+use uie_core::checks::measures::{
     parse_color_resolved, parse_radius_corner_px_em, parse_radius_corners_em, parse_radius_to_px,
     parse_radius_token_px, CustomProps, ROOT_FONT_SIZE_PX,
 };
-use impeccable_core::checks::rules::Corners;
-use impeccable_core::checks::sampled_contrast::{
+use uie_core::checks::rules::Corners;
+use uie_core::checks::sampled_contrast::{
     attachment_depends_on_layout, paints_no_tile, repeat_tiles, uniform_wash, wash_fills_box,
 };
-use impeccable_core::color::{
+use uie_core::color::{
     composite_color_over, is_no_paint_color_value, parse_any_color, parse_gradient_colors,
     parse_rgb, split_top_level_commas, Rgba,
 };
-use impeccable_core::js;
+use uie_core::js;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use std::borrow::Cow;
@@ -570,7 +571,7 @@ pub fn resolve_border_radius_px(style: &StyleValues, width_px: f64) -> f64 {
 
 /// The element's font size in px, what an `em` radius resolves against.
 fn em_px(style: &StyleValues) -> f64 {
-    let size = impeccable_core::js::parse_float(sv(style, "fontSize"));
+    let size = uie_core::js::parse_float(sv(style, "fontSize"));
     if size.is_finite() && size > 0.0 {
         size
     } else {
@@ -649,7 +650,7 @@ pub fn resolve_side_accent_corners(
         return None;
     }
     if !el.radius_declared() {
-        let classes = impeccable_core::checks::rules::tailwind_declared_corners(el.class_name());
+        let classes = uie_core::checks::rules::tailwind_declared_corners(el.class_name());
         if classes.declared() {
             return classes.to_corners();
         }

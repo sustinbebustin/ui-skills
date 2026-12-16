@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! What an uncaught page error is, read from its message.
 //!
 //! A URL scan reports each uncaught error as `script-error`. Most are the

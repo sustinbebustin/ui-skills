@@ -1,15 +1,16 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A `sourceHint` from the page reaches the evidence and the applier's batch
 //! only when its file exists inside the project.
 
-use impeccable_live::manual_edits::apply::compact_manual_apply_batch;
-use impeccable_live::manual_edits::buffer::{write_buffer, Buffer};
-use impeccable_live::manual_edits::evidence::build_manual_edit_evidence;
-use impeccable_live::util::Env;
+use uie_live::manual_edits::apply::compact_manual_apply_batch;
+use uie_live::manual_edits::buffer::{write_buffer, Buffer};
+use uie_live::manual_edits::evidence::build_manual_edit_evidence;
+use uie_live::util::Env;
 use serde_json::{json, Value};
 
 #[test]
 fn only_hints_to_project_files_are_kept() {
-    let base = std::env::temp_dir().join(format!("impeccable-hint-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("uie-hint-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let root = base.join("project");
     let outside = base.join("outside-marker");

@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/shared/constants.mjs`. Sets keep the JS insertion
 //! order as slices so anything that iterates them matches.
 

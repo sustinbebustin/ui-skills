@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: skill/scripts/lib/font-fingerprint.mjs
 //!
 //! Size-invariant, text-robust shape features for lettering in a raster.

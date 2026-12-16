@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The pixel pass measures the element its candidate came from when the page
 //! repeats the id the candidate's selector is anchored on, and reads a
 //! right-to-left page's pixels where its text paints. Rendered by an
@@ -8,8 +9,8 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 
-use impeccable_browser::BrowserEngine;
-use impeccable_detect::engines::{ScanOptions, UrlEngine};
+use uie_browser::BrowserEngine;
+use uie_detect::engines::{ScanOptions, UrlEngine};
 
 fn serve(body: String) -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
@@ -38,7 +39,7 @@ fn handle(mut stream: TcpStream, body: &str) {
 #[test]
 fn a_repeated_id_does_not_send_the_pixel_pass_to_a_collapsed_copy() {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return;
     }
@@ -110,7 +111,7 @@ const RTL_VECTOR_PAGE: &str = r##"<!DOCTYPE html>
 #[test]
 fn a_right_to_left_page_reads_pixels_where_the_text_paints() {
     let env: HashMap<String, String> = std::env::vars().collect();
-    if impeccable_browser::discovery::find_browser(&env).is_err() {
+    if uie_browser::discovery::find_browser(&env).is_err() {
         eprintln!("skip: no installed browser found");
         return;
     }

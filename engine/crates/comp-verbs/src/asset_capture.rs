@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Diagnostic capture contract. Browser implementation is injected by the CLI.
 //! A captured contribution is evidence, never an approval or fidelity score.
 use serde::{Deserialize, Serialize};

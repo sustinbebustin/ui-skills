@@ -1,4 +1,5 @@
-//! The universal bundle: the local `IMPECCABLE_BUNDLE_PATH` source, zip
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! The universal bundle: the local `UIE_BUNDLE_PATH` source, zip
 //! extraction, the tree-hash up-to-date check, and the copy / refresh / link /
 //! agents steps. This engine never downloads a bundle.
 //! JS: skills.mjs `copyOrExtractLocalBundle`, `extractZip`,
@@ -9,7 +10,7 @@
 
 use std::io::Read;
 
-use impeccable_common::Io;
+use uie_common::Io;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use sha2::{Digest, Sha256};
@@ -119,7 +120,7 @@ fn extract_zip_from<R: Read + std::io::Seek>(reader: R, target_dir: &str, cwd: &
         // Preserve the zip's unix mode (std::fs::write drops it), and make
         // the launcher and staged engine binaries executable even when the
         // zip carries no unix modes (a zip built on Windows): a 0644
-        // `scripts/impeccable` fails every hook and Setup call with
+        // `scripts/uie` fails every hook and Setup call with
         // "Permission denied".
         #[cfg(unix)]
         {
@@ -127,7 +128,7 @@ fn extract_zip_from<R: Read + std::io::Seek>(reader: R, target_dir: &str, cwd: &
             let mode = entry.unix_mode().unwrap_or(0) & 0o7777;
             if mode != 0 {
                 let _ = std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(mode));
-            } else if entry_path.ends_with("scripts/impeccable") || entry_path.contains("scripts/bin/") {
+            } else if entry_path.ends_with("scripts/uie") || entry_path.contains("scripts/bin/") {
                 let _ = std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o755));
             }
         }
@@ -135,11 +136,11 @@ fn extract_zip_from<R: Read + std::io::Seek>(reader: R, target_dir: &str, cwd: &
     Ok(())
 }
 
-/// Stage the skill bundle named by `IMPECCABLE_BUNDLE_PATH` (a directory or a
+/// Stage the skill bundle named by `UIE_BUNDLE_PATH` (a directory or a
 /// zip) in a mkdtemp dir; any failure removes the whole staging dir. Returns
 /// the staging dir (caller removes). There is no remote source.
 pub fn stage_local_bundle(sys: &Sys) -> Result<String, BundleError> {
-    match sys.env.get("IMPECCABLE_BUNDLE_PATH").filter(|v| !v.is_empty()) {
+    match sys.env.get("UIE_BUNDLE_PATH").filter(|v| !v.is_empty()) {
         Some(local) => copy_or_extract_local_bundle(sys, local).map_err(BundleError::Local),
         None => Err(BundleError::Missing),
     }
@@ -148,14 +149,14 @@ pub fn stage_local_bundle(sys: &Sys) -> Result<String, BundleError> {
 /// Why no bundle was staged.
 #[derive(Debug)]
 pub enum BundleError {
-    /// `IMPECCABLE_BUNDLE_PATH` is unset or empty, and this engine downloads
+    /// `UIE_BUNDLE_PATH` is unset or empty, and this engine downloads
     /// no bundle.
     Missing,
-    /// The `IMPECCABLE_BUNDLE_PATH` bundle could not be read or unpacked.
+    /// The `UIE_BUNDLE_PATH` bundle could not be read or unpacked.
     Local(String),
 }
 
-const MISSING: &str = "No skill bundle to install from: IMPECCABLE_BUNDLE_PATH is not set, and this engine does not download skill bundles";
+const MISSING: &str = "No skill bundle to install from: UIE_BUNDLE_PATH is not set, and this engine does not download skill bundles";
 
 impl BundleError {
     /// The failure without the "nothing was installed" advice, for the
@@ -173,7 +174,7 @@ impl std::fmt::Display for BundleError {
         match self {
             BundleError::Missing => write!(
                 f,
-                "{MISSING}. Nothing was installed. Set IMPECCABLE_BUNDLE_PATH to a local skill bundle directory or .zip and run the command again."
+                "{MISSING}. Nothing was installed. Set UIE_BUNDLE_PATH to a local skill bundle directory or .zip and run the command again."
             ),
             BundleError::Local(e) => f.write_str(e),
         }
@@ -194,7 +195,7 @@ fn copy_or_extract_local_bundle(sys: &Sys, source_value: &str) -> Result<String,
         return Err(format!("Local bundle not found: {source}"));
     }
     let tmp = util::tmpdir(&sys.env);
-    let staging = util::mkdtemp(&jsp::join(&[&tmp, "impeccable-local-bundle-"]))?;
+    let staging = util::mkdtemp(&jsp::join(&[&tmp, "uie-local-bundle-"]))?;
     let result = (|| -> Result<(), String> {
         if util::is_dir(&source) {
             util::copy_dir(&source, &staging)
@@ -300,7 +301,7 @@ pub fn is_up_to_date(sys: &Sys, root: &str, providers: &[&str], bundle_dir: &str
                 }
             }
         }
-        // Provider command artifacts (OpenCode's `commands/impeccable.md`) are
+        // Provider command artifacts (OpenCode's `commands/uie.md`) are
         // part of "current" too: an install whose skills match but whose
         // bridge is missing or drifted must refresh, otherwise
         // reinstall/update report success while the slash command stays
@@ -537,7 +538,7 @@ struct AgentArtifact {
 
 fn agent_artifact(provider: &str) -> Option<AgentArtifact> {
     match provider {
-        // Claude Code's agents live at `.claude/agents/impeccable-*.md`;
+        // Claude Code's agents live at `.claude/agents/uie-*.md`;
         // project agents take precedence over user agents (upstream 7b945856).
         ".claude" => Some(AgentArtifact {
             ext: ".md",
@@ -642,7 +643,7 @@ pub fn report_provider_agents(sys: &Sys, io: &mut Io, results: &[AgentResult]) {
                 sys.format_path_for_display(&result.user_dir),
                 result.shadowed.join(", ")
             ));
-            io.err("Run `npx impeccable update --user` to refresh them, or remove them so the project agents apply.\n");
+            io.err("Run `npx uie update --user` to refresh them, or remove them so the project agents apply.\n");
         }
     }
 }
@@ -654,7 +655,7 @@ pub struct LinkSource {
 
 /// JS: resolveLinkSource(sourceValue, root)
 pub fn resolve_link_source(source_value: Option<&str>, root: &str) -> Result<LinkSource, String> {
-    let source_path = source_value.unwrap_or(".impeccable");
+    let source_path = source_value.unwrap_or(".uie");
     let checkout_root = if jsp::is_absolute(source_path) {
         source_path.to_string()
     } else {
@@ -754,7 +755,7 @@ mod tests {
         let error = stage_local_bundle(&sys).unwrap_err();
         assert!(matches!(error, BundleError::Missing), "{error}");
         let text = error.to_string();
-        assert!(text.contains("IMPECCABLE_BUNDLE_PATH") && text.contains("does not download"), "{text}");
+        assert!(text.contains("UIE_BUNDLE_PATH") && text.contains("does not download"), "{text}");
         assert!(text.contains("Nothing was installed."), "{text}");
         assert!(!error.summary().contains("Nothing was installed"), "{}", error.summary());
         assert_eq!(std::fs::read_dir(&root).unwrap().count(), 0, "no staging dir left behind");
@@ -764,7 +765,7 @@ mod tests {
     fn tmp_dir(tag: &str) -> String {
         static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "impeccable-bundle-{tag}-{}-{}",
+            "uie-bundle-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
@@ -844,11 +845,11 @@ mod tests {
         // Catches (#1785): Cursor's sandbox refusing `.cursor/agents` in the staging dir, told as "retry or update the CLI".
         use std::os::unix::fs::PermissionsExt;
         let root = tmp_dir("denied");
-        let staging = format!("{root}/impeccable-update-xjzicl");
+        let staging = format!("{root}/uie-update-xjzicl");
         std::fs::create_dir(&staging).unwrap();
         std::fs::set_permissions(&staging, std::fs::Permissions::from_mode(0o555)).unwrap();
         let writable = std::fs::create_dir(format!("{staging}/probe")).is_ok();
-        let detail = extract_zip(&zip_bytes(&[(".cursor/agents/impeccable.md", b"agent")]), &staging, "/");
+        let detail = extract_zip(&zip_bytes(&[(".cursor/agents/uie.md", b"agent")]), &staging, "/");
         std::fs::set_permissions(&staging, std::fs::Permissions::from_mode(0o755)).unwrap();
         util::rm_rf(&root);
         if writable {
@@ -860,8 +861,8 @@ mod tests {
         assert!(advice.contains(&format!("sandbox, or the folder's permissions, blocked writing to {staging}/.cursor/agents.")), "{advice}");
         assert!(advice.contains("Run the same command again with permission to write outside the sandbox"), "{advice}");
         // EPERM, what macOS sandboxes return, reads the same.
-        let eperm = util::node_error("mkdir", "/p/.agents/skills/impeccable", &std::io::Error::from_raw_os_error(libc::EPERM));
-        assert!(util::write_denied_advice(&eperm).is_some_and(|a| a.contains("blocked writing to /p/.agents/skills/impeccable.")), "{eperm}");
+        let eperm = util::node_error("mkdir", "/p/.agents/skills/uie", &std::io::Error::from_raw_os_error(libc::EPERM));
+        assert!(util::write_denied_advice(&eperm).is_some_and(|a| a.contains("blocked writing to /p/.agents/skills/uie.")), "{eperm}");
         // A line that already wraps the error is left alone.
         assert_eq!(util::write_denied_advice(&format!("Install failed: {eperm}")), None);
         // A local bundle's failure can be a refused read of the person's own archive, so it gets no write advice.

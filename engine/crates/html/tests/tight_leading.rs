@@ -1,13 +1,14 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The tight-leading floor over the static engine: it measures multi-line
 //! body copy and nothing else. Review of the rule's output on real pages found
 //! it applied to display type, to heading text that sits in a child anchor or
 //! span, to text that never renders, and to pages that set the floor exactly.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::{Path, PathBuf};
 
 fn repo_root() -> PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }

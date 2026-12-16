@@ -1,13 +1,14 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! How the static engine resolves the surface and the ink of a piece of
 //! text for low-contrast: translucent fills, gradient tiles that cover no
 //! glyph, the gradient named as the source, and the ink's alpha and the
 //! opacity of the boxes around it blended before scoring.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn repo_root() -> std::path::PathBuf {
-    std::env::var("IMPECCABLE_PUBLIC_REPO")
+    std::env::var("UIE_PUBLIC_REPO")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
 }
@@ -120,7 +121,7 @@ body{
     assert!(snippets.is_empty(), "{snippets:?}");
     // A paren inside a quoted URL does not end the image or hide the colour.
     for value in ["url('a(1.png') #000", "url('x)red.png') #000"] {
-        let color = impeccable_html::cascade::expand_static_declaration("background", value)
+        let color = uie_html::cascade::expand_static_declaration("background", value)
             .into_iter()
             .find(|(k, _)| k == "backgroundColor")
             .map(|(_, v)| v);

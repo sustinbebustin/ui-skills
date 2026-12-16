@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Manual copy edits (staged browser copy edits): the buffer, evidence
 //! gathering, the AI batch commit, and the server-side apply controller.
 //! JS: live/manual-edits-buffer.mjs, live-manual-edit-evidence.mjs,
@@ -45,7 +46,7 @@ fn is_git_ignored(abs: &str, cwd: &str) -> bool {
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    impeccable_common::proc::hide_window(&mut cmd);
+    uie_common::proc::hide_window(&mut cmd);
     let status = cmd.status();
     matches!(status, Ok(s) if s.success())
 }

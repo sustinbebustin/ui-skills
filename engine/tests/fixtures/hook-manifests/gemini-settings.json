@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "^run_shell_command$",
+        "hooks": [
+          {
+            "name": "uie-session",
+            "type": "command",
+            "command": "[ ! -f $GEMINI_PROJECT_DIR/.gemini/skills/uie/scripts/uie ] || $GEMINI_PROJECT_DIR/.gemini/skills/uie/scripts/uie hook",
+            "timeout": 5000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "uie-completion",
+            "type": "command",
+            "command": "[ ! -f $GEMINI_PROJECT_DIR/.gemini/skills/uie/scripts/uie ] || $GEMINI_PROJECT_DIR/.gemini/skills/uie/scripts/uie hook",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}

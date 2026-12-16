@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Port of `cli/engine/findings.mjs`: the finding object every engine emits.
 
 use crate::inline_ignores::IgnorableFinding;

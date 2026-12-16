@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! JS: lib/target-args.mjs
 
 #[derive(Debug, Clone, Default)]

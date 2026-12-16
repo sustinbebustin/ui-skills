@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Whether a loaded page is the site, or something standing in front of it.
 //!
 //! A bot challenge, a WAF block page, or an HTTP error page is a real page the

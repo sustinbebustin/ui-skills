@@ -1,7 +1,8 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The plain-data shapes of the visual-contrast subsystem: painted-image
 //! rects, the raster plan, the stack walk's node list, and the two staged
 //! plans (`CssPlan`, `Prepared`) the caller resolves between passes. The
-//! decisions that produce them live in `impeccable-core`.
+//! decisions that produce them live in `uie-core`.
 
 use super::dom::{ElId, Rect};
 use crate::color::Rgba;

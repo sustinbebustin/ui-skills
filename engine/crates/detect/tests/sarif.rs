@@ -1,15 +1,16 @@
-//! `impeccable detect --sarif` writes a SARIF 2.1.0 log and skips the
+// Derived from pbakaus/impeccable@c28cabf, modified
+//! `uie detect --sarif` writes a SARIF 2.1.0 log and skips the
 //! human-readable findings stream. A clean scan still writes the log.
 
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::Path;
 
-use impeccable_common::Io;
-use impeccable_core::findings::{finding, Finding};
-use impeccable_detect::cli::run_detect;
-use impeccable_detect::engines::EngineError;
-use impeccable_detect::{Engines, HtmlEngine, MissingHtmlEngine, ScanOptions};
+use uie_common::Io;
+use uie_core::findings::{finding, Finding};
+use uie_detect::cli::run_detect;
+use uie_detect::engines::EngineError;
+use uie_detect::{Engines, HtmlEngine, MissingHtmlEngine, ScanOptions};
 use serde_json::Value;
 
 struct CannedHtml(Vec<Finding>);
@@ -63,7 +64,7 @@ fn sarif(out: &str) -> Value {
 }
 
 fn temp(tag: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("impeccable-sarif-{tag}-{}", std::process::id()))
+    std::env::temp_dir().join(format!("uie-sarif-{tag}-{}", std::process::id()))
 }
 
 #[test]
@@ -81,7 +82,7 @@ fn sarif_writes_a_log_to_stdout() {
     assert!(err.is_empty(), "{err}");
     let log = sarif(&out);
     assert_eq!(log["version"], "2.1.0");
-    assert_eq!(log["runs"][0]["tool"]["driver"]["name"], "impeccable");
+    assert_eq!(log["runs"][0]["tool"]["driver"]["name"], "uie");
     assert_eq!(
         log["runs"][0]["tool"]["driver"]["version"],
         env!("CARGO_PKG_VERSION")
@@ -350,7 +351,7 @@ fn sarif_help_wins() {
     );
     assert_eq!(code, 0, "{err}");
     assert!(err.is_empty(), "{err}");
-    assert!(out.starts_with("Usage: impeccable detect"));
+    assert!(out.starts_with("Usage: uie detect"));
     assert!(out.contains("--sarif"));
     assert!(out.contains("code scanning"));
     assert!(!out.contains("\"$schema\""));

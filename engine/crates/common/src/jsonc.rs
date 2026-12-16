@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Minimal JSONC normalizer shared across config-file readers and writers.
 //!
 //! Strips an optional UTF-8 BOM, `//` line comments, `/* ... */` block comments,
@@ -559,14 +560,14 @@ mod tests {
         let spliced = splice_nested_object_entry(
             input,
             "mcpServers",
-            "impeccable",
+            "uie",
             Some("{\"command\":\"/x/mcp\"}"),
         )
         .unwrap();
         assert!(spliced.starts_with("// servers\r"), "{spliced}");
         let (stripped, _) = strip_jsonc(&spliced).unwrap();
         assert!(stripped.contains("\"mine\""), "{stripped}");
-        assert!(stripped.contains("\"impeccable\""), "{stripped}");
+        assert!(stripped.contains("\"uie\""), "{stripped}");
     }
 
     #[test]

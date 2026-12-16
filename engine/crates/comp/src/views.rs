@@ -1,5 +1,6 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Deterministic pixel views and contact-sheet composition for
-//! `impeccable shot --view <name> [--sheet]`.
+//! `uie shot --view <name> [--sheet]`.
 //!
 //! Pure over RGBA8 [`Image`]s and reuses [`crate::metrics`] (`to_gray`,
 //! `blur_gray`, `dominant_colors`) plus [`crate::raster`] so every pixel view

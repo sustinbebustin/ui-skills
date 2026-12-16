@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! Where a CSS gradient paints under a piece of text.
 //!
 //! The background walk used to hand the contrast check every stop of a

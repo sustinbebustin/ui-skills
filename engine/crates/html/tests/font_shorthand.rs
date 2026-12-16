@@ -1,9 +1,10 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! A `font` shorthand whose size is `clamp()`, `min()`, `max()`, `calc()`, or
 //! `var()` must expand into the same longhands as a plain length or longhand
 //! `font-size`, instead of dropping the shorthand and letting headings inherit
 //! the body size.
 
-use impeccable_html::{detect_html_source, DetectHtmlOptions};
+use uie_html::{detect_html_source, DetectHtmlOptions};
 use std::path::Path;
 
 fn flat_type_findings(css: &str) -> Vec<String> {

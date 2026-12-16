@@ -1,3 +1,4 @@
+// Derived from pbakaus/impeccable@c28cabf, modified
 //! The full-page screenshot an evidence scan records, and a viewport shot for
 //! each flagged element that falls past it.
 //!
@@ -201,7 +202,7 @@ const GEOMETRY_JS: &str = r#"(() => {
     out.originX = Math.min(0, window.scrollX);
     if (window.scrollX !== sx) window.scrollTo({ left: sx, top: sy, behavior: 'instant' });
   }
-  try { delete window.__impeccableShotScroller; } catch (e) {}
+  try { delete window.__uieShotScroller; } catch (e) {}
   // A document that scrolls a viewport's quarter or more is the page. One
   // that scrolls a few rows (a body margin around a 100vh shell, a URL-bar
   // gap) may still keep its content in a frame, which then has to hold more
@@ -234,7 +235,7 @@ const GEOMETRY_JS: &str = r#"(() => {
   }
   if (best) {
     const r = best.getBoundingClientRect();
-    window.__impeccableShotScroller = best;
+    window.__uieShotScroller = best;
     out.scroller = {
       top: r.top + best.clientTop,
       clientHeight: best.clientHeight,
@@ -246,7 +247,7 @@ const GEOMETRY_JS: &str = r#"(() => {
 })()"#;
 
 const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) => {
-  const el = useScroller ? window.__impeccableShotScroller : null;
+  const el = useScroller ? window.__uieShotScroller : null;
   if (useScroller && !el) throw new Error('the page scroller is gone');
   if (el) {
     window.scrollTo({ left: x, top: docY || 0, behavior: 'instant' });
@@ -284,7 +285,7 @@ const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) =>
     return false;
   };
   // The first tile keeps where every positioned box sits in the viewport.
-  if (!hideFixed && !window.__impeccableShotAnchors) {
+  if (!hideFixed && !window.__uieShotAnchors) {
     const boxes = [];
     for (const node of deepAll()) {
       const position = getComputedStyle(node).position;
@@ -292,7 +293,7 @@ const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) =>
       const r = node.getBoundingClientRect();
       boxes.push([node, r.left, r.top]);
     }
-    window.__impeccableShotAnchors = { x: pos.x, y: pos.y, boxes };
+    window.__uieShotAnchors = { x: pos.x, y: pos.y, boxes };
   }
   // Chrome that paints where the viewport is (a chat widget, a cookie bar)
   // lands on every tile; a beyond-viewport capture shows it once, at the top.
@@ -308,10 +309,10 @@ const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) =>
     if (cs.position !== 'sticky') return false;
     const offset = parseFloat(cs.top);
     if (!Number.isFinite(offset) || Math.abs(r.top - offset) >= 0.5) return false;
-    const anchors = window.__impeccableShotAnchors;
+    const anchors = window.__uieShotAnchors;
     return !!anchors && anchors.y + anchorTop < pos.y - 0.5;
   };
-  if (hideFixed && !window.__impeccableShotHidden) {
+  if (hideFixed && !window.__uieShotHidden) {
     const hidden = [];
     const hide = node => {
       hidden.push([node, node.style.getPropertyValue('opacity'), node.style.getPropertyPriority('opacity')]);
@@ -341,7 +342,7 @@ const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) =>
     // it did not move while the page did. So is a sticky box the document's
     // scroll has stuck at its offset, though it sat lower on the first tile
     // (a section bar under a header that scrolls away).
-    const anchors = window.__impeccableShotAnchors;
+    const anchors = window.__uieShotAnchors;
     if (anchors && Math.abs(pos.x - anchors.x) + Math.abs(pos.y - anchors.y) >= 1) {
       for (const [node, left, top] of anchors.boxes) {
         if (!node.isConnected || (el && holds(node, el))) continue;
@@ -350,16 +351,16 @@ const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) =>
         if (Math.abs(r.left - left) + Math.abs(r.top - top) < 0.5 || (!el && stuckSincePainted(node, r, top))) hide(node);
       }
     }
-    window.__impeccableShotHidden = hidden;
+    window.__uieShotHidden = hidden;
     await frame();
-  } else if (hideFixed && !el && window.__impeccableShotHidden && window.__impeccableShotAnchors) {
+  } else if (hideFixed && !el && window.__uieShotHidden && window.__uieShotAnchors) {
     // Each later tile: a sticky box that sticks only now (a section bar
     // further down) goes too, once its place at the top of its section is on
     // an earlier tile. Once hidden it stays hidden.
-    const hidden = window.__impeccableShotHidden;
+    const hidden = window.__uieShotHidden;
     const done = new Set(hidden.map(h => h[0]));
     let added = false;
-    for (const [node, , top] of window.__impeccableShotAnchors.boxes) {
+    for (const [node, , top] of window.__uieShotAnchors.boxes) {
       if (done.has(node) || !node.isConnected) continue;
       const r = node.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
@@ -374,17 +375,17 @@ const SCROLL_TO_JS: &str = r#"(async ({ x, y, useScroller, hideFixed, docY }) =>
 })"#;
 
 const RESTORE_JS: &str = r#"(({ scrollTop }) => {
-  const hidden = window.__impeccableShotHidden;
+  const hidden = window.__uieShotHidden;
   if (hidden) {
     for (const [node, value, priority] of hidden.reverse()) {
       if (value) node.style.setProperty('opacity', value, priority);
       else node.style.removeProperty('opacity');
     }
-    try { delete window.__impeccableShotHidden; } catch (e) {}
+    try { delete window.__uieShotHidden; } catch (e) {}
   }
-  try { delete window.__impeccableShotAnchors; } catch (e) {}
+  try { delete window.__uieShotAnchors; } catch (e) {}
   window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
-  const el = window.__impeccableShotScroller;
+  const el = window.__uieShotScroller;
   if (el) el.scrollTo({ left: el.scrollLeft, top: scrollTop, behavior: 'instant' });
 })"#;
 
@@ -406,7 +407,7 @@ pub const RESOLVE_FLAGGED_JS: &str = concat!(
     const el = cap && cap.elements ? cap.elements[node] : null;
     if (el && el.isConnected) return el;
   }
-  const all = __impeccableQueryAll(selector);
+  const all = __uieQueryAll(selector);
   if (Array.isArray(identity) && all.length === identity[1]) return all[identity[0]] || null;
   return all[0] || null;
 })"#
@@ -487,7 +488,7 @@ const ELEMENT_INTO_VIEW_JS: &str = r#"(async (resolve, { selector, identity, nod
 /// last tile's hiding left this element covered or hidden: 0 when the last
 /// tile serves it.
 const HIDE_COVERS_JS: &str = r#"(async (resolve, { selector, identity, node }, check) => {
-  if (!check) window.__impeccableShotTileCovers = [];
+  if (!check) window.__uieShotTileCovers = [];
   let el;
   try {
     el = resolve(selector, identity, node);
@@ -568,7 +569,7 @@ const HIDE_COVERS_JS: &str = r#"(async (resolve, { selector, identity, node }, c
   if (check) {
     // Whether the last tile serves this element too: it hid every layer
     // over this one, and none that holds it.
-    const tile = window.__impeccableShotTileCovers || [];
+    const tile = window.__uieShotTileCovers || [];
     if (tile.some(layer => holds(layer, el))) return 1;
     return covers.filter(layer => !tile.includes(layer)).length;
   }
@@ -577,8 +578,8 @@ const HIDE_COVERS_JS: &str = r#"(async (resolve, { selector, identity, node }, c
     hidden.push([layer, layer.style.getPropertyValue('opacity'), layer.style.getPropertyPriority('opacity')]);
     layer.style.setProperty('opacity', '0', 'important');
   }
-  window.__impeccableShotCovers = hidden;
-  window.__impeccableShotTileCovers = covers;
+  window.__uieShotCovers = hidden;
+  window.__uieShotTileCovers = covers;
   if (hidden.length) {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50))));
   }
@@ -593,25 +594,25 @@ const HIDE_COVERS_JS: &str = r#"(async (resolve, { selector, identity, node }, c
 
 /// Undo [`HIDE_COVERS_JS`].
 const RESTORE_COVERS_JS: &str = r#"(() => {
-  const hidden = window.__impeccableShotCovers;
+  const hidden = window.__uieShotCovers;
   if (hidden) {
     for (const [node, value, priority] of hidden.reverse()) {
       if (value) node.style.setProperty('opacity', value, priority);
       else node.style.removeProperty('opacity');
     }
   }
-  try { delete window.__impeccableShotCovers; } catch (e) {}
+  try { delete window.__uieShotCovers; } catch (e) {}
 })()"#;
 
 /// Forget the last tile's covers ([`HIDE_COVERS_JS`]) once the shots are done.
-const FORGET_COVERS_JS: &str = "(() => { try { delete window.__impeccableShotTileCovers; } catch (e) {} })()";
+const FORGET_COVERS_JS: &str = "(() => { try { delete window.__uieShotTileCovers; } catch (e) {} })()";
 
 /// Capture the page, cut at `max_height`. See the module docs for the method.
 pub fn capture_full_page(page: &mut Page<'_>, max_height: f64, quality: u32) -> CdpResult<Screenshot> {
     let geometry = Geometry::from_value(&page.evaluate_value(GEOMETRY_JS)?);
     let shot = capture_with(page, &geometry, max_height, quality);
     let _ = page.evaluate(
-        "(() => { try { removeEventListener('resize', window.__impeccableShotResizeProbe); delete window.__impeccableShotResizeProbe; delete window.__impeccableShotResizeMeasures; delete window.__impeccableShotScroller; delete window.__impeccableShotProbe; } catch (e) {} })()",
+        "(() => { try { removeEventListener('resize', window.__uieShotResizeProbe); delete window.__uieShotResizeProbe; delete window.__uieShotResizeMeasures; delete window.__uieShotScroller; delete window.__uieShotProbe; } catch (e) {} })()",
     );
     shot
 }
@@ -729,9 +730,9 @@ const PROBE_LAYOUT_JS: &str = r#"((pick) => {
         if (el instanceof HTMLElement && el !== document.body && el !== document.documentElement) seen.add(el);
       }
     }
-    window.__impeccableShotProbe = [...seen];
+    window.__uieShotProbe = [...seen];
   }
-  const probe = window.__impeccableShotProbe || [];
+  const probe = window.__uieShotProbe || [];
   const measure = () => probe.map(el => {
     if (!el.isConnected) return null;
     let x = 0;
@@ -743,10 +744,10 @@ const PROBE_LAYOUT_JS: &str = r#"((pick) => {
     return [x, y, el.offsetWidth, el.offsetHeight];
   });
   if (pick) {
-    removeEventListener('resize', window.__impeccableShotResizeProbe);
+    removeEventListener('resize', window.__uieShotResizeProbe);
     const width = innerWidth, height = innerHeight;
-    const measures = window.__impeccableShotResizeMeasures = [];
-    window.__impeccableShotResizeProbe = () => {
+    const measures = window.__uieShotResizeMeasures = [];
+    window.__uieShotResizeProbe = () => {
       // Ignore the temporary capture viewport itself. Keep layout changes
       // when the page returns to its measured viewport, even if they settle
       // before the capture response arrives. Bound work on resize-heavy pages.
@@ -754,7 +755,7 @@ const PROBE_LAYOUT_JS: &str = r#"((pick) => {
         measures.push(measure());
       }
     };
-    addEventListener('resize', window.__impeccableShotResizeProbe);
+    addEventListener('resize', window.__uieShotResizeProbe);
   }
   return measure();
 })"#;
@@ -787,10 +788,10 @@ fn layout_boxes(v: &Value) -> Vec<Option<[f64; 4]>> {
 /// a failed capture that never reaches here.
 fn take_resize_layouts(page: &mut Page<'_>) -> Vec<Vec<Option<[f64; 4]>>> {
     let Ok(v) = page.evaluate_value(r#"(() => {
-        removeEventListener('resize', window.__impeccableShotResizeProbe);
-        const measures = window.__impeccableShotResizeMeasures || [];
-        delete window.__impeccableShotResizeProbe;
-        delete window.__impeccableShotResizeMeasures;
+        removeEventListener('resize', window.__uieShotResizeProbe);
+        const measures = window.__uieShotResizeMeasures || [];
+        delete window.__uieShotResizeProbe;
+        delete window.__uieShotResizeMeasures;
         return measures;
     })()"#) else { return Vec::new() };
     v.as_array().map(|a| a.iter().map(layout_boxes).collect()).unwrap_or_default()
@@ -1371,14 +1372,14 @@ mod tests {
         })()"#).unwrap();
         let after = probe_layout(&mut page, false);
         assert!(!layout_moved(&before, &after), "the transient layout is already gone");
-        let recorded = page.evaluate_value("window.__impeccableShotResizeMeasures || []").unwrap();
+        let recorded = page.evaluate_value("window.__uieShotResizeMeasures || []").unwrap();
         assert!(recorded.as_array().is_some_and(|a| !a.is_empty()),
             "the resize layout must survive until the capture response is checked");
         let measures = take_resize_layouts(&mut page);
         let moved = capture_moved_boxes(&before, &measures).expect("recorded relayout");
         assert!(wait_for_layout(&mut page, &before, &moved));
         page.evaluate("dispatchEvent(new Event('resize'))").unwrap();
-        assert!(page.evaluate_value("window.__impeccableShotResizeMeasures === undefined").unwrap().as_bool().unwrap());
+        assert!(page.evaluate_value("window.__uieShotResizeMeasures === undefined").unwrap().as_bool().unwrap());
 
         // A temporary capture viewport can rewrap even a static page. It
         // must not count as a layout change in the original viewport.

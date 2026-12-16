@@ -1,0 +1,49 @@
+{
+  "_comment": "Neighbour skills loaded beside the plugin in every eval, so near-miss prompts meet a realistic skill list. Derived from pbakaus/impeccable@c28cabf, modified (tests/skill-behavior/activation-cases.mjs COMPETITORS).",
+  "skills": [
+    {
+      "name": "frontend-dev",
+      "description": "Implement and debug frontend features in React, Vue, Svelte, or Next.js: components, state management, routing, data fetching, forms and validation, build tooling, and browser bugs. Use for writing or fixing frontend code."
+    },
+    {
+      "name": "docs-writer",
+      "description": "Write and improve technical documentation: READMEs, API references, guides, tutorials, changelogs, and docstrings. Use when the user asks to write, restructure, or edit documentation for a codebase or library."
+    },
+    {
+      "name": "code-review",
+      "description": "Review a diff, branch, or pull request for correctness bugs, security issues, and maintainability problems, and report findings by severity. Use when the user asks for a code review."
+    },
+    {
+      "name": "test-writer",
+      "description": "Write and fix unit, integration, and end-to-end tests (Jest, Vitest, pytest, Playwright). Use when the user asks to add tests, improve coverage, or fix failing tests."
+    },
+    {
+      "name": "pdf",
+      "description": "Read, create, merge, split, and fill PDF files, including form fields, OCR, watermarks, and text or table extraction. Use whenever a .pdf file is involved."
+    },
+    {
+      "name": "xlsx",
+      "description": "Create, read, and edit spreadsheets (.xlsx, .csv): formulas, formatting, cleaning messy tabular data, and charts inside workbooks. Use when a spreadsheet is the input or output."
+    },
+    {
+      "name": "dataviz",
+      "description": "Use before creating any chart, graph, plot, or data visualization in any medium: chart type choice, color palettes, axes, legends, and tooltips."
+    },
+    {
+      "name": "sql-helper",
+      "description": "Write, explain, and optimize SQL queries and schemas for Postgres, MySQL, and SQLite, including indexes, query plans, and migrations."
+    },
+    {
+      "name": "ci-config",
+      "description": "Create and debug CI/CD pipelines: GitHub Actions, GitLab CI, CircleCI, caching, matrices, secrets, and deployment workflows."
+    },
+    {
+      "name": "brand-identity",
+      "description": "Develop brand identity: naming, logos and wordmarks, brand voice, and brand guidelines for print and marketing collateral."
+    },
+    {
+      "name": "security-review",
+      "description": "Audit code for security vulnerabilities such as injection, auth flaws, secrets in source, and unsafe dependencies."
+    }
+  ]
+}

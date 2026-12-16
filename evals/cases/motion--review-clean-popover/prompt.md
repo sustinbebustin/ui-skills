@@ -2,11 +2,9 @@
 name: motion--review-clean-popover
 tags: [behavior, motion, clean]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:motion review
-invoke_originals: /originals:review-animations
 ---
 
-{{invoke}}
+/ui:motion review
 
 The share popover in our document header. People open it by clicking the Share button, a few times a day. It's built on Base UI, which sets `--transform-origin` to the trigger's position and sets `data-starting-style` / `data-ending-style` during enter and exit.
 

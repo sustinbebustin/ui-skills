@@ -2,11 +2,9 @@
 name: motion--review-keyboard-palette
 tags: [behavior, motion, seeded]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:motion review
-invoke_originals: /originals:review-animations
 ---
 
-{{invoke}}
+/ui:motion review
 
 Command palette. It opens with ⌘K, and our users open it constantly.
 

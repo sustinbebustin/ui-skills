@@ -2,11 +2,9 @@
 name: motion--review-seeded-toast
 tags: [behavior, motion, seeded]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:motion review
-invoke_originals: /originals:review-animations
 ---
 
-{{invoke}}
+/ui:motion review
 
 Our toasts. A new one is added every time a background job finishes, sometimes several per second.
 

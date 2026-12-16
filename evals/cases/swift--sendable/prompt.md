@@ -2,11 +2,9 @@
 name: swift--sendable
 tags: [behavior, swift]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:swift concurrency
-invoke_originals: /originals:write-swift
 ---
 
-{{invoke}}
+/ui:swift concurrency
 
 Swift 6 gives "Passing closure as a 'sending' parameter risks causing data races" and "Capture of 'settings' with non-sendable type 'UploadSettings' in a '@Sendable' closure" here. Make it compile without hiding the warning. Reply with the fixed code in one block and two sentences on why.
 

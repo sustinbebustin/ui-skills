@@ -2,11 +2,9 @@
 name: design--critique-clean
 tags: [behavior, design, restraint]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:design critique
-invoke_originals: /originals:impeccable critique
 ---
 
-{{invoke}}
+/ui:design critique
 
 Critique the password reset page of our accounting app. There's no browser, no shell and no sub-agents in this session, so review from the markup alone, skip saving a snapshot, and don't ask me follow-up questions.
 

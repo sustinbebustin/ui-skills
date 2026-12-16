@@ -2,11 +2,9 @@
 name: motion--review-seeded-dropdown
 tags: [behavior, motion, seeded]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:motion review
-invoke_originals: /originals:review-animations
 ---
 
-{{invoke}}
+/ui:motion review
 
 Here's the dropdown from our account menu. It opens on click.
 

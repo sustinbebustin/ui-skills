@@ -2,11 +2,9 @@
 name: design--critique-seeded
 tags: [behavior, design, format]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:design critique
-invoke_originals: /originals:impeccable critique
 ---
 
-{{invoke}}
+/ui:design critique
 
 Critique the checkout page of our print shop. Customers mostly arrive on phones. There's no browser, no shell and no sub-agents in this session, so review from the markup alone, skip saving a snapshot, and don't ask me follow-up questions.
 

@@ -2,11 +2,9 @@
 name: design--polish
 tags: [behavior, design, restraint]
 allowed_tools: [Read, Glob, Grep, Skill]
-invoke_merged: /ui:design polish
-invoke_originals: /originals:impeccable polish
 ---
 
-{{invoke}}
+/ui:design polish
 
 This is the plan picker on our billing page. We ship Friday; it works but feels unfinished. Polish it. There's no DESIGN.md, no browser and no shell here, so work from the code and say what you couldn't check.
 

@@ -22,76 +22,75 @@ def result(*cases):
     return {"cases": list(cases)}
 
 
-def failures(merged, originals):
-    m, o = evals.parse_result(merged), evals.parse_result(originals)
-    assert not isinstance(m, str) and not isinstance(o, str)
-    return evals.verdict(m, o)[1]
+def verdict(raw):
+    parsed = evals.parse_result(raw)
+    assert not isinstance(parsed, str), parsed
+    return evals.verdict(parsed)
+
+
+def failures(raw):
+    return verdict(raw)[1]
 
 
 TRIGGER_OK = [grader("fired", True), grader("no-wrong-skill", True)]
 
 
 class TriggerCriteriaTest(unittest.TestCase):
-    def originals(self):
-        return result(case("trigger-motion--a", [[grader("fired", True)]] * 3))
-
     def test_clean_trigger_passes(self):
-        self.assertEqual(failures(result(case("trigger-motion--a", [TRIGGER_OK] * 3)), self.originals()), [])
+        self.assertEqual(failures(result(case("trigger-motion--a", [TRIGGER_OK] * 3))), [])
 
     def test_one_collision_in_three_runs_fails(self):
         collided = [grader("fired", True), grader("no-wrong-skill", False)]
         merged = result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, collided]))
-        self.assertTrue(any("collision" in f for f in failures(merged, self.originals())))
+        self.assertTrue(any("collision" in f for f in failures(merged)))
 
     def test_only_a_wrong_skill_firing_is_a_miss_not_a_collision(self):
         fell_through = [grader("fired", False), grader("no-wrong-skill", False)]
         merged = result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, fell_through]))
-        self.assertFalse(any("collision" in f for f in failures(merged, self.originals())))
+        self.assertFalse(any("collision" in f for f in failures(merged)))
 
     def test_negative_firing_once_fails(self):
         merged = result(case("trigger-none--n", [[grader("no-skill", True)]] * 2 + [[grader("no-skill", False)]]))
-        originals = result(case("trigger-none--n", [[grader("no-skill", True)]] * 3))
-        self.assertTrue(any("negative" in f for f in failures(merged, originals)))
+        self.assertTrue(any("negative" in f for f in failures(merged)))
 
-    def test_positive_firing_two_of_three_passes_its_gate(self):
+    def test_positive_firing_two_of_three_passes(self):
         missed = [grader("fired", False), grader("no-wrong-skill", True)]
-        merged = result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, missed]))
-        originals = result(case("trigger-motion--a", [[grader("fired", True)], [grader("fired", True)], [grader("fired", False)]]))
-        self.assertEqual(failures(merged, originals), [])
+        self.assertEqual(failures(result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, missed]))), [])
+
+    def test_positive_firing_one_of_three_fails(self):
+        missed = [grader("fired", False), grader("no-wrong-skill", True)]
+        merged = result(case("trigger-motion--a", [TRIGGER_OK, missed, missed]))
+        self.assertTrue(any("fired its skill" in f for f in failures(merged)))
 
 
 class BehaviorCriteriaTest(unittest.TestCase):
-    def test_format_graders_count_for_neither_arm_score(self):
-        # Originals miss the merged-only table format every run; scores still compare equal.
+    def test_format_graders_do_not_count_toward_the_score(self):
+        # The no-plugin arm can't follow the skill's output format; only behavior graders are compared.
         merged = result(case("motion--r", [[grader("flags", True), grader("table", True, with_only=True)]] * 3,
                              without=[[grader("flags", False)]] * 3))
-        originals = result(case("motion--r", [[grader("flags", True), grader("table", False, with_only=True)]] * 3))
-        self.assertEqual(failures(merged, originals), [])
+        self.assertEqual(failures(merged), [])
 
-    def test_merged_format_grader_failing_most_runs_fails(self):
+    def test_format_grader_failing_most_runs_fails(self):
         merged = result(case("motion--r", [[grader("flags", True), grader("table", False, with_only=True)]] * 3,
                              without=[[grader("flags", False)]] * 3))
-        originals = result(case("motion--r", [[grader("flags", True)]] * 3))
-        self.assertTrue(any("table" in f for f in failures(merged, originals)))
-
-    def test_regression_beyond_tolerance_fails(self):
-        merged = result(case("motion--r", [[grader("a", True), grader("b", False)]] * 3, without=[[grader("a", False), grader("b", False)]] * 3))
-        originals = result(case("motion--r", [[grader("a", True), grader("b", True)]] * 3))
-        self.assertTrue(any("motion--r" in f for f in failures(merged, originals)))
+        self.assertTrue(any("table" in f for f in failures(merged)))
 
     def test_judged_graders_are_reported_but_never_gate(self):
-        # eval-spec: model judgment is reported, never gating. A judge failing every merged run changes nothing.
+        # Model judgment is reported, never gating. A judge failing every run changes nothing.
         judged = {"name": "feel", "passed": False, "weight": 1, "scored": True, "judgeVotes": [False, False, False]}
         merged = result(case("motion--r", [[grader("a", True), judged]] * 3, without=[[grader("a", False)]] * 3))
-        originals = result(case("motion--r", [[grader("a", True), dict(judged, passed=True)]] * 3))
-        self.assertEqual(failures(merged, originals), [])
-        lines = evals.verdict(evals.parse_result(merged), evals.parse_result(originals))[0]
+        lines, problems = verdict(merged)
+        self.assertEqual(problems, [])
         self.assertTrue(any("feel" in line and "judged" in line for line in lines), lines)
 
     def test_no_gain_over_no_plugin_fails(self):
         merged = result(case("motion--r", [[grader("a", True)]] * 3, without=[[grader("a", True)]] * 3))
-        originals = result(case("motion--r", [[grader("a", True)]] * 3))
-        self.assertTrue(any("no-plugin" in f for f in failures(merged, originals)))
+        self.assertTrue(any("no-plugin" in f for f in failures(merged)))
+
+    def test_gain_is_averaged_per_skill(self):
+        merged = result(case("motion--r", [[grader("a", True)]] * 3, without=[[grader("a", False)]] * 3),
+                        case("motion--s", [[grader("a", True)]] * 3, without=[[grader("a", True)]] * 3))
+        self.assertEqual(failures(merged), [])
 
 
 class ParseTest(unittest.TestCase):

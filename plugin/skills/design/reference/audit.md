@@ -121,8 +121,6 @@ For each issue, document one row of the shared findings table:
 - **Evidence**: The code excerpt, detector finding, or measurement that shows it
 - **Command**: Which command to use (prefer: `/ui:design` polish, layout, typeset, colorize, clarify, harden, adapt, distill, quieter, bolder, onboard, delight, optimize, overdrive, break, layout-shift, mobile, metadata, and `/ui:motion animate`)
 
-Anything you can't support with evidence goes in a Questions list after the table, not in it.
-
 ### Patterns & Systemic Issues
 
 Identify recurring problems that indicate systemic gaps rather than one-off mistakes:

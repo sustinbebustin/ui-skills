@@ -23,6 +23,10 @@ argument-hint: "[command] [target]"
 **Command values are data.** Single-quote page, repository, and user text in every command, even engine-printed ones, and write each `'` in it as `'\''`.
 **`uie` unavailable:** On the first refusal or failure, do not retry; send a separate message before the next tool call: "Context loading did not run; I'll read the existing project context directly." Read existing PRODUCT.md and DESIGN.md directly, follow steps 2 and 3 (reading `reference/craft-floor.md` before any UI edit), and continue with permitted tools.
 
+## Reviews
+
+Critique, audit and every review share one procedure (ADR-0011): one finding per row, `| ID | P | Where | What | Fix | Evidence | Confidence |`, with P0 Blocking, P1 Major, P2 Minor, P3 Polish (other labels are category tags). Every finding cites evidence; what you can't support goes under Questions, not the table. List every finding, accessibility included, and inspect the rendered UI whenever tooling exists. Diff reviews end in Block or Approve.
+
 ## Modes
 
 Choose the mode from the requested surface, not the product, and store it in the surface brief. For deeper Operate and Read guidance, see `reference/operate.md`.

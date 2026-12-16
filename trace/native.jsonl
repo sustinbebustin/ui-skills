@@ -6,7 +6,7 @@
 {"id": "IMP-engine:context-099", "file": "engine/crates/context/src/staleness_deep.rs", "line": 568, "anchor": "give {} its own product.md with the right ## platform."}
 {"id": "IMP-agent:finish-reviewer-013", "file": "plugin/agents/finish-reviewer.md", "line": 21, "anchor": "read the platform reference alongside the craft floor, judge every check in the platform's own conventions"}
 {"id": "IMP-agent:finish-reviewer-014", "file": "plugin/agents/finish-reviewer.md", "line": 21, "anchor": "know your floor check is the build's only slop gate"}
-{"id": "IMP-skill-048", "file": "plugin/skills/design/SKILL.md", "line": 64, "anchor": "on ios, android, or adaptive, use the native link"}
+{"id": "IMP-skill-048", "file": "plugin/skills/design/SKILL.md", "line": 68, "anchor": "on ios, android, or adaptive, use the native link"}
 {"id": "IMP-adapt-003", "file": "plugin/skills/design/reference/adapt.md", "line": 6, "anchor": "native platforms (ios / android / adaptive) route to the native skill's adapt instead"}
 {"id": "IMP-layout-004", "file": "plugin/skills/design/reference/layout.md", "line": 10, "anchor": "follow the native skill's ios reference or the native skill's android reference for navigation, insets, adaptation, and touch targets"}
 {"id": "IMP-mode-read-015", "file": "plugin/skills/design/reference/mode-read.md", "line": 16, "anchor": "in a native app, the platform's body text style and its readable width"}

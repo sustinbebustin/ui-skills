@@ -28,7 +28,7 @@ def failures(merged, originals):
     return evals.verdict(m, o)[1]
 
 
-TRIGGER_OK = [grader("fired", True), grader("no-wrong-skill", True), grader("single-ui-skill", True)]
+TRIGGER_OK = [grader("fired", True), grader("no-wrong-skill", True)]
 
 
 class TriggerCriteriaTest(unittest.TestCase):
@@ -39,9 +39,14 @@ class TriggerCriteriaTest(unittest.TestCase):
         self.assertEqual(failures(result(case("trigger-motion--a", [TRIGGER_OK] * 3)), self.originals()), [])
 
     def test_one_collision_in_three_runs_fails(self):
-        collided = [grader("fired", True), grader("no-wrong-skill", False), grader("single-ui-skill", False)]
+        collided = [grader("fired", True), grader("no-wrong-skill", False)]
         merged = result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, collided]))
         self.assertTrue(any("collision" in f for f in failures(merged, self.originals())))
+
+    def test_only_a_wrong_skill_firing_is_a_miss_not_a_collision(self):
+        fell_through = [grader("fired", False), grader("no-wrong-skill", False)]
+        merged = result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, fell_through]))
+        self.assertFalse(any("collision" in f for f in failures(merged, self.originals())))
 
     def test_negative_firing_once_fails(self):
         merged = result(case("trigger-none--n", [[grader("no-skill", True)]] * 2 + [[grader("no-skill", False)]]))
@@ -49,7 +54,7 @@ class TriggerCriteriaTest(unittest.TestCase):
         self.assertTrue(any("negative" in f for f in failures(merged, originals)))
 
     def test_positive_firing_two_of_three_passes_its_gate(self):
-        missed = [grader("fired", False), grader("no-wrong-skill", True), grader("single-ui-skill", True)]
+        missed = [grader("fired", False), grader("no-wrong-skill", True)]
         merged = result(case("trigger-motion--a", [TRIGGER_OK, TRIGGER_OK, missed]))
         originals = result(case("trigger-motion--a", [[grader("fired", True)], [grader("fired", True)], [grader("fired", False)]]))
         self.assertEqual(failures(merged, originals), [])

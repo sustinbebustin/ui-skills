@@ -39,8 +39,6 @@ IMP_PLUGIN = ROOT / "opensrc/impeccable/plugin"
 COMPETITORS = ROOT / "opensrc/impeccable/tests/skill-behavior/activation-cases.mjs"
 TOLERANCE = 1 / 3  # one run in three; fixed before any results exist
 MAJORITY = 2 / 3
-# Trigger graders that must pass in every run: a collision (2+ ui skills) or a negative that fires a ui skill.
-EVERY_RUN = {"single-ui-skill": "collision", "no-skill": "negative fired a skill"}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -141,7 +139,6 @@ def render_triggers(arm, built):
         if arm is MERGED:
             wrong = [s for s in skills if s not in correct]
             (d / "graders/no-wrong-skill.md").write_text(grader(type="tool_used", tool="Skill", input_match=skill_pattern(wrong, arm.prefix), min=0, max=0))
-            (d / "graders/single-ui-skill.md").write_text(grader(type="tool_used", tool="Skill", input_match=skill_pattern(skills, arm.prefix), min=0, max=1))
 
 
 def gen():
@@ -250,16 +247,26 @@ def pass_rate(runs, name):
     return sum(hits) / len(hits) if hits else None
 
 
+def collision(graders):
+    """Whether one trigger run fired its own skill and another ui skill too. Counting Skill calls can't tell this
+    apart from one skill loaded twice, so it reads the two graders that each match one side."""
+    passed = {g.name: g.passed for g in graders}
+    return passed.get("fired", False) and not passed.get("no-wrong-skill", True)
+
+
 def verdict(merged, originals):
     """(report lines, failures) for the merged results against the originals' (and no plugin's)."""
     lines, failures = [], []
     base = {c.name: c for c in originals}
     for c in merged:
         if c.trigger:
-            for name, what in EVERY_RUN.items():
-                rate = pass_rate(c.runs, name)
-                if rate is not None and rate < 1:
-                    failures.append(f"{c.name}: {what} in {1 - rate:.0%} of runs")
+            # Must hold in every run: no collision (its skill and another ui skill), and no negative firing a ui skill.
+            collided = [collision(graders) for graders in c.runs]
+            if any(collided):
+                failures.append(f"{c.name}: collision in {sum(collided) / len(collided):.0%} of runs")
+            negative = pass_rate(c.runs, "no-skill")
+            if negative is not None and negative < 1:
+                failures.append(f"{c.name}: negative fired a skill in {1 - negative:.0%} of runs")
             fired = pass_rate(c.runs, "fired")
             if fired is not None and fired < MAJORITY:
                 failures.append(f"{c.name}: fired its skill in {fired:.0%} of runs (needs 2 of 3)")

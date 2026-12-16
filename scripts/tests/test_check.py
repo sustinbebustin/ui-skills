@@ -257,6 +257,16 @@ class LintTest(unittest.TestCase):
         self.assertTrue(any("unknown skill animate" in p for p in problems), problems)
         self.assertTrue(any("duplicate id a" in p for p in problems), problems)
 
+    def test_eval_case_with_only_judged_or_format_graders_fails(self):
+        self.r.skill()
+        self.r.write("evals/cases/motion--x/prompt.md", "---\nname: motion--x\n---\nhi\n")
+        self.r.write("evals/cases/motion--x/graders/feel.md", "---\ntype: llm\ncriteria: x\n---\n")
+        self.r.write("evals/cases/motion--x/graders/table.md", "---\ntype: regex\npattern: x\narm: with-only\n---\n")
+        problems = check.check_lint(self.r.root)
+        self.assertTrue(any("motion--x" in p and "gating" in p for p in problems), problems)
+        self.r.write("evals/cases/motion--x/graders/code.md", "---\ntype: regex\npattern: y\n---\n")
+        self.assertFalse(any("gating" in p for p in check.check_lint(self.r.root)))
+
     def test_eval_case_without_graders_fails(self):
         self.r.skill()
         self.r.write("evals/motion--x/prompt.md", "---\nname: motion--x\n---\nhi\n")

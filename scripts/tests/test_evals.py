@@ -74,6 +74,15 @@ class BehaviorCriteriaTest(unittest.TestCase):
         originals = result(case("motion--r", [[grader("a", True), grader("b", True)]] * 3))
         self.assertTrue(any("motion--r" in f for f in failures(merged, originals)))
 
+    def test_judged_graders_are_reported_but_never_gate(self):
+        # eval-spec: model judgment is reported, never gating. A judge failing every merged run changes nothing.
+        judged = {"name": "feel", "passed": False, "weight": 1, "scored": True, "judgeVotes": [False, False, False]}
+        merged = result(case("motion--r", [[grader("a", True), judged]] * 3, without=[[grader("a", False)]] * 3))
+        originals = result(case("motion--r", [[grader("a", True), dict(judged, passed=True)]] * 3))
+        self.assertEqual(failures(merged, originals), [])
+        lines = evals.verdict(evals.parse_result(merged), evals.parse_result(originals))[0]
+        self.assertTrue(any("feel" in line and "judged" in line for line in lines), lines)
+
     def test_no_gain_over_no_plugin_fails(self):
         merged = result(case("motion--r", [[grader("a", True)]] * 3, without=[[grader("a", True)]] * 3))
         originals = result(case("motion--r", [[grader("a", True)]] * 3))

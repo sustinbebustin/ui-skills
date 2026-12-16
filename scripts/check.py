@@ -611,6 +611,13 @@ def lint_tokens(root, md):
     return problems
 
 
+def gates(grader_file):
+    """Whether a grader counts toward the eval gate: deterministic and scored in both arms."""
+    fields, _ = frontmatter(grader_file.read_text())
+    fields = fields or {}
+    return fields.get("type") != "llm" and fields.get("arm") != "with-only"
+
+
 def lint_eval_cases(root):
     problems = []
     evals = root / "evals"
@@ -637,6 +644,9 @@ def lint_eval_cases(root):
         graders = prompt.parent / "graders"
         if not graders.is_dir() or not any(graders.glob("*.md")):
             problems.append(f"lint: {prompt.parent.relative_to(root)} has no graders")
+        elif not any(gates(g) for g in graders.glob("*.md")):
+            problems.append(f"lint: {prompt.parent.relative_to(root)} has no gating grader: model-judged and "
+                            "with-only graders never gate (eval-spec), so add a regex or tool grader")
         fields, body = frontmatter(prompt.read_text())
         for arm in ("merged", "originals"):
             if "{{invoke}}" in body and not (fields or {}).get(f"invoke_{arm}"):

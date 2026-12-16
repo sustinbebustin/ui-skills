@@ -198,6 +198,11 @@ class GraderResult:
     passed: bool
     weight: float
     with_only: bool  # format-only: counts for the merged arm alone, never in a cross-arm score
+    judged: bool  # a model judge decided it: reported, never gating (eval-spec)
+
+    @property
+    def gates(self):
+        return not (self.with_only or self.judged)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -219,7 +224,8 @@ def parse_result(raw):
             graders = r.get("graders") if isinstance(r, dict) else None
             if not isinstance(graders, list):
                 raise ValueError(f"case {name}: a run has no graders list")
-            out.append([GraderResult(g["name"], bool(g["passed"]), float(g.get("weight", 1)), bool(g.get("withOnly")))
+            out.append([GraderResult(g["name"], bool(g["passed"]), float(g.get("weight", 1)), bool(g.get("withOnly")),
+                                     "judgeVotes" in g)
                         for g in graders if g.get("scored", True)])
         return out
     try:
@@ -230,10 +236,10 @@ def parse_result(raw):
 
 
 def score(runs):
-    """Mean weighted pass rate over runs, format-only graders excluded; None with no runs."""
+    """Mean weighted pass rate over runs, counting only gating graders; None with no runs."""
     per_run = []
     for graders in runs:
-        counted = [g for g in graders if not g.with_only]
+        counted = [g for g in graders if g.gates]
         total = sum(g.weight for g in counted)
         per_run.append(sum(g.weight for g in counted if g.passed) / total if total else 1.0)
     return sum(per_run) / len(per_run) if per_run else None
@@ -268,6 +274,10 @@ def verdict(merged, originals):
         o = score(base[c.name].runs)
         ok = m >= o if c.trigger else m >= o - TOLERANCE
         lines.append(f"{c.name}: merged {m:.2f} originals {o:.2f}{'' if ok else '  <- regression'}")
+        for name in sorted({g.name for graders in c.runs for g in graders if g.judged}):
+            was = pass_rate(base[c.name].runs, name)
+            lines.append(f"  judged {name}: merged {pass_rate(c.runs, name):.2f} originals "
+                         f"{'n/a' if was is None else f'{was:.2f}'} (reported, not gating)")
         if not ok:
             failures.append(f"{c.name}: merged {m:.2f} below originals {o:.2f}")
     behavior = [c for c in merged if not c.trigger and c.name in base]

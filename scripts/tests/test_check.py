@@ -165,6 +165,22 @@ class LintTest(unittest.TestCase):
         self.assertTrue(any("unknown skill ghost" in p for p in problems), problems)
         self.assertFalse(any("animate" in p for p in problems), problems)
 
+    def test_argument_hint_command_without_a_reference_fails(self):
+        self.r.write("plugin/skills/motion/reference/animate.md", "ok")
+        self.r.skill(extra='argument-hint: "[animate · wobble] [target]"\n')
+        problems = check.check_lint(self.r.root)
+        self.assertTrue(any("argument-hint" in p and "wobble" in p for p in problems), problems)
+        self.assertFalse(any("animate" in p for p in problems), problems)
+
+    def test_router_argument_hint_command_outside_its_table_fails(self):
+        self.r.skill()
+        self.r.write("plugin/skills/motion/reference/animate.md", "ok")
+        self.r.skill(name="design", extra='disable-model-invocation: true\nargument-hint: "[animate|wobble] [target] | [request]"\n',
+                     body="| Skill | Commands |\n|---|---|\n| `motion` | `animate` |\n")
+        problems = check.check_lint(self.r.root)
+        self.assertTrue(any("argument-hint" in p and "wobble" in p for p in problems), problems)
+        self.assertFalse(any("animate" in p for p in problems), problems)
+
     def test_eval_case_with_only_judged_or_format_graders_fails(self):
         self.r.skill()
         self.r.write("evals/cases/motion--x/prompt.md", "---\nname: motion--x\n---\nhi\n")

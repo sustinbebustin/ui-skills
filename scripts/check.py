@@ -308,6 +308,7 @@ def check_lint(root):
             problems += lint_links(root, d, md)
         if user_only(f):
             problems += lint_routes(root, f)
+        problems += lint_hint(root, f, fields.get("argument-hint", ""))
     for agent in agents(root):
         fields, _ = frontmatter(agent.read_text())
         if not fields or fields.get("name") != agent.stem or not fields.get("description"):
@@ -352,6 +353,21 @@ def lint_routes(root, router):
             if not (root / "plugin/skills" / skill / "reference" / f"{command}.md").is_file():
                 problems.append(f"lint: {rel} routes {command} to {skill}, which has no reference/{command}.md")
     return problems
+
+
+def lint_hint(root, skill_md, hint):
+    """The commands an argument-hint lists in its first bracket (`[shape · audit|critique] [target]`) must exist: the
+    skill's reference/<command>.md, or for a router a command in its table, so the autocomplete never offers a dead one."""
+    m = re.match(r"\s*\[([^\]]*)\]", hint)
+    if not m:
+        return []
+    rel = skill_md.relative_to(root)
+    if user_only(skill_md):
+        known = {c for row in ROUTE_ROW.finditer(skill_md.read_text()) for c in re.findall(r"`([\w-]+)`", row.group(2))}
+    else:
+        known = {p.stem for p in (skill_md.parent / "reference").glob("*.md")}
+    return [f"lint: {rel} argument-hint offers {c}, which isn't one of its commands"
+            for c in (w.strip() for w in re.split(r"[·|]", m.group(1))) if c and c not in known]
 
 
 def lint_tokens(root, md):

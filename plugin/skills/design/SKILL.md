@@ -1,7 +1,7 @@
 ---
 name: design
 description: "One entry point for UI work: name a command, or just describe the task, and it routes to the right ui skill."
-argument-hint: "[command] [target] | [request]"
+argument-hint: "[shape · critique|audit|polish · bolder|quieter|distill|colorize|typeset|layout|delight|overdrive · harden|clarify|adapt|onboard|optimize · animate|review · init|document|extract · prototype|live|generate] [target] | [request]"
 disable-model-invocation: true
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: native
 description: "Native mobile app UI: iOS and iPadOS (SwiftUI, UIKit) and Android (Compose) screens that follow HIG and Material, adapting native designs across devices, auditing native apps, and React Native or Expo animation with Reanimated, gestures and haptics. Not for web or mobile-web UI (interface skill) or Swift language questions (swift skill)."
-argument-hint: "[command] [target]"
+argument-hint: "[audit|adapt|animate] [target]"
 ---
 
 <!-- Derived from pbakaus/impeccable@c28cabf, modified -->

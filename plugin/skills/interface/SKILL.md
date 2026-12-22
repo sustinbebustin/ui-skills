@@ -1,7 +1,7 @@
 ---
 name: interface
 description: "Frontend interface design: design, redesign, shape, critique, audit, polish, simplify, harden, adapt or improve websites, landing pages, dashboards, app UI, components, forms, settings, onboarding and empty states. Handles UX review, hierarchy, layout and spacing, typography, color, UX copy, labels and error messages, accessibility, responsive and mobile-web behavior, layout shift, perceived speed (stuttering lists, sluggish inputs), worst-case data, HTML metadata, sonner toasts (promise, layering), Apple-style design principles, making UI bolder or quieter, ambitious visual effects, and picking UI libraries. Not for animation and motion (motion skill), writing DESIGN.md or tokens (design-system skill), native iOS/Android screens (native skill), or generating images and media."
-argument-hint: "[command] [target]"
+argument-hint: "[shape · critique|audit|improve · polish|bolder|quieter|distill|colorize|typeset|layout|delight|overdrive · harden|break|onboard|clarify|adapt|mobile|apple|optimize|layout-shift|metadata · sonner|pick-ui-library · hooks|doctor] [target]"
 ---
 
 <!-- Derived from pbakaus/impeccable@c28cabf, modified -->

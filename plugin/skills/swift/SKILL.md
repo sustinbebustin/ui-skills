@@ -1,7 +1,7 @@
 ---
 name: swift
 description: "Modern Swift: value types, Swift 6 concurrency and data-race safety, protocols and generics, API design, performance and ARC, Swift Testing, macros and Swift 6 migration. Use when writing, reviewing or migrating Swift, or fixing a data race, hang, retain cycle or slow path. Not for app screen design (native skill)."
-argument-hint: "[topic] [target]"
+argument-hint: "[language|concurrency|performance|testing] [target]"
 ---
 
 # Swift

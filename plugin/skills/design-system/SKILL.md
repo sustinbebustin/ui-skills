@@ -1,6 +1,7 @@
 ---
 name: design-system
 description: "Project design system files: write, refresh or reconstruct DESIGN.md (tokens in YAML frontmatter, intent in prose) from a codebase or a public URL, capture product truth in PRODUCT.md (init), extract repeated UI into shared components and tokens, and turn a session's design corrections into DESIGN.md rules. Use when asked to document, record or update a design system, style guide, design tokens or DESIGN.md. Not for building or restyling UI (interface skill) or for motion (motion skill)."
+argument-hint: "[init|document|extract|learn-taste] [target]"
 ---
 
 <!-- Derived from pbakaus/impeccable@c28cabf, modified -->

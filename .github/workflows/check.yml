@@ -24,5 +24,23 @@ jobs:
           cargo test --locked --workspace --manifest-path engine/Cargo.toml
       - name: Unit tests for the check scripts
         run: python3 -m unittest discover -s scripts/tests
-      - name: Tokens, license, service, canon, lint
+      - name: Tokens, license, service, canon, lint, guide
         run: python3 scripts/check.py
+
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: guide/app/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: guide/app/pnpm-lock.yaml
+      - run: pnpm --dir guide/app install --frozen-lockfile
+      - name: Rebuild the guide; the committed page, data and notices must match
+        run: |
+          pnpm --dir guide/app build
+          git diff --exit-code -- plugin/guide guide/app/src/data.json plugin/licenses/guide-npm.txt

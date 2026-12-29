@@ -1,0 +1,38 @@
+{
+  "name": "ui-guide",
+  "private": true,
+  "description": "The ui plugin's command guide, built into one self-contained page at plugin/guide/index.html.",
+  "type": "module",
+  "scripts": {
+    "data": "python3 ../../scripts/guide.py",
+    "build": "pnpm run data && tsc --noEmit && vite build && node licenses.mjs",
+    "dev": "pnpm run data && vite"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.31.0",
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

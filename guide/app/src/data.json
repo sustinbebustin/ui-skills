@@ -1,0 +1,1831 @@
+{
+ "start": "<p>Type <code>/ui:design</code> and then a command and what to work on, or just describe what you want. The router picks the skill, splits a plain request into the right commands and runs them in order.</p>\n<pre><code>/ui:design polish the checkout page\n/ui:design the account menu pops in and out, make it feel smoother</code></pre>\n<p>With no argument, <code>/ui:design</code> reads your project and suggests the two or three most useful next commands. Each skill also runs on its own as <code>/ui:&lt;skill&gt; &lt;command&gt;</code>, and Claude loads the right skill by itself when a request fits it.</p>",
+ "startSections": [
+  {
+   "title": "Before you start",
+   "html": "<ul><li>Run <code>/ui:design init</code> once per project. It writes PRODUCT.md (who the product is for and what it must do), which every design command reads.</li><li>Run <code>/ui:design document</code> to record the existing look in DESIGN.md, so later work matches it.</li><li>The design engine <code>uie</code> checks your edits as you work. Install it once from a ui-skills checkout: <code>cargo build --release -p uie --manifest-path engine/Cargo.toml</code>, then <code>install -D engine/target/release/uie ~/.uie/bin/uie</code>.</li></ul>"
+  }
+ ],
+ "skills": [
+  {
+   "name": "interface",
+   "intro": "<p>Web UI design: planning, reviewing, refining and hardening pages, components, forms, dashboards and landing pages. Refinement commands keep your existing look and behavior and change only what you name; the project's DESIGN.md wins over the skill's own defaults. Animation belongs to the motion skill, and iOS, Android and React Native screens to the native skill.</p>",
+   "commands": [
+    {
+     "name": "shape",
+     "purpose": "Plan a page or feature before any code: a short interview, then a design brief you confirm.",
+     "purposeHtml": "Plan a page or feature before any code: a short interview, then a design brief you confirm.",
+     "prompts": [
+      "/ui:design shape a refund flow for support agents",
+      "/ui:interface shape the new team settings page"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Asks two or three questions about purpose, audience and what success looks like, with a second round only if the answers leave a real gap.</li><li>Settles the visual direction. Inside an established design it keeps the existing look and explores only what is still open.</li><li>Writes the smallest useful brief: the job, the outcome, the chosen direction, scope, states and content ranges, layout intent, and open decisions.</li><li>Stops for your confirmation or one round of corrections. It writes no code, so ask for the build once the brief is right.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The brief says what must stay untouched and what is out of scope.</li><li>It names real content ranges and states (empty, loading, error), not only the ideal screen.</li><li>Any assumption it made is marked as one.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "critique"
+      },
+      {
+       "skill": "explore",
+       "command": "prototype"
+      },
+      {
+       "skill": "design-system",
+       "command": "init"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "craft",
+     "purpose": "Deprecated alias for building new UI. Ask for the page or feature in plain words, or run shape first to plan it.",
+     "purposeHtml": "Deprecated alias for building new UI. Ask for the page or feature in plain words, or run shape first to plan it.",
+     "prompts": [
+      "/ui:design build a pricing page for the team plan",
+      "/ui:interface shape a pricing page for the team plan"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li><code>craft</code> still runs, but it adds nothing: a plain request such as \"build this feature\" or \"redesign this screen\" follows the same path.</li><li>That path creates PRODUCT.md first if the project has none, settles the visual direction, then builds and finishes the page.</li><li>Use <code>shape</code> when you want to agree on a brief before any code is written.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The page is complete. Only assets you have to supply are left open.</li><li>It was checked as a rendered page at real sizes, not only in code.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "shape"
+      },
+      {
+       "skill": "interface",
+       "command": "polish"
+      },
+      {
+       "skill": "design-system",
+       "command": "init"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "critique",
+     "purpose": "Review a page's UX the way a design director would: scored against ten usability heuristics, with every problem and its fix.",
+     "purposeHtml": "Review a page's UX the way a design director would: scored against ten usability heuristics, with every problem and its fix.",
+     "prompts": [
+      "/ui:design critique the checkout page",
+      "/ui:interface critique src/pages/Dashboard.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Runs two separate reviews: a design review of the source and live page, and an automated scan with browser evidence. Neither sees the other's results until both finish.</li><li>Scores each of the ten heuristics from 0 to 4 and says which fixes would earn the next point. Most real interfaces land between 20 and 32 out of 40.</li><li>Covers hierarchy, cognitive load, copy, accessibility and states, and walks a few user types through the main action.</li><li>Changes no code. It saves the report in <code>.design/critique/</code>, where <code>polish</code> picks up the top issues, then asks what you want to fix first.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every finding names the exact element, what it costs the user and a concrete fix.</li><li>The first line says how the review ran. <code>DEGRADED</code> means the two reviews were not independent.</li><li>Run it again after the fixes: the report shows the score trend and what is still open.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "audit"
+      },
+      {
+       "skill": "interface",
+       "command": "polish"
+      },
+      {
+       "skill": "interface",
+       "command": "improve"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "audit",
+     "purpose": "Check the code for measurable problems: accessibility, performance, theming, responsive behavior and design-system drift, scored out of 20.",
+     "purposeHtml": "Check the code for measurable problems: accessibility, performance, theming, responsive behavior and design-system drift, scored out of 20.",
+     "prompts": [
+      "/ui:design audit the signup form",
+      "/ui:interface audit src/components/DataTable.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Scores five areas from 0 to 4: accessibility, performance, theming, responsive design and implementation integrity (shortcuts, drift, misleading content).</li><li>Runs the bundled detector, then checks each hit in context and calls out false positives.</li><li>Lists each finding with its file, severity from P0 to P3, evidence, fix and the command that fixes it, then saves a copy of the report.</li><li>Changes no code. The example shows a finding fixed afterward: a placeholder used as the label, faint text and a small, unnamed icon button. Use <code>critique</code> for whether the design itself works.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each finding points to a file and line and shows its evidence.</li><li>P0 and P1 are kept for problems that block people or break WCAG AA.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "critique"
+      },
+      {
+       "skill": "interface",
+       "command": "harden"
+      },
+      {
+       "skill": "interface",
+       "command": "adapt"
+      },
+      {
+       "skill": "native",
+       "command": "audit"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .f{width:300px;font:15px system-ui,sans-serif}\n  .r{display:flex;align-items:center;gap:6px;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px}\n  .r input{flex:1;min-width:0;border:0;outline:0;font:inherit;color:#1c1917}\n  .r input::placeholder{color:#c4c4c4}\n  .i{width:16px;height:16px;color:#c4c4c4;cursor:pointer}\n  .h{margin:6px 0 0;font-size:12px;color:#bdbdbd}\n</style>\n<div class=\"f\">\n  <div class=\"r\"><input type=\"password\" placeholder=\"Password\">\n    <div class=\"i\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></div></div>\n  <p class=\"h\">At least 12 characters</p>\n</div>",
+      "after": "<style>\n  .f{width:300px;font:15px system-ui,sans-serif;color:#1c1917}\n  .f label{display:block;font-weight:600;margin-bottom:6px}\n  .r{display:flex;align-items:center;border:1px solid #78716c;border-radius:8px;padding-left:12px}\n  .r:focus-within{outline:2px solid #0f766e;outline-offset:2px}\n  .r input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;font:16px system-ui,sans-serif;color:inherit}\n  .i{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:#57534e;cursor:pointer}\n  .i:hover{background:#f5f5f4}\n  .i:focus-visible{outline:2px solid #0f766e;outline-offset:-4px}\n  .h{margin:6px 0 0;font-size:13px;color:#57534e}\n</style>\n<div class=\"f\">\n  <label for=\"pw\">Password</label>\n  <div class=\"r\"><input id=\"pw\" type=\"password\" autocomplete=\"new-password\" aria-describedby=\"pw-hint\">\n    <button class=\"i\" type=\"button\" aria-label=\"Show password\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></div>\n  <p class=\"h\" id=\"pw-hint\">At least 12 characters</p>\n</div>",
+      "height": 220,
+      "animated": false
+     }
+    },
+    {
+     "name": "improve",
+     "purpose": "Audit one part of the product against its own design rules, then write fix plans for another agent to carry out.",
+     "purposeHtml": "Audit one part of the product against its own design rules, then write fix plans for another agent to carry out.",
+     "prompts": [
+      "/ui:design improve the billing settings",
+      "/ui:interface improve the project list"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>With no target, picks the product's main surface and says which one it chose.</li><li>Works out the design rules that govern that surface from DESIGN.md, tokens and shared components.</li><li>Keeps a finding only when it can prove the rule, that the code reaches the screen, and the one correct fix. Anything it can't prove becomes a question.</li><li>Names up to three findings to fix first and asks which to plan. Plans go in <code>.design/plans/</code>; your product code is never changed.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each finding cites the rule it breaks, not just a difference between two screens.</li><li>Each plan makes sense on its own, with exact files, tokens and components.</li><li>A short list, or no findings, is a valid result.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "audit"
+      },
+      {
+       "skill": "interface",
+       "command": "critique"
+      },
+      {
+       "skill": "motion",
+       "command": "improve"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "polish",
+     "purpose": "Final pass before shipping: fix rough edges, missing states and inconsistencies without changing the design.",
+     "purposeHtml": "Final pass before shipping: fix rough edges, missing states and inconsistencies without changing the design.",
+     "prompts": [
+      "/ui:design polish the checkout page",
+      "/ui:interface polish src/components/InviteDialog.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads DESIGN.md, tokens and neighboring screens, then uses the feature at desktop and phone sizes.</li><li>Picks up the P0 and P1 issues from the last <code>critique</code> if the target file hasn't changed since.</li><li>Fixes in order: broken tasks, missing states, flow and responsive drift, visual details, then code cleanup.</li><li>Adds no new look. If the concept itself is wrong, it says so and suggests a redesign or <code>bolder</code>.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every control has the states it needs (hover, focus, active, disabled, loading) and works from the keyboard.</li><li>Spacing, corner radii, icons and capitalization match the neighboring screens.</li><li>The diff contains only the target and what it needs.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "critique"
+      },
+      {
+       "skill": "interface",
+       "command": "audit"
+      },
+      {
+       "skill": "motion",
+       "command": "review"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .c{width:310px;box-sizing:border-box;border:1px solid #ddd;border-radius:6px;padding:13px 20px 18px 15px;font:15px system-ui,sans-serif;color:#1c1917}\n  .c h3{margin:0 0 3px;font-size:17px}\n  .c p{margin:0 0 19px 2px;color:#57534e;font-size:14px}\n  .b{display:flex;gap:5px;align-items:flex-end;justify-content:flex-end}\n  .b button{font:14px system-ui,sans-serif;border:0;cursor:pointer}\n  .x{padding:7px 9px;border-radius:3px;background:#eee}\n  .y{padding:10px 17px 11px;border-radius:14px;background:#0f766e;color:#fff}\n</style>\n<div class=\"c\"><h3>Invite Dana Reyes?</h3><p>Dana can view and edit every project.</p>\n  <div class=\"b\"><button class=\"x\">cancel</button><button class=\"y\">Send Invite</button></div></div>",
+      "after": "<style>\n  .c{width:310px;box-sizing:border-box;border:1px solid #e7e5e4;border-radius:14px;padding:20px;font:15px system-ui,sans-serif;color:#1c1917}\n  .c h3{margin:0 0 4px;font-size:17px;line-height:1.3}\n  .c p{margin:0 0 20px;color:#57534e;font-size:14px}\n  .b{display:flex;gap:8px;justify-content:flex-end}\n  .b button{height:40px;padding:0 16px;border:0;border-radius:8px;font:500 14px system-ui,sans-serif;cursor:pointer}\n  .b button:focus-visible{outline:2px solid #0f766e;outline-offset:2px}\n  .b button:active{transform:scale(.97)}\n  .x{background:#f5f5f4;color:#1c1917}.x:hover{background:#e7e5e4}\n  .y{background:#0f766e;color:#fff}.y:hover{background:#115e59}\n</style>\n<div class=\"c\"><h3>Invite Dana Reyes?</h3><p>Dana can view and edit every project.</p>\n  <div class=\"b\"><button class=\"x\">Cancel</button><button class=\"y\">Send invite</button></div></div>",
+      "height": 240,
+      "animated": false
+     }
+    },
+    {
+     "name": "bolder",
+     "purpose": "Give a flat or safe section more conviction, using the type, color and motifs the page already has.",
+     "purposeHtml": "Give a flat or safe section more conviction, using the type, color and motifs the page already has.",
+     "prompts": [
+      "/ui:design bolder the stats section on the landing page",
+      "/ui:interface bolder the pricing header, leave the rest alone"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Looks at what the rest of the page does well that this section doesn't: full-size type, structure, density, a signature motif.</li><li>Makes one decisive move with those same parts and quiets everything around it.</li><li>Touches only the section you name and keeps its claims as written. It asks before adding any color, font or effect the page doesn't have.</li></ul>\n<h3>Check the result</h3>\n<ul><li>One thing in the section clearly leads. If everything got louder, it got flatter.</li><li>It still looks like the same brand, and everything outside the section is unchanged.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "quieter"
+      },
+      {
+       "skill": "interface",
+       "command": "typeset"
+      },
+      {
+       "skill": "interface",
+       "command": "overdrive"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .s{width:320px;font:15px/1.5 system-ui,sans-serif;color:#1c1917;text-align:center}\n  .s h3{margin:0 0 6px;font-size:18px;font-weight:600}\n  .s p{margin:0;color:#57534e}\n  .s b{font-weight:600;color:#0f766e}\n</style>\n<div class=\"s\"><h3>Faster month-end close</h3><p><b>3 days</b> on average, down from 11.</p></div>",
+      "after": "<style>\n  .s{width:340px;font:15px/1.5 system-ui,sans-serif;color:#1c1917}\n  .s h3{margin:0 0 10px;padding-top:10px;border-top:2px solid #1c1917;font-size:15px;font-weight:600}\n  .s p{margin:0;color:#57534e}\n  .s b{display:block;margin:0 0 10px -4px;font-size:92px;line-height:.9;letter-spacing:-.04em;font-weight:700;color:#0f766e}\n</style>\n<div class=\"s\"><h3>Faster month-end close</h3><p><b>3 days</b> on average, down from 11.</p></div>",
+      "height": 240,
+      "animated": false
+     }
+    },
+    {
+     "name": "quieter",
+     "purpose": "Tone down a design that is too loud or busy while keeping its character.",
+     "purposeHtml": "Tone down a design that is too loud or busy while keeping its character.",
+     "prompts": [
+      "/ui:design quieter the promo banner",
+      "/ui:interface quieter the analytics dashboard, it's tiring to look at"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Finds what makes it loud: saturated color, heavy weights, competing effects, oversized elements, too much motion.</li><li>Decides which few elements stay strong, then softens the rest: calmer color, lighter weights, more space, fewer shadows and gradients.</li><li>On marketing pages it keeps some drama. In apps and docs it cuts visual noise so the task leads.</li><li>Lowers intensity, not content. Use <code>distill</code> to remove things.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The main action is still the easiest thing to find.</li><li>It still has a point of view: not gray text on white with every element the same weight.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "bolder"
+      },
+      {
+       "skill": "interface",
+       "command": "distill"
+      },
+      {
+       "skill": "motion",
+       "command": "remove"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .p{width:310px;box-sizing:border-box;padding:20px;border-radius:24px;text-align:center;color:#fff;font:700 15px system-ui,sans-serif;\n    background:linear-gradient(120deg,#ff0080,#ff5a00 55%,#ffd000);box-shadow:0 0 0 4px #ffe600,0 14px 34px rgba(255,0,128,.55)}\n  .p h3{margin:0 0 6px;font-size:28px;line-height:1.05;font-weight:900;text-shadow:0 3px 0 #a3004f}\n  .p p{margin:0 0 14px}\n  .p button{border:3px solid #fff;border-radius:99px;padding:10px 22px;background:#5b00ff;color:#fff;font:900 16px system-ui,sans-serif;box-shadow:0 6px 0 #2c007a;cursor:pointer}\n</style>\n<div class=\"p\"><h3>Save 20% on yearly plans</h3><p>Offer ends June 30.</p><button>Switch to yearly</button></div>",
+      "after": "<style>\n  .p{width:310px;box-sizing:border-box;padding:24px;border-radius:14px;background:#fbeef2;color:#4a1528;font:15px/1.5 system-ui,sans-serif}\n  .p h3{margin:0 0 4px;font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.01em}\n  .p p{margin:0 0 18px;color:#7a3a50}\n  .p button{height:40px;padding:0 16px;border:0;border-radius:8px;background:#9d174d;color:#fff;font:500 15px system-ui,sans-serif;cursor:pointer}\n  .p button:hover{background:#831843}\n  .p button:focus-visible{outline:2px solid #9d174d;outline-offset:2px}\n</style>\n<div class=\"p\"><h3>Save 20% on yearly plans</h3><p>Offer ends June 30.</p><button>Switch to yearly</button></div>",
+      "height": 240,
+      "animated": false
+     }
+    },
+    {
+     "name": "distill",
+     "purpose": "Strip a cluttered screen down to what people need, with one clear main action.",
+     "purposeHtml": "Strip a cluttered screen down to what people need, with one clear main action.",
+     "prompts": [
+      "/ui:design distill the project settings page",
+      "/ui:interface distill src/components/PlanCard.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Finds the one goal of the screen and asks you if the code doesn't make it clear.</li><li>Removes repeated information, decoration, cards inside cards and competing buttons.</li><li>Moves secondary options behind a clear entry point instead of deleting what people need.</li><li>Shortens copy and removes the styles and components left unused.</li></ul>\n<h3>Check the result</h3>\n<ul><li>You can name the main action at a glance.</li><li>Every needed feature is still reachable, and you know what was removed and why.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "quieter"
+      },
+      {
+       "skill": "interface",
+       "command": "clarify"
+      },
+      {
+       "skill": "interface",
+       "command": "layout"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .d{width:320px;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:10px;padding:12px;background:#fafaf9;font:13px/1.4 system-ui,sans-serif;color:#1c1917}\n  .d h3{margin:0;font-size:15px}.d p{margin:2px 0 8px;color:#57534e}\n  .n{border:1px solid #d6d3d1;border-radius:8px;padding:8px;background:#fff;margin-bottom:8px}\n  .n div{border:1px solid #e7e5e4;border-radius:6px;padding:6px 8px;background:#f5f5f4}\n  .b{display:flex;flex-wrap:wrap;gap:6px}\n  .b button{border:0;border-radius:6px;padding:7px 10px;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}\n</style>\n<div class=\"d\"><h3>Your current plan</h3><p>This is the plan you are currently on.</p>\n  <div class=\"n\"><div><b>Plan:</b> Team plan (current)</div></div>\n  <div class=\"n\"><div><b>Seats:</b> 8 of 10 seats used, 2 seats left</div></div>\n  <div class=\"b\"><button style=\"background:#0f766e\">Add seats</button><button style=\"background:#1d4ed8\">Change plan</button><button style=\"background:#7e22ce\">View invoices</button><button style=\"background:#b91c1c\">Cancel plan</button></div></div>",
+      "after": "<style>\n  .d{width:300px;font:15px/1.5 system-ui,sans-serif;color:#1c1917}\n  .d h3{margin:0;font-size:20px;line-height:1.3}\n  .d p{margin:2px 0 20px;color:#57534e}\n  .b{display:flex;align-items:center;gap:8px}\n  .b button{height:40px;padding:0 16px;border:0;border-radius:8px;font:500 15px system-ui,sans-serif;cursor:pointer}\n  .m{background:#0f766e;color:#fff}.m:hover{background:#115e59}\n  .o{background:none;color:#1c1917}.o:hover{background:#f5f5f4}\n  .b button:focus-visible{outline:2px solid #0f766e;outline-offset:2px}\n</style>\n<div class=\"d\"><h3>Team plan</h3><p>8 of 10 seats used</p>\n  <div class=\"b\"><button class=\"m\">Add seats</button><button class=\"o\" aria-haspopup=\"menu\">Manage plan</button></div></div>",
+      "height": 300,
+      "animated": false
+     }
+    },
+    {
+     "name": "harden",
+     "purpose": "Make UI survive production: long text, errors, slow networks, other languages, empty and huge data.",
+     "purposeHtml": "Make UI survive production: long text, errors, slow networks, other languages, empty and huge data.",
+     "prompts": [
+      "/ui:design harden the file upload",
+      "/ui:interface harden the signup form for German and Arabic"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Tries extreme input, failed and slow requests, permission errors, right-to-left text and longer translations.</li><li>Fixes what fails: wrapping and truncation, specific errors with a retry, loading and empty states, and double submits.</li><li>Formats dates, numbers and plurals for the user's locale, and keeps what people typed when something goes wrong.</li><li>Changes the code directly. Use <code>break</code> to see what fails before deciding on fixes.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Turn off the network and submit: the message says what happened and offers a way forward.</li><li>Try a 100-character name, an empty list and rapid clicks on submit. Nothing overflows or runs twice.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "break"
+      },
+      {
+       "skill": "interface",
+       "command": "clarify"
+      },
+      {
+       "skill": "interface",
+       "command": "onboard"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .u{width:300px;box-sizing:border-box;display:flex;align-items:center;gap:10px;border:1px solid #d6d3d1;border-radius:10px;padding:12px;font:15px system-ui,sans-serif;color:#1c1917}\n  .u i{flex-shrink:0;width:32px;height:38px;background:#e7e5e4;border-radius:4px}\n  .u span{white-space:nowrap}\n  .e{margin:8px 0 0;color:#dc2626;font:14px system-ui,sans-serif}\n</style>\n<div><div class=\"u\"><i></i><span>Northwind-lease-agreement-signed-2026-final.pdf</span></div><p class=\"e\">Error occurred</p></div>",
+      "after": "<style>\n  .u{width:320px;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:10px;padding:12px;font:15px/1.4 system-ui,sans-serif;color:#1c1917}\n  .t{display:flex;align-items:center;gap:10px}\n  .t i{flex-shrink:0;width:32px;height:38px;background:#e7e5e4;border-radius:4px}\n  .t span{min-width:0;overflow-wrap:anywhere}\n  .e{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #e7e5e4}\n  .e p{margin:0;flex:1;font-size:14px;color:#b91c1c}\n  .e button{flex-shrink:0;height:40px;padding:0 14px;border:0;border-radius:8px;background:#1c1917;color:#fff;font:500 14px system-ui,sans-serif;cursor:pointer}\n  .e button:focus-visible{outline:2px solid #1c1917;outline-offset:2px}\n</style>\n<div class=\"u\"><div class=\"t\"><i></i><span>Northwind-lease-agreement-signed-2026-final.pdf</span></div>\n  <div class=\"e\" role=\"alert\"><p>Upload stopped: the connection dropped. Your file is still selected.</p><button>Try again</button></div></div>",
+      "height": 220,
+      "animated": false
+     }
+    },
+    {
+     "name": "break",
+     "purpose": "Stress-test a component with realistic worst-case data and report what fails.",
+     "purposeHtml": "Stress-test a component with realistic worst-case data and report what fails.",
+     "prompts": [
+      "/ui:design break the members list",
+      "/ui:interface break src/components/InvoiceTable.tsx + fix"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Lists every value the component shows, with its real limit from the schema, database or API.</li><li>Builds one believable worst-case dataset: long and one-letter names, missing avatars, a count of exactly 1, empty and very long lists. No random strings.</li><li>Adds a development-only switch between demo and worst-case data, then checks real, narrow and wide widths, zoom, and dark mode and right-to-left where supported.</li><li>Reports what broke and stops. Say <code>fix all</code> or <code>fix 1, 3</code> to apply fixes, or add <code>+ fix</code> up front. The example shows the result after fixing.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Flip the switch yourself: each reported break is visible with the value that caused it.</li><li>The report also lists what held up and the choices that are yours, such as wrap or truncate.</li><li>The switch never reaches production.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "harden"
+      },
+      {
+       "skill": "interface",
+       "command": "layout-shift"
+      },
+      {
+       "skill": "interface",
+       "command": "optimize"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .l{width:300px;box-sizing:border-box;border:1px solid #e7e5e4;border-radius:12px;padding:14px;font:14px/1.4 system-ui,sans-serif;color:#1c1917;overflow:hidden}\n  .l h3{margin:0 0 10px;font-size:15px}\n  .r{display:flex;align-items:center;gap:10px}\n  .a{width:40px;height:40px;border-radius:50%;background:#ccfbf1;color:#115e59;display:grid;place-items:center;font-weight:600}\n  .r small{display:block;font-size:13px;color:#57534e}\n  .m{border:0;background:none;font-size:18px;width:40px;height:40px}\n</style>\n<div class=\"l\"><h3>1 members</h3><div class=\"r\"><div class=\"a\">AW</div><div>Aleksandra Wi&#x15B;niewska-Kowalczyk<small>aleksandra.wisniewska@northwindholdings.example.com</small></div><button class=\"m\" aria-label=\"Member actions\">&#x22EF;</button></div></div>",
+      "after": "<style>\n  .l{width:300px;box-sizing:border-box;border:1px solid #e7e5e4;border-radius:12px;padding:14px;font:14px/1.4 system-ui,sans-serif;color:#1c1917}\n  .l h3{margin:0 0 10px;font-size:15px}\n  .r{display:flex;align-items:flex-start;gap:10px}\n  .a{flex-shrink:0;width:40px;height:40px;border-radius:50%;background:#ccfbf1;color:#115e59;display:grid;place-items:center;font-weight:600}\n  .t{flex:1;min-width:0;overflow-wrap:anywhere}\n  .r small{display:block;font-size:13px;color:#57534e}\n  .m{flex-shrink:0;border:0;border-radius:8px;background:none;font-size:18px;width:40px;height:40px;cursor:pointer}\n  .m:hover{background:#f5f5f4}.m:focus-visible{outline:2px solid #0f766e}\n</style>\n<div class=\"l\"><h3>1 member</h3><div class=\"r\"><div class=\"a\">AW</div><div class=\"t\">Aleksandra Wi&#x15B;niewska-Kowalczyk<small>aleksandra.wisniewska@northwindholdings.example.com</small></div><button class=\"m\" aria-label=\"Actions for Aleksandra\">&#x22EF;</button></div></div>",
+      "height": 230,
+      "animated": false
+     }
+    },
+    {
+     "name": "onboard",
+     "purpose": "Design first-run flows and empty states that get people to their first useful result quickly.",
+     "purposeHtml": "Design first-run flows and empty states that get people to their first useful result quickly.",
+     "prompts": [
+      "/ui:design onboard new users of the projects page",
+      "/ui:interface onboard the empty reports screen"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Starts from the moment that proves the product is worth using. Name it in your prompt if you know it.</li><li>Cuts setup to the minimum, then guides people through one real task instead of a separate tutorial.</li><li>Turns first-use empty screens into starting points: what will appear, why it helps, and a button to begin.</li><li>Teaches other features where people meet them. Tours stay short and can be skipped, and dismissed tips stay dismissed.</li></ul>\n<h3>Check the result</h3>\n<ul><li>A new account reaches its first real result without reading instructions.</li><li>Skip is easy to find, and returning users don't see onboarding again.</li><li>Empty search results and cleared lists get their own lighter message.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "clarify"
+      },
+      {
+       "skill": "interface",
+       "command": "harden"
+      },
+      {
+       "skill": "interface",
+       "command": "distill"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .o{width:300px;height:180px;box-sizing:border-box;border:1px solid #e7e5e4;border-radius:12px;display:grid;place-items:center;font:15px system-ui,sans-serif;color:#78716c}\n</style>\n<div class=\"o\">No data</div>",
+      "after": "<style>\n  .o{width:330px;box-sizing:border-box;border:1px solid #e7e5e4;border-radius:12px;padding:24px;text-align:center;font:15px/1.5 system-ui,sans-serif;color:#1c1917}\n  .o svg{color:#0f766e}\n  .o h3{margin:8px 0 4px;font-size:17px}\n  .o p{margin:0 0 18px;color:#57534e;font-size:14px;text-wrap:balance}\n  .b{display:flex;gap:8px;justify-content:center}\n  .b button{height:40px;padding:0 14px;border:0;border-radius:8px;font:500 14px system-ui,sans-serif;cursor:pointer}\n  .b button:focus-visible{outline:2px solid #0f766e;outline-offset:2px}\n  .m{background:#0f766e;color:#fff}.m:hover{background:#115e59}\n  .s{background:#f5f5f4;color:#1c1917}.s:hover{background:#e7e5e4}\n</style>\n<div class=\"o\"><svg aria-hidden=\"true\" width=\"36\" height=\"36\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z\"/></svg>\n  <h3>No projects yet</h3><p>Projects keep files, tasks and people for one piece of work together.</p>\n  <div class=\"b\"><button class=\"m\">Create project</button><button class=\"s\">Use a template</button></div></div>",
+      "height": 280,
+      "animated": false
+     }
+    },
+    {
+     "name": "colorize",
+     "purpose": "Add color where it carries meaning: the main action, status, selection and brand.",
+     "purposeHtml": "Add color where it carries meaning: the main action, status, selection and brand.",
+     "prompts": [
+      "/ui:design colorize the orders dashboard",
+      "/ui:interface colorize the landing page with our brand green"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads DESIGN.md, tokens and themes to learn which colors are settled. Give it your brand colors if they aren't in the project.</li><li>Finds places where gray hides hierarchy or state, then gives each color one role: action, focus, status, surface or data.</li><li>In apps and docs color stays rare so it keeps its force. Marketing pages can use larger areas.</li><li>Checks contrast in light and dark themes, and pairs every color signal with text, an icon or a shape.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Your eye goes to the main action or the item that needs attention.</li><li>In grayscale, every status is still clear.</li><li>It still looks like your product, only with color doing a job.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "quieter"
+      },
+      {
+       "skill": "interface",
+       "command": "typeset"
+      },
+      {
+       "skill": "design-system",
+       "command": "document"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .t{width:310px;font:15px system-ui,sans-serif;color:#444}\n  .r{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #e5e5e5}\n  .g{font-size:13px;padding:3px 9px;border-radius:99px;background:#eee;color:#555}\n  .t button{margin-top:16px;height:40px;padding:0 16px;border:0;border-radius:8px;background:#ddd;color:#444;font:500 15px system-ui,sans-serif;cursor:pointer}\n</style>\n<div class=\"t\"><div class=\"r\">Order 1042<span class=\"g\">Paid</span></div><div class=\"r\">Order 1043<span class=\"g\">Payment failed</span></div><div class=\"r\">Order 1044<span class=\"g\">Pending</span></div><button>Create order</button></div>",
+      "after": "<style>\n  .t{width:310px;font:15px system-ui,sans-serif;color:#1c1917}\n  .r{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #e7e5e4}\n  .g{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 9px;border-radius:99px;background:#f5f5f4;color:#57534e}\n  .g svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2}\n  .ok{background:#e3f4e8;color:#166534}.no{background:#fde8e8;color:#b91c1c}\n  .t button{margin-top:16px;height:40px;padding:0 16px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:500 15px system-ui,sans-serif;cursor:pointer}\n  .t button:hover{background:#115e59}.t button:focus-visible{outline:2px solid #0f766e;outline-offset:2px}\n</style>\n<div class=\"t\"><div class=\"r\">Order 1042<span class=\"g ok\"><svg aria-hidden=\"true\" viewBox=\"0 0 10 10\"><path d=\"M1 5.5l2.5 2.5L9 2\"/></svg>Paid</span></div><div class=\"r\">Order 1043<span class=\"g no\"><svg aria-hidden=\"true\" viewBox=\"0 0 10 10\"><path d=\"M2 2l6 6M8 2L2 8\"/></svg>Payment failed</span></div><div class=\"r\">Order 1044<span class=\"g\"><svg aria-hidden=\"true\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"3.5\"/></svg>Pending</span></div><button>Create order</button></div>",
+      "height": 250,
+      "animated": false
+     }
+    },
+    {
+     "name": "typeset",
+     "purpose": "Improve typography: clear hierarchy, comfortable reading, consistent sizes and clean line breaks.",
+     "purposeHtml": "Improve typography: clear hierarchy, comfortable reading, consistent sizes and clean line breaks.",
+     "prompts": [
+      "/ui:design typeset the blog post template",
+      "/ui:interface typeset the invoice detail page"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reviews the fonts, sizes and weights in use, then runs a mechanical type scan.</li><li>Defines the fewest roles that make the hierarchy clear (heading, body, label, metadata) and applies them everywhere.</li><li>Tunes line length to 45 to 75 characters, along with line height and spacing, balances headings, and lines up figures.</li><li>Keeps your fonts. Replacing them counts as a new identity, so it happens only when you ask.</li></ul>\n<h3>Check the result</h3>\n<ul><li>You can tell heading, body and metadata apart without reading the words.</li><li>Text holds up on a phone, at 200% zoom and with longer translations.</li><li>Loading the page doesn't make text jump or disappear.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "layout"
+      },
+      {
+       "skill": "interface",
+       "command": "bolder"
+      },
+      {
+       "skill": "interface",
+       "command": "colorize"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .a{width:350px;font:14px/1.2 system-ui,sans-serif;color:#1c1917}\n  .a h3{margin:0 0 4px;font-size:17px;line-height:1.1;font-weight:500}\n  .a p{margin:0 0 4px}\n</style>\n<div class=\"a\"><h3>What changed in the spring release of Ledger</h3><p>April 14, 6 min read</p><p>Closing the books used to mean exporting three reports and matching them by hand. Ledger now matches them for you as transactions arrive.</p><p>Anything it can't match waits in one list, with the likely reason beside it.</p></div>",
+      "after": "<style>\n  .a{width:350px;font:16px/1.55 system-ui,sans-serif;color:#1c1917}\n  .a h3{margin:0 0 6px;font-size:24px;line-height:1.2;font-weight:650;letter-spacing:-.015em;text-wrap:balance}\n  .a p{margin:0 0 12px;text-wrap:pretty}\n  .a p:last-child{margin:0}\n  .a .d{margin-bottom:16px;font-size:13px;color:#57534e}\n</style>\n<div class=\"a\"><h3>What changed in the spring release of Ledger</h3><p class=\"d\">April 14, 6 min read</p><p>Closing the books used to mean exporting three reports and matching them by hand. Ledger now matches them for you as transactions arrive.</p><p>Anything it can't match waits in one list, with the likely reason beside it.</p></div>",
+      "height": 310,
+      "animated": false
+     }
+    },
+    {
+     "name": "layout",
+     "purpose": "Fix spacing, grouping, rhythm and reading order without changing the look.",
+     "purposeHtml": "Fix spacing, grouping, rhythm and reading order without changing the look.",
+     "prompts": [
+      "/ui:design layout the billing settings page",
+      "/ui:interface layout src/components/ProjectSidebar.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Assesses the rendered layout first: what reads first, what belongs together, how dense it is, and what happens at narrow, wide and zoomed sizes. Then it runs the design detector's layout scan.</li><li>Names the main reading path, which element leads and the intended density before it edits.</li><li>Groups by proximity before adding boxes, contrasts tight and generous gaps, and takes spacing from one scale instead of one-off values.</li><li>Changes structure inside the existing visual style. A new look is a redesign, not a layout pass.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Blur your eyes at the page: the main element, the second one and the groups still stand out in that order.</li><li>Long text, empty states and 200% zoom do not break the structure.</li><li>Tab order matches the visual order.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "typeset"
+      },
+      {
+       "skill": "interface",
+       "command": "distill"
+      },
+      {
+       "skill": "interface",
+       "command": "polish"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .f{width:300px;font:14px/1.4 system-ui,sans-serif;color:#1c1917}\n  .f>*{display:block;box-sizing:border-box;width:100%;margin:0 0 11px}\n  h3{font-size:14px;font-weight:600}\n  p{color:#57534e}\n  input{font:inherit;padding:6px 10px;border:1px solid #a8a29e;border-radius:6px;color:inherit}\n  button{font:inherit;padding:6px 12px;border:1px solid #a8a29e;border-radius:6px;background:#fff;color:inherit}\n</style>\n<form class=\"f\">\n  <h3>Billing contact</h3>\n  <p>Invoices go to this person.</p>\n  <label for=\"n\">Name</label>\n  <input id=\"n\" value=\"Dana Whitfield\">\n  <label for=\"e\">Email</label>\n  <input id=\"e\" value=\"dana@northpier.co\">\n  <button type=\"button\">Cancel</button>\n  <button type=\"button\">Save contact</button>\n</form>",
+      "after": "<style>\n  .f{width:300px;font:14px/1.4 system-ui,sans-serif;color:#1c1917}\n  h3{font-size:17px;font-weight:600;margin:0 0 2px}\n  p{color:#57534e;margin:0 0 22px}\n  .field{display:grid;gap:4px;margin-bottom:14px}\n  label{font-weight:500}\n  input{font:inherit;padding:7px 10px;border:1px solid #a8a29e;border-radius:6px;color:inherit}\n  .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}\n  button{font:inherit;padding:7px 14px;border:1px solid #a8a29e;border-radius:6px;background:#fff;color:inherit}\n  .main{background:#1c1917;border-color:#1c1917;color:#fff}\n  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n</style>\n<form class=\"f\">\n  <h3>Billing contact</h3>\n  <p>Invoices go to this person.</p>\n  <div class=\"field\"><label for=\"n\">Name</label><input id=\"n\" value=\"Dana Whitfield\"></div>\n  <div class=\"field\"><label for=\"e\">Email</label><input id=\"e\" value=\"dana@northpier.co\"></div>\n  <div class=\"actions\"><button type=\"button\">Cancel</button><button type=\"button\" class=\"main\">Save contact</button></div>\n</form>",
+      "height": 320,
+      "animated": false
+     }
+    },
+    {
+     "name": "layout-shift",
+     "purpose": "Find content that jumps when the user did not move it, fix the cause, and prove each fix on video.",
+     "purposeHtml": "Find content that jumps when the user did not move it, fix the cause, and prove each fix on video.",
+     "prompts": [
+      "/ui:design layout-shift the projects page",
+      "/ui:interface layout-shift audit only"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Loads each route on a slow connection with the cache off, at phone and desktop widths, and records video plus every shift the browser reports. With no target it covers the whole app.</li><li>Runs the main flows too, to catch shifts after load: error text pushing a button down, a label resizing its button, a late banner.</li><li>Traces each shift to its cause and fixes it at the source, by making the final size known before the content arrives.</li><li>Never hides, fades or delays content to mask a jump, and leaves movement the user asked for alone.</li><li><code>audit only</code> stops at the report. <code>fix all</code> or <code>fix 1, 3</code> applies fixes from the last one. If a page needs a login, you sign in yourself in a browser it opens.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Open the side-by-side videos in <code>out/layout-shift/compare/</code>: the red outlines that mark a shift are gone on the right.</li><li>The report gives the layout shift score (CLS) for each page before and after, and a file and line for every fix.</li><li>Causes outside your code, such as an ad slot or embed, are listed separately with what would reduce them.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "optimize"
+      },
+      {
+       "skill": "interface",
+       "command": "break"
+      },
+      {
+       "skill": "motion",
+       "command": "performance"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .p{width:300px;height:206px;font:14px/1.4 system-ui,sans-serif}\n  .slot{height:0;overflow:hidden;animation:push 1ms 1.4s forwards}\n  .b{box-sizing:border-box;height:56px;padding:8px 12px;background:#fef3c7;color:#78350f;border-radius:8px}\n  h3{margin:0 0 4px;font-size:16px} p{margin:0 0 14px;color:#57534e}\n  button{font:inherit;height:38px;padding:0 14px;border:0;border-radius:8px;background:#1c1917;color:#fff}\n  .row{display:flex;align-items:center;gap:14px}\n  .row span{padding:2px 8px;outline:2px solid #dc2626;border-radius:4px;color:#b91c1c;font-size:12px;opacity:0;animation:show 1ms 1.4s forwards}\n  @keyframes push{to{height:56px;margin-bottom:16px}}\n  @keyframes show{to{opacity:1}}\n</style>\n<div class=\"p\">\n  <div class=\"slot\"><div class=\"b\">You have used 9 of 10 projects.<br>Upgrade to add more.</div></div>\n  <h3>Projects</h3><p>Nine active, two archived.</p>\n  <div class=\"row\"><button type=\"button\">New project</button><span>Jumped down 72px</span></div>\n</div>",
+      "after": "<style>\n  .p{width:300px;height:206px;font:14px/1.4 system-ui,sans-serif}\n  .slot{height:56px;margin-bottom:16px;border-radius:8px;background:#f5f5f4}\n  .b{box-sizing:border-box;height:56px;padding:8px 12px;background:#fef3c7;color:#78350f;border-radius:8px;opacity:0;animation:show 1ms 1.4s forwards}\n  h3{margin:0 0 4px;font-size:16px} p{margin:0 0 14px;color:#57534e}\n  button{font:inherit;height:38px;padding:0 14px;border:0;border-radius:8px;background:#1c1917;color:#fff}\n  button:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n  @keyframes show{to{opacity:1}}\n</style>\n<div class=\"p\">\n  <div class=\"slot\"><div class=\"b\">You have used 9 of 10 projects.<br>Upgrade to add more.</div></div>\n  <h3>Projects</h3><p>Nine active, two archived.</p>\n  <button type=\"button\">New project</button>\n</div>",
+      "height": 260,
+      "animated": true
+     }
+    },
+    {
+     "name": "delight",
+     "purpose": "Add personality at the moments that earn it, such as first use, completion or recovery.",
+     "purposeHtml": "Add personality at the moments that earn it, such as first use, completion or recovery.",
+     "prompts": [
+      "/ui:design delight the month-end close confirmation",
+      "/ui:interface delight the empty state in src/pages/Library.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads DESIGN.md, the product's voice and how often the moment repeats, then looks for effort worth acknowledging, a wait that could inform, or an error that needs empathy.</li><li>States in one sentence what the user should feel and why it belongs to this product, then picks the smallest treatment that delivers it.</li><li>Scales the response to the moment: a milestone can expand, a routine save should just feel certain.</li><li>Never delays the task, fakes progress, plays sound without consent, or jokes about lost data, money or privacy.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The moment is specific: another product could not use it unchanged.</li><li>The screen is still fast and clear if you take the flourish away.</li><li>It still feels fine after many repeats, and works muted and by keyboard.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "onboard"
+      },
+      {
+       "skill": "interface",
+       "command": "bolder"
+      },
+      {
+       "skill": "motion",
+       "command": "animate"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .c{width:290px;padding:20px;border:1px solid #e7e5e4;border-radius:12px;font:14px/1.45 system-ui,sans-serif;text-align:center}\n  h3{margin:0 0 4px;font-size:17px} p{margin:0 0 14px;color:#57534e}\n  dl{display:grid;grid-template-columns:1fr auto;gap:4px;margin:0 0 16px;text-align:left} dd{margin:0}\n  button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#14532d;color:#fff}\n</style>\n<div class=\"c\">\n  <h3>Success!</h3>\n  <p>March was closed successfully.</p>\n  <dl><dt>Debits</dt><dd>$48,210.00</dd><dt>Credits</dt><dd>$48,210.00</dd></dl>\n  <button type=\"button\">Start April</button>\n</div>",
+      "after": "<style>\n  .c{width:290px;padding:20px;border:1px solid #e7e5e4;border-radius:12px;font:14px/1.45 system-ui,sans-serif}\n  h3{margin:0 0 14px;font-size:21px;line-height:1.2}\n  dl{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:0 0 20px} dl div{display:grid;gap:2px}\n  dt{color:#57534e} dd{margin:0;padding-bottom:7px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;position:relative}\n  dd::after{content:\"\";position:absolute;inset:auto 0 0;height:2px;border:solid #14532d;border-width:1.5px 0;transform-origin:left;animation:rule 500ms 400ms cubic-bezier(0.23,1,0.32,1) backwards}\n  button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#14532d;color:#fff}\n  button:focus-visible{outline:2px solid #14532d;outline-offset:2px}\n  @keyframes rule{from{transform:scaleX(0)}}\n  @media (prefers-reduced-motion:reduce){dd::after{animation:none}}\n</style>\n<div class=\"c\">\n  <h3>March is closed, and it balances.</h3>\n  <dl><div><dt>Debits</dt><dd>$48,210.00</dd></div><div><dt>Credits</dt><dd>$48,210.00</dd></div></dl>\n  <button type=\"button\">Start April</button>\n</div>",
+      "height": 270,
+      "animated": true
+     }
+    },
+    {
+     "name": "overdrive",
+     "purpose": "Push one part of an interface past what people expect from a web page, from a morphing dialog to a table that handles huge data.",
+     "purposeHtml": "Push one part of an interface past what people expect from a web page, from a morphing dialog to a table that handles huge data.",
+     "prompts": [
+      "/ui:design overdrive the landing page hero",
+      "/ui:interface overdrive the invite dialog in src/components/InviteDialog.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Proposes two or three directions first, each with its browser support, performance cost and complexity, and builds only the one you pick.</li><li>Fits the ambition to the surface: a scroll-driven reveal or shader on a marketing page, but speed and fluid state changes on a table, form or dialog.</li><li>Builds a fallback for every technique, so the page still works well without the effect.</li><li>Checks timing and smoothness in the browser, refines over several rounds, and simplifies if frames drop.</li><li>Improves how existing features feel. It does not add new product capabilities.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Take the effect away: the screen should feel worse, not the same.</li><li>It stays smooth on a mid-range phone, not only on your development machine.</li><li>In a browser without the newer API, the feature still works and looks finished.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "bolder"
+      },
+      {
+       "skill": "interface",
+       "command": "delight"
+      },
+      {
+       "skill": "motion",
+       "command": "choreograph"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  button{font:500 14px system-ui,sans-serif;height:40px;border:0;border-radius:10px;background:#134e4a;color:#fff;cursor:pointer}\n  .open{width:140px}\n  .hint{position:fixed;bottom:18px;font:12px system-ui,sans-serif;color:#57534e}\n  #d{box-sizing:border-box;width:300px;height:190px;margin:auto;padding:20px;border:1px solid #d6d3d1;border-radius:16px;background:#fff;color:#1c1917;font:14px/1.45 system-ui,sans-serif}\n  #d::backdrop{background:rgb(28 25 23 / .3)}\n  h3{margin:0 0 4px;font-size:17px} p{margin:0 0 16px;color:#57534e}\n  input{box-sizing:border-box;width:100%;font:inherit;padding:8px 10px;border:1px solid #a8a29e;border-radius:8px;margin-bottom:12px}\n  #d button{padding:0 16px}\n</style>\n<button type=\"button\" class=\"open\" popovertarget=\"d\">Invite people</button>\n<span class=\"hint\">Press the button to open the dialog</span>\n<div id=\"d\" popover role=\"dialog\" aria-labelledby=\"t\">\n  <h3 id=\"t\">Invite people</h3><p>They can view and comment.</p>\n  <input type=\"email\" aria-label=\"Email address\" value=\"sam@northpier.co\">\n  <button type=\"button\" popovertarget=\"d\" popovertargetaction=\"hide\">Send invite</button>\n</div>",
+      "after": "<style>\n  button{font:500 14px system-ui,sans-serif;height:40px;border:0;border-radius:10px;background:#134e4a;color:#fff;cursor:pointer}\n  .open{width:140px}\n  .hint{position:fixed;bottom:18px;font:12px system-ui,sans-serif;color:#57534e}\n  :focus-visible{outline:2px solid #0f766e;outline-offset:2px}\n  #d{--e:cubic-bezier(0.23,1,0.32,1);box-sizing:border-box;width:300px;height:190px;margin:auto;padding:20px;border:1px solid #d6d3d1;border-radius:16px;background:#fff;color:#1c1917;font:14px/1.45 system-ui,sans-serif;\n    clip-path:inset(75px 80px round 10px);transition:clip-path 380ms var(--e),overlay 380ms allow-discrete,display 380ms allow-discrete}\n  #d::after{content:\"\";position:absolute;inset:0;background:#134e4a;pointer-events:none;transition:opacity 200ms 60ms ease-out}\n  #d::backdrop{background:rgb(28 25 23 / .3);opacity:0;transition:opacity 300ms ease-out,overlay 380ms allow-discrete,display 380ms allow-discrete}\n  #d:popover-open{clip-path:inset(0 round 16px)}\n  #d:popover-open::after{opacity:0} #d:popover-open::backdrop{opacity:1}\n  @starting-style{#d:popover-open{clip-path:inset(75px 80px round 10px)} #d:popover-open::after{opacity:1} #d:popover-open::backdrop{opacity:0}}\n  @media (prefers-reduced-motion:reduce){#d{clip-path:none;transition:none}#d::after{display:none}}\n  h3{margin:0 0 4px;font-size:17px} p{margin:0 0 16px;color:#57534e}\n  input{box-sizing:border-box;width:100%;font:inherit;padding:8px 10px;border:1px solid #a8a29e;border-radius:8px;margin-bottom:12px}\n  #d button{padding:0 16px}\n</style>\n<button type=\"button\" class=\"open\" popovertarget=\"d\">Invite people</button>\n<span class=\"hint\">Press the button to open the dialog</span>\n<div id=\"d\" popover role=\"dialog\" aria-labelledby=\"t\">\n  <h3 id=\"t\">Invite people</h3><p>They can view and comment.</p>\n  <input type=\"email\" aria-label=\"Email address\" value=\"sam@northpier.co\">\n  <button type=\"button\" popovertarget=\"d\" popovertargetaction=\"hide\">Send invite</button>\n</div>",
+      "height": 260,
+      "animated": false
+     }
+    },
+    {
+     "name": "clarify",
+     "purpose": "Rewrite labels, messages and errors so people know what happened and what to do next.",
+     "purposeHtml": "Rewrite labels, messages and errors so people know what happened and what to do next.",
+     "prompts": [
+      "/ui:design clarify the error messages in checkout",
+      "/ui:interface clarify src/components/DeleteProjectDialog.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads the whole flow, not single strings, looking for vague actions, jargon, missing consequences, inconsistent terms and repeated text.</li><li>For each state, decides the one fact the user needs now and the action to offer next.</li><li>Buttons get a specific verb and object. Errors say what failed, why if known, and how to recover. Empty states say why they are empty.</li><li>Keeps meaning, product terms and brand voice. It asks before changing a factual claim, legal wording or a term that may be specific to your field.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Someone new to the product can say what each button will do before pressing it.</li><li>The same thing has the same name on every screen.</li><li>The new text still fits at narrow widths, at 200% zoom and with long names.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "harden"
+      },
+      {
+       "skill": "interface",
+       "command": "onboard"
+      },
+      {
+       "skill": "interface",
+       "command": "distill"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .d{box-sizing:border-box;width:320px;padding:20px;border:1px solid #d6d3d1;border-radius:12px;font:14px/1.45 system-ui,sans-serif;color:#1c1917}\n  h3{margin:0 0 6px;font-size:16px} p{margin:0 0 18px;color:#57534e}\n  .a{display:flex;justify-content:flex-end;gap:8px}\n  button{font:inherit;padding:8px 14px;border:1px solid #a8a29e;border-radius:8px;background:#fff;color:inherit}\n  .x{background:#b91c1c;border-color:#b91c1c;color:#fff}\n</style>\n<div class=\"d\" role=\"group\" aria-labelledby=\"t\">\n  <h3 id=\"t\">Are you sure?</h3>\n  <p>This operation will remove the entity and all associated records. Proceed?</p>\n  <div class=\"a\"><button type=\"button\">Cancel</button><button type=\"button\" class=\"x\">OK</button></div>\n</div>",
+      "after": "<style>\n  .d{box-sizing:border-box;width:320px;padding:20px;border:1px solid #d6d3d1;border-radius:12px;font:14px/1.45 system-ui,sans-serif;color:#1c1917}\n  h3{margin:0 0 6px;font-size:16px} p{margin:0 0 18px;color:#57534e}\n  .a{display:flex;justify-content:flex-end;gap:8px}\n  button{font:inherit;padding:8px 14px;border:1px solid #a8a29e;border-radius:8px;background:#fff;color:inherit}\n  .x{background:#b91c1c;border-color:#b91c1c;color:#fff}\n  button:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n</style>\n<div class=\"d\" role=\"group\" aria-labelledby=\"t\">\n  <h3 id=\"t\">Delete the Harbor project?</h3>\n  <p>Its 12 files and all comments are deleted too. You can't undo this.</p>\n  <div class=\"a\"><button type=\"button\">Keep project</button><button type=\"button\" class=\"x\">Delete project</button></div>\n</div>",
+      "height": 230,
+      "animated": false
+     }
+    },
+    {
+     "name": "adapt",
+     "purpose": "Rework a web design for another screen size, input or medium: phone, tablet, desktop, print or email.",
+     "purposeHtml": "Rework a web design for another screen size, input or medium: phone, tablet, desktop, print or email.",
+     "prompts": [
+      "/ui:design adapt the orders table for phones",
+      "/ui:interface adapt src/pages/Invoice.tsx for print"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Works out what the original assumed (a wide screen, a mouse, a fast connection) and what will not fit or work in the new context.</li><li>Restructures instead of scaling: tables become cards on a phone, tablets get list and detail, print drops navigation and shows full URLs.</li><li>Sets breakpoints where the design breaks, not at device sizes, and detects touch and hover by capability instead of screen width.</li><li>Gives touch targets at least 44 by 44 pixels, removes anything that depends on hover, and keeps core features on small screens.</li><li>Covers the web only, including mobile web. Native app code goes to the native skill's <code>adapt</code>.</li></ul>\n<h3>Check the result</h3>\n<ul><li>At 320px wide nothing scrolls sideways or gets cut off, and every feature is still reachable.</li><li>Sliders and drag areas work with a finger, and a swipe across them still scrolls the page.</li><li>The report says what was tested by emulation and what still needs a real device.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "mobile"
+      },
+      {
+       "skill": "interface",
+       "command": "layout"
+      },
+      {
+       "skill": "native",
+       "command": "adapt"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .s{box-sizing:border-box;width:250px;height:264px;padding:12px 0 0 12px;border:1px solid #a8a29e;border-radius:18px;overflow:hidden;font:14px/1.4 system-ui,sans-serif}\n  h3{margin:0 0 8px;font-size:16px}\n  table{width:430px;border-collapse:collapse;font-size:12px}\n  th,td{padding:7px 8px 7px 0;text-align:left;border-bottom:1px solid #e7e5e4} th{color:#57534e;font-weight:500}\n  button{font:11px system-ui,sans-serif;padding:1px 6px}\n</style>\n<div class=\"s\">\n  <h3>Orders</h3>\n  <table>\n    <tr><th>Order</th><th>Customer</th><th>Placed</th><th>Status</th><th>Total</th><th></th></tr>\n    <tr><td>#1042</td><td>Priya Raman</td><td>12 Mar 2026</td><td>Packed</td><td>$86.00</td><td><button type=\"button\">Ship</button></td></tr>\n    <tr><td>#1041</td><td>Tom Okafor</td><td>11 Mar 2026</td><td>Packed</td><td>$142.50</td><td><button type=\"button\">Ship</button></td></tr>\n  </table>\n</div>",
+      "after": "<style>\n  .s{box-sizing:border-box;width:250px;height:264px;padding:12px 12px 0;border:1px solid #a8a29e;border-radius:18px;overflow:hidden;font:14px/1.4 system-ui,sans-serif}\n  h3{margin:0 0 2px;font-size:16px}\n  ul{list-style:none;margin:0;padding:0}\n  li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:10px 0;border-bottom:1px solid #e7e5e4} li:last-child{border:0}\n  b{font-size:16px;font-weight:600} .t{font-variant-numeric:tabular-nums;text-align:right;font-size:16px}\n  small{font-size:13px;color:#57534e;align-self:center}\n  button{font:500 15px system-ui,sans-serif;min-width:64px;height:44px;margin-top:4px;border:1px solid #a8a29e;border-radius:10px;background:#fff;color:#1c1917}\n  button:active{background:#f5f5f4} button:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n</style>\n<div class=\"s\">\n  <h3>Orders</h3>\n  <ul>\n    <li><b>Priya Raman</b><span class=\"t\">$86.00</span><small>#1042, 12 Mar 2026<br>Packed</small><button type=\"button\" aria-label=\"Ship order 1042\">Ship</button></li>\n    <li><b>Tom Okafor</b><span class=\"t\">$142.50</span><small>#1041, 11 Mar 2026<br>Packed</small><button type=\"button\" aria-label=\"Ship order 1041\">Ship</button></li>\n  </ul>\n</div>",
+      "height": 300,
+      "animated": false
+     }
+    },
+    {
+     "name": "mobile",
+     "purpose": "Remove the tells that make a web app feel like a website on a phone.",
+     "purposeHtml": "Remove the tells that make a web app feel like a website on a phone.",
+     "prompts": [
+      "/ui:design mobile the checkout, the page zooms when I tap an input",
+      "/ui:interface mobile src/app/layout.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Matches what you see to a known cause: hover stuck after a tap, a gray flash, zoom on input focus, a button hidden behind browser bars, pull-to-refresh taking over scroll, content stopping at the notch.</li><li>Fixes it at the platform layer, usually with one CSS declaration or meta tag instead of JavaScript.</li><li>Applies each fix only where its reason holds. Buttons stop selecting their text on long press, but body text stays selectable.</li><li>Never disables zoom, detects phones by user agent, or adds animation beyond press feedback.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Try it on a real phone. Device emulation does not reproduce most of these problems, so the summary lists which fixes you need to confirm on hardware.</li><li>Tap an input: the page does not zoom. Tap a button: it responds on press and does not stay highlighted.</li><li>Open the keyboard and rotate once: bars and buttons stay visible.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "adapt"
+      },
+      {
+       "skill": "motion",
+       "command": "gestures"
+      },
+      {
+       "skill": "interface",
+       "command": "layout-shift"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .p{box-sizing:border-box;position:relative;width:260px;height:254px;padding:14px 14px 0;border:2px solid #44403c;border-top:0;border-radius:0 0 34px 34px;overflow:hidden;font:14px/1.4 system-ui,sans-serif}\n  h3{margin:0 0 12px;font-size:17px} label{display:block;margin-bottom:4px}\n  input{box-sizing:border-box;width:100%;font:12px system-ui,sans-serif;padding:6px 8px;border:1px solid #a8a29e;border-radius:6px}\n  .bar{position:absolute;inset:auto 0 0;padding:8px 14px 0;border-top:1px solid #e7e5e4;background:#fff}\n  .bar button{width:100%;height:36px;border:0;border-radius:8px 8px 0 0;background:#1e3a8a;color:#fff;font:500 14px system-ui,sans-serif}\n  .home{position:absolute;left:80px;bottom:7px;width:96px;height:4px;border-radius:2px;background:#a8a29e}\n</style>\n<div class=\"p\">\n  <h3>Delivery</h3>\n  <label for=\"z\">Postcode</label><input id=\"z\" value=\"94110\">\n  <div class=\"bar\"><button type=\"button\">Pay $86.00</button></div>\n  <div class=\"home\" aria-hidden=\"true\"></div>\n</div>",
+      "after": "<style>\n  .p{box-sizing:border-box;position:relative;width:260px;height:254px;padding:14px 14px 0;border:2px solid #44403c;border-top:0;border-radius:0 0 34px 34px;overflow:hidden;font:14px/1.4 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}\n  h3{margin:0 0 12px;font-size:17px} label{display:block;margin-bottom:4px}\n  input{box-sizing:border-box;width:100%;font:16px system-ui,sans-serif;padding:10px;border:1px solid #a8a29e;border-radius:8px}\n  .bar{--safe:24px;position:absolute;inset:auto 0 0;padding:10px 14px calc(6px + var(--safe));border-top:1px solid #e7e5e4;background:#fff}\n  .bar button{width:100%;height:46px;border:0;border-radius:12px;background:#1e3a8a;color:#fff;font:500 16px system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform 120ms cubic-bezier(0.23,1,0.32,1)}\n  .bar button:active{transform:scale(.97);background:#172554}\n  :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n  @media (prefers-reduced-motion:reduce){.bar button{transition:none}.bar button:active{transform:none}}\n  .home{position:absolute;left:80px;bottom:7px;width:96px;height:4px;border-radius:2px;background:#44403c}\n</style>\n<div class=\"p\">\n  <h3>Delivery</h3>\n  <label for=\"z\">Postcode</label><input id=\"z\" inputmode=\"numeric\" value=\"94110\">\n  <div class=\"bar\"><button type=\"button\">Pay $86.00</button></div>\n  <div class=\"home\" aria-hidden=\"true\"></div>\n</div>",
+      "height": 290,
+      "animated": false
+     }
+    },
+    {
+     "name": "apple",
+     "purpose": "Build or review web UI with Apple's fluid interface principles: instant response, springs you can interrupt, and materials that show depth.",
+     "purposeHtml": "Build or review web UI with Apple's fluid interface principles: instant response, springs you can interrupt, and materials that show depth.",
+     "prompts": [
+      "/ui:design apple the bottom sheet on the map page",
+      "/ui:interface apple review src/components/Drawer.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Responds the moment a finger lands and tracks drags one to one from the point that was grabbed.</li><li>Uses springs for anything a user can touch, so motion can be grabbed and reversed midway and carries on at the finger's speed. Bounce appears only after a flick or throw.</li><li>Projects where a flick is heading to choose the landing point, and resists softly at the edges.</li><li>Uses translucent layers for floating toolbars and sheets, dims behind modal tasks, and tightens spacing on large type.</li><li>Handles reduced motion, reduced transparency and higher contrast. Timing values defer to the motion skill's.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Grab a sheet while it is closing: it follows your finger with no jump.</li><li>Panels leave the way they came in, and menus open from the control that triggered them.</li><li>With reduced motion or reduced transparency on, slides become short fades and glass becomes solid.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "gestures"
+      },
+      {
+       "skill": "motion",
+       "command": "interrupt"
+      },
+      {
+       "skill": "interface",
+       "command": "mobile"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .p{width:270px;height:264px;display:flex;flex-direction:column;border:1px solid #a8a29e;border-radius:20px;overflow:hidden;font:15px/1.4 system-ui,sans-serif}\n  .l{flex:1;overflow:auto;padding:14px}\n  h3{margin:0 0 12px;font-size:28px;line-height:1.5;letter-spacing:.02em}\n  .g{display:grid;grid-template-columns:1fr 1fr;gap:8px} .g i{height:84px;border-radius:10px}\n  .t{display:flex;justify-content:space-around;padding:8px;border-top:1px solid #a8a29e;background:#e7e5e4}\n  .t button{font:inherit;padding:8px 14px;border:0;background:none;color:#1c1917}\n</style>\n<div class=\"p\">\n  <div class=\"l\" tabindex=\"0\" role=\"region\" aria-label=\"Photos\"><h3>Coast trip</h3>\n    <div class=\"g\"><i style=\"background:#7dd3fc\"></i><i style=\"background:#fdba74\"></i><i style=\"background:#86efac\"></i><i style=\"background:#fda4af\"></i><i style=\"background:#fde047\"></i><i style=\"background:#5eead4\"></i></div></div>\n  <div class=\"t\"><button type=\"button\">Share</button><button type=\"button\">Edit</button><button type=\"button\">Delete</button></div>\n</div>",
+      "after": "<style>\n  .p{position:relative;width:270px;height:264px;border:1px solid #a8a29e;border-radius:20px;overflow:hidden;font:15px/1.4 system-ui,sans-serif}\n  .l{box-sizing:border-box;height:100%;overflow:auto;padding:14px 14px 72px}\n  h3{margin:2px 0 12px;font-size:28px;line-height:1.1;letter-spacing:-.02em}\n  .g{display:grid;grid-template-columns:1fr 1fr;gap:8px} .g i{height:84px;border-radius:10px}\n  .t{position:absolute;inset:auto 12px 12px;display:flex;justify-content:space-around;padding:4px;border-radius:16px;background:rgb(255 255 255 / .62);backdrop-filter:blur(18px) saturate(180%);box-shadow:0 6px 20px rgb(28 25 23 / .18),inset 0 1px rgb(255 255 255 / .7)}\n  .t button{font:inherit;font-weight:600;padding:10px 14px;border:0;border-radius:12px;background:none;color:#1c1917;transition:transform 100ms ease-out}\n  .t button:active{transform:scale(.97);background:rgb(28 25 23 / .1)}\n  :focus-visible{outline:2px solid #1d4ed8;outline-offset:-2px}\n  @media (prefers-reduced-transparency:reduce){.t{background:#fff;backdrop-filter:none}}\n  @media (prefers-contrast:more){.t{background:#fff;outline:1px solid #1c1917}}\n  @media (prefers-reduced-motion:reduce){.t button{transition:none}.t button:active{transform:none}}\n</style>\n<div class=\"p\">\n  <div class=\"l\" tabindex=\"0\" role=\"region\" aria-label=\"Photos\"><h3>Coast trip</h3>\n    <div class=\"g\"><i style=\"background:#7dd3fc\"></i><i style=\"background:#fdba74\"></i><i style=\"background:#86efac\"></i><i style=\"background:#fda4af\"></i><i style=\"background:#fde047\"></i><i style=\"background:#5eead4\"></i></div></div>\n  <div class=\"t\"><button type=\"button\">Share</button><button type=\"button\">Edit</button><button type=\"button\">Delete</button></div>\n</div>",
+      "height": 300,
+      "animated": false
+     }
+    },
+    {
+     "name": "optimize",
+     "purpose": "Find what makes an interface slow, fix the biggest bottleneck first, and measure the difference.",
+     "purposeHtml": "Find what makes an interface slow, fix the biggest bottleneck first, and measure the difference.",
+     "prompts": [
+      "/ui:design optimize the dashboard, first load takes four seconds",
+      "/ui:interface optimize src/components/ActivityList.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Measures first: load speed, response to input, layout shift, bundle size and frame rate. It does not optimize what is not slow.</li><li>Speeds up loading with right-sized images, split code, preloaded fonts and critical content first.</li><li>Speeds up interaction by breaking up long tasks, rendering only the visible rows of long lists, avoiding repeat renders and showing results before the server replies.</li><li>Reserves space for late content so the page holds still while it loads.</li><li>Does not trade away accessibility or working features for speed.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Compare the numbers from before and after. Targets are main content within 2.5 seconds (LCP), input response under 200ms (INP) and layout shift under 0.1 (CLS).</li><li>Try it on a slow connection and a low-end phone, not only a fast laptop.</li><li>Everything that worked before still works.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "layout-shift"
+      },
+      {
+       "skill": "motion",
+       "command": "performance"
+      },
+      {
+       "skill": "interface",
+       "command": "audit"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .c{box-sizing:border-box;width:320px;height:226px;border:1px solid #d6d3d1;border-radius:12px;display:grid;place-items:center}\n  .s{width:28px;height:28px;border:3px solid #d6d3d1;border-top-color:#1c1917;border-radius:50%;animation:r 900ms linear infinite}\n  .n{margin:8px 0 0;font:12px system-ui,sans-serif;color:#57534e;text-align:center}\n  @keyframes r{to{transform:rotate(1turn)}}\n</style>\n<div>\n  <div class=\"c\"><div class=\"s\" role=\"status\" aria-label=\"Loading\"></div></div>\n  <p class=\"n\">One second into loading</p>\n</div>",
+      "after": "<style>\n  .c{box-sizing:border-box;width:320px;height:226px;padding:16px;border:1px solid #d6d3d1;border-radius:12px;font:14px/1.4 system-ui,sans-serif;color:#1c1917}\n  h3{margin:0 0 10px;font-size:16px}\n  .k{display:flex;gap:28px;margin-bottom:16px;color:#57534e} .k b{display:block;font-size:20px;color:#1c1917;font-variant-numeric:tabular-nums}\n  .g{height:96px;display:flex;align-items:flex-end;gap:8px} .g i{flex:1;background:#e7e5e4;border-radius:4px 4px 0 0}\n  .n{margin:8px 0 0;font:12px system-ui,sans-serif;color:#57534e;text-align:center}\n</style>\n<div>\n  <div class=\"c\">\n    <h3>This week</h3>\n    <div class=\"k\"><span><b>1,284</b>Orders</span><span><b>$39,410</b>Revenue</span></div>\n    <div class=\"g\" role=\"status\" aria-label=\"Loading chart\"><i style=\"height:45%\"></i><i style=\"height:62%\"></i><i style=\"height:52%\"></i><i style=\"height:78%\"></i><i style=\"height:66%\"></i><i style=\"height:92%\"></i><i style=\"height:58%\"></i></div>\n  </div>\n  <p class=\"n\">One second into loading</p>\n</div>",
+      "height": 290,
+      "animated": true
+     }
+    },
+    {
+     "name": "metadata",
+     "purpose": "Audit and fix page titles, descriptions, canonical URLs, social cards, icons and structured data.",
+     "purposeHtml": "Audit and fix page titles, descriptions, canonical URLs, social cards, icons and structured data.",
+     "prompts": [
+      "/ui:design metadata the marketing pages",
+      "/ui:interface metadata src/app/blog/[slug]/page.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Finds pages with missing, duplicate or conflicting metadata and fixes duplicates and indexing problems first.</li><li>Makes the title, description, canonical URL and social URL agree with each other.</li><li>Checks social cards, favicons, theme color, structured data (JSON-LD), language and alternate pages.</li><li>Follows the metadata pattern the project already uses and changes nothing else. It does not invent ratings, reviews, prices or company details.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each page has one title, one description and one canonical tag in its rendered HTML.</li><li>Share a deployed URL, not localhost: the card shows the right title, text and image.</li><li>Private, duplicate and staging pages are the only ones marked <code>noindex</code>.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "audit"
+      },
+      {
+       "skill": "interface",
+       "command": "optimize"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "sonner",
+     "purpose": "Set up, style or fix toasts made with the Sonner library. Runs only when you ask for it.",
+     "purposeHtml": "Set up, style or fix toasts made with the Sonner library. Runs only when you ask for it.",
+     "prompts": [
+      "/ui:design sonner show upload progress in one toast",
+      "/ui:interface sonner toasts appear behind the modal in src/app/layout.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Answers from a built-in Sonner guide and changes only toast code.</li><li>Mounts one <code>&lt;Toaster /&gt;</code> near the root and calls <code>toast()</code> from client code. A second one without its own id duplicates every toast.</li><li>Picks the right call, such as <code>toast.promise</code> for a toast that goes from loading to success or error, or the same <code>id</code> to update a toast in place.</li><li>Styles with the lightest option that works: defaults, inline styles, classes, then your own markup through <code>toast.custom()</code>.</li><li>Fixes known problems: toasts that never appear, show twice, sit behind a modal, ignore dark mode or never close.</li></ul>\n<h3>Check the result</h3>\n<ul><li>One action shows one toast, and a loading toast turns into its result.</li><li>Toasts appear above open dialogs.</li><li>They match the current theme and clear the screen edge on a phone.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "pick-ui-library"
+      },
+      {
+       "skill": "interface",
+       "command": "clarify"
+      },
+      {
+       "skill": "motion",
+       "command": "animate"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .s{position:relative;width:320px;height:180px;font:14px/1.4 system-ui,sans-serif}\n  .t{position:absolute;inset:auto 0 0;box-sizing:border-box;height:52px;padding:0 16px;display:flex;align-items:center;gap:10px;border:1px solid #d6d3d1;border-radius:10px;background:#fff;box-shadow:0 4px 12px rgb(28 25 23 / .1)}\n  .o{animation:up 1ms 1.6s forwards} .n{opacity:0;animation:in 1ms 1.6s forwards}\n  .r{width:14px;height:14px;border:2px solid #d6d3d1;border-top-color:#1c1917;border-radius:50%;animation:r 900ms linear infinite}\n  @keyframes up{to{transform:translateY(-62px)}} @keyframes in{to{opacity:1}} @keyframes r{to{transform:rotate(1turn)}}\n</style>\n<div class=\"s\">\n  <div class=\"t o\"><span class=\"r\"></span>Uploading brochure.pdf</div>\n  <div class=\"t n\">Uploaded brochure.pdf</div>\n</div>",
+      "after": "<style>\n  .s{position:relative;width:320px;height:180px;font:14px/1.4 system-ui,sans-serif}\n  .t{position:absolute;inset:auto 0 0;box-sizing:border-box;height:52px;border:1px solid #d6d3d1;border-radius:10px;background:#fff;box-shadow:0 4px 12px rgb(28 25 23 / .1);animation:enter 300ms cubic-bezier(0.23,1,0.32,1)}\n  .t div{position:absolute;inset:0;padding:0 16px;display:flex;align-items:center;gap:10px}\n  .a{animation:out 150ms 1.6s ease-out forwards}\n  .b{opacity:0;color:#166534;background:#f0fdf4;border-radius:9px;animation:in 200ms 1.6s ease-out forwards}\n  .r{width:14px;height:14px;border:2px solid #d6d3d1;border-top-color:#1c1917;border-radius:50%;animation:r 900ms linear infinite}\n  @keyframes enter{from{opacity:0;transform:translateY(100%)}} @keyframes out{to{opacity:0}} @keyframes in{to{opacity:1}} @keyframes r{to{transform:rotate(1turn)}}\n  @media (prefers-reduced-motion:reduce){.t,.r{animation:none}}\n</style>\n<div class=\"s\">\n  <div class=\"t\" role=\"status\">\n    <div class=\"a\"><span class=\"r\"></span>Uploading brochure.pdf</div>\n    <div class=\"b\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8.5l3.2 3L13 4.5\"/></svg>Uploaded brochure.pdf</div>\n  </div>\n</div>",
+      "height": 230,
+      "animated": true
+     }
+    },
+    {
+     "name": "pick-ui-library",
+     "purpose": "Recommend one library for a UI task from a short curated list. Runs only when you ask for it.",
+     "purposeHtml": "Recommend one library for a UI task from a short curated list. Runs only when you ask for it.",
+     "prompts": [
+      "/ui:design pick-ui-library for drag and drop on the kanban board",
+      "/ui:interface pick-ui-library a command menu"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Starts from the task you describe, not a library name, and matches it to the list: components, toasts, drawers, animation, charts, drag and drop, long lists, state and styling.</li><li>Checks <code>package.json</code> first. A listed library you already have is used, and a competing one is pointed out but not replaced unless you ask.</li><li>Gives one recommendation with a one-sentence reason, not a menu of options.</li><li>Says so when the list does not cover the task and the suggestion comes from general knowledge.</li><li>Installs and wires up the library only if your request includes that.</li></ul>\n<h3>Check the result</h3>\n<ul><li>You get one named library that fits the task.</li><li>No dependency changed unless you asked for it.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "sonner"
+      },
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "interface",
+       "command": "optimize"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "hooks",
+     "purpose": "Manage the design detector hook, which checks UI files as they are edited in this project.",
+     "purposeHtml": "Manage the design detector hook, which checks UI files as they are edited in this project.",
+     "prompts": [
+      "/ui:design hooks status",
+      "/ui:interface hooks off"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>The hook comes with the plugin and is on by default. After each edit it flags clear defects such as broken images, overflow and poor contrast, then checks broader style once when Claude finishes. It reminds and never blocks an edit.</li><li><code>status</code> shows the current state, config files and ignores. <code>on</code> and <code>off</code> switch the hook for this project, and <code>reset</code> clears the project's hook settings, including every saved ignore.</li><li><code>ignore-value</code>, <code>ignore-rule</code> and <code>ignore-file</code> silence a finding. Claude uses the narrowest one that fits, records why, and asks before silencing a whole file or rule.</li><li>Shared settings are saved in <code>.design/config.json</code>. Add <code>--local</code> to <code>ignore-value</code> to keep an exception private to you.</li></ul>\n<h3>Check the result</h3>\n<ul><li><code>/ui:design hooks status</code> shows the state you asked for, plus any environment variable that overrides it.</li><li>After <code>off</code>, new edits no longer trigger the hook in this project.</li><li>Each ignore covers only the case you meant, with a reason.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "doctor"
+      },
+      {
+       "skill": "interface",
+       "command": "audit"
+      },
+      {
+       "skill": "interface",
+       "command": "polish"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "doctor",
+     "purpose": "Report and repair drift in PRODUCT.md, DESIGN.md, the .design folder and the design hook.",
+     "purposeHtml": "Report and repair drift in PRODUCT.md, DESIGN.md, the .design folder and the design hook.",
+     "prompts": [
+      "/ui:design doctor",
+      "/ui:interface doctor apps/admin"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Runs <code>uie doctor</code> to compare the project's design files with what the installed plugin version reads. Name a workspace, file or route to check only that part of a monorepo.</li><li>Repairs safe format changes, such as old fields and moved paths, without asking, then says what moved.</li><li>Lists the other findings with a suggested fix. When the code has outgrown the docs, it names the command to run: <code>document</code> for DESIGN.md or <code>init</code> for PRODUCT.md.</li><li>Redesigns nothing, and never rewrites DESIGN.md on its own. Shortening an overgrown one needs your approval, and the original is kept.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Run it again: the repaired items are gone, and only findings that need your decision remain.</li><li>Each remaining finding names the file or gap and the command that closes it.</li><li>If there is no drift, it says so in one line and stops.</li></ul>",
+     "related": [
+      {
+       "skill": "interface",
+       "command": "hooks"
+      },
+      {
+       "skill": "design-system",
+       "command": "document"
+      },
+      {
+       "skill": "design-system",
+       "command": "init"
+      }
+     ],
+     "example": null
+    }
+   ]
+  },
+  {
+   "name": "motion",
+   "intro": "<p>Motion for web UI: build, fix, review and remove animations and transitions. Every command shares one set of curves, durations and rules, and asks first whether something should move at all. A <code>DESIGN.md</code> in your project can set its own motion rules, and they win over the defaults. React Native and Expo motion belongs to the native skill.</p>",
+   "commands": [
+    {
+     "name": "animate",
+     "purpose": "Build one animation or transition from scratch, after checking that the element should animate at all.",
+     "purposeHtml": "Build one animation or transition from scratch, after checking that the element should animate at all.",
+     "prompts": [
+      "/ui:design animate the account menu in src/components/AccountMenu.tsx",
+      "/ui:motion animate the toast that confirms a saved invoice"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Asks how often people see the element and what the motion is for. Keyboard shortcuts and anything seen 100 or more times a day stay instant, and the command says why instead of writing code.</li><li>Uses the cheapest tool that works: a CSS transition first, a motion library only for springs, layout, exit or gesture-driven motion.</li><li>Animates <code>transform</code> and <code>opacity</code> with your project's existing curves and durations, or the skill's own values. Most UI motion stays under 300ms.</li><li>Ships reduced motion and hover gating with the animation, not as a follow-up.</li><li>On the web, captures the result frame by frame and has a separate reviewer check it. Without the <code>uie</code> engine installed, it checks the code instead and tells you nothing was captured.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The summary names the purpose, the tool, the properties, the curve and the duration.</li><li>A menu grows out of its trigger, and closing it early turns it around from where it is.</li><li>With reduced motion on, the change still reads, as a fade without movement.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "choreograph"
+      },
+      {
+       "skill": "motion",
+       "command": "review"
+      },
+      {
+       "skill": "native",
+       "command": "animate"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .app{position:relative;width:240px;height:190px;font:14px system-ui,sans-serif;color:#1c1917}\n  .btn{display:inline-block;padding:9px 14px;border:1px solid #78716c;border-radius:8px;cursor:pointer;user-select:none}\n  .btn input{position:absolute;opacity:0}\n  .btn:has(:focus-visible){outline:2px solid #1d4ed8;outline-offset:2px}\n  .menu{display:none;position:absolute;top:48px;left:0;width:190px;padding:6px;box-sizing:border-box;\n    background:#fff;border:1px solid #d6d3d1;border-radius:10px;box-shadow:0 8px 24px #0002}\n  .app:has(:checked) .menu{display:block}\n  .menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:none;font:inherit;color:inherit;text-align:left}\n</style>\n<div class=\"app\">\n  <label class=\"btn\"><input type=\"checkbox\" checked>Account menu</label>\n  <div class=\"menu\"><button>Profile</button><button>Billing</button><button>Sign out</button></div>\n</div>",
+      "after": "<style>\n  .app{--ease-out:cubic-bezier(0.23,1,0.32,1);position:relative;width:240px;height:190px;font:14px system-ui,sans-serif;color:#1c1917}\n  .btn{display:inline-block;padding:9px 14px;border:1px solid #78716c;border-radius:8px;cursor:pointer;user-select:none;\n    transition:transform 160ms var(--ease-out)}\n  .btn:active{transform:scale(.97)}\n  .btn input{position:absolute;opacity:0}\n  .btn:has(:focus-visible){outline:2px solid #1d4ed8;outline-offset:2px}\n  .menu{position:absolute;top:48px;left:0;width:190px;padding:6px;box-sizing:border-box;\n    background:#fff;border:1px solid #d6d3d1;border-radius:10px;box-shadow:0 8px 24px #0002;\n    transform-origin:top left;visibility:hidden;opacity:0;transform:scale(.95);\n    transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out),visibility 150ms}\n  .app:has(:checked) .menu{visibility:visible;opacity:1;transform:none;transition-duration:200ms}\n  @starting-style{.app:has(:checked) .menu{opacity:0;transform:scale(.95)}}\n  .menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:none;font:inherit;color:inherit;text-align:left}\n  .menu button:focus-visible{outline:2px solid #1d4ed8}\n  @media (prefers-reduced-motion:reduce){.app .btn,.app .menu{transform:none}\n    @starting-style{.app:has(:checked) .menu{transform:none}}}\n</style>\n<div class=\"app\">\n  <label class=\"btn\"><input type=\"checkbox\" checked>Account menu</label>\n  <div class=\"menu\"><button>Profile</button><button>Billing</button><button>Sign out</button></div>\n</div>",
+      "height": 240,
+      "animated": false
+     }
+    },
+    {
+     "name": "choreograph",
+     "purpose": "Time several elements that move in response to one event, so they read as one gesture instead of a queue.",
+     "purposeHtml": "Time several elements that move in response to one event, so they read as one gesture instead of a queue.",
+     "prompts": [
+      "/ui:design choreograph the welcome screen entrance in onboarding",
+      "/ui:motion choreograph the step change in src/checkout/Steps.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Lists every element that moves and gives each a role: lead, support, decoration (fades only) or static. Most groups shrink at this step.</li><li>Decides how each pair relates: together by default, overlapping when the order means something, one after the other only when showing both would look broken.</li><li>Allows one entrance per container. If a panel slides in, its content is already there.</li><li>Staggers by importance with uneven gaps, and never on menus, tabs or other UI people open many times a day. In product UI a stagger finishes in about 300ms.</li><li>Writes a timeline of what starts when, what stays still and why, then builds it with the lightest tool that fits.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The timeline has a row for every element, with its role, start, duration and relationship.</li><li>Nothing you can see is waiting for an animation before it can be clicked.</li><li>Triggering the sequence again halfway through does not stack or replay it out of order.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "motion",
+       "command": "interrupt"
+      },
+      {
+       "skill": "motion",
+       "command": "remove"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .card{width:270px;padding:20px;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:14px;font:14px/1.45 system-ui,sans-serif;color:#1c1917;animation:in .6s ease both}\n  .card>*{animation:in .6s ease both}\n  .pill{display:inline-block;padding:2px 10px;border-radius:99px;background:#dbeafe;color:#1e3a8a;font-size:12px;animation-delay:.5s}\n  .card h3{margin:10px 0 4px;font-size:20px;line-height:1.25;animation-delay:.8s}\n  .card p{margin:0 0 16px;color:#57534e;animation-delay:1.1s}\n  .cta{padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;animation-delay:1.4s}\n  @keyframes in{from{opacity:0;transform:translateY(28px)}}\n</style>\n<div class=\"card\">\n  <span class=\"pill\">New workspace</span>\n  <h3>Plan your first week</h3>\n  <p>Add three tasks and we will lay them out for you.</p>\n  <button class=\"cta\">Add a task</button>\n</div>",
+      "after": "<style>\n  .card{--ease-out:cubic-bezier(0.23,1,0.32,1);width:270px;padding:20px;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:14px;font:14px/1.45 system-ui,sans-serif;color:#1c1917}\n  .pill{display:inline-block;padding:2px 10px;border-radius:99px;background:#dbeafe;color:#1e3a8a;font-size:12px;animation:fade .4s var(--ease-out) both}\n  h3{margin:10px 0 4px;font-size:20px;line-height:1.25;--rise:12px;animation:rise .6s var(--ease-out) both}\n  p{margin:0 0 16px;color:#57534e;--rise:8px;animation:rise .5s var(--ease-out) 80ms both}\n  .cta{padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;--rise:6px;animation:rise .5s var(--ease-out) 140ms both}\n  .cta:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n  @keyframes rise{from{opacity:0;transform:translateY(var(--rise))}}\n  @keyframes fade{from{opacity:0}}\n  @media (prefers-reduced-motion:reduce){.card>*{animation-name:fade;animation-delay:0s}}\n</style>\n<div class=\"card\">\n  <span class=\"pill\">New workspace</span>\n  <h3>Plan your first week</h3>\n  <p>Add three tasks and we will lay them out for you.</p>\n  <button class=\"cta\">Add a task</button>\n</div>",
+      "height": 260,
+      "animated": true
+     }
+    },
+    {
+     "name": "gestures",
+     "purpose": "Build or fix drag, swipe, sheet and press-and-hold interactions so they follow the finger and settle naturally.",
+     "purposeHtml": "Build or fix drag, swipe, sheet and press-and-hold interactions so they follow the finger and settle naturally.",
+     "prompts": [
+      "/ui:design gestures swipe to dismiss for the notification cards",
+      "/ui:motion gestures hold to delete in src/settings/DeleteProject.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>For a bottom sheet or drawer, uses Base UI's Drawer, or the drawer library your project already has. It builds the gesture by hand only when no library covers it.</li><li>While the finger is down, the element follows it exactly, with no easing. Past an edge it resists instead of stopping dead.</li><li>On release, a spring takes over at the speed of the finger. A quick flick dismisses as well as a long drag.</li><li>Keeps every gesture catchable mid-flight, and sends an element out the way it came in.</li><li>Makes holds uneven on purpose: a slow, linear fill while pressing and a fast 200ms return on release.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Try it on a real phone. A trackpad does not show how touch feels.</li><li>You can catch the element while it is settling and drag it back.</li><li>Targets are at least 44 by 44px, and dragging does not scroll the page behind.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "interrupt"
+      },
+      {
+       "skill": "motion",
+       "command": "performance"
+      },
+      {
+       "skill": "native",
+       "command": "animate"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .box{width:260px;text-align:center;font:14px system-ui,sans-serif;color:#1c1917}\n  .hold{position:relative;height:32px;padding:0 14px;border:1px solid #b91c1c;border-radius:8px;background:#fff;color:#b91c1c;font:inherit;overflow:hidden;user-select:none}\n  .fill{position:absolute;inset:0;display:grid;place-items:center;background:#b91c1c;color:#fff;\n    clip-path:inset(0 100% 0 0);transition:clip-path 2s ease-in-out}\n  .hold:active .fill{clip-path:inset(0)}\n  p{margin:14px 0 0;color:#57534e;font-size:13px}\n</style>\n<div class=\"box\">\n  <button class=\"hold\">Hold to delete<span class=\"fill\" aria-hidden=\"true\">Hold to delete</span></button>\n  <p>Press and hold, then let go early.</p>\n</div>",
+      "after": "<style>\n  .box{--ease-out:cubic-bezier(0.23,1,0.32,1);width:260px;text-align:center;font:14px system-ui,sans-serif;color:#1c1917}\n  .hold{position:relative;height:44px;padding:0 20px;border:1px solid #b91c1c;border-radius:10px;background:#fff;color:#b91c1c;font:inherit;overflow:hidden;\n    user-select:none;touch-action:manipulation;transition:transform 160ms var(--ease-out)}\n  .hold:active{transform:scale(.97)}\n  .hold:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}\n  .fill{position:absolute;inset:0;display:grid;place-items:center;background:#b91c1c;color:#fff;\n    clip-path:inset(0 100% 0 0);transition:clip-path 200ms var(--ease-out)}\n  .hold:active .fill{clip-path:inset(0);transition:clip-path 2s linear}\n  p{margin:14px 0 0;color:#57534e;font-size:13px}\n  @media (prefers-reduced-motion:reduce){.hold:active{transform:none}}\n</style>\n<div class=\"box\">\n  <button class=\"hold\">Hold to delete<span class=\"fill\" aria-hidden=\"true\">Hold to delete</span></button>\n  <p>Press and hold, then let go early.</p>\n</div>",
+      "height": 200,
+      "animated": false
+     }
+    },
+    {
+     "name": "interrupt",
+     "purpose": "Fix animations that jump, restart or ignore clicks when someone changes their mind halfway.",
+     "purposeHtml": "Fix animations that jump, restart or ignore clicks when someone changes their mind halfway.",
+     "prompts": [
+      "/ui:design interrupt the filter drawer, it jumps when I close it while it is opening",
+      "/ui:motion interrupt src/components/Dialog.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Lists everything that opens, closes, moves or switches, then interrupts each one partway: close while opening, toggle five times in a second, press Escape, click the page behind.</li><li>Traces each jump to its cause, such as keyframes that always start from their first frame, a guard that ignores clicks, or an overlay that still catches them while it fades.</li><li>Fixes the cause so the element moves from where it is right now, usually by replacing keyframes with a transition or a spring.</li><li>Never disables the button or queues the click to hide a jump, and adds no new motion.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Double-click any toggle. It turns around from where it is and ends in the state of your last click.</li><li>The table names what was interrupted, what happened and the line that fixed it, followed by what did not break.</li><li>Anything that needs a real finger on a real phone is listed.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "gestures"
+      },
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "motion",
+       "command": "review"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .app{position:relative;width:280px;height:220px;padding:12px;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:14px;overflow:hidden;font:14px system-ui,sans-serif;color:#1c1917}\n  .btn{display:inline-block;padding:9px 14px;border:1px solid #78716c;border-radius:8px;cursor:pointer;user-select:none}\n  .btn input{position:absolute;opacity:0}\n  .btn:has(:focus-visible){outline:2px solid #1d4ed8;outline-offset:2px}\n  .hint{margin-left:8px;color:#57534e;font-size:13px}\n  .sheet{position:absolute;inset:auto 0 0;height:144px;padding:14px 16px;box-sizing:border-box;border-radius:14px 14px 0 0;background:#1e293b;color:#fff;\n    animation:close calc(4*.5s) cubic-bezier(0.32,0.72,0,1) both}\n  .app:has(:checked) .sheet{animation-name:open}\n  .sheet p{margin:8px 0 0;color:#cbd5e1}\n  @keyframes open{from{transform:translateY(100%)}to{transform:none}}\n  @keyframes close{from{transform:none}to{transform:translateY(100%)}}\n</style>\n<div class=\"app\">\n  <label class=\"btn\"><input type=\"checkbox\" checked>Filters</label><span class=\"hint\">Slowed 4x. Click twice.</span>\n  <div class=\"sheet\"><strong>Filters</strong><p>Status: open</p><p>Assigned to: anyone</p></div>\n</div>",
+      "after": "<style>\n  .app{--ease-drawer:cubic-bezier(0.32,0.72,0,1);position:relative;width:280px;height:220px;padding:12px;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:14px;overflow:hidden;font:14px system-ui,sans-serif;color:#1c1917}\n  .btn{display:inline-block;padding:9px 14px;border:1px solid #78716c;border-radius:8px;cursor:pointer;user-select:none}\n  .btn input{position:absolute;opacity:0}\n  .btn:has(:focus-visible){outline:2px solid #1d4ed8;outline-offset:2px}\n  .hint{margin-left:8px;color:#57534e;font-size:13px}\n  .sheet{position:absolute;inset:auto 0 0;height:144px;padding:14px 16px;box-sizing:border-box;border-radius:14px 14px 0 0;background:#1e293b;color:#fff;\n    visibility:hidden;transform:translateY(100%);transition:transform calc(4*.4s) var(--ease-drawer),visibility calc(4*.4s)}\n  .app:has(:checked) .sheet{visibility:visible;transform:none;transition-duration:calc(4*.5s)}\n  @starting-style{.app:has(:checked) .sheet{transform:translateY(100%)}}\n  .sheet p{margin:8px 0 0;color:#cbd5e1}\n  @media (prefers-reduced-motion:reduce){\n    .app .sheet{transform:none;opacity:0;transition:opacity .2s ease,visibility .2s}\n    .app:has(:checked) .sheet{opacity:1;transition-duration:.2s}\n    @starting-style{.app:has(:checked) .sheet{transform:none;opacity:0}}\n  }\n</style>\n<div class=\"app\">\n  <label class=\"btn\"><input type=\"checkbox\" checked>Filters</label><span class=\"hint\">Slowed 4x. Click twice.</span>\n  <div class=\"sheet\"><strong>Filters</strong><p>Status: open</p><p>Assigned to: anyone</p></div>\n</div>",
+      "height": 260,
+      "animated": true
+     }
+    },
+    {
+     "name": "performance",
+     "purpose": "Find why motion stutters or drops frames, name the cause, and fix it.",
+     "purposeHtml": "Find why motion stutters or drops frames, name the cause, and fix it.",
+     "prompts": [
+      "/ui:design performance the sidebar stutters when it opens during a page change",
+      "/ui:motion performance src/components/PlanCard.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Lists each animation with what drives it, which properties it changes and what else the page is doing at that moment.</li><li>Checks the likely causes in order: layout properties such as <code>width</code> or <code>padding</code>, a busy main thread, a React render on every frame, an inherited CSS variable, heavy blur.</li><li>Reports each finding with its cause and the before and after code, then applies the fixes in order of cost.</li><li>Adds <code>will-change</code> only once a shift or dropped frames have been seen.</li><li>Changes how motion runs, not whether it exists. It adds no motion and does not swap your animation library unless you ask.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every fix names its cause and says whether it was verified from code or still needs a device recording.</li><li>Record the interaction on a mid-range phone. A fast laptop hides most dropped frames.</li><li>Neighboring elements stay put while something animates.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "gestures"
+      },
+      {
+       "skill": "motion",
+       "command": "review"
+      },
+      {
+       "skill": "interface",
+       "command": "optimize"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .wrap{width:300px;font:14px system-ui,sans-serif;color:#1c1917}\n  .row{display:flex;gap:8px;justify-content:center}\n  .plan{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}\n  .face{display:block;padding:14px 16px;border:1px solid #78716c;border-radius:10px;background:#fff;transition:all .2s ease}\n  .plan:hover .face,.plan:focus-visible .face{padding:22px 28px}\n  p{margin:12px 0 0;color:#57534e;font-size:13px;text-align:center}\n</style>\n<div class=\"wrap\">\n  <div class=\"row\">\n    <button class=\"plan\"><span class=\"face\">Solo</span></button>\n    <button class=\"plan\"><span class=\"face\">Team</span></button>\n    <button class=\"plan\"><span class=\"face\">Studio</span></button>\n  </div>\n  <p>Hover a plan and watch the others.</p>\n</div>",
+      "after": "<style>\n  .wrap{width:300px;font:14px system-ui,sans-serif;color:#1c1917}\n  .row{display:flex;gap:8px;justify-content:center}\n  .plan{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}\n  .face{display:block;padding:14px 16px;border:1px solid #78716c;border-radius:10px;background:#fff;transition:transform .2s ease}\n  .plan:focus-visible{outline:2px solid #1d4ed8;outline-offset:4px;border-radius:10px}\n  @media (hover:hover) and (pointer:fine){.plan:hover .face{transform:scale(1.06)}}\n  p{margin:12px 0 0;color:#57534e;font-size:13px;text-align:center}\n  @media (prefers-reduced-motion:reduce){.plan .face{transition:none}.plan:hover .face{transform:none;border-color:#1c1917}}\n</style>\n<div class=\"wrap\">\n  <div class=\"row\">\n    <button class=\"plan\"><span class=\"face\">Solo</span></button>\n    <button class=\"plan\"><span class=\"face\">Team</span></button>\n    <button class=\"plan\"><span class=\"face\">Studio</span></button>\n  </div>\n  <p>Hover a plan and watch the others.</p>\n</div>",
+      "height": 200,
+      "animated": false
+     }
+    },
+    {
+     "name": "remove",
+     "purpose": "Delete or tone down animation that makes an interface feel slow, and keep the motion that earns its place.",
+     "purposeHtml": "Delete or tone down animation that makes an interface feel slow, and keep the motion that earns its place.",
+     "prompts": [
+      "/ui:design remove the animation that slows down the reports dashboard",
+      "/ui:motion remove src/components/CommandMenu.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Puts every animation through one set of questions: is it triggered by the keyboard, seen 100 or more times a day, on data people are reading, or without a purpose you can name?</li><li>Deletes what fails, and reduces what is useful but too much, such as a hover lift that becomes a color change.</li><li>Checks what depends on an animation before deleting it: hidden start states, code that waits for it to end, focus that moves after it.</li><li>Only subtracts. Motion that should stay but is badly built is listed for <code>improve</code>, and it asks before removing a library.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The report shows what was deleted or reduced and the reason for each, and what was kept and why.</li><li>Nothing that used to fade in is now invisible.</li><li>The type checker and tests still pass, if the project has them.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "find"
+      },
+      {
+       "skill": "motion",
+       "command": "improve"
+      },
+      {
+       "skill": "interface",
+       "command": "quieter"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .list{width:290px;font:14px system-ui,sans-serif;color:#1c1917}\n  .head{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600}\n  .dot{width:8px;height:8px;border-radius:50%;background:#15803d;animation:pulse 1s ease-in-out infinite}\n  .row{display:flex;justify-content:space-between;width:100%;padding:11px 12px;border:0;border-bottom:1px solid #e7e5e4;background:#fff;color:#44403c;font:inherit;cursor:pointer;\n    transition:all .4s ease;animation:in .7s ease both}\n  .row:nth-of-type(2){animation-delay:.25s}.row:nth-of-type(3){animation-delay:.5s}\n  .row:hover{scale:1.06;box-shadow:0 8px 20px #0003;color:#1d4ed8}\n  @keyframes in{from{opacity:0;transform:translateY(24px)}}\n  @keyframes pulse{50%{transform:scale(1.8);opacity:.3}}\n</style>\n<div class=\"list\">\n  <p class=\"head\"><span class=\"dot\"></span>Revenue by region</p>\n  <button class=\"row\"><span>North</span><span>$48,200</span></button>\n  <button class=\"row\"><span>South</span><span>$31,750</span></button>\n  <button class=\"row\"><span>West</span><span>$27,900</span></button>\n</div>",
+      "after": "<style>\n  .list{width:290px;font:14px system-ui,sans-serif;color:#1c1917}\n  .head{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600}\n  .dot{width:8px;height:8px;border-radius:50%;background:#15803d}\n  .row{display:flex;justify-content:space-between;width:100%;padding:11px 12px;border:0;border-bottom:1px solid #e7e5e4;background:#fff;color:#44403c;font:inherit;cursor:pointer;\n    transition:color .15s ease}\n  .row:focus-visible{outline:2px solid #1d4ed8;outline-offset:-2px}\n  @media (hover:hover) and (pointer:fine){.row:hover{color:#1d4ed8}}\n</style>\n<div class=\"list\">\n  <p class=\"head\"><span class=\"dot\"></span>Revenue by region</p>\n  <button class=\"row\"><span>North</span><span>$48,200</span></button>\n  <button class=\"row\"><span>South</span><span>$31,750</span></button>\n  <button class=\"row\"><span>West</span><span>$27,900</span></button>\n</div>",
+      "height": 230,
+      "animated": true
+     }
+    },
+    {
+     "name": "find",
+     "purpose": "Find the few places where motion would help an interface, with an exact recipe for each.",
+     "purposeHtml": "Find the few places where motion would help an interface, with an exact recipe for each.",
+     "prompts": [
+      "/ui:design find where the onboarding flow should animate",
+      "/ui:motion find src/pages/settings"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Looks for real gaps: buttons with no press feedback, content that appears or vanishes with no bridge, panels with no link to their trigger, drags with no physics, flat success moments.</li><li>Tests each candidate on how often it is seen, what the motion is for, whether it fits the time budget, and whether it would get in the way of data people are reading.</li><li>Suggests at most five to seven for a whole app, fewer for one view, ordered by how much they help.</li><li>Reports only and changes no code. Pass a suggestion to <code>animate</code> to build it, or to <code>improve plan</code> for a written plan.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each suggestion names a file and line, a purpose, and the exact curve, duration and properties.</li><li>A second list shows what was considered and rejected, and which question ruled it out.</li><li>A short list, or an empty one, is a good result.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "motion",
+       "command": "improve"
+      },
+      {
+       "skill": "motion",
+       "command": "remove"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "review",
+     "purpose": "Review the motion in a diff or component against a strict bar, ending in Block or Approve.",
+     "purposeHtml": "Review the motion in a diff or component against a strict bar, ending in Block or Approve.",
+     "prompts": [
+      "/ui:design review the animation changes on this branch",
+      "/ui:motion review src/components/Dropdown.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Measures each animation against ten standards, including purpose, frequency, easing, duration, origin, interruption, performance and reduced motion.</li><li>Flags known problems on sight: <code>transition: all</code>, entrances from <code>scale(0)</code>, <code>ease-in</code> on UI, motion on a keyboard shortcut.</li><li>Prefers the simplest fix, starting with deleting the animation, then reducing it, before retuning it.</li><li>Reviews motion only and changes no code. Suspicions without evidence go in a separate list of questions.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every finding has a severity, a file and line, and the before and after values.</li><li>The review ends with a clear Block or Approve.</li><li>To fix what it found, run <code>animate</code>, <code>interrupt</code>, <code>performance</code> or <code>remove</code> on the component, then review again.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "improve"
+      },
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "motion",
+       "command": "interrupt"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "improve",
+     "purpose": "Audit the motion across a codebase and write fix plans that another agent can carry out.",
+     "purposeHtml": "Audit the motion across a codebase and write fix plans that another agent can carry out.",
+     "prompts": [
+      "/ui:design improve the animations across the web app",
+      "/ui:motion improve quick"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Maps the motion first: libraries, existing curves and durations, the product's personality, and how often each animated element is used.</li><li>Audits eight areas, from purpose and easing to accessibility and missed opportunities. <code>quick</code> covers only high-traffic components and <code>deep</code> covers the whole repo.</li><li>Shows a table of findings ordered by impact against effort, then waits for you to pick which ones become plans.</li><li>Writes one self-contained plan per finding in <code>.design/plans/motion/</code>, with exact files, values, steps and checks.</li><li>Never edits your source itself. <code>improve execute &lt;plan&gt;</code> hands one plan to a subagent in a separate worktree and reviews the diff.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each finding points to a file and line you can open.</li><li>Each plan makes sense on its own, without the conversation that produced it.</li><li>After fixes land, <code>improve reconcile</code> marks finished plans done and refreshes the rest.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "review"
+      },
+      {
+       "skill": "motion",
+       "command": "find"
+      },
+      {
+       "skill": "interface",
+       "command": "improve"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "vocabulary",
+     "purpose": "Name a motion effect you can describe but not name.",
+     "purposeHtml": "Name a motion effect you can describe but not name.",
+     "prompts": [
+      "/ui:design vocabulary when a menu grows out of the button you clicked",
+      "/ui:motion vocabulary the iOS scroll that resists and snaps back"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Matches what you see or feel, such as \"springy\" or \"draws itself in\", to a term in a fixed glossary.</li><li>Gives the best match first with its definition, then one or two close alternatives and how they differ.</li><li>When nothing fits exactly, names the closest term and says it is an approximation.</li><li>Only names the effect. It does not design or build one.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The definition matches what you had in mind. If not, check the alternatives.</li><li>Use the term in your next prompt, such as <code>/ui:motion animate</code> with \"origin-aware\" and the menu's file.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "motion",
+       "command": "find"
+      }
+     ],
+     "example": null
+    }
+   ]
+  },
+  {
+   "name": "design-system",
+   "intro": "<p>The files that tell every other command what your project looks like and who it is for: DESIGN.md (exact token values in YAML frontmatter, when to use them in prose) and PRODUCT.md (users, purpose, constraints, platform). The other <code>ui</code> skills read DESIGN.md before they work, and its rules can override their defaults, so a correct file improves every later result.</p>",
+   "commands": [
+    {
+     "name": "init",
+     "purpose": "Set up PRODUCT.md, the record of who your product is for, what it does and what must not change. Also available as `teach`.",
+     "purposeHtml": "Set up PRODUCT.md, the record of who your product is for, what it does and what must not change. Also available as <code>teach</code>.",
+     "prompts": [
+      "/ui:design init this repo",
+      "/ui:design-system init apps/customer-portal"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Scans the repository first (docs, copy, routes, config, brand assets), so it asks only about what it cannot find.</li><li>Interviews you in rounds of up to three questions: the primary user and their job, what makes the product different, and which constraints or facts later work must keep.</li><li>Writes PRODUCT.md with confirmed facts and marked open decisions. Its <code>## Platform</code> line (<code>web</code>, <code>ios</code>, <code>android</code> or <code>adaptive</code>) tells other commands which platform rules to follow.</li><li>May also save workflow settings, such as the setup file for live mode. It never overwrites an existing PRODUCT.md silently.</li><li>Never writes DESIGN.md and does not ask about colors, fonts or style. Use <code>document</code> for those.</li></ul>\n<h3>Check the result</h3>\n<ul><li>PRODUCT.md exists, and every statement in it is something you confirmed or is marked as inferred or undecided.</li><li>The <code>## Platform</code> value is right.</li><li>It contains no palettes, page ideas, or invented testimonials, prices or numbers.</li></ul>",
+     "related": [
+      {
+       "skill": "design-system",
+       "command": "document"
+      },
+      {
+       "skill": "interface",
+       "command": "shape"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "document",
+     "purpose": "Write or refresh DESIGN.md, the record of your visual system, from your code, a public URL, or a direction you choose before any code exists.",
+     "purposeHtml": "Write or refresh DESIGN.md, the record of your visual system, from your code, a public URL, or a direction you choose before any code exists.",
+     "prompts": [
+      "/ui:design document the design system in apps/web",
+      "/ui:design-system document https://example.com"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>With a repository, it reads your tokens, themes, shared components and representative pages, and records only what the project already names. Repeated literals and utility classes do not become tokens.</li><li>With only a public URL, it measures the rendered page at desktop and mobile widths and writes a draft labeled as reconstructed. With <code>--seed</code> and no code yet, it agrees a visual direction with you and writes a starting file to replace once code exists.</li><li>For a repository, it asks a few questions about what code cannot show, such as mood, color names and how depth should feel.</li><li>Writes <code>DESIGN.md</code> and usually its companion <code>.design/design.json</code>, and never changes product code. If DESIGN.md already exists, it shows you the file and asks whether to refresh, overwrite or merge.</li><li>Runs a lint and a test export on the file before showing it to you.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every token in the frontmatter matches a token your project already defines. For a URL, every value was measured on the page.</li><li>The report names the sources it used, what it left out, and the lint and export results.</li><li>The prose says where and why to use a token, and does not repeat its value.</li></ul>",
+     "related": [
+      {
+       "skill": "design-system",
+       "command": "init"
+      },
+      {
+       "skill": "design-system",
+       "command": "extract"
+      },
+      {
+       "skill": "design-system",
+       "command": "learn-taste"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "extract",
+     "purpose": "Pull repeated components, hard-coded values and patterns into your shared design system, then switch every use over to the shared version.",
+     "purposeHtml": "Pull repeated components, hard-coded values and patterns into your shared design system, then switch every use over to the shared version.",
+     "prompts": [
+      "/ui:design extract the save buttons in src/features/settings",
+      "/ui:design-system extract hard-coded colors and spacing in src/components/billing"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Finds your existing design system or shared UI folder and follows its naming and structure. If there is none, it asks where one should live before creating anything.</li><li>Looks for components, values, type styles, layouts and animations used three or more times with the same purpose. Things that look alike but do different jobs stay separate.</li><li>Builds the shared component or token, replaces each existing use, and deletes the old copies.</li><li>Adds the new pieces to the component library docs and to DESIGN.md.</li><li>Adds no new visual decisions.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Searching for the old value or the old component finds no leftover copies.</li><li>The screens it touched still look and behave as intended, now from one shared version.</li><li>The new names match the conventions your project already uses.</li></ul>",
+     "related": [
+      {
+       "skill": "design-system",
+       "command": "document"
+      },
+      {
+       "skill": "interface",
+       "command": "polish"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .list{width:320px;font:14px system-ui,sans-serif;color:#1f2937}\n  .row{display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:1px solid #e5e7eb}\n  .row:last-child{border-bottom:0}\n  button{border:0;color:#fff;cursor:pointer}\n  .a{background:#2563eb;padding:8px 14px;border-radius:6px;font:600 14px system-ui,sans-serif}\n  .b{background:#3b5bdb;padding:11px 20px;border-radius:999px;font:700 15px system-ui,sans-serif}\n  .c{background:#1e73be;padding:5px 9px;border-radius:0;font:400 12px system-ui,sans-serif}\n</style>\n<div class=\"list\">\n  <div class=\"row\"><span>Profile</span><button class=\"a\" aria-label=\"Save profile\">Save</button></div>\n  <div class=\"row\"><span>Billing address</span><button class=\"b\" aria-label=\"Save billing address\">Save</button></div>\n  <div class=\"row\"><span>Notifications</span><button class=\"c\" aria-label=\"Save notifications\">Save</button></div>\n</div>",
+      "after": "<style>\n  :root{--color-action:#2563eb;--radius-control:6px}\n  .list{width:320px;font:14px system-ui,sans-serif;color:#1f2937}\n  .row{display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:1px solid #e5e7eb}\n  .row:last-child{border-bottom:0}\n  .button{border:0;color:#fff;cursor:pointer;background:var(--color-action);padding:8px 14px;\n    border-radius:var(--radius-control);font:600 14px system-ui,sans-serif}\n  .button:focus-visible{outline:2px solid var(--color-action);outline-offset:2px}\n</style>\n<div class=\"list\">\n  <div class=\"row\"><span>Profile</span><button class=\"button\" aria-label=\"Save profile\">Save</button></div>\n  <div class=\"row\"><span>Billing address</span><button class=\"button\" aria-label=\"Save billing address\">Save</button></div>\n  <div class=\"row\"><span>Notifications</span><button class=\"button\" aria-label=\"Save notifications\">Save</button></div>\n</div>",
+      "height": 240,
+      "animated": false
+     }
+    },
+    {
+     "name": "learn-taste",
+     "purpose": "Turn the design corrections you made in this session into lasting DESIGN.md rules, each with its reason, so you do not repeat them next time.",
+     "purposeHtml": "Turn the design corrections you made in this session into lasting DESIGN.md rules, each with its reason, so you do not repeat them next time.",
+     "prompts": [
+      "/ui:design learn-taste from this session's card and dropdown fixes",
+      "/ui:design-system learn-taste prune"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads the conversation for things you corrected, edited yourself, undid or nudged more than once. Name earlier sessions to include them.</li><li>Drops one-off changes and bugs, then words each remaining correction as a rule for a kind of component, not only the one you fixed.</li><li>Shows a table of proposed rules with your words, the reason and where each would go, then stops. Reasons it guessed are marked as inferred for you to confirm.</li><li>Writes only what you approve with <code>write all</code> or <code>write 1, 3</code>. It suggests a lint rule or test when code can catch the mistake.</li><li>Never changes component code or adds a rule you did not express. With <code>prune</code>, it proposes merges and fixes for the rules already in DESIGN.md.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each proposed rule traces back to something you said or changed.</li><li>After you approve, the DESIGN.md diff holds only the items you picked.</li><li>Each rule names a value, token or kind of component, so it makes sense without this conversation.</li></ul>",
+     "related": [
+      {
+       "skill": "design-system",
+       "command": "document"
+      },
+      {
+       "skill": "design-system",
+       "command": "extract"
+      }
+     ],
+     "example": null
+    }
+   ]
+  },
+  {
+   "name": "explore",
+   "intro": "<p>Try UI directions before you commit to one. These commands build something to look at and compare: working variants behind a picker, variants swapped into your running page, a canvas you can pan and zoom, or a reference's style rebuilt as real pieces. They present options and you pick. To review or polish finished UI, use the interface skill.</p>",
+   "commands": [
+    {
+     "name": "prototype",
+     "purpose": "Build several working versions of one piece of UI and flip between them with a picker before choosing one.",
+     "purposeHtml": "Build several working versions of one piece of UI and flip between them with a picker before choosing one.",
+     "prompts": [
+      "/ui:design prototype a toast for failed payments",
+      "/ui:explore prototype the pricing card x5"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Handles one piece of UI per run. It reads your stack, tokens and the place the piece will live, then names three directions that differ in a real way, such as layout, density or motion. Add <code>x5</code> for five, the maximum.</li><li>Puts them on a separate prototype page in your app, or in a single HTML file when there is no project. Production code stays untouched while you explore.</li><li>A dark pill at the bottom of the page lists the variants by name and shows one at a time, full size, in realistic surroundings. Click a name, or press the number keys or left and right arrows to switch and <code>R</code> to replay motion.</li><li>You get a table of when each variant is the right choice and what it costs, and then it waits for you.</li><li>Say <code>keep &lt;variant&gt;</code> to move the winner into your code and delete the prototype page, or <code>riff &lt;variant&gt;</code> for a new set around that direction.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each variant works, with real interactions and believable content, and differs in more than color or wording.</li><li>After you keep one, it works in its real location and nothing in your code imports the prototype page.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "live"
+      },
+      {
+       "skill": "explore",
+       "command": "canvas"
+      },
+      {
+       "skill": "interface",
+       "command": "shape"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "live",
+     "purpose": "Pick elements on your running page, ask for a change, and compare variants in place in the browser.",
+     "purposeHtml": "Pick elements on your running page, ask for a change, and compare variants in place in the browser.",
+     "prompts": [
+      "/ui:design live on the dashboard page",
+      "/ui:explore live src/pages/Pricing.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Needs a local dev server with hot reload running in your checkout, or a static HTML file. It does not work on production sites or native apps.</li><li>Adds an overlay to the page in your browser. Click any element, choose an action or say what to change, optionally mark up the page with comments and strokes, and press Go.</li><li>Variants, three by default, appear in place of the element. Step through them in the floating bar, adjust the Tune knobs when a variant has them, then Accept one or Discard them all.</li><li>Accepting writes the chosen variant into your source and cleans up the temporary markup. Variants stay within your existing look unless you ask for a redesign.</li><li>On first use it may need a small setup file, <code>.design/live/config.json</code>. If your content security policy blocks the overlay, it asks before adding a development-only exception. Click Exit or say stop to end the session.</li></ul>\n<h3>Check the result</h3>\n<ul><li>After Accept and cleanup, reload the page: the element matches the variant you chose.</li><li>The diff shows normal source and styles in your project, with no leftover variant markers.</li><li>After Discard, the original element is back.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "generate"
+      },
+      {
+       "skill": "explore",
+       "command": "prototype"
+      },
+      {
+       "skill": "interface",
+       "command": "polish"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "generate",
+     "purpose": "Get live variants of one element you name, without selecting it in the browser yourself.",
+     "purposeHtml": "Get live variants of one element you name, without selecting it in the browser yourself.",
+     "prompts": [
+      "/ui:design generate 3 bolder variants of the pricing cards",
+      "/ui:explore generate 4 calmer versions of the hero heading"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Needs a local dev server. It uses the one you have running, or starts your dev script if it finds none. Web only: for a native app it offers to change the source with <code>bolder</code> or <code>quieter</code> instead.</li><li>Reads three things from your request: how many variants (three by default, up to eight), the direction (such as bolder, simpler, color or layout) and the element. If you give no direction, it asks.</li><li>Opens the page, selects the element and starts the variants for you, then waits for your choice.</li><li>In the browser, step through them with the arrows in the floating bar, adjust the Tune knobs if there are any, and Accept the one to keep or Discard them all.</li><li>After you choose, it finishes any cleanup and closes live mode. It leaves your dev server running.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The variants are of the element you named, in the number and direction you asked for.</li><li>After Accept, the page reloads into the chosen design and the overlay is gone.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "live"
+      },
+      {
+       "skill": "interface",
+       "command": "bolder"
+      },
+      {
+       "skill": "interface",
+       "command": "quieter"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "canvas",
+     "purpose": "Build a pan-and-zoom workspace in your project where ideas sit side by side as live, named previews you change by asking.",
+     "purposeHtml": "Build a pan-and-zoom workspace in your project where ideas sit side by side as live, named previews you change by asking.",
+     "prompts": [
+      "/ui:design canvas for three layouts of the project card",
+      "/ui:explore canvas to compare checkout summary ideas"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Builds the canvas with your framework, components, tokens and themes, or extends an existing one. It asks before adding dependencies or touching shared code.</li><li>Each preview is live: you can click, type and scroll in it. Drag empty space to pan, pinch or Ctrl/Cmd-scroll to zoom, and use the handle beside a name to move a preview. Fit-all and reset buttons bring you back.</li><li>Click a preview's name to copy it, then use it in your next request. \"Try another version of Pricing card, compact\" adds a new preview and keeps the original. \"Change this version\" edits it in place.</li><li>Previews use sample data, so nothing makes real requests or writes. Experiments stay on the canvas until you ask to move one into production.</li><li>Your layout and view are saved in the browser. Text you type into previews is not.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every preview has a readable name, responds to input, and stays where you put it after a reload.</li><li>The diff leaves your production components unchanged.</li><li>The closing report says which checks ran and what was not tested.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "component-canvas"
+      },
+      {
+       "skill": "explore",
+       "command": "prototype"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "component-canvas",
+     "purpose": "Lay out your existing components, with their variants and states, on one pan-and-zoom page.",
+     "purposeHtml": "Lay out your existing components, with their variants and states, on one pan-and-zoom page.",
+     "prompts": [
+      "/ui:design component-canvas for the button, input and select",
+      "/ui:explore component-canvas src/components/ui/dialog.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads each component's public API and shows every supported named variant and useful state for the components you asked for. It does not invent variants.</li><li>Groups examples in titled, dashed outlines and compares one thing at a time: a size comparison keeps the same style, text and data.</li><li>Components behave as they do in your app. Pan and zoom to look around, use the fit and reset buttons to find your way back, and switch between light and dark if your project supports both.</li><li>Groups stay in place and cannot be dragged. Use <code>canvas</code> for a layout you can rearrange.</li><li>Wraps your components without changing their source, and uses sample data instead of live services.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The variants on the page match what each component supports, and the report lists any it left out and why.</li><li>The diff shows no changes to component source.</li><li>Hover, focus, typing and menus work inside the examples.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "canvas"
+      },
+      {
+       "skill": "design-system",
+       "command": "extract"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "extract-taste",
+     "purpose": "Capture the style of a site, image, video or app as a canvas of measured values, short rules and rebuilt pieces you can build from.",
+     "purposeHtml": "Capture the style of a site, image, video or app as a canvas of measured values, short rules and rebuilt pieces you can build from.",
+     "prompts": [
+      "/ui:design extract-taste https://example.com",
+      "/ui:explore extract-taste references/poster.png"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Measures the source: colors, fonts, type sizes, spacing, borders and, where it moves, timing. This uses Node and a Chromium browser. Without them it still works and tells you which values were read by eye.</li><li>Opens a canvas in your browser, saved at <code>.design/taste/&lt;source&gt;/index.html</code>, with 6 to 14 pieces you can pan, zoom and move.</li><li>The pieces always include the palette, the fonts, the type scale, the source's most memorable moment, and one application of the style to something the source does not have.</li><li>The top of the file holds reusable color, type and shape values, plus three to six one-line rules with exact numbers.</li><li>Rebuilds everything with original words and drawn pictures. The source's own image appears once, for comparison, and is kept out of git.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Put a piece beside the same part of the source: apart from the words, they should look the same.</li><li>The application piece feels like the source without copying it.</li><li>The report names any font swaps and anything it could not capture.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "refine-taste"
+      },
+      {
+       "skill": "design-system",
+       "command": "document"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "refine-taste",
+     "purpose": "Bring a captured taste canvas closer to its source, or steer it your way, one saved version at a time.",
+     "purposeHtml": "Bring a captured taste canvas closer to its source, or steer it your way, one saved version at a time.",
+     "prompts": [
+      "/ui:design refine-taste .design/taste/example-com",
+      "/ui:explore refine-taste make the headings lighter in .design/taste/example-com"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Starts from a canvas made by <code>extract-taste</code> and opens it from a small server on your own machine.</li><li>Comment on the canvas in the browser and press Send, or type feedback in chat. Each change becomes a new version, and it keeps listening for more.</li><li>With no specific request, it compares each piece with the source and fixes the clearest differences, up to three versions per run.</li><li>A change applies to the whole style: the value, its rule and every piece that uses it.</li><li>Your choices are saved in <code>decisions.md</code> and hold in every later version, even where they differ from the source. Older versions are never changed.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Step between versions with the arrows in the viewer. The pieces your request touched look different, and version 1 is still the original.</li><li><code>decisions.md</code> lists what you asked for, with its value and version.</li></ul>",
+     "related": [
+      {
+       "skill": "explore",
+       "command": "extract-taste"
+      }
+     ],
+     "example": null
+    }
+   ]
+  },
+  {
+   "name": "native",
+   "intro": "<p>Native app UI: iOS and iPadOS (SwiftUI, UIKit), Android (Compose) and React Native or Expo. It follows Apple's Human Interface Guidelines and Material, picked by the <code>## Platform</code> line in PRODUCT.md (<code>ios</code>, <code>android</code> or <code>adaptive</code>). Design passes on native code, such as <code>polish</code>, <code>layout</code> or <code>typeset</code>, run through the interface skill, which follows the same platform rules.</p>",
+   "commands": [
+    {
+     "name": "audit",
+     "purpose": "Check native screens against the platform: accessibility, performance, theming, platform conformance and adaptivity, scored, with fixes.",
+     "purposeHtml": "Check native screens against the platform: accessibility, performance, theming, platform conformance and adaptivity, scored, with fixes.",
+     "prompts": [
+      "/ui:design audit the checkout flow in the iOS app",
+      "/ui:native audit app/screens/Settings.tsx"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Reads PRODUCT.md's platform, then the iOS or Android reference before looking at code.</li><li>Scores five areas from 0 to 4: accessibility (VoiceOver and TalkBack labels, focus order, Dynamic Type, touch targets), performance (launch, list virtualization, main-thread work), appearance and theming (semantic colors, dark mode), platform conformance, and adaptivity (sizes, orientation, foldables).</li><li>Lists each finding with its file, severity and the platform-correct fix, ordered by impact, and saves the report.</li><li>Reports only and fixes nothing. The recommended actions name the command that fixes each finding.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Every finding names a file and a fix you can act on.</li><li>The fixes use system components and semantic colors, not hard-coded values.</li></ul>",
+     "related": [
+      {
+       "skill": "native",
+       "command": "adapt"
+      },
+      {
+       "skill": "interface",
+       "command": "harden"
+      },
+      {
+       "skill": "swift",
+       "command": "performance"
+      }
+     ],
+     "example": {
+      "before": "<style>\n  .row{width:300px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;\n    background:#f2f2f7;border-radius:12px;font:15px -apple-system,system-ui,sans-serif;color:#111}\n  .x{width:18px;height:18px;border:0;border-radius:50%;background:#c7c7cc;color:#fff;font-size:11px;line-height:18px;padding:0}\n</style>\n<div class=\"row\"><span>Promo code applied</span><button class=\"x\">&#x2715;</button></div>",
+      "after": "<style>\n  .row{width:300px;display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 14px;\n    background:#f2f2f7;border-radius:12px;font:17px -apple-system,system-ui,sans-serif;color:#111}\n  .x{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0;cursor:pointer}\n  .x span{width:22px;height:22px;border-radius:50%;background:#8e8e93;color:#fff;font-size:12px;line-height:22px;text-align:center}\n</style>\n<div class=\"row\"><span>Promo code applied</span><button class=\"x\" aria-label=\"Remove promo code\"><span aria-hidden=\"true\">&#x2715;</span></button></div>",
+      "height": 200,
+      "animated": false
+     }
+    },
+    {
+     "name": "adapt",
+     "purpose": "Adapt a native design to another device, orientation or platform: phone to tablet, portrait to landscape, foldables, iOS to Android, or a website to a native app.",
+     "purposeHtml": "Adapt a native design to another device, orientation or platform: phone to tablet, portrait to landscape, foldables, iOS to Android, or a website to a native app.",
+     "prompts": [
+      "/ui:design adapt the inbox for iPad",
+      "/ui:native adapt the iOS onboarding for Android"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Restructures instead of stretching: size classes (iOS) or window size classes (Android) switch the layout, so a tablet gets a sidebar or split view, not a wide phone screen.</li><li>Moving between platforms swaps idioms, not just styling: navigation, back behavior, sheets, typography and system components follow the target platform.</li><li>A web-to-native port rebuilds screens with native navigation and components instead of wrapping web layouts.</li></ul>\n<h3>Check the result</h3>\n<ul><li>On the larger size, the extra width carries more content (list and detail, more columns), not bigger margins.</li><li>Back, navigation and system controls behave the way the target platform's users expect.</li></ul>",
+     "related": [
+      {
+       "skill": "native",
+       "command": "audit"
+      },
+      {
+       "skill": "interface",
+       "command": "adapt"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "animate",
+     "purpose": "React Native and Expo animation with Reanimated, gestures and haptics: choose what should move, then build it on the UI thread.",
+     "purposeHtml": "React Native and Expo animation with Reanimated, gestures and haptics: choose what should move, then build it on the UI thread.",
+     "prompts": [
+      "/ui:design animate the like button in app/components/LikeButton.tsx",
+      "/ui:native animate a pull-to-dismiss sheet"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Asks first whether it should animate at all. Tab switches and frequent actions often should not.</li><li>Picks the cheapest tool that works: layout animations, Reanimated, then Gesture Handler for anything a finger drives.</li><li>Animates <code>transform</code> and <code>opacity</code>, uses springs when a finger is dragging or releasing and timing for discrete state changes, and keeps work off the JS thread.</li><li>Adds haptics where the platform expects them and honors Reduce Motion.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The animation stays smooth while the JS thread is busy.</li><li>With Reduce Motion on, the change still reads, as a crossfade or instant swap.</li></ul>",
+     "related": [
+      {
+       "skill": "motion",
+       "command": "animate"
+      },
+      {
+       "skill": "motion",
+       "command": "gestures"
+      }
+     ],
+     "example": null
+    }
+   ]
+  },
+  {
+   "name": "swift",
+   "intro": "<p>Modern Swift: value types, Swift 6 concurrency, performance and Swift Testing. The commands here are topics, not actions: the word you give names the reference the skill reads before it writes, reviews or fixes Swift. It assumes a Swift 6.3 toolchain and marks unreleased Swift 6.4 features so they aren't used by accident. App screen design is the native skill.</p>",
+   "commands": [
+    {
+     "name": "language",
+     "purpose": "Data modeling, errors and optionals, protocols and generics, API design, macros and modern syntax.",
+     "purposeHtml": "Data modeling, errors and optionals, protocols and generics, API design, macros and modern syntax.",
+     "prompts": [
+      "/ui:design language review the models in Sources/Orders",
+      "/ui:swift language replace the optional flags in ExportModel.swift with an enum"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Models data with <code>struct</code> and <code>enum</code>, and keeps <code>class</code> for identity, shared mutable state, inheritance or resource lifetime.</li><li>Turns sets of flags and optionals that exclude each other into one enum, so invalid combinations can't be written.</li><li>Throws for recoverable failures, with errors that carry context, and uses <code>precondition</code> or <code>fatalError</code> for programmer mistakes.</li><li>Starts from concrete types and adds a protocol only when code repeats across them. Writes <code>some P</code> by default and <code>any P</code> when it needs to store mixed types.</li><li>Replaces older forms with current syntax, such as <code>@Observable</code> and <code>if</code> expressions, when the project's toolchain supports them.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each new <code>class</code>, protocol or <code>any</code> has a reason you can state.</li><li>Contradictory states, such as exporting and failed at once, no longer compile.</li><li>The project builds on its current toolchain, with no Swift 6.4 syntax on 6.3 or earlier.</li></ul>\n<h3>Example</h3>\n<p>Before:</p>\n<pre><code>struct ExportModel {\n  var isExporting = false\n  var exportedFile: URL?\n  var errorMessage: String?\n}</code></pre>\n<p>After:</p>\n<pre><code>struct ExportModel {\n  enum State {\n    case idle\n    case exporting\n    case finished(URL)\n    case failed(message: String)\n  }\n\n  var state = State.idle\n}</code></pre>",
+     "related": [
+      {
+       "skill": "swift",
+       "command": "concurrency"
+      },
+      {
+       "skill": "swift",
+       "command": "performance"
+      },
+      {
+       "skill": "swift",
+       "command": "testing"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "concurrency",
+     "purpose": "Actor isolation, `Sendable`, structured tasks, concurrency in SwiftUI, and Swift 6 migration.",
+     "purposeHtml": "Actor isolation, <code>Sendable</code>, structured tasks, concurrency in SwiftUI, and Swift 6 migration.",
+     "prompts": [
+      "/ui:design concurrency fix the data race in Sources/Media/ImageCache.swift",
+      "/ui:swift concurrency migrate the App target to Swift 6"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Keeps code on the main actor until profiling shows a hang, then moves one step at a time: <code>async</code>, <code>@concurrent</code>, then an <code>actor</code>.</li><li>Fixes a data race by not sharing the object first, then by copying a value type, then by isolating it to an actor. Locks and <code>@unchecked Sendable</code> come last.</li><li>Prefers <code>async let</code> and task groups to loose <code>Task { }</code> calls, limits how many children run at once, and checks for cancellation before expensive work.</li><li>Migrates one target at a time, starting with the app layer: turn on complete checking, fix the warnings, then switch the language mode. Refactoring waits until afterwards.</li><li>Assumes the Swift 6.2 model. On 6.1 or earlier, its rules about <code>async</code> and <code>@concurrent</code> don't apply.</li></ul>\n<h3>Check the result</h3>\n<ul><li>The target builds with complete concurrency checking and no data-race warnings.</li><li>The fix didn't add <code>@unchecked Sendable</code> or <code>nonisolated(unsafe)</code> just to silence a warning.</li><li>Work moved off the main thread has a profile that shows the hang it fixes.</li></ul>\n<h3>Example</h3>\n<p>Before:</p>\n<pre><code>final class DownloadCounter: @unchecked Sendable {\n  private let lock = NSLock()\n  private var counts: [URL: Int] = [:]\n\n  func record(_ url: URL) {\n    lock.lock()\n    defer { lock.unlock() }\n    counts[url, default: 0] += 1\n  }\n\n  func count(for url: URL) -&gt; Int {\n    counts[url, default: 0]  // reads without the lock\n  }\n}</code></pre>\n<p>After:</p>\n<pre><code>actor DownloadCounter {\n  private var counts: [URL: Int] = [:]\n\n  func record(_ url: URL) {\n    counts[url, default: 0] += 1\n  }\n\n  func count(for url: URL) -&gt; Int {\n    counts[url, default: 0]\n  }\n}</code></pre>",
+     "related": [
+      {
+       "skill": "swift",
+       "command": "performance"
+      },
+      {
+       "skill": "swift",
+       "command": "language"
+      },
+      {
+       "skill": "swift",
+       "command": "testing"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "performance",
+     "purpose": "Slow paths, memory and reference counting, object lifetime, unsafe code, and C, Objective-C and C++ interop.",
+     "purposeHtml": "Slow paths, memory and reference counting, object lifetime, unsafe code, and C, Objective-C and C++ interop.",
+     "prompts": [
+      "/ui:design performance Sources/Feed/FeedStore.swift is slow when it removes expired items",
+      "/ui:swift performance find the retain cycle in PlayerController.swift"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Fixes the algorithm first: calls that are quadratic in a loop, and chained <code>map</code> and <code>filter</code> stages that allocate an array each in a hot path.</li><li>Relies on measurement for the rest: Instruments' Time Profiler and Allocations, run against a test that covers the slow code.</li><li>Matches the fix to the cost: function calls, memory layout, allocation or copies. Options include <code>final</code>, copy-on-write, <code>InlineArray</code> and <code>Span</code>.</li><li>Breaks a retain cycle by restructuring the objects into a tree where it can, before reaching for <code>weak</code>.</li><li>Prefers <code>Span</code> to unsafe pointers, and keeps any unsafe code small and inside its closure.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Profile the same test before and after: the cost that dominated the first trace has dropped.</li><li>Behavior is unchanged and the existing tests still pass.</li><li>For a lifetime fix, nothing depends on exactly when a <code>deinit</code> runs.</li></ul>\n<h3>Example</h3>\n<p>Before:</p>\n<pre><code>func removeExpired(from items: inout [FeedItem], now: Date) {\n  var index = 0\n  while index &lt; items.count {\n    if items[index].expiresAt &lt; now {\n      items.remove(at: index)  // shifts the rest every time\n    } else {\n      index += 1\n    }\n  }\n}</code></pre>\n<p>After:</p>\n<pre><code>func removeExpired(from items: inout [FeedItem], now: Date) {\n  items.removeAll { $0.expiresAt &lt; now }\n}</code></pre>",
+     "related": [
+      {
+       "skill": "swift",
+       "command": "concurrency"
+      },
+      {
+       "skill": "swift",
+       "command": "testing"
+      },
+      {
+       "skill": "native",
+       "command": "audit"
+      }
+     ],
+     "example": null
+    },
+    {
+     "name": "testing",
+     "purpose": "Swift Testing for new tests, moving over from XCTest, and logging and debugging.",
+     "purposeHtml": "Swift Testing for new tests, moving over from XCTest, and logging and debugging.",
+     "prompts": [
+      "/ui:design testing add tests for Sources/Pricing/PriceParser.swift",
+      "/ui:swift testing convert PriceParserTests.swift from XCTest"
+     ],
+     "body": "<h3>How it works</h3>\n<ul><li>Writes new tests with <code>@Test</code> and <code>#expect</code>, and uses <code>try #require</code> when a failure should stop the test.</li><li>Turns loops and copied tests into one parameterized test, and groups tests in <code>struct</code> suites so state can't leak between them.</li><li>Keeps XCTest for UI automation, performance metrics, and tests that need Objective-C. Both can live in one target, so you can migrate a little at a time.</li><li>Marks a test that fails for reasons outside your control with <code>withKnownIssue</code>, so it keeps running, instead of commenting it out.</li><li>For diagnostics, uses <code>Logger</code> with a correlation ID instead of <code>print</code>, and makes a value public only when it isn't personal.</li></ul>\n<h3>Check the result</h3>\n<ul><li>Each input shows up as its own case, and a failure names the argument that caused it.</li><li>The tests pass in parallel and in random order, without <code>.serialized</code> added to hide a shared dependency.</li></ul>\n<h3>Example</h3>\n<p>Before:</p>\n<pre><code>final class PriceParserTests: XCTestCase {\n  func testParsesPrices() {\n    let cases = [(\"$5\", 500), (\"$0.99\", 99), (\"$12.50\", 1250)]\n    for (text, cents) in cases {\n      XCTAssertEqual(PriceParser.cents(from: text), cents)\n    }\n  }\n}</code></pre>\n<p>After:</p>\n<pre><code>struct PriceParserTests {\n  @Test(arguments: zip([\"$5\", \"$0.99\", \"$12.50\"], [500, 99, 1250]))\n  func parsesPrice(text: String, cents: Int) {\n    #expect(PriceParser.cents(from: text) == cents)\n  }\n}</code></pre>",
+     "related": [
+      {
+       "skill": "swift",
+       "command": "language"
+      },
+      {
+       "skill": "swift",
+       "command": "concurrency"
+      },
+      {
+       "skill": "swift",
+       "command": "performance"
+      }
+     ],
+     "example": null
+    }
+   ]
+  }
+ ],
+ "menusIntro": "<p>A menu is a few commands run in order to get one job done. Run each step as its own <code>/ui:design</code> command, or describe the whole job in one sentence and let the router plan the steps.</p>",
+ "menus": [
+  {
+   "id": "a-landing-page-from-nothing",
+   "title": "A landing page from nothing",
+   "situation": "<p>You have a product and no page yet.</p>",
+   "prompts": [
+    "/ui:design build a landing page for my product"
+   ],
+   "steps": [
+    {
+     "skill": "design-system",
+     "command": "init",
+     "note": "Say who the product is for and what it does. Once per project."
+    },
+    {
+     "skill": "interface",
+     "command": "shape",
+     "note": "Plan the page: a short interview, then a brief you confirm."
+    },
+    {
+     "skill": "interface",
+     "command": "critique",
+     "note": "Once the page is built, score it the way a design director would."
+    },
+    {
+     "skill": "interface",
+     "command": "polish",
+     "note": "Fix the rough edges and missing states the critique found."
+    },
+    {
+     "skill": "motion",
+     "command": "find",
+     "note": "Find the few places where motion would help."
+    },
+    {
+     "skill": "motion",
+     "command": "animate",
+     "note": "Build those animations, one at a time."
+    }
+   ]
+  },
+  {
+   "id": "give-an-existing-app-a-proper-look",
+   "title": "Give an existing app a proper look",
+   "situation": "<p>The app works, but it looks like nobody designed it.</p>",
+   "prompts": [
+    "/ui:design make the dashboard look designed"
+   ],
+   "steps": [
+    {
+     "skill": "design-system",
+     "command": "document",
+     "note": "Record the look you have in DESIGN.md, so every pass matches it."
+    },
+    {
+     "skill": "interface",
+     "command": "critique",
+     "note": "Find the biggest problems first."
+    },
+    {
+     "skill": "interface",
+     "command": "typeset",
+     "note": "Fix the type: hierarchy, sizes and line breaks."
+    },
+    {
+     "skill": "interface",
+     "command": "layout",
+     "note": "Fix spacing, grouping and reading order."
+    },
+    {
+     "skill": "interface",
+     "command": "colorize",
+     "note": "Add colour where it carries meaning."
+    },
+    {
+     "skill": "interface",
+     "command": "polish",
+     "note": "A final pass over everything the others touched."
+    }
+   ]
+  },
+  {
+   "id": "get-a-page-ready-to-ship",
+   "title": "Get a page ready to ship",
+   "situation": "<p>The design is done; now make it hold up in production.</p>",
+   "prompts": [
+    "/ui:design get the checkout page ready to ship"
+   ],
+   "steps": [
+    {
+     "skill": "interface",
+     "command": "audit",
+     "note": "Check accessibility, performance and responsive behaviour."
+    },
+    {
+     "skill": "interface",
+     "command": "break",
+     "note": "Throw worst-case data at it and see what fails."
+    },
+    {
+     "skill": "interface",
+     "command": "harden",
+     "note": "Fix long text, errors, slow networks and empty states."
+    },
+    {
+     "skill": "interface",
+     "command": "clarify",
+     "note": "Rewrite labels and error messages so people know what to do."
+    },
+    {
+     "skill": "interface",
+     "command": "polish",
+     "note": "The last pass before shipping."
+    }
+   ]
+  },
+  {
+   "id": "calm-down-a-cluttered-screen",
+   "title": "Calm down a cluttered screen",
+   "situation": "<p>Too many things compete for attention.</p>",
+   "prompts": [
+    "/ui:design the settings page is too busy, simplify it"
+   ],
+   "steps": [
+    {
+     "skill": "interface",
+     "command": "distill",
+     "note": "Strip it down to what people need, with one main action."
+    },
+    {
+     "skill": "interface",
+     "command": "quieter",
+     "note": "Tone down what is still too loud."
+    },
+    {
+     "skill": "interface",
+     "command": "layout",
+     "note": "Regroup what is left so it reads in order."
+    },
+    {
+     "skill": "interface",
+     "command": "clarify",
+     "note": "Tighten the labels that remain."
+    }
+   ]
+  },
+  {
+   "id": "make-a-web-app-feel-native-on-a-phone",
+   "title": "Make a web app feel native on a phone",
+   "situation": "<p>It works on mobile, but it feels like a website.</p>",
+   "prompts": [
+    "/ui:design make the app feel native on phones"
+   ],
+   "steps": [
+    {
+     "skill": "interface",
+     "command": "adapt",
+     "note": "Rework the layout for small screens and touch."
+    },
+    {
+     "skill": "interface",
+     "command": "mobile",
+     "note": "Remove the tells that give a website away on a phone."
+    },
+    {
+     "skill": "motion",
+     "command": "gestures",
+     "note": "Make swipes and sheets follow the finger."
+    },
+    {
+     "skill": "interface",
+     "command": "layout-shift",
+     "note": "Stop content from jumping while it loads."
+    }
+   ]
+  },
+  {
+   "id": "borrow-the-taste-of-a-site-you-admire",
+   "title": "Borrow the taste of a site you admire",
+   "situation": "<p>You like how another site looks and want your page to feel that way.</p>",
+   "prompts": [
+    "/ui:design capture the style of https://example.com and use it here"
+   ],
+   "steps": [
+    {
+     "skill": "explore",
+     "command": "extract-taste",
+     "note": "Capture its style as measured values, rules and rebuilt pieces."
+    },
+    {
+     "skill": "explore",
+     "command": "refine-taste",
+     "note": "Bring the capture closer to the source, or steer it your way."
+    },
+    {
+     "skill": "design-system",
+     "command": "document",
+     "note": "Write that style into your DESIGN.md."
+    },
+    {
+     "skill": "interface",
+     "command": "polish",
+     "note": "Bring your existing pages in line with it."
+    }
+   ]
+  },
+  {
+   "id": "try-directions-before-you-commit",
+   "title": "Try directions before you commit",
+   "situation": "<p>You are not sure what a piece of UI should look like.</p>",
+   "prompts": [
+    "/ui:design show me three versions of the pricing table"
+   ],
+   "steps": [
+    {
+     "skill": "explore",
+     "command": "prototype",
+     "note": "Build working versions behind a picker and flip between them."
+    },
+    {
+     "skill": "explore",
+     "command": "live",
+     "note": "Or pick the element on your running page and compare variants in place."
+    },
+    {
+     "skill": "interface",
+     "command": "polish",
+     "note": "Finish the version you chose."
+    }
+   ]
+  },
+  {
+   "id": "motion-that-feels-right",
+   "title": "Motion that feels right",
+   "situation": "<p>Animations feel slow, jumpy or random.</p>",
+   "prompts": [
+    "/ui:design the menus and dialogs feel janky, fix the motion"
+   ],
+   "steps": [
+    {
+     "skill": "motion",
+     "command": "review",
+     "note": "Review the motion you have against a strict bar."
+    },
+    {
+     "skill": "motion",
+     "command": "remove",
+     "note": "Delete the animation that only slows people down."
+    },
+    {
+     "skill": "motion",
+     "command": "interrupt",
+     "note": "Fix animations that jump when someone changes their mind."
+    },
+    {
+     "skill": "motion",
+     "command": "choreograph",
+     "note": "Time the elements that move together as one gesture."
+    },
+    {
+     "skill": "motion",
+     "command": "performance",
+     "note": "Find and fix dropped frames."
+    }
+   ]
+  },
+  {
+   "id": "teach-it-your-taste",
+   "title": "Teach it your taste",
+   "situation": "<p>You keep correcting the same things.</p>",
+   "prompts": [
+    "/ui:design remember the corrections I made today"
+   ],
+   "steps": [
+    {
+     "skill": "design-system",
+     "command": "learn-taste",
+     "note": "Turn this session's corrections into DESIGN.md rules, each with its reason."
+    },
+    {
+     "skill": "design-system",
+     "command": "extract",
+     "note": "Move the repeated pieces into your shared components and tokens."
+    }
+   ]
+  }
+ ]
+}

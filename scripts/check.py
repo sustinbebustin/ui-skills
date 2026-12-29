@@ -1,7 +1,7 @@
-"""Static checks for the ui plugin: token, license, service, canon and lint rules (ADR-0006, ADR-0008, ADR-0009,
-ADR-0014, ADR-0015).
+"""Static checks for the ui plugin: token, license, service, canon, lint and guide rules (ADR-0006, ADR-0008,
+ADR-0009, ADR-0014, ADR-0015).
 
-Usage: python3 scripts/check.py [tokens|license|service|canon|lint ...]   (default: all)
+Usage: python3 scripts/check.py [tokens|license|service|canon|lint|guide ...]   (default: all)
 
 Every check prints its problems and the run exits 1 if any check found one.
 `canon` runs the built engine's detector ($UIE_BIN, else engine/target/release/uie).
@@ -16,7 +16,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CHECKS = ("tokens", "license", "service", "canon", "lint")
+CHECKS = ("tokens", "license", "service", "canon", "lint", "guide")
 HEADER = "Derived from pbakaus/impeccable@c28cabf, modified"
 DESCRIPTION_CAP = 200  # tokens per skill description (ADR-0015)
 DESCRIPTIONS_TOTAL_CAP = 1200
@@ -420,6 +420,26 @@ def lint_eval_cases(root):
     return problems
 
 
+def check_guide(root):
+    """The guide must cover every routed command, and its data and built page must match the sources, so `uie guide`
+    never shows a stale page. The page is checked by the data fingerprint it carries; CI rebuilds it to check the app."""
+    import guide  # guide imports check, so load it only when this check runs
+
+    data, problems = guide.build(root)
+    if problems:
+        return problems
+    rebuild = "run pnpm --dir guide/app build"
+    stored = root / guide.DATA
+    text = guide.serialize(data)
+    if not stored.is_file() or stored.read_text() != text:
+        return [f"guide: {guide.DATA} is stale; {rebuild}"]
+    out = root / guide.OUT
+    stamp = f'<meta name="guide-data" content="{guide.fingerprint(text)}">'
+    if not out.is_file() or stamp not in out.read_text():
+        return [f"guide: {guide.OUT} was built from other content than {guide.DATA}; {rebuild}"]
+    return []
+
+
 def main(argv):
     names = argv or list(CHECKS)
     unknown = [n for n in names if n not in CHECKS]
@@ -432,6 +452,7 @@ def main(argv):
         "service": lambda: check_service(ROOT),
         "canon": lambda: check_canon(ROOT, os.environ.get("UIE_BIN") or ROOT / "engine/target/release/uie"),
         "lint": lambda: check_lint(ROOT),
+        "guide": lambda: check_guide(ROOT),
     }
     failed = 0
     for n in names:

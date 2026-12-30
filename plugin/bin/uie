@@ -6,6 +6,30 @@
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# `uie guide` opens the plugin's command guide; it ships with the plugin, so it works before the engine is installed.
+if [ "${1:-}" = "guide" ]; then
+  page="$here/../guide/index.html"
+  if [ ! -f "$page" ]; then
+    printf '%s\n' "uie guide: $page is missing, so the plugin copy is incomplete. Reinstall the ui plugin, or in a checkout run: pnpm --dir guide/app install && pnpm --dir guide/app build" >&2
+    exit 1
+  fi
+  page=$(CDPATH= cd -- "$(dirname -- "$page")" && pwd)/index.html
+  printf '%s\n' "$page"
+  [ "${2:-}" = "--path" ] && exit 0
+  for opener in xdg-open open wslview explorer.exe; do
+    if command -v "$opener" >/dev/null 2>&1; then
+      target=$page
+      # explorer.exe (Git for Windows) needs a Windows path.
+      if [ "$opener" = explorer.exe ] && command -v cygpath >/dev/null 2>&1; then target=$(cygpath -w "$page"); fi
+      "$opener" "$target" >/dev/null 2>&1 &
+      exit 0
+    fi
+  done
+  printf '%s\n' "uie guide: no browser opener found (xdg-open, open, wslview, explorer.exe); open the path above in a browser." >&2
+  exit 0
+fi
+
 for candidate in "${UIE_BIN:-}" "${UIE_HOME:-$HOME/.uie}/bin/uie" "$here/../../engine/target/release/uie"; do
   if [ -n "$candidate" ] && [ -x "$candidate" ] && [ ! -d "$candidate" ]; then
     exec "$candidate" "$@"

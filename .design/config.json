@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-29T23:13:53.215Z",
+        "reason": "Chosen on purpose: a quiet docs sans for the command guide, close to the impeccable docs feel the user asked for, without reusing their Albert Sans"
+      }
+    ]
+  }
+}

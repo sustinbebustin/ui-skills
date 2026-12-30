@@ -34,6 +34,14 @@ _Avoid_: Pack, module, plugin (for one skill)
 `/ui:design`, the one entry point the user types. It takes any skill's command or a plain request and loads the skills that do the work. It owns no concern, and the model never loads it on its own.
 _Avoid_: Hub, dispatcher, the design skill (that skill is now `interface`)
 
+**Guide**:
+The local page `uie guide` opens: every command the router takes, with its purpose, example prompts, how it works and, for visual commands, a live before/after example, plus the **Menus**. It ships inside the plugin and is never hosted.
+_Avoid_: Docs site, website
+
+**Menu**:
+A named sequence of **Commands** run in order to get one job done, such as building a landing page from nothing. The **Guide** lists them.
+_Avoid_: Workflow, recipe chain
+
 **Command**:
 A named procedure inside a skill, loaded on demand, e.g. `interface polish` or `motion review`.
 _Avoid_: Subskill, mode, verb (verbs belong to the engine)

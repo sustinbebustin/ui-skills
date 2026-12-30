@@ -43,3 +43,10 @@ The engine binary embeds these files, which are not impeccable's own work:
 
 - Source: https://github.com/ehmo/platform-design-skills, via impeccable's `ios.md` and `android.md`
 - License: MIT, Copyright (c) 2026, by ehmo (`licenses/ehmo-platform-design-skills-MIT.txt`, fetched from the repository's default branch)
+
+## Bundled in the command guide (`guide/index.html`)
+
+The guide page embeds these, which are not this plugin's own work:
+
+- Instrument Sans and JetBrains Mono fonts (latin subsets, from Google Fonts). License: SIL Open Font License 1.1 (`licenses/instrumentsans-OFL.txt`, `licenses/jetbrainsmono-OFL.txt`, fetched from github.com/google/fonts).
+- React, Base UI, Lucide, Tailwind CSS and their dependencies, compiled into the page's script and styles. Licenses: MIT and ISC; every package and its full license text are in `licenses/guide-npm.txt`, which the guide's build regenerates.
